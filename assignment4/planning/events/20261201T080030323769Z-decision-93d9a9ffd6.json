@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0100-the-second-a2a-go-or-no-go-after-the-audits.md",
+      "sha256": "f95b05d21993fd26dac0eb4d8662c340b9bbe8e9859d92ec518152ce8762c329"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "8f1ec19a17a98854af8b0f36e7920ed53c52554e"
+  },
+  "id": "20261201T080030323769Z-decision-93d9a9ffd6",
+  "kind": "decision",
+  "previous": [
+    "20261201T075233685179Z-change-fcafa0396e"
+  ],
+  "recorded_at_utc": "2026-12-01T08:00:30.323769Z",
+  "schema": "a4-ledger/1",
+  "seal": "927573da39978f1f1eb1f5ceaf76d825b3ceb50d3afd8ebf8290d7a0b33ee64a",
+  "summary": "ADR 0100: the second A2A go or no-go at the M7 exit is go, on the evidence of one build after the audits; supersedes ADR 0098"
+}

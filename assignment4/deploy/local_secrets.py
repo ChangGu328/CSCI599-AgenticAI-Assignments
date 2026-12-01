@@ -69,10 +69,41 @@ def ensure(directory: Path = DIRECTORY, names: Sequence[str] = SECRET_NAMES) -> 
     return outcomes
 
 
+# M7: the bearer token of each vendor agent (ADR 0014), one A4_VENDOR_TOKEN_<vendor code>=<value> line per
+# vendor of the dev world, in one dotenv-format file that desk and counterparty read through
+# A4_VENDOR_TOKEN_FILE (the local .env form of ADR 0014; one Secret Manager secret per vendor on Cloud Run).
+VENDOR_TOKENS = "vendor_tokens"
+VENDORS_TABLE = ASSIGNMENT_DIR / "evals" / "worlds" / "dev" / "tables" / "erp.vendors.jsonl"
+
+
+def vendor_codes(table: Path = VENDORS_TABLE) -> list[str]:
+    """The vendor codes of the dev world, sorted."""
+    import json
+
+    return sorted(
+        str(json.loads(line)["vendor_code"]) for line in table.read_text(encoding="utf-8").splitlines() if line.strip()
+    )
+
+
+def ensure_vendor_tokens(directory: Path = DIRECTORY, table: Path = VENDORS_TABLE) -> tuple[str, str]:
+    """Creates the vendor token file when it is missing; an existing file is kept. No value is printed."""
+    directory.mkdir(parents=True, exist_ok=True)
+    directory.chmod(DIRECTORY_MODE)
+    path = directory / VENDOR_TOKENS
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, FILE_MODE)
+    except FileExistsError:
+        return VENDOR_TOKENS, "kept"
+    with os.fdopen(descriptor, "w", encoding="ascii") as handle:
+        handle.write("".join(f"A4_VENDOR_TOKEN_{code}={generate()}\n" for code in vendor_codes(table)))
+    path.chmod(FILE_MODE)
+    return VENDOR_TOKENS, "created"
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     del argv
     try:
-        outcomes = ensure()
+        outcomes = [*ensure(), ensure_vendor_tokens()]
     except OSError as error:
         print(f"the local secrets could not be written: {type(error).__name__}", file=sys.stderr)
         return 1

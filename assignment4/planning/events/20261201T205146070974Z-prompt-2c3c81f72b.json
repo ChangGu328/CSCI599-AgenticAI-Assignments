@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T205102Z-owner-approves-the-merge-order-of-m5-to-m7.md",
+      "sha256": "72d34688bddf93854ccc1749ac0723f4b58f01a62a4ccd45a28b6489aae0f89e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "3e4d9c450f1665a6228cd5dac3958f1bccd54d37"
+  },
+  "id": "20261201T205146070974Z-prompt-2c3c81f72b",
+  "kind": "prompt",
+  "previous": [
+    "20261201T093528898078Z-milestone-cfd30aa24d",
+    "20261201T100829804592Z-prompt-407080e2ed"
+  ],
+  "recorded_at_utc": "2026-12-01T20:51:46.070974Z",
+  "schema": "a4-ledger/1",
+  "seal": "54435a553472206b5af04770d4c561666961645df79155c5caa6e7b96bbbe931",
+  "summary": "The owner allows the merge of the M5, M6 and M7 pull requests in order when CI is green (words from the coordinating session); pull request 81 is merged as 7332be91"
+}

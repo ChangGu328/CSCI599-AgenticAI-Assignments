@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-merge-review-20261201.json",
+      "sha256": "c4a8f593d2a724f0df7d49a12d32d97548f94446171b9c4717962be1d9409360"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "f72cc336a3aff9dd0b6575bd741e3575b5044818"
+  },
+  "id": "20261201T092000465331Z-change-c0fa3c629f",
+  "kind": "change",
+  "previous": [
+    "20261201T092000286498Z-decision-da4b86ee18"
+  ],
+  "recorded_at_utc": "2026-12-01T09:20:00.465331Z",
+  "schema": "a4-ledger/1",
+  "seal": "995144af6c7f8bebbb961209c526ac49471a39bb13a8de6a041c9ad2bec08811",
+  "summary": "Main at 5496c27b (pull/80) and 8732b263 (pull/79) merged into a4/m5-retrieval; two model reviews of the M4 merge with 33 confirmed findings, fixed in beb48319 and 79d31fc1; 119 mutants applied, 105 killed, 14 survive as listed."
+}

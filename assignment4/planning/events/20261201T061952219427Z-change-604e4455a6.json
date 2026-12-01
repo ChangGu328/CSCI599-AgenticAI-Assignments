@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "a9baaf5b0b47e26c543da5f9b1c4d02a40632361"
+  },
+  "id": "20261201T061952219427Z-change-604e4455a6",
+  "kind": "change",
+  "previous": [
+    "20261201T055845598033Z-change-9cd9f5b16a"
+  ],
+  "recorded_at_utc": "2026-12-01T06:19:52.219427Z",
+  "schema": "a4-ledger/1",
+  "seal": "ca9a6ad2785d6445f0e9b9ecd743e3feabefcccd2850b1b7c323cdd5ffd3cfc1",
+  "summary": "deploy.m7_live gives the harness the database password through PGPASSWORD; the first live full run (m7-live-full-20261201T061550Z) ran to its end but was not scored because of it"
+}

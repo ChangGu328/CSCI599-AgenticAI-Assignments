@@ -1,0 +1,111 @@
+{
+  "schema": "a4-consulted-code/1",
+  "milestone": "M7",
+  "branch": "a4/m7-a2a",
+  "work_unit": "M7 session started 2026-11-26 (prompt record 2026-11-26T07:34:18Z)",
+  "rule": "plan Section 10: each work unit that writes code and reads external code records its URL and the SHA-256 of the text read",
+  "use": "The files were read to learn the API of a direct dependency at its locked version; no code was copied from them into src/. counterparty and desk.vendors call the SDK through its public classes and helpers.",
+  "also_read_not_external": [
+    "spikes/a4_cloud/cloudspike/a2a_link (this assignment's own M1 spike, outside the submission archive)"
+  ],
+  "entries": [
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/owner_resolver.py",
+      "sha256": "0bba4ea3b2ca7b432e0d418fc207d8acf4ecce651f4302f63b815ba7a9dba041",
+      "read_for": "how the database task store scopes tasks by the call-context user (owner)"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/routes/common.py",
+      "sha256": "355b1dbe19c89ac64e3602a9ec94fdbe5fa6b2d631a653dd848a9e2a8ee76ec2",
+      "read_for": "the call-context builder: the Starlette request user becomes the A2A user"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/routes/jsonrpc_routes.py",
+      "sha256": "6de8528c98b49e5ea81a2037c055491d9c040678e97405ad3f335823f0a6c00f",
+      "read_for": "the arguments of create_jsonrpc_routes (context builder, 0.3 compatibility)"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/routes/jsonrpc_dispatcher.py",
+      "sha256": "3991ab04a3d9343b2b90500ca32c1855486b0015af78e8140f8874f136a1b582",
+      "read_for": "the protocol 1.0 method names the dispatcher serves"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/tasks/database_task_store.py",
+      "sha256": "edf47a111ee5a3999da18beca144bf14ee035a5b3ebbe1b0986e243e70d45667",
+      "read_for": "the store's constructor, table creation and owner filter"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/models.py",
+      "sha256": "6d2a61ab169d527bd91ef21be52641c11c9d899309d87486a60b31d38144b091",
+      "read_for": "the task model's columns, for the DDL of vendor.a2a_tasks"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/request_handlers/__init__.py",
+      "sha256": "4d68195d1635c7f7ab4e87255990bd8bcd2e3d00b93ff653cc090432c4b48df1",
+      "read_for": "which request handler the package exports (the V2 handler)"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/request_handlers/default_request_handler_v2.py",
+      "sha256": "f9baf74aaa4c276af656024bb21a278d14c8aa992949648792f204c50aaf84ed",
+      "read_for": "task lookup, task-not-found and the blocking send result"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/request_handlers/default_request_handler.py",
+      "sha256": "24e0f6c950f8da70429bae10288e31f75e47f66b9b79cddf17de87d7c5562383",
+      "read_for": "whether the handler deduplicates message ids (it does not)"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/agent_execution/context.py",
+      "sha256": "d2c9442b861da2f85a5ef3d0b07d5f81319d717982ff3acb6f55b668d4d8a471",
+      "read_for": "the request context's task, context and message fields"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/server/tasks/task_updater.py",
+      "sha256": "a45e509d2594de6754575fe6f066633e30444c3e19b44b46c2b369026d09d933",
+      "read_for": "the updater's state transitions (input-required, complete, reject, cancel)"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/helpers/proto_helpers.py",
+      "sha256": "d961292171c6bc3d6f7c6607e48396602b166a9a201a805e986e3d5517251f8f",
+      "read_for": "the data and text part helpers and their number handling"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/types/a2a_pb2.pyi",
+      "sha256": "9043d39968ee701c636142ad9474e1306f14a2b8f635d45a35565af3ffa1e13c",
+      "read_for": "the TaskState names and the Message field reference_task_ids"
+    },
+    {
+      "source": "a2a-sdk 1.3.1, installed from uv.lock into the local .venv",
+      "url": "https://pypi.org/project/a2a-sdk/1.3.1/",
+      "path": "a2a/client/client.py",
+      "sha256": "6c12c95437a21688eaf4572f886c2ec817af81838769c4014fdb4b43850e19a7",
+      "read_for": "the client configuration (streaming and polling off)"
+    }
+  ]
+}

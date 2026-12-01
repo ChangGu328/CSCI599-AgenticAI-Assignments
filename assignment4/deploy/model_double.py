@@ -24,6 +24,22 @@ The reply depends on the kind of request, told from the first words of the syste
   (every list empty). A scripted answer names a section as {"$section": {"document": label, "section":
   number}}, which the double replaces with the id of the matching section in the request's evidence blocks
   (the text "unresolved section" when none matches), so a script can be written before the case runs;
+- retrieval_chooser (desk.retrieval.chooser): the scripted answer, else the rule of chooser_rule, which reads
+  only the request's own text (the gap list, the pointer list and the evidence blocks) and keeps no state. With
+  no section read it searches the first open need in force on the invoice date; then it follows the first
+  pointer not yet followed that leads to text for an open need; then it cites, for each open need, the first
+  line with at least 8 letters or digits of the newest section a pointer reached for that need, or else of the
+  first section read, and stops in the same answer. A section that the need's reasons in the gap list refuse is
+  passed over (one reason refuses the sections already cited for the same need, as desk.retrieval.needs.same_need
+  tells it), and an open need with no section left is searched, once in a row. The rule judges no text, so a
+  section it cites need not be the one that states the term. A scripted answer names a section as {"$handle":
+  {"document": label, "section": number}}, which the double replaces with that evidence block's handle (S1, S2,
+  ...; "unresolved section" when none matches); one keyed reply per round can key on "Rounds used: 1 of 5";
+- vendor_question and vendor_reply (counterparty.voice, M7): a short question, and a reply worded from the
+  record facts in the request ("order <number>" and "pack <factor>" for each fact), so that the reply text
+  states exactly the facts that counterparty's code filled in;
+- vendor_reply_reader (desk.vendors.reader, M7): the closed reading of such a reply: the orders and pack
+  factors it states, stance confirms when it states one, unclear otherwise;
 - other: the smallest object of the output schema, or a short text when no schema is given.
 
 Control endpoints, for the runner only: GET /health; GET /exchanges, every exchange in order, each with the
@@ -56,13 +72,21 @@ LABEL = "TEST DOUBLE of the model provider (deploy/model_double.py); not a provi
 REPLY_ID_PREFIX = "msg_testdouble_"
 MAX_DELAY_SECONDS = 120.0
 MAX_BODY_BYTES = 8_000_000
-# The first words of each known system prompt (desk.planning.planner, desk.reading, desk.agent.clause_reader).
+# The first words of each known system prompt (desk.planning.planner, desk.reading, desk.agent.clause_reader,
+# desk.retrieval.chooser).
 KINDS: tuple[tuple[str, str], ...] = (
     ("You plan how an accounts-payable desk", "planner"),
     ("You revise the investigation plan", "reviser"),
     ("You read one supplier invoice", "intake_reader"),
     ("You extract contract terms", "clause_reader"),
+    ("You are the retrieval chooser", "retrieval_chooser"),
+    # M7: the vendor agents of counterparty (counterparty.voice) and desk's reply reader (desk.vendors.reader).
+    ("Countersign vendor agent: write a question.", "vendor_question"),
+    ("Countersign vendor agent: write a reply.", "vendor_reply"),
+    ("Countersign vendor reply reader.", "vendor_reply_reader"),
 )
+_REPLY_FACTS = re.compile(r"Your records say, as JSON:\n(.*)\n")
+_UNTRUSTED_REPLY = re.compile(r"<untrusted_vendor_reply>\n(.*)\n</untrusted_vendor_reply>", re.DOTALL)
 STEP_KINDS = (
     "load_purchase_order",
     "find_purchase_order",
@@ -72,11 +96,39 @@ STEP_KINDS = (
     "open_vendor_dispute",
 )
 DEFAULT_ORDER = ("load_purchase_order", "find_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
+CHOOSER = "retrieval_chooser"
 SECTION_MARK = "$section"
+HANDLE_MARK = "$handle"
 UNRESOLVED = "unresolved section"
 _EVIDENCE = re.compile(
     r'<untrusted_evidence section_id="([^"]+)" document="([^"]*)" document_kind="[^"]*" section="([^"]*)"'
 )
+
+# The chooser's input (desk.retrieval.chooser.chooser_user_text): code text first, then the evidence blocks.
+_READ_SECTION = re.compile(
+    r'^<untrusted_evidence handle="(S[0-9]+)" document="([^"]*)"[^\n]*? section="([^"]*)"[^\n]*>\n'
+    r"(.*?)\n</untrusted_evidence>",
+    re.MULTILINE | re.DOTALL,
+)
+_ROUNDS = re.compile(r"^Rounds used: ([0-9]+) of ([0-9]+)")
+_NEED = re.compile(
+    r"^- (N[0-9]+): (.*?)(?: item(?:\(s\))? (?:the invoiced items|([A-Za-z0-9._/-]+(?:, [A-Za-z0-9._/-]+)*)))?$"
+)
+_GAP = re.compile(r"^- (N[0-9]+):(.*)$")
+_REACHED = re.compile(r"a pointer followed for it resolved to (S[0-9]+(?:, S[0-9]+)*)")
+_POINTER = re.compile(r'^- (P[0-9]+): ".*?" in S[0-9]+(.*)$')
+_LEADS = re.compile(r"; leads to text for (N[0-9]+(?:, N[0-9]+)*)")
+_SEARCHED = re.compile(r"^Last action: search_documents for (N[0-9]+) ")
+_COVERED = re.compile(r"^- (N[0-9]+): (S[0-9]+) ")
+_REFUSED = re.compile(r"\b(S[0-9]+): ")
+# The reason of a need whose verified citation is not the section that decides it (desk.retrieval.loop).
+NOT_GOVERNING = "the cited section does not set the term"
+NEED_HEADING = "Evidence needs"
+COVERED_HEADING = "Verified citations"
+GAP_HEADING = "Gap list"
+POINTER_HEADING = "Pointers found"
+MIN_SPAN_CHARACTERS = 8
+MAX_SPAN = 200
 
 
 def evidence_sections(user: str) -> list[tuple[str, str, str]]:
@@ -97,6 +149,109 @@ def resolve_sections(value: Any, sections: Sequence[tuple[str, str, str]]) -> An
     if isinstance(value, list):
         return [resolve_sections(item, sections) for item in value]
     return value
+
+
+def read_sections(user: str) -> list[tuple[str, str, str, str]]:
+    """The (handle, document label, section number, body) of each evidence block of a chooser request."""
+    return [(match.group(1), match.group(2), match.group(3), match.group(4)) for match in _READ_SECTION.finditer(user)]
+
+
+def resolve_handles(value: Any, sections: Sequence[tuple[str, str, str, str]]) -> Any:
+    """The value with each {"$handle": {"document": ..., "section": ...}} replaced by the matching handle."""
+    if isinstance(value, Mapping):
+        wanted = value.get(HANDLE_MARK)
+        if isinstance(wanted, Mapping) and len(value) == 1:
+            for handle, document, number, _ in sections:
+                if document == wanted.get("document") and number == wanted.get("section"):
+                    return handle
+            return UNRESOLVED
+        return {key: resolve_handles(item, sections) for key, item in value.items()}
+    if isinstance(value, list):
+        return [resolve_handles(item, sections) for item in value]
+    return value
+
+
+def quoted_line(body: str) -> str | None:
+    """The first line of a section that holds at least 8 letters or digits, at most 200 characters of it."""
+    for line in body.split("\n"):
+        span = line.strip()[:MAX_SPAN].rstrip()
+        if sum(character.isalnum() for character in span) >= MIN_SPAN_CHARACTERS:
+            return span
+    return None
+
+
+def same_need(first: tuple[str, frozenset[str]] | None, second: tuple[str, frozenset[str]] | None) -> bool:
+    """Whether two needs, each a description by code and the items it names, ask for the same governing text."""
+    if first is None or second is None or first[0] != second[0]:
+        return False
+    return bool(first[1] & second[1]) or not (first[1] and second[1])
+
+
+def chooser_rule(user: str) -> dict[str, Any]:
+    """The labelled default of the retrieval chooser: a fixed rule over the request's own text, with no state."""
+    head = user.partition("\n\n<untrusted_evidence ")[0]
+    rounds_left = True
+    open_needs: list[str] = []
+    needs: dict[str, tuple[str, frozenset[str]]] = {}
+    cited: dict[str, str] = {}
+    reached: dict[str, list[str]] = {}
+    refused: dict[str, set[str]] = {}
+    pointers: list[tuple[str, frozenset[str]]] = []
+    searched: str | None = None
+    part = ""
+    for line in head.split("\n"):
+        if not line.startswith("- "):
+            part = line
+        rounds, last = _ROUNDS.match(line), _SEARCHED.match(line)
+        covered, gap, pointer = _COVERED.match(line), _GAP.match(line), _POINTER.match(line)
+        described = _NEED.match(line)
+        if described is not None and part.startswith(NEED_HEADING):
+            items = described.group(3)
+            needs[described.group(1)] = (described.group(2), frozenset(items.split(", ") if items else ()))
+        elif rounds is not None:
+            rounds_left = int(rounds.group(1)) < int(rounds.group(2))
+        elif last is not None:
+            searched = last.group(1)
+        elif covered is not None and part.startswith(COVERED_HEADING):
+            cited[covered.group(1)] = covered.group(2)
+        elif gap is not None and part.startswith(GAP_HEADING):
+            need, reasons = gap.group(1), gap.group(2)
+            open_needs.append(need)
+            for found in _REACHED.findall(reasons):
+                reached.setdefault(need, []).extend(found.split(", "))
+            refused[need] = set(_REFUSED.findall(reasons))
+            if NOT_GOVERNING in reasons:
+                refused[need] |= {
+                    handle for other, handle in cited.items() if same_need(needs.get(other), needs.get(need))
+                }
+        elif pointer is not None and part.startswith(POINTER_HEADING):
+            leads = _LEADS.search(pointer.group(2))
+            if leads is not None and "(already followed)" not in pointer.group(2):
+                pointers.append((pointer.group(1), frozenset(leads.group(1).split(", "))))
+    sections = read_sections(user)
+    action: dict[str, Any] = {"kind": "stop_retrieval", "need": None, "scope": None, "target": None}
+    if rounds_left:
+        for handle, serves in pointers:
+            if serves & set(open_needs):
+                return {"citations": [], "action": {**action, "kind": "open_section", "target": handle}}
+    spans = {handle: quoted_line(body) for handle, _, _, body in sections}
+    citations: list[dict[str, str]] = []
+    left: list[str] = []
+    for need in open_needs:
+        candidates = [*reversed(reached.get(need, [])), *(section[0] for section in sections)]
+        for handle in candidates:
+            span = spans.get(handle)
+            if span is not None and handle not in refused[need]:
+                citations.append({"need": need, "section": handle, "span": span})
+                break
+        else:
+            left.append(need)
+    # After a search that left its need without a section, the next such need is searched; after the last, it stops.
+    if searched in left:
+        left = left[left.index(searched) + 1 :]
+    if rounds_left and left:
+        action = {**action, "kind": "search_documents", "need": left[0], "scope": "in_force_on_invoice_date"}
+    return {"citations": citations, "action": action}
 
 
 def request_kind(system: str) -> str:
@@ -223,6 +378,40 @@ def planner_plan(schema: Mapping[str, Any] | None, steps: Sequence[str] | None =
     return {"steps": plan}
 
 
+def vendor_words(user: str) -> str:
+    """A vendor agent's reply worded from the record facts in its request: the orders and pack factors only."""
+    match = _REPLY_FACTS.search(user)
+    try:
+        facts = json.loads(match.group(1)) if match else {}
+    except ValueError:
+        facts = {}
+    orders = sorted(
+        {str(item.get("buyer_po_number")) for item in facts.get("shipments") or [] if isinstance(item, Mapping)}
+    )
+    packs = [
+        str(item.get("units_per_pack"))
+        for item in facts.get("conversions") or []
+        if isinstance(item, Mapping) and item.get("units_per_pack") is not None
+    ]
+    if not orders and not packs:
+        return "Test double reply: our records hold nothing for this invoice."
+    return "Test double reply: " + "; ".join([*(f"order {o}" for o in orders), *(f"pack {p}" for p in packs)]) + "."
+
+
+def reply_reading(user: str) -> dict[str, Any]:
+    """desk's reader of a vendor reply, reading the double's own wording back."""
+    match = _UNTRUSTED_REPLY.search(user)
+    text = match.group(1) if match else ""
+    orders = re.findall(r"order (\S+?)[;.]", text)
+    packs = [int(value) for value in re.findall(r"pack (\d+)", text)]
+    return {
+        "stance": "confirms" if orders or packs else "unclear",
+        "purchase_orders": orders,
+        "pack_factors": [{"item_number": None, "units_per_pack": value} for value in packs],
+        "assertions": [],
+    }
+
+
 LAST_RESORT = "park_for_a_person"
 STATEMENT_LISTS = ("item_prices", "item_packs", "tier_tables", "payment_terms", "freight_terms", "tax_terms")
 
@@ -306,10 +495,17 @@ class DoubleState:
         delays = script.get("delays") if isinstance(script.get("delays"), Mapping) else {}
         schema = output_schema(body)
         keyed = keyed_reply(script.get("keyed_replies"), kind, user)
-        if keyed is not None:
-            value: Any = resolve_sections(keyed, evidence_sections(user))
+        scripted = keyed
+        if scripted is None and isinstance(replies, Mapping):
+            scripted = replies.get(kind)
+        if kind == CHOOSER:
+            value: Any = chooser_rule(user) if scripted is None else resolve_handles(scripted, read_sections(user))
+        elif keyed is not None:
+            value = resolve_sections(keyed, evidence_sections(user))
         elif isinstance(replies, Mapping) and kind in replies:
             value = resolve_sections(replies[kind], evidence_sections(user))
+        elif kind == "vendor_reply_reader":
+            value = reply_reading(user)
         elif kind == "clause_reader" and isinstance(script.get("clause_pool"), list):
             value = pooled_answer(script["clause_pool"], evidence_sections(user))
         elif kind == "planner":
@@ -325,7 +521,12 @@ class DoubleState:
             value = smallest(schema)
         else:
             value = None
-        text = json.dumps(value, sort_keys=True) if value is not None else "Test double reply."
+        if kind == "vendor_reply" and value is None:
+            text = vendor_words(user)
+        elif kind == "vendor_question" and value is None:
+            text = "Test double question: please give the reference first."
+        else:
+            text = json.dumps(value, sort_keys=True) if value is not None else "Test double reply."
         response = {
             "id": f"{REPLY_ID_PREFIX}{sequence:06d}",
             "type": "message",

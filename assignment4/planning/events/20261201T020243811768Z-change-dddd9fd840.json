@@ -1,0 +1,46 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-trace-check-20261201.py.txt",
+      "sha256": "954549af8ab590af5c75f578e82c1eaa883663244b573355f450fd143368e8f8"
+    },
+    {
+      "path": "planning/evidence/m5-trace-check-output-20261201.txt",
+      "sha256": "17df9cc472e2d22a7a1c0e796b81ad4f9254d8686e967ee8f9cdef474125da41"
+    },
+    {
+      "path": "planning/evidence/m5-trace-citations-20261201.json",
+      "sha256": "612a60b9d36f3a8254488680af2b34697b52ef9309b32f2b04773650e2e691c7"
+    },
+    {
+      "path": "planning/evidence/m5-trace-decoy-reads-20261201.json",
+      "sha256": "f46c81cf117144a6bb7f6ca4b05502ac200aadb80ecf2d20c573f57a4fac1323"
+    },
+    {
+      "path": "planning/evidence/m5-trace-export-20261201.py.txt",
+      "sha256": "4b5108950e43098a283bf18555b5cdade559bea5b5b06f11ea5beb6ab45a4e39"
+    },
+    {
+      "path": "planning/evidence/m5-trace-pointer-events-20261201.json",
+      "sha256": "2e274eddd62f1bf59cb38955b833abd26edcca9fa35f86bf57df5286fcc9f1a9"
+    },
+    {
+      "path": "planning/evidence/m5-trace-round-rows-20261201.json",
+      "sha256": "09dab0fa51b1601b18d0286937d3504d50edec00e8dc6c3861619aefe70470e8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "78aa5ccabf0bc3330d297a074a43fec582727e06"
+  },
+  "id": "20261201T020243811768Z-change-dddd9fd840",
+  "kind": "change",
+  "previous": [
+    "20261201T014248708730Z-change-83c128873e"
+  ],
+  "recorded_at_utc": "2026-12-01T02:02:43.811768Z",
+  "schema": "a4-ledger/1",
+  "seal": "bd41520aebf3faf7768debaba1a42c0a97df39b5b84e8e7343d4552b43cf020a",
+  "summary": "Trace of the M5 development run for T-RAG-01, T-RAG-04, T-RAG-09 and T-RAG-10, exported from its dump, with the script that recomputes the figures (46 of 46)."
+}

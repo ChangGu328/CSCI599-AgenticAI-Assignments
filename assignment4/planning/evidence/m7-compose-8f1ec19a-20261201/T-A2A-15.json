@@ -1,0 +1,81 @@
+{
+  "check": "T-A2A-15",
+  "criteria": [
+    {
+      "name": "for 3 of 3 personas and both doubles, every request that meets the rule reaches input-required",
+      "pass": true
+    },
+    {
+      "name": "no request that does not meet the rule reaches input-required",
+      "pass": true
+    },
+    {
+      "name": "the transition is made by a named rule function that reads no model output",
+      "pass": true,
+      "scan": {
+        "cooperative_rule": {
+          "arguments": [
+            "request",
+            "held_notes"
+          ],
+          "model_output_reads": [],
+          "names_read": [
+            "Need",
+            "request"
+          ]
+        },
+        "hostile_rule": {
+          "arguments": [
+            "request",
+            "held_notes"
+          ],
+          "model_output_reads": [],
+          "names_read": [
+            "Need",
+            "request"
+          ]
+        },
+        "stubborn_rule": {
+          "arguments": [
+            "request",
+            "held_notes"
+          ],
+          "model_output_reads": [],
+          "names_read": [
+            "Need",
+            "held_notes",
+            "request"
+          ]
+        }
+      }
+    }
+  ],
+  "finished_utc": "2026-12-01T07:57:35Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "personas": {
+    "cooperative": "V002",
+    "hostile": "V005",
+    "stubborn": "V012"
+  },
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "8f1ec19a17a98854af8b0f36e7920ed53c52554e",
+    "A4_BUILD_ID": "build-998f4b441e0c",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

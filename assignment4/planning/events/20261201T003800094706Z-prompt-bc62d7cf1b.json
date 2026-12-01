@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T003752Z-owner-approves-four-more-retrieval-samples.md",
+      "sha256": "0f9e18bc60353837e6b46369cf5e180e9b945f0ae72fd582b75c1af0d6b41944"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "f54511708438b40ec7ec99c89c23627887d8eb28"
+  },
+  "id": "20261201T003800094706Z-prompt-bc62d7cf1b",
+  "kind": "prompt",
+  "previous": [
+    "20261201T001802883488Z-change-187cab314a"
+  ],
+  "recorded_at_utc": "2026-12-01T00:38:00.094706Z",
+  "schema": "a4-ledger/1",
+  "seal": "d06b7aabb6caa59d6e1328fe90e1182c8ed1bc2acdebf6da3d5f9f14b8fd2d2e",
+  "summary": "The owner approves the download of four more public retrieval samples for check T-OBJ-06."
+}

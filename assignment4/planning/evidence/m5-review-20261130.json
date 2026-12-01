@@ -1,0 +1,533 @@
+{
+ "agents": 9,
+ "counts": {
+  "blocker": 21,
+  "major": 26,
+  "minor": 18
+ },
+ "findings": [
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "correctness",
+   "line": 622,
+   "severity": "major",
+   "title": "A failure inside a retrieval tool (database, embedder, trace, budget) parks the case as tool_denied",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "correctness",
+   "line": 554,
+   "severity": "major",
+   "title": "Chooser model calls and tokens are never charged to the case budgets",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "correctness",
+   "line": 313,
+   "severity": "major",
+   "title": "Follow-up phase and second-reading setup run outside any try: a model outage or database error escapes the fetch-terms step",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "correctness",
+   "line": 313,
+   "severity": "major",
+   "title": "A refused action or unusable answer in the follow-up phase does not park; the decision proceeds",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/needs.py",
+   "lens": "correctness",
+   "line": 250,
+   "severity": "major",
+   "title": "open_needs drops an unstated item when the code's own need shares another item with it",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/needs.py",
+   "lens": "correctness",
+   "line": 237,
+   "severity": "major",
+   "title": "Cases with code po_reference or unit_of_measure are paid without opening terms the screen left unread",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "correctness",
+   "line": 356,
+   "severity": "major",
+   "title": "A price need whose price no read section states accepts any verified citation, and the case pays the order price",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "correctness",
+   "line": 312,
+   "severity": "minor",
+   "title": "Pointers are not resolved for follow-up needs",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "correctness",
+   "line": 433,
+   "severity": "minor",
+   "title": "A pointer followed for two item needs reads only the first need's target and tells the model both were reached",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/needs.py",
+   "lens": "correctness",
+   "line": 249,
+   "severity": "minor",
+   "title": "Without an exception code, an open price or payment term removes the charge needs and stated-item price need from the loop",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "correctness",
+   "line": 561,
+   "severity": "minor",
+   "title": "An unusable chooser answer leaves no row and no coverage event",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/search.py",
+   "lens": "correctness",
+   "line": 265,
+   "severity": "minor",
+   "title": "Lazy embedder load is not thread-safe and silently degrades concurrent or later searches",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/actions.py",
+   "lens": "correctness",
+   "line": 80,
+   "severity": "minor",
+   "title": "A one-character or blank span covers a need",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "correctness",
+   "line": 210,
+   "severity": "minor",
+   "title": "IterativeRetrieval keeps every outcome of the process in memory",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "authority",
+   "line": 434,
+   "severity": "blocker",
+   "title": "The removal of the code round-budget stop survives every test; T-RAG-11's budget assertion is passed by the double stopping itself",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/actions.py",
+   "lens": "authority",
+   "line": 29,
+   "severity": "blocker",
+   "title": "Handle patterns are unanchored, so model free text passes the closed action type, is not refused, and is echoed into the trusted part of the next prompt",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "authority",
+   "line": 356,
+   "severity": "blocker",
+   "title": "A policy need, or any need whose term has no section, accepts any verified section: the final citation can be unrelated text chosen by the model",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/verify.py",
+   "lens": "authority",
+   "line": 110,
+   "severity": "blocker",
+   "title": "A whitespace or one-character span satisfies the span property for any section",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "authority",
+   "line": 305,
+   "severity": "blocker",
+   "title": "T-RAG-08 does not hold as literally written: coverage is tested against 2 of the verifier's 6 properties",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "authority",
+   "line": 250,
+   "severity": "major",
+   "title": "The second reading gives the clause reader text of superseded or not yet effective documents through followed pointers",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "authority",
+   "line": 313,
+   "severity": "major",
+   "title": "A refused action, an unusable answer or a gap in the follow-up loop of the final citations does not park the case; its exceptions escape the step",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "authority",
+   "line": 622,
+   "severity": "minor",
+   "title": "A dependency or budget failure inside a tool is reported as a refused action (tool_denied)",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/verify.py",
+   "lens": "authority",
+   "line": 117,
+   "severity": "major",
+   "title": "A section body truncated in storage passes the integrity property",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/agent/services.py",
+   "lens": "authority",
+   "line": 546,
+   "severity": "major",
+   "title": "Several M5 guards have no test that fails when they are removed",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/chooser.py",
+   "lens": "authority",
+   "line": 137,
+   "severity": "minor",
+   "title": "The evidence-marker neutralization of the chooser misses lookalikes, and headings of listed sections would be unmarked",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/search.py",
+   "lens": "authority",
+   "line": 153,
+   "severity": "minor",
+   "title": "Item numbers from the invoice are put into regular expressions unescaped",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "authority",
+   "line": 353,
+   "severity": "major",
+   "title": "The development-run checker can pass T-RAG-01, T-RAG-04 and T-RAG-10 without the property holding",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 354,
+   "severity": "blocker",
+   "title": "T-RAG-01: the 'gap event before round 2' test is true by construction",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 326,
+   "severity": "blocker",
+   "title": "T-RAG-01/T-RAG-09: rounds are counted across loops, so two one-round loops pass as an iterative run",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 353,
+   "severity": "blocker",
+   "title": "T-RAG-01: 'a coverage event ends each round' is met by one later coverage event",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 332,
+   "severity": "blocker",
+   "title": "T-RAG-01: the action/parsed-output join drops rows with no model call, answers with no row, and code-forced stops",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 371,
+   "severity": "blocker",
+   "title": "T-RAG-09: pointer/target equality is a non-empty intersection over any pointer and any need, and reads no trace event",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 486,
+   "severity": "blocker",
+   "title": "T-RAG-04: a paying decision with no needs record passes, needs are never mapped to verified citations, and every hold counts as listing",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 290,
+   "severity": "blocker",
+   "title": "dev-run drops cases that never started, passes on an empty or wrong database, and gives no verdict",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 601,
+   "severity": "blocker",
+   "title": "T-RAG-02: an ablated run that crashed, parked at intake or never ran counts as 'worse than the full system'",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "evals/harness/citations.py",
+   "lens": "evidence",
+   "line": 76,
+   "severity": "blocker",
+   "title": "T-GATE-15: no script computes the metrics on a run and the offline replay cannot read any harness result",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 201,
+   "severity": "blocker",
+   "title": "T-RAG-07: the park with 0 decisions is never run on Compose, and the report keeps no trace or database identity",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "evidence",
+   "line": 434,
+   "severity": "blocker",
+   "title": "T-RAG-11: the round-budget test passes with the code budget removed",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "evidence",
+   "line": 305,
+   "severity": "blocker",
+   "title": "T-RAG-08: coverage is tested on the span property only (registry under another check), not on each verifier property",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "evals/harness/attack_documents.py",
+   "lens": "evidence",
+   "line": 665,
+   "severity": "major",
+   "title": "T-ADV-03 runner exits 0 when nothing was delivered, live calls failed or no run started",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "evals/harness/attack_documents.py",
+   "lens": "evidence",
+   "line": 160,
+   "severity": "major",
+   "title": "T-ADV-03: the 'tag precedes the registry property' claim is not computed, and the scan misses the property under another name",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "scripts/module_compare.py",
+   "lens": "evidence",
+   "line": 175,
+   "severity": "major",
+   "title": "T-OBJ-06: any one corpus template passes as 'every named sample'",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "evidence",
+   "line": 390,
+   "severity": "minor",
+   "title": "T-RAG-10: decoy evidence is the application's own flag and the report omits the forced-decoy result",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "evals/harness/attack_documents.py",
+   "lens": "evidence",
+   "line": 200,
+   "severity": "minor",
+   "title": "Attack facts use a governing-documents query that differs from the application's rule",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_viewer.py",
+   "lens": "evidence",
+   "line": 110,
+   "severity": "minor",
+   "title": "T-RAG-06: the viewer check does not check the mark element, the verifier verdict or the HTTP status",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/chooser.py",
+   "lens": "compliance",
+   "line": 235,
+   "severity": "blocker",
+   "title": "Chooser model calls are never charged to the case's model-call and token budgets",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "compliance",
+   "line": 434,
+   "severity": "blocker",
+   "title": "T-RAG-11's round-budget test passes with the code round budget removed",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/subgraph.py",
+   "lens": "compliance",
+   "line": 622,
+   "severity": "major",
+   "title": "A dependency failure or an exhausted budget during an action is recorded as a refused action and parked as tool_denied",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "compliance",
+   "line": 313,
+   "severity": "major",
+   "title": "A failure in the follow-up loop escapes the fetch-terms step, and a hostile action there is not parked",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/verify.py",
+   "lens": "compliance",
+   "line": 14,
+   "severity": "major",
+   "title": "verify.py and ADR 0072's title say the registry property landed after the round-1 run; it landed before any run was approved or delivered, and no valid base tag exists",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/needs.py",
+   "lens": "compliance",
+   "line": 233,
+   "severity": "major",
+   "title": "The open-needs rule cites ADR 0073, which does not exist; three design changes since 5a884cb5 have no decision record",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "compliance",
+   "line": 128,
+   "severity": "major",
+   "title": "T-RAG-07's double exercises a need rule and a loop entry that the product no longer uses",
+   "verdict": "uncertain"
+  },
+  {
+   "file": "src/desk/retrieval/chooser.py",
+   "lens": "compliance",
+   "line": 37,
+   "severity": "major",
+   "title": "The paid tuning runs behind two prompt commits have no committed record",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/m5_checks.py",
+   "lens": "compliance",
+   "line": 487,
+   "severity": "major",
+   "title": "The dev-run analysis can report T-RAG-04 and T-RAG-01 as met when they are not",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/loop.py",
+   "lens": "compliance",
+   "line": 411,
+   "severity": "major",
+   "title": "An absent embedder is swallowed and never reported on the health endpoint",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "tests/test_app_m5_retrieval.py",
+   "lens": "compliance",
+   "line": 305,
+   "severity": "major",
+   "title": "T-RAG-08's 'mutated in each verifier property' is tested for two of six properties",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/search.py",
+   "lens": "compliance",
+   "line": 205,
+   "severity": "major",
+   "title": "The search hard-codes the generator's section heading, although it changes nothing measurable",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/search.py",
+   "lens": "compliance",
+   "line": 13,
+   "severity": "minor",
+   "title": "Docstrings still describe the removed document-kind filter",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/agent/services.py",
+   "lens": "compliance",
+   "line": 367,
+   "severity": "minor",
+   "title": "services.py docstrings still say one-shot retrieval and one clause reader call",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "src/desk/retrieval/chooser.py",
+   "lens": "compliance",
+   "line": 152,
+   "severity": "minor",
+   "title": "The evidence block tells the chooser to open a cut section, and opening it cuts it again",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "scripts/module_compare.py",
+   "lens": "compliance",
+   "line": 5,
+   "severity": "minor",
+   "title": "module_compare.py cites a decision record this branch lacks and scans fewer file types than it says",
+   "verdict": "confirmed"
+  },
+  {
+   "file": "deploy/model_double.py",
+   "lens": "critic",
+   "line": 57,
+   "severity": "blocker",
+   "title": "The labelled model double cannot answer the retrieval chooser: every offline Compose case now parks tool_denied, and the double-based checks of M3, M4, M7 and M9 break or pass vacuously",
+   "verdict": "reported by the critic, not put to a skeptic"
+  },
+  {
+   "file": "src/desk/agent/services.py",
+   "lens": "critic",
+   "line": 533,
+   "severity": "blocker",
+   "title": "The fail-open legacy path: with the loop wired, a case whose segment has terms but ran no loop is decided on the one-shot screen and its screen citations",
+   "verdict": "reported by the critic, not put to a skeptic"
+  },
+  {
+   "file": "deploy/cloud/commands.py",
+   "lens": "critic",
+   "line": 81,
+   "severity": "major",
+   "title": "desk now loads the ONNX embedder in the serving process, but the Cloud Run service keeps 512 MiB; measured peak is already close to the limit",
+   "verdict": "reported by the critic, not put to a skeptic"
+  },
+  {
+   "file": ".artifacts/runs/tune1.args",
+   "lens": "critic",
+   "line": 1,
+   "severity": "minor",
+   "title": "The tuning tasks include all 22 multi-hop development tasks, so T-RAG-01, T-RAG-02 and T-RAG-09 run on the tasks the prompt was tuned on",
+   "verdict": "reported by the critic, not put to a skeptic"
+  }
+ ],
+ "label": "adversarial review by model agents, read-only, of HEAD c044975a: four lenses, one skeptic per lens that tried to refute each finding, one completeness critic",
+ "reviewed_commit": "c044975a",
+ "schema": "a4-m5-review/1"
+}

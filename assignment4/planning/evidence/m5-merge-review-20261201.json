@@ -1,0 +1,375 @@
+{
+ "comparison_with_fresh_runs": {
+  "at": "79d31fc1 (source tree)",
+  "before_the_second_fix": {
+   "different_amount_or_code": {
+    "amended_terms": 342,
+    "recheck": 0
+   }
+  },
+  "different_amount_or_code": {
+   "amended_terms": 0,
+   "recheck": 0
+  },
+  "equal_to_fresh_run": {
+   "amended_terms": 2158,
+   "recheck": 2158
+  },
+  "method": "a script of the second review: plans of nine shapes, early and late payment runs, with and without a freight line, four states of the registry before and during a vendor wait, and a process end after every step; each case that decides is compared with a fresh run in the changed world, with test doubles for every model",
+  "parked_or_held": {
+   "amended_terms": 1451,
+   "recheck": 1243
+  }
+ },
+ "counts": {
+  "confirmed": 33,
+  "findings": 33,
+  "note": "several findings name one defect from different lenses; 12 of review 1 are surviving mutants of the tests"
+ },
+ "disposition": {
+  "defects": "every confirmed defect is fixed in beb48319 or 79d31fc1 with a test in tests/test_app_m5_planning.py, tests/test_m5_checks.py or tests/test_m4_drill_doubles.py",
+  "inherited_from_main": "a case whose process ended between two fetch-terms steps decided on the later reading alone (main 5496c27b has it too); fixed here",
+  "not_changed": "a process that ends after the last fetch-terms step parks with budget_exhausted, as on main; named in ADR 0075"
+ },
+ "findings": [
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "safety",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "A failed loop restore wipes the terms and gaps of every earlier fetch step, but only the last step is read again: the agent pays without the discount or pays non-billable freight"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "safety",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "A segment resumed from its checkpoint (an orphan) between two fetch-terms steps runs the loop and pays on the later step's terms only; the earlier reading is never required"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "safety",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "The recheck after a wait holds although a new amendment in force was registered during the wait, so the old price and citation are kept"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "safety",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "low",
+   "title": "A recheck of a loop that has loop_sections always reads the terms again and resets work.gaps, contrary to ADR 0075 item 3"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "liveness",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "restore() stamps the loop's basis with the post-wait assessment, so loop_due is False when the ledger changed during the wait: the re-run fetch step skips the loop and the case parks with NEED_UNCITED"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "liveness",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Fetch-terms before the order step: the loop records an unread-price gap it deliberately did not search for, and verify parks on that gap although the loop is due for the order established later"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "liveness",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "A failed restore of the loop's own reading clears the terms of every fetch-terms step but drops only its own step from work.reads, so earlier steps' terms are lost and the revised case parks"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "liveness",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "low",
+   "title": "A recheck with no new reading still calls the clause reader whenever the loop had added a section, contrary to ADR 0075 item 3"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "checks",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "A failed loop restore after a wait drops the terms of the earlier fetch-terms steps; the rerun does not read them again and the case can overpay"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "checks",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "The T-PLAN-10, T-PLAN-11, T-SAFE-16 and benign-rehearsal drill doubles answer the new chooser with a clause-reader answer, so cases park before the drill point"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "checks",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "T-RAG-07 park drill: the drill's planner double has no reviser, so tasks with a pre-fetch mismatch park before the loop runs"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "checks",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "T-RAG-04 R4_RECORD fails on a continued loop that needs no new answer: the record's plan_version has no row of that version"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "checks",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "No final-need record for the decision made when an order step after the last fetch-terms step changes the assessment; T-RAG-04 record and hold criteria fail"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "high",
+   "title": "REAL DEFECT: a failed restore of the loop reading drops the terms of earlier fetch-terms steps, and the rerun then pays without them"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutant: merge_rounds may return only one round, so the joint reading loses another step's terms"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: gaps in the loop's receipt and in restore, and the UNREAD_PRICE gap of _settle"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: the context digest compare of restore_read, and the loop-reading result (`if not context.restore_read(...): return False`)"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: the governs filter of _with_sections (or the whole filter)"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: pack-size filter by the reads' codes in _read_with and restore"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutant: _read_with without _ordered, which makes a resume of a split plan fail on its own unchanged evidence"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutant: restore_read replaces instead of merging terms"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: loop_basis with only the reads, and provisional() without the established order"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "medium",
+   "title": "Surviving mutants: the whole M5 clearing in begin_recheck"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "low",
+   "title": "Surviving mutants: work.terms and work.gaps handling in _read_with and restore"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "low",
+   "title": "Surviving mutants: note_read in recheck, loop_sections and loop_record after restore"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": null,
+   "lens": "tests",
+   "review": "review 1",
+   "reviewed_commit": "39b5c46d",
+   "severity": "low",
+   "title": "Surviving mutants: need ids, refreshed inputs of a continued loop, and the diagnosis gate"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "decisions",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "medium",
+   "title": "Choosing amended_terms for a failed fetch-terms step drops that step's reading from the plan; the case then pays with no payment or freight terms read, and verify passes. The merge reaches this on world changes where main still paid the right amount"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "decisions",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "low",
+   "title": "Restoring two loop receipts of one plan brings back an UNREAD_PRICE gap that the later loop run had closed; a payable case is parked after a wait although its terms state the price"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "liveness",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "high",
+   "title": "Evidence that is due also offers amended_terms, which drops the fetch-terms step that read the payment terms; after the next vendor wait the case pays without the early-payment discount"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "liveness",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "high",
+   "title": "The development-run trace script counts M4's fetch_terms tool call as a retrieval round, so T-RAG-01 (and T-RAG-09 when a fetch-terms step precedes the loop) fails on every case of the merged agent"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "liveness",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "medium",
+   "title": "A price gap that a later reading closed comes back after a vendor wait, and the case parks instead of paying"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "liveness",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "low",
+   "title": "A step that reads again after a failed loop restore keeps the gaps of the reading it replaces, so the payment stays blocked"
+  },
+  {
+   "confirmed_by_second_agent": true,
+   "introduced_by": "merge_or_fix",
+   "lens": "liveness",
+   "review": "review 2",
+   "reviewed_commit": "beb48319",
+   "severity": "low",
+   "title": "When a dispute succeeds, gathering the evidence again dispatches the vendor dispute a second time, with a second wait"
+  }
+ ],
+ "found_later_by_the_full_suite": "two T-PLAN-11 cases of tests/test_app_m4_database.py failed on 79d31fc1: the module double gave the chooser a clause-reader answer; neither review nor the module runs, which had no database, covered it; fixed in db8ade32 (test only)",
+ "limits": [
+  "M4's Compose drills were not run again on this build; M9 repeats them (T-GATE-97)",
+  "no paid run was made on the merged agent",
+  "the scripts of the reviews stay outside the repository"
+ ],
+ "method": "Two rounds of read-only review by model agents working from the repository, each finding judged by a second agent that tried to refute it by tracing and by running a reproduction; the author then reproduced the behavior findings, fixed them and wrote tests. Model agents, not people; no paid provider call was made by the product; no container was started.",
+ "milestone": "M5",
+ "mutation_check": {
+  "applied": 119,
+  "killed": 105,
+  "list": "124 entries: 1 control, which must pass and did, 4 whose pattern no longer occurs in the final source, 119 applied",
+  "method": "one change at a time to a copy of src and tests; the modules test_app_m5_planning, test_app_m5_retrieval, test_desk_agent_loop, test_app_m4_planning, test_app_m4_wait_recovery and test_m5_checks run on each copy",
+  "not_applicable": [
+   "restore_codes_none",
+   "restore_no_gaps",
+   "restore_usable_index",
+   "reads_not_reset"
+  ],
+  "note": "one final run of the whole list on a copy of the source and tests of 79d31fc1; some results were also seen on earlier copies",
+  "survived": 14,
+  "survivors_left": [
+   "due_no_park",
+   "due_no_terms",
+   "due_no_citations",
+   "proof_park_guard",
+   "fetch_due_always",
+   "carried_readable",
+   "retire_no_resolve",
+   "readwith_keep_terms",
+   "restore_keep_terms",
+   "restore_assessment_stale",
+   "sections_no_registered",
+   "after_screen_citations_none",
+   "no_put_back",
+   "put_back_terms_only"
+  ],
+  "survivors_reading": "by the author's reading each leaves every reachable result as it is (a guard that a second guard repeats, or a value that is computed again before use); this is a reading, not a proof",
+  "survivors_reading_put_back": "no_put_back and put_back_terms_only: the caller restores the same terms and gaps itself after a failed restore (AgentRetriever.recheck), so the two guards repeat each other"
+ },
+ "schema": "a4-review-summary/1",
+ "subject": "the merge of main 5496c27b (pull/80, M4) into a4/m5-retrieval: merge commit 33aff1ae, fixes beb48319 and 79d31fc1"
+}

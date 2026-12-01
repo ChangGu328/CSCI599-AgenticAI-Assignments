@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0096-m7-on-the-planner-of-m4.md",
+      "sha256": "115231edcb3e940595a6fbd8eb7fc801b32310072aeee56466b8f824a182128c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "3a4ae883a2d9c072259227f4518e1f72100a8ecc"
+  },
+  "id": "20261201T053800220260Z-decision-6bc5040e50",
+  "kind": "decision",
+  "previous": [
+    "20261130T235913071913Z-milestone-e68771ee33",
+    "20261201T053139404003Z-prompt-b2948cc73b"
+  ],
+  "recorded_at_utc": "2026-12-01T05:38:00.220260Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc2ed5d85117dbbceb9fea3b43e770776377a6d7f4a206c59df8b453f4250417",
+  "summary": "ADR 0096: M7 runs on the planner of M4; the dispute stand-in is removed, only the topic of the T-A2A-07 case is replaced by test wiring"
+}

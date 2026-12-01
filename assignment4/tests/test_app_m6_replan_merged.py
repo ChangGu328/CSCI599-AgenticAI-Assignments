@@ -22,14 +22,17 @@ from unittest import mock
 
 import app_path  # noqa: F401
 
+import psycopg
 import test_app_m4_database as m4_database
 import test_app_segments as segments
 
 from app_doubles import EDGE_SECRET_RESUME
+from desk import app as desk_app
 from desk.casetrace import case_event
 from desk.model_factory import ModelRequest, ProviderReply, Route
 from desk.planning import nodes as planning_nodes
 from desk.planning.vocabulary import make_step
+from desk.ports import StubVendorContact
 from desk.state import ComputePayable, PlanVersion
 from desk.store import CaseStore
 from gate.store import GateStore
@@ -40,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "wait_compose"))
 from benign_terms import statements
 from differential_service import clause_answer
 
-from deploy import model_double
+from deploy import m5_checks, model_double
 from deploy.m6_seam import stored_diff
 
 CONTROLLER = "controller.merged"
@@ -81,7 +84,7 @@ class ReadingProvider(m4_database.DoubleProvider):
     payment terms that the sections of the request hold whatever else the request asks for."""
 
     def send(self, route: Route, request: ModelRequest) -> ProviderReply:
-        if request.node != "retrieval":
+        if request.node != "retrieval" or model_double.request_kind(request.system) == model_double.CHOOSER:
             return super().send(route, request)
         self.received.append(request)
         return ProviderReply(
@@ -100,6 +103,13 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
     Checks: T-HITL-13, T-HITL-14, T-PLAN-08
     Targets: desk.approvals.nodes:make_decision_read, desk.planning.nodes:make_replan
     """
+
+    def setUp(self) -> None:
+        # TEST DOUBLE of the vendor: it answers every question and states no fact, so that a dispute holds. The seam
+        # with the A2A link of M7 is tests/test_a2a_approval_seam.py.
+        answered = mock.patch.object(desk_app, "vendor_contact_builder", lambda *_: lambda context: StubVendorContact())
+        answered.start()
+        self.addCleanup(answered.stop)
 
     def gate_store(self) -> GateStore:
         return segments.SegmentTest.gate_store(self)  # type: ignore[arg-type]
@@ -329,6 +339,49 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
         for held, expected in ([second], None), ([first], second):
             state: Any = {"case_id": case_id, "plans": held}
             self.assertEqual(planning_nodes.stored_version(services, state, None, None), expected)
+
+    def test_rows_that_are_no_tool_request_take_nothing_of_the_tool_budget(self) -> None:
+        """A controller who opens the packet often, and the interrupt that runs again on each resume, are traced as tool
+        calls; they leave the case the calls its plan needs (ADR 0076).
+
+        Checks: T-HITL-13, T-PLAN-14
+        Targets: desk.agent.source:PostgresAgentSource.case_usage
+        """
+        provider = ReadingProvider(reviser=choosing("recheck"))
+        client, gate = self.desk(provider), self.gate_store()
+        case = self.intake(client, "dev-005")["case_id"]
+        for service, node, tool in (("gate", "packet_render", "render_packet"), ("desk", "interrupt", "interrupt")):
+            self.admin(
+                "INSERT INTO telemetry.tool_calls (call_id, build_id, case_id, payload)"
+                " SELECT gen_random_uuid(), 'm5-seam', %s, %s FROM generate_series(1, 45)",
+                [case, json.dumps({"kind": "tool_call", "service": service, "node": node, "tool": tool})],
+            )
+        answer = self.ask(client, gate, case, "contract_price")
+        self.assertEqual(answer["status"], "waiting_approval", answer)
+
+    def test_a_tick_on_an_open_vendor_round_adds_no_run_to_the_case(self) -> None:
+        """The frames that desk's tick records for a case (M7) are of the tick's own run id; every other tool call of a
+        case still has to carry the run id of its run (ADR 0076).
+
+        Checks: T-RAG-01
+        Targets: deploy.m5_checks:whole_run_criterion
+        """
+        client = self.desk(ReadingProvider())
+        case = self.intake(client, "dev-005")["case_id"]
+        with psycopg.connect(self.url, autocommit=True) as connection:
+            for run, tool in (
+                ("tick-vendor-rounds", "a2a.GetTask"),
+                ("stray", "a2a.GetTask"),
+                ("other", "fetch_terms"),
+            ):
+                connection.execute(
+                    "INSERT INTO telemetry.tool_calls (call_id, build_id, run_id, case_id, payload)"
+                    " VALUES (gen_random_uuid(), 'b', %s, %s, %s)",
+                    [run, case, json.dumps({"kind": "tool_call", "service": "desk", "node": "x", "tool": tool})],
+                )
+            found = connection.execute(m5_checks._TAGS, [[case], [case]]).fetchall()
+        runs = {row[2] for row in found}
+        self.assertEqual(runs & {"tick-vendor-rounds", "stray", "other"}, {"stray", "other"})
 
     def test_a_unit_conversion_request_can_read_the_unit_terms(self) -> None:
         """dev-009 bills a pack unit whose factor is not in the ledger, and its plan accepted that.

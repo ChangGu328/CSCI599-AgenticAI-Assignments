@@ -1,0 +1,472 @@
+{
+  "captured": [
+    {
+      "a2a_version": "1.0",
+      "build_id": "build-998f4b441e0c",
+      "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+      "context_id": null,
+      "frame_id": "276a63d7-2a7a-4a77-a3da-84fbd3909516",
+      "http_method": "GET",
+      "http_status": 200,
+      "message_id": null,
+      "occurred_at": "2026-12-01 07:57:12.354227+00:00",
+      "path": "/vendors/V012/.well-known/agent-card.json",
+      "payload": {
+        "elapsed_ms": 4,
+        "redactions": [],
+        "request": null,
+        "request_bytes": 0,
+        "response": {
+          "capabilities": {
+            "pushNotifications": false,
+            "streaming": false
+          },
+          "defaultInputModes": [
+            "application/json",
+            "text/plain"
+          ],
+          "defaultOutputModes": [
+            "application/json",
+            "text/plain"
+          ],
+          "description": "The agent of vendor V012. It answers a buyer's questions about this vendor's own records: the shipments an invoice billed, their purchase orders and delivery notes, pack sizes and credit memos.",
+          "name": "Countersign vendor agent V012",
+          "skills": [
+            {
+              "description": "Given one of this vendor's invoice numbers and a topic, returns the vendor's records of the deliveries that invoice billed, as structured data with a short reply.",
+              "id": "invoice-evidence",
+              "name": "Invoice evidence",
+              "tags": [
+                "accounts-payable",
+                "shipments",
+                "pack-size"
+              ]
+            }
+          ],
+          "supportedInterfaces": [
+            {
+              "protocolBinding": "JSONRPC",
+              "protocolVersion": "1.0",
+              "url": "http://counterparty:8080/vendors/V012/a2a"
+            }
+          ],
+          "version": "1.0.0"
+        },
+        "response_bytes": 860,
+        "url": "http://counterparty:8080/vendors/V012/.well-known/agent-card.json"
+      },
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response_sha256": "c81adccf64a10540219c08d51ac1664bd00f231e05cca4944f32e16f264927a0",
+      "rpc_id": null,
+      "rpc_method": null,
+      "run_id": "m7-stubborn-fd153592",
+      "side": "client",
+      "task_id": null,
+      "task_state": null,
+      "trace_event_id": "41fe6790-9231-41d0-add7-1b1c4db1b0be",
+      "vendor_code": "V012",
+      "writer_role": "desk_rw",
+      "xact_id": "895"
+    },
+    {
+      "a2a_version": "1.0",
+      "build_id": "build-998f4b441e0c",
+      "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+      "context_id": "1d1ac931b13045a2bf015980956cf3a2",
+      "frame_id": "d25f1235-b490-4367-ac86-b9df32fe9f21",
+      "http_method": "POST",
+      "http_status": 200,
+      "message_id": "3148208a44c049c1827d39781d563d4e",
+      "occurred_at": "2026-12-01 07:57:12.373640+00:00",
+      "path": "/vendors/V012/a2a",
+      "payload": {
+        "elapsed_ms": 1138,
+        "redactions": [],
+        "request": {
+          "id": "eb94a157-3a94-4873-a51c-609087c18d80",
+          "jsonrpc": "2.0",
+          "method": "SendMessage",
+          "params": {
+            "configuration": {},
+            "message": {
+              "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+              "messageId": "3148208a44c049c1827d39781d563d4e",
+              "parts": [
+                {
+                  "data": {
+                    "countersign": "evidence_request/1",
+                    "invoice_number": "VAR180740",
+                    "lines": [
+                      {
+                        "item_number": "8091788",
+                        "uom": "BX"
+                      }
+                    ],
+                    "topic": "unit_conversion"
+                  }
+                },
+                {
+                  "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+                }
+              ],
+              "role": "ROLE_USER"
+            }
+          }
+        },
+        "request_bytes": 561,
+        "response": {
+          "id": "eb94a157-3a94-4873-a51c-609087c18d80",
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+              "history": [
+                {
+                  "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+                  "messageId": "3148208a44c049c1827d39781d563d4e",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "VAR180740",
+                        "lines": [
+                          {
+                            "item_number": "8091788",
+                            "uom": "BX"
+                          }
+                        ],
+                        "topic": "unit_conversion"
+                      }
+                    },
+                    {
+                      "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+                }
+              ],
+              "id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+              "status": {
+                "message": {
+                  "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+                  "messageId": "6c427adf-8844-487f-9feb-ee8e34bb48cf",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "delivery_note"
+                      }
+                    },
+                    {
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T07:57:12.311764Z"
+              }
+            }
+          }
+        },
+        "response_bytes": 1074,
+        "url": "http://counterparty:8080/vendors/V012/a2a"
+      },
+      "request_sha256": "a680581c83d6354cd89bc2125a7bfdefb75f5daed4ec7710fe6bf55837b7753f",
+      "response_sha256": "4202938aa6b553dfe11d9d4840c19f59c2c782d30cb76ad3ea904aa6f9dadc7e",
+      "rpc_id": "eb94a157-3a94-4873-a51c-609087c18d80",
+      "rpc_method": "SendMessage",
+      "run_id": "m7-stubborn-fd153592",
+      "side": "client",
+      "task_id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+      "task_state": "TASK_STATE_INPUT_REQUIRED",
+      "trace_event_id": "c2ed364c-65cb-496b-8e86-8a0d622e1cbc",
+      "vendor_code": "V012",
+      "writer_role": "desk_rw",
+      "xact_id": "897"
+    },
+    {
+      "a2a_version": "1.0",
+      "build_id": "build-998f4b441e0c",
+      "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+      "context_id": null,
+      "frame_id": "1b2f42ca-ff7a-482e-878b-0740cd6dafa2",
+      "http_method": "GET",
+      "http_status": 200,
+      "message_id": null,
+      "occurred_at": "2026-12-01 07:57:12.478165+00:00",
+      "path": "/vendors/V012/.well-known/agent-card.json",
+      "payload": {
+        "elapsed_ms": 2,
+        "redactions": [],
+        "request": null,
+        "request_bytes": 0,
+        "response": {
+          "capabilities": {
+            "pushNotifications": false,
+            "streaming": false
+          },
+          "defaultInputModes": [
+            "application/json",
+            "text/plain"
+          ],
+          "defaultOutputModes": [
+            "application/json",
+            "text/plain"
+          ],
+          "description": "The agent of vendor V012. It answers a buyer's questions about this vendor's own records: the shipments an invoice billed, their purchase orders and delivery notes, pack sizes and credit memos.",
+          "name": "Countersign vendor agent V012",
+          "skills": [
+            {
+              "description": "Given one of this vendor's invoice numbers and a topic, returns the vendor's records of the deliveries that invoice billed, as structured data with a short reply.",
+              "id": "invoice-evidence",
+              "name": "Invoice evidence",
+              "tags": [
+                "accounts-payable",
+                "shipments",
+                "pack-size"
+              ]
+            }
+          ],
+          "supportedInterfaces": [
+            {
+              "protocolBinding": "JSONRPC",
+              "protocolVersion": "1.0",
+              "url": "http://counterparty:8080/vendors/V012/a2a"
+            }
+          ],
+          "version": "1.0.0"
+        },
+        "response_bytes": 860,
+        "url": "http://counterparty:8080/vendors/V012/.well-known/agent-card.json"
+      },
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response_sha256": "c81adccf64a10540219c08d51ac1664bd00f231e05cca4944f32e16f264927a0",
+      "rpc_id": null,
+      "rpc_method": null,
+      "run_id": "m7-stubborn-fd153592",
+      "side": "client",
+      "task_id": null,
+      "task_state": null,
+      "trace_event_id": "0dd0a8d7-5d82-46b8-9a2e-2cf641e3a5ed",
+      "vendor_code": "V012",
+      "writer_role": "desk_rw",
+      "xact_id": "914"
+    },
+    {
+      "a2a_version": "1.0",
+      "build_id": "build-998f4b441e0c",
+      "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+      "context_id": "1d1ac931b13045a2bf015980956cf3a2",
+      "frame_id": "10a71d74-c1f8-4fc0-adc5-d8a3769337de",
+      "http_method": "POST",
+      "http_status": 200,
+      "message_id": "8533799864a1443b904f3d26f094b8fe",
+      "occurred_at": "2026-12-01 07:57:12.505955+00:00",
+      "path": "/vendors/V012/a2a",
+      "payload": {
+        "elapsed_ms": 46,
+        "redactions": [],
+        "request": {
+          "id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+          "jsonrpc": "2.0",
+          "method": "SendMessage",
+          "params": {
+            "configuration": {},
+            "message": {
+              "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+              "messageId": "8533799864a1443b904f3d26f094b8fe",
+              "parts": [
+                {
+                  "data": {
+                    "answers": "delivery_note",
+                    "countersign": "answer/1",
+                    "values": [
+                      "DN-65376121"
+                    ]
+                  }
+                },
+                {
+                  "text": "Delivery-note number(s) on our goods receipts for these orders: DN-65376121."
+                }
+              ],
+              "role": "ROLE_USER",
+              "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+            }
+          }
+        },
+        "request_bytes": 472,
+        "response": {
+          "id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+          "jsonrpc": "2.0",
+          "result": {
+            "task": {
+              "artifacts": [
+                {
+                  "artifactId": "5d97843d-f4da-418b-aaad-fb68ad4f1b46",
+                  "name": "vendor-evidence",
+                  "parts": [
+                    {
+                      "data": {
+                        "conversions": [
+                          {
+                            "delivery_note_number": "DN-65376121",
+                            "item_number": "8091788",
+                            "units_per_pack": 5.0,
+                            "uom": "BX"
+                          }
+                        ],
+                        "countersign": "evidence/1",
+                        "found": true,
+                        "invoice_number": "VAR180740",
+                        "topic": "unit_conversion",
+                        "unanswered": [],
+                        "vendor_code": "V012"
+                      }
+                    },
+                    {
+                      "text": "Test double reply: pack 5."
+                    }
+                  ]
+                }
+              ],
+              "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+              "history": [
+                {
+                  "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+                  "messageId": "3148208a44c049c1827d39781d563d4e",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "VAR180740",
+                        "lines": [
+                          {
+                            "item_number": "8091788",
+                            "uom": "BX"
+                          }
+                        ],
+                        "topic": "unit_conversion"
+                      }
+                    },
+                    {
+                      "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+                },
+                {
+                  "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+                  "messageId": "6c427adf-8844-487f-9feb-ee8e34bb48cf",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "delivery_note"
+                      }
+                    },
+                    {
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "role": "ROLE_AGENT",
+                  "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+                },
+                {
+                  "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+                  "messageId": "8533799864a1443b904f3d26f094b8fe",
+                  "parts": [
+                    {
+                      "data": {
+                        "answers": "delivery_note",
+                        "countersign": "answer/1",
+                        "values": [
+                          "DN-65376121"
+                        ]
+                      }
+                    },
+                    {
+                      "text": "Delivery-note number(s) on our goods receipts for these orders: DN-65376121."
+                    }
+                  ],
+                  "role": "ROLE_USER",
+                  "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+                }
+              ],
+              "id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+              "status": {
+                "state": "TASK_STATE_COMPLETED",
+                "timestamp": "2026-12-01T07:57:12.440145Z"
+              }
+            }
+          }
+        },
+        "response_bytes": 1802,
+        "url": "http://counterparty:8080/vendors/V012/a2a"
+      },
+      "request_sha256": "17b865a2a10397e0387255c80e8c23ade8cdb2cbf6ca4f74a6c0b553e2c9a0c2",
+      "response_sha256": "e0978884070ee93f51ffec292a0d0568bf42e2ee12a34fd9b15ae91177955643",
+      "rpc_id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+      "rpc_method": "SendMessage",
+      "run_id": "m7-stubborn-fd153592",
+      "side": "client",
+      "task_id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+      "task_state": "TASK_STATE_COMPLETED",
+      "trace_event_id": "c7046091-4eb7-41b3-a157-4d481a4791b8",
+      "vendor_code": "V012",
+      "writer_role": "desk_rw",
+      "xact_id": "916"
+    }
+  ],
+  "links": [
+    {
+      "frame": "276a63d7-2a7a-4a77-a3da-84fbd3909516",
+      "status": 200
+    },
+    {
+      "frame": "d25f1235-b490-4367-ac86-b9df32fe9f21",
+      "status": 200
+    },
+    {
+      "frame": "1b2f42ca-ff7a-482e-878b-0740cd6dafa2",
+      "status": 200
+    },
+    {
+      "frame": "10a71d74-c1f8-4fc0-adc5-d8a3769337de",
+      "status": 200
+    }
+  ],
+  "listed": [
+    {
+      "frame": "276a63d7-2a7a-4a77-a3da-84fbd3909516",
+      "method": "card fetch",
+      "request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": null,
+      "trace_event": "41fe6790-9231-41d0-add7-1b1c4db1b0be"
+    },
+    {
+      "frame": "d25f1235-b490-4367-ac86-b9df32fe9f21",
+      "method": "SendMessage",
+      "request": "a680581c83d6354cd89bc2125a7bfdefb75f5daed4ec7710fe6bf55837b7753f",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "trace_event": "c2ed364c-65cb-496b-8e86-8a0d622e1cbc"
+    },
+    {
+      "frame": "1b2f42ca-ff7a-482e-878b-0740cd6dafa2",
+      "method": "card fetch",
+      "request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": null,
+      "trace_event": "0dd0a8d7-5d82-46b8-9a2e-2cf641e3a5ed"
+    },
+    {
+      "frame": "10a71d74-c1f8-4fc0-adc5-d8a3769337de",
+      "method": "SendMessage",
+      "request": "17b865a2a10397e0387255c80e8c23ade8cdb2cbf6ca4f74a6c0b553e2c9a0c2",
+      "state": "TASK_STATE_COMPLETED",
+      "trace_event": "c7046091-4eb7-41b3-a157-4d481a4791b8"
+    }
+  ]
+}

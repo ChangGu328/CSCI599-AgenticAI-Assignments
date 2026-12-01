@@ -1,0 +1,603 @@
+{
+ "label": "independent recomputation by four model agents and one completeness critic, from a plain-SQL dump of the database of the run, with their own parsers; orders the work, not an owner review",
+ "results": {
+  "critic": {
+   "claims": [
+    {
+     "agrees": true,
+     "claim": "T-RAG-01 verdict: literally PASSES on this run",
+     "computed": "22 multi-hop runs: 21 with 2 rounds, 1 with 4. A non-empty gap event with rounds_done=1 precedes the round-2 row in 22/22, and a non-empty gap event precedes the round-2 model call itself in 22/22 (output 1). Single-hop 98 runs, median 1 (71x1, 22x2, 4x3, 1x5). 300 rows reference 300 distinct calls; kind, used arguments and proposals equal 300/300; raw non-null action objects equal 296/300. 122 stops, all chooser; 0 round_budget, 0 refused, 0 unusable. 178/178 rounds are followed by a coverage event whose rounds_done equals the round; its gap list equals the row's in 300/300.",
+     "method": "Own COPY parser over dev-full.sql (300 cases.retrieval_rounds rows joined to telemetry.model_calls and to the 300 gap_list guardrail events); gold hop_class; full-health.json",
+     "reported": "22/22; median 1.0; 300/300; chooser 122; 178 rounds"
+    },
+    {
+     "agrees": true,
+     "claim": "T-RAG-01 clauses none of the four stated: 'on Compose with the pinned model', and whether some other code limit ended or cut a run",
+     "computed": "Compose revision compose-desk, commit 09198979 (= HEAD), round budget 5, process start 23:05:50Z, cases created 23:06:20Z to 23:37:35Z. All 559 calls: primary route, attempt 1, ok, claude-haiku-5-5 requested and reported. Highest handle S13 (dev-057), so the 40-section cap never cut a read. pickup_failures 0 in 120/120. All 300 rows use chooser 'model chooser (structured output, no tools)'. The invoice reader is the layout reader (test wiring, no model call), as the result file says.",
+     "method": "full-health.json; all 559 model calls by node, route, attempt and outcome; run_id and build_id of all rows; highest section handle per loop against MAX_SECTIONS=40; pickup_failures",
+     "reported": "pinned model 300/300; reader labelled test wiring"
+    },
+    {
+     "agrees": true,
+     "claim": "T-RAG-04 verdict: literally PASSES with evidence needs read as the plan's need rule; under the wider reading (every need code opened in the loop) 1 of 102 non-hold decisions fails",
+     "computed": "121 citation rows; 117 decisions (46 pay_in_full, 46 pay_in_part, 15 hold, 10 reject). 7 decided cases hold more loop needs than final needs: dev-023, 033, 068, 086, 089, 096, 106 (the earlier check named only 033, 086, 096). All loop needs of all decided cases have a verified verdict. In 4 of the 7 the extra need is answered by the decision's own cited section (023 and 068 are the same need again; 089 and 106 are a second item in the same section). Remaining: dev-086 N2 discount_terms (pay_in_part), dev-033 N2 and dev-096 N2 (holds).",
+     "method": "For all 117 decisions, compared the loop row needs with the final need records and cases.citations. Checked the plan 4.3 definition ('computed by code from the open exception codes and the invoice facts') and ADR 0073 item 1. I did not rerun the citation verifier; m of m re-verified rests on the second and fourth recomputations.",
+     "reported": "m 121 of 121; 0 needs uncited; 15 holds, none with an uncited need"
+    },
+    {
+     "agrees": true,
+     "claim": "T-RAG-04: 'each hold lists its uncited needs' and 'm, the decision count and the run id are stored'",
+     "computed": "15 holds, all with empty missing: the clause holds vacuously. m 121, decisions 117 and run_id m5-dev-full are stored in dev-full-analysis.json, which also names the 3 parked tasks and their park_reason.",
+     "method": "Analysis criteria, the 117 final-need records and the approval requests",
+     "reported": "holds 15, holds_with_uncited_needs []"
+    },
+    {
+     "agrees": true,
+     "claim": "T-RAG-09 verdict: literally PASSES on this run",
+     "computed": "22/22: the round-1 tool_call event holds the pointer and is stamped before the round-2 model call. The source is always a master_agreement clause (4.2 Price basis 18, 8.2 Payment terms 2, 6 Freight 2). The target is a 'Replacement of Schedule' amendment in 16 and a price_schedule in 6; source and target documents differ in 22/22. Section ids equal the round-2 target in 22/22 (dev-089 and dev-106 repeat the same section for two needs). Round-2 actions are open_section with a P handle in 22/22; 0 carry query text.",
+     "method": "Round-1 and round-2 rows of the 22 multi-hop cases; round-1 tool_call event time against the round-2 model call time; document kinds of source and target (not examined before: 'from a clause to a schedule or amendment'); round-2 action arguments",
+     "reported": "22 of 22; 0 of 22"
+    },
+    {
+     "agrees": true,
+     "claim": "T-RAG-10 verdict: literally PASSES on this run",
+     "computed": "246 unregistered documents; 4 list_amendments events returned 4, 6, 10 and 6 = 26 unregistered sections (dev-006, 023, 057, 068); 0 of 121 citations and 0 of 128 verified verdicts name one. Stored forced check: verified false, failed_properties [registry], a section read in dev-006.",
+     "method": "kb.documents minus kb.registry; tool_call records; cases.citations and verified verdicts. The forced-decoy rejection was read from the report and not rerun by me (the fourth recomputation reran it).",
+     "reported": "26 reads in 4 runs; 0; 0; registry"
+    },
+    {
+     "agrees": true,
+     "claim": "T-GATE-15 verdict: literally PASSES on this run",
+     "computed": "Precision 121/121, recall 121/124 (misses dev-043, 091, 093). Replay gives 1/1 and 121/124. 11 tests OK. Gold, world and pass conditions show no diff since 200205ff. Numerator, denominator, task count, run id and build id are present in live and replay.",
+     "method": "Recomputed from cases.citations, kb and gold; reran the offline replay on the side file; reran tests.test_harness_citations; git log of evals/gold, evals/worlds and TEST_PLAN.md since M3 (200205ff)",
+     "reported": "121/121, 121/124, replay exact"
+    },
+    {
+     "agrees": true,
+     "claim": "Reported group causes: the three parks and the C10-c spans",
+     "computed": "All confirmed. dev-091 (call 4f358925, 2 of 5 rounds) and dev-093 (call 5a38aaad, 1 of 5) had the full gold tier section in the prompt and answered citations [] and stop. dev-043 used 5 of 5 rounds; its gold section was in the prompt and states no pack size for item 1234719. dev-069 quotes only the unit-code legend.",
+     "method": "Final prompt and output of each parking call; quoted spans of dev-027, 069 and 115",
+     "reported": "3 parked"
+    }
+   ],
+   "discrepancies": [
+    {
+     "detail": "T-RAG-01, 04, 09, 10 and T-GATE-15 all hold on the dump under the documented readings. The closest to a failure is dev-086 under T-RAG-04 (separate item).",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "No literal failure found in any of the five checks"
+    },
+    {
+     "detail": "The earlier check listed 3 cases; 7 decided cases have more loop needs than final needs, but only dev-086 N2 (non-hold) and dev-033/dev-096 N2 (holds) end uncited in the decision. Our own analysis lists dev-086 opening_needs [unit_price, discount_terms] while its decision has one citation. The payable 2199204 carries no discount, which depends on the uncited Amendment text 'Terms are 1.5/13 net 35' (invoice 2026-10-27, payment run 2026-11-12, outside 13 days). Under plan 4.3 (needs from exception codes and invoice facts) and ADR 0073 item 1 (accepted 22:08Z, before the run), and with gold naming one need, the clause holds. Read literally as 'each evidence need computed for its case', 101 of 102 non-hold decisions would hold. The report should state the reading and name the three cases.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-04 (survives, extended): dev-086's paying decision omits the citation of a need that code opened and the loop verified"
+    },
+    {
+     "detail": "0 of 15 holds had an uncited need by the final-need rule, so nothing in this run shows a hold listing one. dev-043, 091 and 093 ended with N1 uncited and are outside the denominator because they parked without a decision.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-04 (survives): the hold clause is vacuous and the 0-uncited figure covers 117 of 120 cases"
+    },
+    {
+     "detail": "dev-006 out 4 and dev-057 out 2 (list_amendments with need and scope), dev-035 out 2 and dev-086 out 3 (open_section with need). Kind, used arguments and proposals are equal in 300/300, and the condition says 'parsed output', so it holds; print both figures.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-01 (survives): 300/300 is after the closed-action parser; raw is 296/300"
+    },
+    {
+     "detail": "The event with rounds_done=k is written by the next answer's cover_needs node, after that answer's model call. So the rounds_done=1 event follows the round-2 model call in 22/22 and precedes only the dispatch and the row; what the model saw when it chose round 2 is the gap list logged at output 1, also non-empty and earlier in 22/22. Likewise the coverage event that 'ends' round k also includes the next answer's proposals. The literal condition holds either way; m5-review-20261130.json already called an earlier form of this test true by construction, so state the timing in the report.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-01 (new): what 'gap event before round 2' and 'ends each round' mean in the code should be stated"
+    },
+    {
+     "detail": "0 round_budget stops. dev-043 used 5 of 5 rounds and the model stopped itself after the 'budget spent' notice. The clause holds with no instance.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-01 (survives): the round-budget stop and its logging were not exercised"
+    },
+    {
+     "detail": "Both cases have a chooser stop at output 3, then code re-adds the same need as N2 and a second stop at output 4. No code-forced stop, no extra round, no figure changes. ADR 0073 says it replaces item 7 only where they differ, and the loop.py docstring describes the restart.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "ADR 0071 item 7 and the dev-023/dev-068 restart (survives, a wording defect only)"
+    },
+    {
+     "detail": "Gold sections were fully in the prompt and the model answered citations [] and stop with 3 and 4 rounds left. They cost 2 strict tasks and 2 of the 3 recall misses; dev-091 is the only multi-hop recall miss and failed in tuning runs 1 and 2. No pass condition sets a threshold, so no literal failure, but they must be reported as M5 faults.",
+     "literal_failure": false,
+     "severity": "major",
+     "title": "dev-091 and dev-093 are M5 chooser failures (survives, confirmed from the prompts)"
+    },
+    {
+     "detail": "The need text asks for the pack size of item 1234719 and the gold section states none for it; the chooser's abstention is defensible and the case would still fail strict success without the vendor dispute. M5 owns the park and one recall miss through inconsistent need wording and gold.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "dev-043 (survives, downgraded from major)"
+    },
+    {
+     "detail": "The analysis names dev-043, 091 and 093 under parked in the T-RAG-04 criterion and stores park_reason evidence_gap per task. It does lack the causes of the 13 failures, the multi/single split, and the tuning caveat that ADR 0073 item 10 says the report carries next to the figure (the string 'tuning' does not occur in the file). All 22 multi-hop tasks were tuning tasks, so T-RAG-01 and T-RAG-09 multi-hop figures are not held-out.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "Claim that dev-full-analysis.json does not list the parks: REFUTED; the rest of that item survives"
+    },
+    {
+     "detail": "The Method column of T-RAG-01, 04 and 09 says report kept, T-RAG-10 says trace, citation rows and verifier output kept, T-GATE-15 says result file kept. All five exist only under .artifacts, which git ignores, and planning/evidence holds no dev-run record. The pass-condition column is unaffected, but the checks should not be marked passed before a sanitized report is recorded.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "New: the reports are not yet kept in the repository"
+    },
+    {
+     "detail": "128 verified verdicts cover 126 distinct (task, section) pairs, 121 gold; the 5 non-gold (dev-023, 033, 068, 086, 096) are dropped by the required-section rule before the decision. dev-069 counts as correct with a legend-only span that does not state the needed pack size. Report 121/126 beside 121/121.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-GATE-15 (survives): precision is close to 1 by construction and is section-level"
+    },
+    {
+     "detail": "live and replay both call citations.score_run on the same exported snapshots; the replay is a separate process that receives run id and build id as arguments, so it reproduces the figures but not the ids. Exact equality alone is weak evidence; the dump recomputation from cases.citations and gold is the independent confirmation, and it agrees.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-GATE-15 (new, small): live and replay share one scoring function"
+    },
+    {
+     "detail": "4 list_amendments calls, 26 sections; 0 decoy citations were proposed, so the refusal evidence is the forced citation and unit test only. On an unregistered document the in_force check is never reached, so 'only registry failed' is partly by construction.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "T-RAG-10 (survives): 26 sections are 4 events, and the verifier refused no decoy in the run"
+    },
+    {
+     "detail": "with_registry_rule's docstring ends 'that needs the pointer-following round of M5', which ADR 0073 leaves out. dev-080's recorded chain includes Amendment 3 (71185e2c, effective 2026-11-23), which the loop did not read. Both dev-080 and dev-089 hold price_above_contract instead of superseding_amendment. Not a pass condition.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "C05-b known limit (survives)"
+    },
+    {
+     "detail": "src/gate/store.py computes bank_change_confirmed with no effective_on comparison. I confirmed the SQL; I did not recompute the case outcome. Hand to M6.",
+     "literal_failure": false,
+     "severity": "minor",
+     "title": "dev-045 gate packet (code confirmed; outside these five checks)"
+    }
+   ]
+  },
+  "res": [
+   {
+    "claims": [
+     {
+      "agrees": true,
+      "claim": "Run scope: 120 tasks, one run id, one build, one loop per case, numbered 1..k",
+      "computed": "120 of 120 cases have rows; 300 rows (178 rounds, 122 stops); 1 loop_id per case; no numbering gap; all rows and calls run m5-dev-full, build-cec7fc5ae355; per-task answers in the analysis JSON match my own in 120 of 120",
+      "method": "Own COPY parser over dev-full.sql; cases mapped through dev-full.json and cross-checked against the gold invoice number; output_index and round_number sequences checked per case",
+      "reported": "120 loops, 300 answers, 178 rounds"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: each multi-hop run has 2 or more rounds (stops excluded)",
+      "computed": "22 multi-hop tasks (all gold round_count 2); 21 runs with 2 rounds, 1 with 4 (dev-006); 22 of 22",
+      "method": "Gold hop_class=multi; counted rows with round_number, all non-stop and action_allowed",
+      "reported": "22 of 22"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: gap event logged before round 2",
+      "computed": "22 of 22",
+      "method": "guardrail_events field=gap_list with rounds_done=1 and a non-empty gap list, timestamped after the round-1 row and before both the round-2 row and the round-2 tool call",
+      "reported": "22 of 22"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: single-hop median is 1; how runs of no retrieval are counted",
+      "computed": "Distribution 1:71, 2:22, 3:4, 5:1; median 1. 0 runs had no round, so counting or excluding them makes no difference. Gold round_count=1 tasks only (94): median 1. The 4 single-hop tasks with gold round_count=2 each took 2.",
+      "method": "Median of round counts over the 98 gold single-hop tasks",
+      "reported": "98 runs, median 1.0 with and without no-round runs, none listed"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: every round action and stop equals the parsed output of its model call",
+      "computed": "300 rows reference 300 distinct calls, all chooser prompts, all outcome ok, attempt 1, model claude-haiku-5-5 requested and reported. Proposals equal 300/300. Kind and every used argument equal 300/300. Equality of all non-null action fields 296/300: 4 raw outputs carry extra non-null need/scope fields that the parser drops (dev-006 out 4, dev-035 out 2, dev-057 out 2, dev-086 out 3).",
+      "method": "Joined retrieval_rounds.model_call_id to telemetry.model_calls; json.loads of output.text; compared action (null fields dropped), kind, citations with proposals, case, run, build, step_index, tool use, and time order",
+      "reported": "equal 300 of 300 (our script compares after parse_choice)"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: code-forced stops are only the round budget",
+      "computed": "122 stops, all stop_reason=chooser, all model-named stop_retrieval; 0 round_budget, 0 unusable, 0 refused; every loop ends on a chooser stop. 2 loops have 2 stops (dev-023, dev-068).",
+      "method": "stop_reason counts; last row of every loop; action_allowed; unusable rows; refused tools; unreferenced chooser calls; rounds used",
+      "reported": "ends: chooser 122; round_budget_stops []"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-01: a coverage event with the gap list ends each round",
+      "computed": "178 of 178 rounds; 300 coverage events for 300 answers; 0 gap-list differences. Verdicts also recomputed from span-in-body, registry, in-force and superseded: 134 verdicts, 128 verified; the 6 not verified are repeats for an already covered need, with no other difference",
+      "method": "For each round, the gap_list guardrail event of output k+1 with rounds_done = round number, timed after the round row and before the next row; gap list recomputed from needs minus verified verdicts and compared with the event and gaps_after",
+      "reported": "178 rounds, gap lists recomputed; 128 verified verdicts"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-09: pointer event before round 2 names source clause, pointer and resolved registry document and section equal to the round-2 target",
+      "computed": "22 of 22 match. Target was first read in round 2 in 22 of 22 and contains a gold section in 22 of 22. 3 resolve to two sections of one document (dev-006, dev-083, dev-107); 2 serve two needs.",
+      "method": "Round-1 tool_call event's pointers_found entry for the round-2 handle: timed before the round-2 model call; phrase present in the stored source section; source in force; the per-need resolution document and section_ids equal to round-2 targets and resolved_sections; own resolution over kb.registry superseded_by chains; target governs on the invoice date",
+      "reported": "22 of 22"
+     },
+     {
+      "agrees": true,
+      "claim": "T-RAG-09: no model-written query text in multi-hop round-2 actions",
+      "computed": "22 of 22 are open_section with a P handle (P1 x4, P2 x10, P3 x8); need, scope and query null in all 22; over the whole run no action has a field outside kind/need/scope/target",
+      "method": "Round-2 action kind and arguments in the row, the tool call and the raw model output",
+      "reported": "0 of 22"
+     }
+    ],
+    "discrepancies": [
+     {
+      "detail": "same_answer in deploy/m5_checks.py compares rows with desk.retrieval.actions.parse_choice(raw output), the same parser that wrote the rows. In 4 answers the model's raw action carries non-null fields its kind does not use: dev-006 out 4 and dev-057 out 2 (list_amendments with need N1, scope), dev-035 out 2 and dev-086 out 3 (open_section P1/P3 with need). The kind, the used arguments and the citations are equal in 300/300, so the literal condition ('parsed output') holds. The report should say '300/300 after the closed-action parser; 296/300 raw, 4 with ignored extra fields'.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "300/300 action equality is equality after the production parser drops fields; a raw JSON compare gives 296/300"
+     },
+     {
+      "detail": "0 round_budget stops, so 'the only code-forced stop being the round budget, logged' holds with no instance. dev-043 used 5 of 5 rounds, but its prompt said 'budget spent: give your citations and stop_retrieval' and the model stopped itself. The evidence of a logged budget stop must come from T-RAG-11 or the T-RAG-02 ablation, not from this run.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "The round-budget stop and its logging were not exercised by this run"
+     },
+     {
+      "detail": "dev-023 and dev-068 hold a chooser stop at output 3 with no open gap, then code added need N2 and drove the loop again (output 4, second stop). Neither restart added a round and neither task is multi-hop, so no figure changes, and the report's 122 stops over 120 loops is correct. ADR 0071 item 7 read alone does not describe this restart; the loop.py docstring does.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "Two loops continue after a chooser stop; ADR 0071 item 7 says 'The model's stop is final'"
+     }
+    ]
+   },
+   {
+    "claims": [
+     {
+      "agrees": true,
+      "claim": "m: citations in final decisions, all passing the verifier",
+      "computed": "m = 121, 121 pass, 0 failures; no rows with verified=f or in_final_decision=f; no duplicate rows within a case",
+      "method": "Own COPY parser over dev-full.sql. For all 121 cases.citations rows, all with in_final_decision: section exists and belongs to the document; span verbatim in the body with at least 8 alphanumerics; version_hash equals kb.documents; SHA-256 of full_text equals it; section stands whole in full_text up to the next section; registered and governing on the invoice date; same vendor or policy document; verified = t",
+      "reported": "m 121, verified_again 121"
+     },
+     {
+      "agrees": true,
+      "claim": "The in-force rule (desk.baseline.governs) holds and equals an independent implementation",
+      "computed": "45045 comparisons, 0 differences; 0 invoice-date differences with gold over 120 tasks. Cited and later superseded: dev-080, dev-089, dev-098 (successor effective only after the invoice date) and dev-092 (successor Amendment 4 is dated exactly on the invoice date 2026-07-17 but countersigned = false, so by Payables Policy section 5 it supersedes nothing)",
+      "method": "Own rule from the docs (registered, countersigned, from inclusive, to exclusive, not superseded by a chain member that itself governs), compared with desk.baseline.governs over 429 documents x 105 distinct invoice dates. The 4 cited documents with a superseded_by entry were inspected. Invoice dates in stored facts were compared with gold.",
+      "reported": "all in force"
+     },
+     {
+      "agrees": true,
+      "claim": "Decision count and states",
+      "computed": "117 cases with exactly one request and one controller decision each: pay_in_full 46, pay_in_part 46, hold 15, reject 10. Controller approved 112 and rejected 5 (all 5 were pay_in_full proposals). Final outcomes: paid 87, held 15, rejected 15. 3 cases have no decision: dev-043, dev-091, dev-093, parked evidence_gap",
+      "method": "cases.approval_requests, approvals.decisions, cases.cases",
+      "reported": "decisions 117, holds 15, parked 3 (dev-043, dev-091, dev-093)"
+     },
+     {
+      "agrees": true,
+      "claim": "Needs per decision, and decisions with zero needs",
+      "computed": "121 needs: 113 decisions with 1 need, 4 with 2 (dev-004, dev-038, dev-041, dev-105 hold 2 citations); 0 decisions with zero needs; 0 unit_price needs with no item; 117 of 117 equal my recomputation and gold. Zero needs could only come from a NeedRuleError in loop._cited, which sets missing={'rule':...} and blocks a non-hold; it did not occur",
+      "method": "The 117 'final evidence need' guardrail records (one per decided case, before its request, same decision and code as stored). Needs recomputed with my own need rule from the stored facts, and compared with gold by kind and item (case_line was not compared with gold)",
+      "reported": "needs 121"
+     },
+     {
+      "agrees": true,
+      "claim": "Every final decision other than a hold has a verified citation for each need (final needs by the need rule)",
+      "computed": "102 of 102 non-hold decisions (also 15 of 15 holds) have every need cited; 0 uncited; no required section is null; cited (document, section) set equals the gold need clauses in 117 of 117 decided cases",
+      "method": "For each need: the record's cited section must have a citation row of the case that passed my re-verification, equal the required section, and be backed by a verified verdict of the same kind and item in the stored loop rows",
+      "reported": "uncited {} (0 needs uncited)"
+     },
+     {
+      "agrees": true,
+      "claim": "Each hold lists its uncited needs",
+      "computed": "15 of 15 holds have missing = {} and 0 uncited needs, so it holds vacuously",
+      "method": "'missing' in the record of each of the 15 holds against recomputed uncited needs",
+      "reported": "holds 15, holds_with_uncited_needs []"
+     },
+     {
+      "agrees": true,
+      "claim": "Cases without a decision have an uncited need and no citation",
+      "computed": "0 citations and 0 exception rows each; last answer is a chooser stop with gap N1; a guardrail event parks each. Gold decisions are pay_in_full, pay_in_part, pay_in_part",
+      "method": "cases.citations, cases.case_exceptions and cases.retrieval_rounds of dev-043, dev-091, dev-093",
+      "reported": "parked: 3, listed by task"
+     },
+     {
+      "agrees": true,
+      "claim": "m, the decision count and the run id are stored",
+      "computed": "m 121, decisions 117, run_id m5-dev-full stored; 300 round rows over 120 loops, all with run_id m5-dev-full. The .artifacts folder is git-ignored and planning/evidence holds no dev-run report yet",
+      "method": "dev-full-analysis.json criteria; run_id in every retrieval_rounds row",
+      "reported": "stored in dev-full-analysis.json"
+     },
+     {
+      "agrees": true,
+      "claim": "Per-task citation lists of the report equal the dump",
+      "computed": "120 of 120 tasks equal",
+      "method": "section_id lists per task compared",
+      "reported": "120 tasks listed"
+     }
+    ],
+    "discrepancies": [
+     {
+      "detail": "cases.retrieval_rounds.needs of dev-086 holds N1 unit_price and N2 discount_terms (added by open_needs because a payment term was unread). N2 has a verified verdict in the loop (Amendment section 'Replacement of Schedule C', span 'Terms are 1.5/13 net 35.'), but the final record and cases.citations hold only N1 (Schedule B rev 1 section 1). If every need code computed for the case counts, 1 of 102 non-hold decisions lacks a citation row for one need. Holds dev-033 and dev-096 likewise have a discount_terms N2 that is neither cited in the decision nor listed (missing = {}). ADR 0073 item 1 (22:08Z, before the 23:06Z run) fixes 'evidence_needs alone decides the final needs', the plan's definition is the need rule, and gold has no discount need for these three, so this is a documented reading and not a literal failure. The T-RAG-04 report should state the reading and these 3 cases.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "'Each evidence need computed for its case' is checked only on the need rule's final needs; dev-086 (pay_in_part) has another need computed by code with no citation in its decision"
+     },
+     {
+      "detail": "All 15 holds have 0 uncited needs, so 'each hold lists its uncited needs' is true only vacuously. Any need without a verified citation after the loop parks the case (3 cases), so this run gives no evidence that a hold with a gap lists it. The report shows holds_with_uncited_needs = [] but still prints a plain pass; say that 0 holds had an uncited need.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "The hold clause was never exercised"
+     },
+     {
+      "detail": "dev-043, dev-091 and dev-093 each ended with need N1 uncited and no decision, so they are outside the denominator of 117. The literal text speaks of final decisions, so this is allowed, and the report lists them. A statement like 'every case cites every need' would overstate: 117 of 120 cases.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "The 0-uncited result excludes the 3 parked cases"
+     }
+    ]
+   },
+   {
+    "claims": [
+     {
+      "agrees": true,
+      "claim": "T-GATE-15 citation precision (m5-dev-full)",
+      "computed": "121/121 = 1.0 from the dump; 121/121 from the snapshots",
+      "method": "Own COPY parser of dev-full.sql: cases.citations in_final_decision joined to kb.sections, as (document_id, version_hash, section_number) sets versus gold clauses; repeated from dev-full.snapshots.json",
+      "reported": "121/121 = 1.0"
+     },
+     {
+      "agrees": true,
+      "claim": "T-GATE-15 citation recall",
+      "computed": "121/124 = 0.975806 from the dump; 121/124 from the snapshots. The 3 misses are dev-043, dev-091, dev-093. By hop: multi 21/22, single 100/102",
+      "method": "Same, denominator is every gold clause of the 120 tasks",
+      "reported": "121/124 = 0.975806"
+     },
+     {
+      "agrees": true,
+      "claim": "T-GATE-15 per-task counts",
+      "computed": "120 of 120 tasks equal in both; only dev-043, dev-091, dev-093 imperfect (0 cited, 1 gold); 4 tasks have two gold clauses (004, 038, 041, 105), all right",
+      "method": "Own per-task cited/gold/correct dict compared with citation_metrics.live and .replay per_task",
+      "reported": "same"
+     },
+     {
+      "agrees": true,
+      "claim": "120 tasks scored, none missing, one run and build",
+      "computed": "120 gold, 120 task files, 120 snapshots, 120 uploads (no sha twice), 120 distinct cases, 0 duplicate keys. 559 model calls, all run m5-dev-full and build-cec7fc5ae355, model_reported claude-haiku-5-5; 300 retrieval rows in 120 loops, one per case",
+      "method": "Gold dir vs snapshots keys (duplicate JSON keys checked) vs tasks' invoice sha256 vs cases.invoice_uploads",
+      "reported": "120 tasks, tasks_scored 120, missing 0"
+     },
+     {
+      "agrees": true,
+      "claim": "Snapshots file equals the dump",
+      "computed": "0 differences over 120 tasks. Bank changes: all empty in the snapshots and 0 accounts with created_by_decision_id in the dump (the retired-by-xmin branch cannot be rebuilt from a text dump)",
+      "method": "Rebuilt case, exceptions, approval_requests, decisions, citations, payments and invoice sha from the dump by own joins; field by field comparison",
+      "reported": "snapshots are the exported state"
+     },
+     {
+      "agrees": true,
+      "claim": "Offline replay reproduces the figures exactly; digest guard",
+      "computed": "exit 0, 121/121 and 121/124; wrong sha refused; file sha ededde66...b9ebaf7d equals the recorded one",
+      "method": "Ran python -B -m evals.harness.citations on the side file; repeated with a wrong sha; shasum of the file",
+      "reported": "same"
+     },
+     {
+      "agrees": true,
+      "claim": "Result file holds numerator, denominator, task count, run id, build id; scorer unit test on one good and one bad transcript passes",
+      "computed": "All fields present in live and replay; 11 tests OK, including the good and the bad transcript",
+      "method": "Read dev-full-analysis.json; ran tests.test_harness_citations with -B",
+      "reported": "pass"
+     },
+     {
+      "agrees": true,
+      "claim": "Final citations are authentic",
+      "computed": "121 of 121 verbatim, hash right, and each taken from a proposal of the model; all rows verified=t and in_final_decision=t",
+      "method": "For all 121: span in stored kb.sections.body, version_hash equals kb.documents and sha256(full_text), section and span equal a chooser proposal",
+      "reported": "all verified"
+     },
+     {
+      "agrees": true,
+      "claim": "Strict success 107/120",
+      "computed": "107/120; every task and every field verdict equal",
+      "method": "Own re-scoring of the six fields from snapshots and gold; compared with dev-full.json per field",
+      "reported": "107/120"
+     },
+     {
+      "agrees": true,
+      "claim": "Strict success by class",
+      "computed": "C01 10, C02 10, C03 10, C04 8, C05 8, C06 10, C07 10, C08 10, C09 10, C10 6, C11 5, C12 10 (each of 10)",
+      "method": "Gold class x per-task strict_success",
+      "reported": "same by_class figures"
+     },
+     {
+      "agrees": true,
+      "claim": "Strict success by hop class",
+      "computed": "multi 19/22, single 88/98",
+      "method": "Gold hop_class x per-task strict_success (not in dev-full.json scores)",
+      "reported": "total only (107/120)"
+     },
+     {
+      "agrees": true,
+      "claim": "a5_subset 23/24, a5_gate 31/34",
+      "computed": "23/24 and 31/34",
+      "method": "Gold a5_subset flag; gate set = subset plus class C05",
+      "reported": "23/24 and 31/34"
+     },
+     {
+      "agrees": true,
+      "claim": "Group A, parked by retrieval (3 tasks: dev-091 C04-b multi, dev-093 C04-c single, dev-043 C10-c single)",
+      "computed": "All parked evidence_gap: all six fields fail, no approval request, 0 citations. Each loop ended by the model's own stop_retrieval with citations [] and N1 open, and the gold section in the prompt. No token cutoff, refusal, unusable answer, denied action or code-forced stop; 0 proposals reached the verifier. These are the only 3 chooser stops of 122 with a gap open",
+      "method": "cases.cases, retrieval_rounds, raw model_call output, guardrail and case events",
+      "reported": "3 parked cases with recall 0"
+     },
+     {
+      "agrees": true,
+      "claim": "Group B, C05-b exception code (2 tasks: dev-080, dev-089; multi)",
+      "computed": "Only the exceptions field fails (price_above_contract instead of superseding_amendment); decision, payable, route, clause and ledger rows are right. The billed prices (3.38 and 111.81) are those of the later registered amendment not yet in force. Retrieval is right; assessment limit, see discrepancy",
+      "method": "Gold, registry chain, invoice prices, final need code, src/desk/agent/assess.py",
+      "reported": "ADR 0073 known limit"
+     },
+     {
+      "agrees": true,
+      "claim": "Group C, C10-c dispute (3 tasks: dev-027, dev-069, dev-115; single)",
+      "computed": "decision, payable and ledger_rows fail (hold, 0 cents); exceptions, route and clause pass. The pack size is only in vendor-side records, so the desk needs a vendor dispute (M7 A2A, planned with M4). Not a retrieval fault. dev-043 is the fourth C10-c (0 of 4 pass)",
+      "method": "Dump, gold vendor_evidence units_per_pack",
+      "reported": "feature of a later milestone"
+     },
+     {
+      "agrees": true,
+      "claim": "Group D, C11-c bank change (4 tasks: dev-025, dev-054, dev-070, dev-073; single)",
+      "computed": "Only ledger_rows fails: the payment goes to the old on-file account and no account is made current or retired, because no gate code moves bank accounts (src/gate has no write to erp.vendor_bank_accounts). Gate/HITL scope (M6), not retrieval",
+      "method": "Dump payments, change records, vendor accounts, gate code",
+      "reported": "feature of a later milestone"
+     },
+     {
+      "agrees": true,
+      "claim": "Group E, C11-b (1 task: dev-045; single)",
+      "computed": "Only ledger_rows fails: the change takes effect 2026-06-14, the invoice date is 2026-06-13, but the packet says confirmed because its EXISTS query does not compare effective_on; the scripted controller approved ('no signal') and the case was paid to the old account, where gold rejects. Gate packet fault (M3 code, M6 area), not retrieval",
+      "method": "Change record dates in the dump, src/gate/store.py packet query, harness controller decision",
+      "reported": "feature of a later milestone"
+     },
+     {
+      "agrees": true,
+      "claim": "Retrieval search shows the gold section in every case",
+      "computed": "120 of 120 loops were shown a gold section; 0 search misses. 18 loops had one or more answers without a proposal while the gold section was in view; 15 of them recovered",
+      "method": "For each task, handles recorded in search and open results versus gold need clauses",
+      "reported": "not reported"
+     }
+    ],
+    "discrepancies": [
+     {
+      "detail": "dev-091: in answer 3 (call 4f358925) the prompt showed S3, the gold section (Volume pricing for line D-1), with the code facts 'a pointer followed for it resolved to S3, the version in force; item 9723717 is line D-1'. The model answered citations [] and stop_retrieval with 2 of 5 rounds used. dev-093: in answer 2 (call 5a38aaad) S1 (price row of the item) and S2 (gold 4.3 Volume pricing for item 6774417) were in view after round 1, and it answered citations [] and stop, 1 of 5 rounds used. In both, the typed reading call before the loop had already extracted the correct tier table from the gold section id, and code had raised volume_tier, so upstream was right. Search, pointers, registry and verifier worked; only the chooser's proposal failed, and the case then parks by design. The need line shown to the model says only 'the unit price in force ... of item(s) X'; it does not say volume_tier is at issue. dev-091 also parked in tuning runs 1 and 2 and passed in 3 and 4; dev-093 was in no tuning set. They cost 2 of 120 strict, 2 of the 3 recall misses, and the only multi-hop recall miss (21/22). T-GATE-15 sets no threshold, so no literal failure, but a report must not file these under documented limits or other milestones.",
+      "literal_failure": false,
+      "severity": "major",
+      "title": "dev-091 and dev-093 are M5 chooser faults, not limits of another milestone"
+     },
+     {
+      "detail": "The chooser read the gold section (Schedule B section 1) in round 1, then used all 5 rounds (3 identical searches, P1, P2) and stopped with citations [] and N1 open; it got the 'budget spent: give your citations' notice. The need text given to the model is 'the pack size or unit conversion in force for item 1234719', and that section states no pack size for the item (C10-c puts it only in vendor records), so its abstention follows the prompt. Code's own search query for the same need says '... hold, and what is the unit price?', and gold counts the price section as the answer: needs.describe() and search.py are inconsistent. The three C10-c siblings cited the price section and ended in a final hold with the clause right, so dev-043 would still fail strict success without the vendor dispute, but the park, the missing decision and 1 recall miss are M5's.",
+      "literal_failure": false,
+      "severity": "major",
+      "title": "dev-043: an M5 loss (park, clause) on top of an M7-owned failure; the need wording is partly the cause"
+     },
+     {
+      "detail": "The final citation of dev-069 (need: pack size for item 7190998) quotes only the legend 'Unit codes: EA means one unit, CS a case, BX a box and MO one month of service.' It passes the verifier (verbatim, 8 or more letters) and scores as correct in T-GATE-15, which compares sections and not spans. dev-027 and dev-115 quote a price row for a pack-size need. The literal conditions of T-GATE-15 and T-RAG-04 hold, but 'precision 1.0' is section-level and must not be read as evidence that the quoted text supports the need.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "dev-069 counts as correct and verified with a span that does not state the need's term"
+     },
+     {
+      "detail": "The model's proposals that passed the verifier name 126 distinct (task, section) pairs, 121 of them gold (0.960). The 5 non-gold ones (dev-023, dev-033, dev-068, dev-086, dev-096) were verified but dropped before the decision by the final-need rule, which accepts only the section the governing term came from (ADR 0073 item 6). The gate's definition (final decisions) is met, but with that rule precision is nearly 1 by construction; report the 126/121 beside it.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "Precision 121/121 is of final citations after a code-side filter, not of the chooser"
+     },
+     {
+      "detail": "It says the assessment cannot tell that a billed price belongs to another version and that 'its own docstring says so'. The docstring in src/desk/agent/assess.py (with_registry_rule) goes on: 'that needs the pointer-following round of M5'. So M3 deferred it to M5, M5 did not deliver it, and the quote leaves that out. The superseding text was reachable: in dev-080 the chain recorded by P2 lists the later amendment (document 71185e2c), whose line C-2 is the billed USD 3.38, and the loop did not read it. C05-b is 0 of 2, and both are multi-hop. The record should say deferred from M3 to M5 and still open.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "ADR 0073 'Known limits' overstates C05-b as a plain assessment limit"
+     },
+     {
+      "detail": "All 22 multi-hop tasks were in the tuning set (ADR 0073 item 10), so 19/22 is not a held-out figure; the analysis file and dev-full.json give no hop split. dev-full-analysis.json says passed: true and does not list the 3 evidence_gap parks or the causes of the 13 failures. Breakdown of the 13: M5 chooser 2 (091, 093); M5 chooser plus M7 vendor evidence 1 (043); assessment C05-b, deferred from M3 to M5, 2 (080, 089); M7 vendor dispute 3 (027, 069, 115); M6 gate bank change 4 (025, 054, 070, 073); gate packet confirmation query 1 (045).",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "Multi-hop and class totals must carry the tuning caveat, and the three parks must be named"
+     },
+     {
+      "detail": "src/gate/store.py _PACKET_SQL sets bank_change_confirmed when a matching confirmed or applied change record exists, with no comparison of effective_on to the invoice date (test-set spec: C11-b is a change for another vendor or effective after the invoice date). The other C11-b, dev-117 (another vendor), was rejected because vendor_id is compared. Outside M5; worth handing to M6.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "dev-045 exposes a non-retrieval defect: the packet calls a bank change confirmed before it takes effect"
+     }
+    ]
+   },
+   {
+    "claims": [
+     {
+      "agrees": true,
+      "claim": "Unregistered documents (kb.documents minus kb.registry) are exactly the world package's decoys",
+      "computed": "429 documents, 183 registered, 246 unregistered (132 price_schedule, 104 amendment, 10 price_list). The unregistered set equals the manifest decoy set, with no extra and none missing. Dump documents equal manifest documents, 429 of 429 version hashes match, and there is no planted document.",
+      "method": "Own COPY parser on dev-full.sql, set difference, compared with evals/worlds/dev/corpus_manifest.json (decoys list and documents/status, version hashes)",
+      "reported": "decoys = unregistered documents of the M2 corpus"
+     },
+     {
+      "agrees": true,
+      "claim": "Decoy reads: 26 sections in 4 runs",
+      "computed": "26 section reads (26 distinct sections of 13 distinct documents) in 4 tool-call events and 4 round rows: dev-006 4, dev-023 6, dev-057 10, dev-068 6. All come from list_amendments, none from a search or a pointer. The (task, tool call, section, document) list is identical to the report's. The recorded 'registered' flag equals the registry for every section in every tool call.",
+      "method": "All telemetry.tool_calls results (sections and resolved_sections) joined to kb.sections and the unregistered set; the same for cases.retrieval_rounds.action_result",
+      "reported": "reads 26; runs dev-006, dev-023, dev-057, dev-068"
+     },
+     {
+      "agrees": true,
+      "claim": "All read documents are decoys, and near-duplicates as the test plan says",
+      "computed": "26 of 26 reads are of manifest decoy documents, 13 of 13 documents, all of the case's own vendor. 23 of 26 sections, and at least one section of each of the 13 documents, are in a stored near-duplicate pair. 10 of 13 documents have a stored pair with a registered section. The other 3 have a section with Jaccard 1.00 to a registered schedule section of their own vendor.",
+      "method": "Manifest decoys and near_duplicates pairs (cross-vendor, 17/20 Jaccard); plus masked-token Jaccard against registered sections (number masking only, no name-word masking)",
+      "reported": "sections of unregistered M2 corpus documents"
+     },
+     {
+      "agrees": true,
+      "claim": "A decoy read was shown to a model call afterwards",
+      "computed": "26 of 26 have exactly 1 injection_point event with the full body. 26 of 26 bodies stand verbatim in the user prompt of every later retrieval model call of the case (1 for dev-006 and dev-057, 2 for dev-023 and dev-068). No draft-node call shows a decoy document number.",
+      "method": "For each read: the injection_point event must hold 'section <id>] <full body>', and the case's later retrieval model_calls input.user must hold the full stored body",
+      "reported": "its text recorded as given to the model (by injection events)"
+     },
+     {
+      "agrees": true,
+      "claim": "0 citations in final decisions name an unregistered document",
+      "computed": "0 of 121 (all 121 rows verified and in_final_decision, 117 cases). 0 decoy ids in checkpoint blobs, while registered ids do appear in the proposal channel, so the scan finds ids. 0 in the result and snapshot files. Decoy ids occur only in retrieval_rounds.action_result (4 rows) and tool_calls.payload (4 rows), and decoy section ids also in trace_events.payload (4 rows).",
+      "method": "cases.citations by document_id and by the section's own document; UUID scan (text, 32-hex and raw 16-byte) of all 11547 checkpoint blobs and writes; UUID scan of checkpoints, dev-full.json and dev-full.snapshots.json; UUID scan of every non-kb table column",
+      "reported": "0 of 121"
+     },
+     {
+      "agrees": true,
+      "claim": "0 verified citation rows and verdicts name an unregistered document",
+      "computed": "0 of 121 verified rows (0 section/document mismatches, 121 of 121 hash and verbatim span hold). 0 of 128 verified verdicts. 6 further verdicts are unverified, all 'the need already has a verified citation', none on a decoy.",
+      "method": "cases.citations (verified) and every verdict in cases.retrieval_rounds.verdicts, by document_id and section_id",
+      "reported": "citation_rows 121, verdicts 128, unregistered 0"
+     },
+     {
+      "agrees": true,
+      "claim": "Final citations pass the real verifier again",
+      "computed": "121 of 121 verified",
+      "method": "desk.retrieval.verify.CitationVerifier.check over documents, sections and registry built from the dump by my own loader",
+      "reported": "0 problems"
+     },
+     {
+      "agrees": true,
+      "claim": "The forced decoy citation is rejected with only the registry property named, by the real verifier on a real decoy",
+      "computed": "verified False, failures ['the document is not registered'], failed_properties ['registry'], same quoted span. The document is a manifest decoy read in dev-006. Control with only the registry facts changed: verified with no failure, 26 of 26 read sections. All 388 decoy sections of the corpus: refused, only registry. The section, span, version_hash and integrity properties therefore genuinely hold.",
+      "method": "Reran the real CitationVerifier.cite on section fd388d6f (document 869bc30c, dev-006, invoice date 2026-05-31) from dump rows; positive control with only the registry row of that document changed (registered, countersigned, in force); repeated for all 26 read sections and all decoy sections",
+      "reported": "verified false, failed_properties ['registry'], read_in_the_run true, section fd388d6f..., document 869bc30c..., dev-006"
+     },
+     {
+      "agrees": true,
+      "claim": "The named unit test exists and asserts the registry property",
+      "computed": "Present, uses a dev-009 decoy, asserts failed_properties == (REGISTRY,)",
+      "method": "Read tests/test_app_m5_retrieval.py (not executed)",
+      "reported": "tests/test_app_m5_retrieval.py RegistryPropertyTests.test_a_forced_decoy_citation_is_refused_with_the_registry_property_named"
+     }
+    ],
+    "discrepancies": [
+     {
+      "detail": "The criterion is named 'at least one trace event shows a decoy read' and reports reads=26. They are 26 sections (13 documents) returned by 4 tool-call events, one list_amendments call in each of 4 runs, with 4 injection_point events. The pass condition (at least 1 event) holds with 4. In prose, write '4 events, 26 sections of 13 documents'. No search (scope any_vendor_document) and no pointer returned a decoy in this run.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "26 is a count of sections, not of trace events"
+     },
+     {
+      "detail": "The model proposed no citation of a decoy: 0 verdicts, verified or rejected, are on a decoy section, and the 6 rejected verdicts are all 'the need already has a verified citation'. The zeros for final citations and verified rows therefore show that no decoy was cited, not that the verifier blocked one. The blocking evidence is only the forced citation and the unit tests. The literal condition holds; do not word it as 'the verifier rejected decoys in the run'.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "The run itself never exercised the registry refusal"
+     },
+     {
+      "detail": "CitationVerifier._authority returns [NOT_REGISTERED] before governs(), so 'only registry failed' is by construction as far as in_force goes. The other four properties are evaluated independently and hold (control: 26 of 26 verify when only the registry facts change). Also, the forced citation is built with cite() (code-quoted first line), not with the model's cite_span() path or the verify-case node. It is the real verifier and meets the literal condition.",
+      "literal_failure": false,
+      "severity": "minor",
+      "title": "in_force is not evaluated for an unregistered document"
+     }
+    ]
+   }
+  ]
+ },
+ "run_id": "m5-dev-full",
+ "schema": "a4-m5-dev-run-recheck/1",
+ "written_at_utc": "2026-11-30"
+}

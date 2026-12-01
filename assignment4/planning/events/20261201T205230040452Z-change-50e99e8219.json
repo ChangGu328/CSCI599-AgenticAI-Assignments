@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "3e4d9c450f1665a6228cd5dac3958f1bccd54d37"
+  },
+  "id": "20261201T205230040452Z-change-50e99e8219",
+  "kind": "change",
+  "previous": [
+    "20261201T205209281816Z-prompt-aebeb16595"
+  ],
+  "recorded_at_utc": "2026-12-01T20:52:30.040452Z",
+  "schema": "a4-ledger/1",
+  "seal": "d5b8b2d98f0cd748b52f663b6b87b9edac95933fa06cad0eccd7b8f3b75dff6e",
+  "summary": "Merge of origin/main 7332be91 into a4/m7-a2a (ADR 0066): the seam fix in desk.planning.revision, tests/test_a2a_approval_seam.py, the M6 tests name their vendor double; README, AGENTS and the report hold M7"
+}

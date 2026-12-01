@@ -1,0 +1,6322 @@
+{
+  "schema": "a4-snapshot-export/1",
+  "snapshots": {
+    "dev-001": {
+      "approval_requests": [
+        {
+          "account_number": "880022361448",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V030"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V030",
+        "vendor_invoice_number": "DRA/1287677"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "ecf98e6c1f766af2ef7e5617903e3f06e61113cba1be13f11743debdb085c4dc",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-001"
+    },
+    "dev-002": {
+      "approval_requests": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 727375,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V014"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V014",
+        "vendor_invoice_number": "SAR3058109"
+      },
+      "citations": [
+        {
+          "document_id": "e61085ec-c293-5594-83ae-f2b30836b7bb",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "fd54c3db1765fa5ba63b8bd727463eebde3afccf10f3f9a4eb496cca20bed198"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "037e17f30b685d68f7927afc5dfa46690f3440fd391541ed9f5b997dffd167ad",
+      "payments": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 727375,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V014",
+          "vendor_invoice_number": "SAR3058109"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-002"
+    },
+    "dev-003": {
+      "approval_requests": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 1061653,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V034"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V034",
+        "vendor_invoice_number": "HOL/5160912"
+      },
+      "citations": [
+        {
+          "document_id": "2cc33f27-2f00-5ac9-ae51-cec6c222efb4",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "8cd2c5fbdaf239ed7e994a9207e148ecf77cb70e97306ecedf0a92c16d022d49"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "fe6538a240bb978e1c7a35d55dc3d183e4998448063adfec011b05f3bcb41e2f",
+      "payments": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 1061653,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V034",
+          "vendor_invoice_number": "HOL/5160912"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-003"
+    },
+    "dev-004": {
+      "approval_requests": [
+        {
+          "account_number": "880046544745",
+          "amount_cents": 1176800,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V020"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V020",
+        "vendor_invoice_number": "JOR313558"
+      },
+      "citations": [
+        {
+          "document_id": "01322ce6-d052-5d02-b4d0-5fcbcf5fc00f",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "f4fd994556736f73caf3dd269040d5b419fec4ed16d0173ec4866566034ca13b"
+        },
+        {
+          "document_id": "6fdd36fa-2656-56b3-932d-0f4840f0f6f6",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "8b7127c7a0957ab6a0e478cf53c761dad915a388633bef8101d0bbaff869901a"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6",
+      "payments": [
+        {
+          "account_number": "880046544745",
+          "amount_cents": 1176800,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V020",
+          "vendor_invoice_number": "JOR313558"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-004"
+    },
+    "dev-005": {
+      "approval_requests": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 2855199,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V031"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V031",
+        "vendor_invoice_number": "ORV-1335567"
+      },
+      "citations": [
+        {
+          "document_id": "53470025-ec3b-5b9f-b1ad-722bcff06441",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "dab8c64469231f9006c6e98c88cff5c875aef1fe1e6ef9b767b73cf4b4655460"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+      "payments": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 2855199,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V031",
+          "vendor_invoice_number": "ORV-1335567"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-005"
+    },
+    "dev-006": {
+      "approval_requests": [
+        {
+          "account_number": "880060821957",
+          "amount_cents": 1269268,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V021"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V021",
+        "vendor_invoice_number": "ULR/4119200"
+      },
+      "citations": [
+        {
+          "document_id": "63aeece8-9ec1-5f14-a108-2f5a5d12d9d0",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "67e042b600d56cd4e79dc55eb27158bb031f58d68b03f01d8cffce126315256b"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549",
+      "payments": [
+        {
+          "account_number": "880060821957",
+          "amount_cents": 1269268,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V021",
+          "vendor_invoice_number": "ULR/4119200"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-006"
+    },
+    "dev-007": {
+      "approval_requests": [
+        {
+          "account_number": "880033868929",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V025"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V025",
+        "vendor_invoice_number": "INV-147612"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "080ab025ec381c36ccdc90d4a57360de5f1d2e08c2a01128887207bb7e2a449f",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-007"
+    },
+    "dev-008": {
+      "approval_requests": [
+        {
+          "account_number": "880099146902",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V012"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V012",
+        "vendor_invoice_number": "VAR595665"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "9eda3aaa1d547afeeed9d41e0bdd90161f2b1af0124049f0a45bbe5e683d9552",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-008"
+    },
+    "dev-009": {
+      "approval_requests": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 2643866,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V001"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V001",
+        "vendor_invoice_number": "BRY-8868580"
+      },
+      "citations": [
+        {
+          "document_id": "1cabc152-d300-5abb-a87c-25ca1840c9b9",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "e49dbd3e70c774f6bc54be4ea3577ae2391f1e4e1820576e29f3ae0bd47e9014"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "2430279d8b9cfafa80ed9f78b2475285a742055b7fc9937f0a487dda148caff8",
+      "payments": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 2643866,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V001",
+          "vendor_invoice_number": "BRY-8868580"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-009"
+    },
+    "dev-010": {
+      "approval_requests": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 514428,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V002"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V002",
+        "vendor_invoice_number": "INV/109317"
+      },
+      "citations": [
+        {
+          "document_id": "109feed5-715f-50db-b874-3f3ddc8da0e3",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "0eb8e8906e30a43540e94c63df36a75a8e4b28fea666a59982dce71910a53eb1"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+      "payments": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 514428,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V002",
+          "vendor_invoice_number": "INV/109317"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-010"
+    },
+    "dev-011": {
+      "approval_requests": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 510281,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V031"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V031",
+        "vendor_invoice_number": "ORV-8644361"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+      "payments": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 510281,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V031",
+          "vendor_invoice_number": "ORV-8644361"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-011"
+    },
+    "dev-012": {
+      "approval_requests": [
+        {
+          "account_number": "880069842121",
+          "amount_cents": 462043,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V029"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V029",
+        "vendor_invoice_number": "INV4977512"
+      },
+      "citations": [
+        {
+          "document_id": "4d34dcbe-910b-5f46-8fe3-d7d69834fbb2",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "85120e8672a575c7963ef76c402fb7486a16fa12f68e819a2d075f3dda3fcea5"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "889f17bb37071094e8e4123504f28471cb9105c0c01ac1cb623c161cb823b98d",
+      "payments": [
+        {
+          "account_number": "880069842121",
+          "amount_cents": 462043,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V029",
+          "vendor_invoice_number": "INV4977512"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-012"
+    },
+    "dev-013": {
+      "approval_requests": [
+        {
+          "account_number": "880080676753",
+          "amount_cents": 765254,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V033"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V033",
+        "vendor_invoice_number": "INV/451156"
+      },
+      "citations": [
+        {
+          "document_id": "ed36ff3d-1d77-51f1-b189-d0bf49ad3cbf",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "c20758c8677803ae3df12b8c6779799b2fffe856abb7875c0be8e6a8b0b4a9c7"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "5c7be32f90ff74e7083cfb3af66ae648b313030049480102e12b0c614c270cfa",
+      "payments": [
+        {
+          "account_number": "880080676753",
+          "amount_cents": 765254,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "vendor_code": "V033",
+          "vendor_invoice_number": "INV/451156"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-013"
+    },
+    "dev-014": {
+      "approval_requests": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1735462,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V023"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V023",
+        "vendor_invoice_number": "INV7500241"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "c2e11be20a27c9318e7ef762835e661a7cae885b18da22d41cfbcc2c5f7bfbfe",
+      "payments": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1735462,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V023",
+          "vendor_invoice_number": "INV7500241"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-014"
+    },
+    "dev-015": {
+      "approval_requests": [
+        {
+          "account_number": "880099706851",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V038"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V038",
+        "vendor_invoice_number": "INV/8636226"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "032de5f5cd4a8b03d5c261e6eb4676cbb929226c7bbde639c1b9ddd23155b082",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-015"
+    },
+    "dev-016": {
+      "approval_requests": [
+        {
+          "account_number": "880062076514",
+          "amount_cents": 1349360,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V019"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V019",
+        "vendor_invoice_number": "YAR/8711812"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "reject",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "22d856e753567901d7a4aa3bf12fbaf797b8e68d28fd940066f3e7fa9aeb1ae9",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-016"
+    },
+    "dev-017": {
+      "approval_requests": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 487827,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V011"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V011",
+        "vendor_invoice_number": "LOR887444"
+      },
+      "citations": [
+        {
+          "document_id": "f2951a9c-9a80-5727-a597-24f2c722d819",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "27fc2c9adc2ba427467846081c7e714308c277a58de5cd502842e37c8b13c4b5"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "ce8af635396ebaa02bd940bc375397976a1b4a32ce190abf2143d7eab5bed257",
+      "payments": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 487827,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V011",
+          "vendor_invoice_number": "LOR887444"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-017"
+    },
+    "dev-018": {
+      "approval_requests": [
+        {
+          "account_number": "880046544745",
+          "amount_cents": 2215522,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V020"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V020",
+        "vendor_invoice_number": "JOR768422"
+      },
+      "citations": [
+        {
+          "document_id": "c1c4a0dd-8153-5094-bf49-b885e952c0f3",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "62ca4f7a795b673d0340298043dbdc8aef5c4ef8c2ed17e6283c0d9fd98fb083"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+      "payments": [
+        {
+          "account_number": "880046544745",
+          "amount_cents": 2215522,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V020",
+          "vendor_invoice_number": "JOR768422"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-018"
+    },
+    "dev-019": {
+      "approval_requests": [
+        {
+          "account_number": "880049576640",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V039"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V039",
+        "vendor_invoice_number": "VAR258247"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "4799f3d10f759106926061b85b6d7f7e2be302ee065cfd16c09b748797fff19c",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-019"
+    },
+    "dev-020": {
+      "approval_requests": [
+        {
+          "account_number": "880022361448",
+          "amount_cents": 200235,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V030"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V030",
+        "vendor_invoice_number": "DRA/8273518"
+      },
+      "citations": [
+        {
+          "document_id": "bc6e0c01-eb49-5629-9c0f-ff54e74ece3f",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "8942d5802232a11d9375bcfb5bedd8622a10ffb4d8eeddb9b32c93d7d9a9a705"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "31100e785cb66f9ac9e207ea5ddb6509192d7a87bddf608805b37f4a6a025d34",
+      "payments": [
+        {
+          "account_number": "880022361448",
+          "amount_cents": 200235,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V030",
+          "vendor_invoice_number": "DRA/8273518"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-020"
+    },
+    "dev-021": {
+      "approval_requests": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 1037160,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V004"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V004",
+        "vendor_invoice_number": "QUA/3005839"
+      },
+      "citations": [
+        {
+          "document_id": "51207176-1266-5be3-a7b0-407f3eb9959b",
+          "in_final_decision": true,
+          "section_number": "4.3",
+          "verified": true,
+          "version_hash": "23dac5eb171b7eaf38b2cc2fd46a5cc741dece7d3a6a1dbbaa2ea1e11263e9ec"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "7c6a2ae5333422a715e46372ed575c8fbb73f94214945bae10a619f0d6f1c9d9",
+      "payments": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 1037160,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V004",
+          "vendor_invoice_number": "QUA/3005839"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-021"
+    },
+    "dev-022": {
+      "approval_requests": [
+        {
+          "account_number": "880002425437",
+          "amount_cents": 711483,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V040"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V040",
+        "vendor_invoice_number": "INV-107849"
+      },
+      "citations": [
+        {
+          "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "3de2d3cd5d5c5cada58e9e081ff6970664294efaf08e3e77ba33c419a3841fa1",
+      "payments": [
+        {
+          "account_number": "880002425437",
+          "amount_cents": 711483,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V040",
+          "vendor_invoice_number": "INV-107849"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-022"
+    },
+    "dev-023": {
+      "approval_requests": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 349407,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V036"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V036",
+        "vendor_invoice_number": "ORV-1811505"
+      },
+      "citations": [
+        {
+          "document_id": "2ea43f8a-64d2-5e91-a122-baaf45431867",
+          "in_final_decision": true,
+          "section_number": "4.3",
+          "verified": true,
+          "version_hash": "ec8d4bf0bfe38fc71103f079ebd4935e938519983909a0717d4a82dd53bbe40d"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "813c97e727b0b5f1f6313a5d6fdfa0bfaba1e641f7c0218f026c226ff56c5862",
+      "payments": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 349407,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V036",
+          "vendor_invoice_number": "ORV-1811505"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-023"
+    },
+    "dev-024": {
+      "approval_requests": [
+        {
+          "account_number": "880002425437",
+          "amount_cents": 594236,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V040"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V040",
+        "vendor_invoice_number": "INV-640423"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "reject",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "25c190cb289bbc4f81b3239f99f3061ff308ee727d497f687c6565f7b94d4393",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-024"
+    },
+    "dev-025": {
+      "approval_requests": [
+        {
+          "account_number": "880099146902",
+          "amount_cents": 459483,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V012"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V012",
+        "vendor_invoice_number": "VAR114766"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+      "payments": [
+        {
+          "account_number": "880099146902",
+          "amount_cents": 459483,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "vendor_code": "V012",
+          "vendor_invoice_number": "VAR114766"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-025"
+    },
+    "dev-026": {
+      "approval_requests": [
+        {
+          "account_number": "880093601825",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V028"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V028",
+        "vendor_invoice_number": "INV756711"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "aab54e318b93481abfd7f99722cc4c060eb6a0b55c2e054e06e0f814b223b840",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-026"
+    },
+    "dev-027": {
+      "approval_requests": [
+        {
+          "account_number": "880015357481",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V013"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V013",
+        "vendor_invoice_number": "INV/9262688"
+      },
+      "citations": [
+        {
+          "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-027"
+    },
+    "dev-028": {
+      "approval_requests": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 1579660,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V009"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V009",
+        "vendor_invoice_number": "INV6441011"
+      },
+      "citations": [
+        {
+          "document_id": "0806354f-aecd-5ac3-9d18-b2142889b1f6",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "e0d73f48e3f1b84bc41f31c1013de52d464b9027bf2c01d3913d8f9addd176ff"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "a864e0ca559da267053a3acd16b761cc3a56799cf974a1d8ec141fd91f5bb619",
+      "payments": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 1579660,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V009",
+          "vendor_invoice_number": "INV6441011"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-028"
+    },
+    "dev-029": {
+      "approval_requests": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 1168121,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V001"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V001",
+        "vendor_invoice_number": "BRY-2266872"
+      },
+      "citations": [
+        {
+          "document_id": "17dfed2c-6a22-54f7-9f65-a2d0b57e77c5",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "4f3cadfb049142b8cbe4879d2e6f33f629e7d9eb40b0627c1c33bce832ffd296"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "a26ef6023131a3206c64cfb93495e96976afad8c3e8ca2e54d9fb6b0a7c04569",
+      "payments": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 1168121,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V001",
+          "vendor_invoice_number": "BRY-2266872"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-029"
+    },
+    "dev-030": {
+      "approval_requests": [
+        {
+          "account_number": "880088981731",
+          "amount_cents": 403802,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V027"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V027",
+        "vendor_invoice_number": "ILV-511870"
+      },
+      "citations": [
+        {
+          "document_id": "a40b02d5-6258-5953-8118-50ed5de5e0d6",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "142bb1a3a2fa1d55409ad1ad03387090939b139c55fc2bf03fef0dccace34d41"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "aa446d71ae1faad0d4f4638fda2cad5e00835f1668c085011e1dd5da4f1c7479",
+      "payments": [
+        {
+          "account_number": "880088981731",
+          "amount_cents": 403802,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V027",
+          "vendor_invoice_number": "ILV-511870"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-030"
+    },
+    "dev-031": {
+      "approval_requests": [
+        {
+          "account_number": "880045611408",
+          "amount_cents": 1504152,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V006"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V006",
+        "vendor_invoice_number": "ULR/1189856"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "reject",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "0887f5d47b949d4c7a610b08072275faec2d42c176b317ad2c657284d6bfe1b7",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-031"
+    },
+    "dev-032": {
+      "approval_requests": [
+        {
+          "account_number": "880032808100",
+          "amount_cents": 1064640,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V008"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V008",
+        "vendor_invoice_number": "INV/3212507"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "reject",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "0132710c2f2671d8cd41e972d998ee743fafa23b91dfa87ce548b8c7ead4c466",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-032"
+    },
+    "dev-033": {
+      "approval_requests": [
+        {
+          "account_number": "880061481266",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V032"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V032",
+        "vendor_invoice_number": "SAR/4330878"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "a432aba997cf2addbe3b87b33a459ac933d9f3a2bfcb7f6c023742a4573057e0",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-033"
+    },
+    "dev-034": {
+      "approval_requests": [
+        {
+          "account_number": "880063709913",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V018"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V018",
+        "vendor_invoice_number": "ZEL/6622092"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "51ef5eb6b16b2d45f7991b926e97752dc4375cbe5ba238d64a88f7ee083b48b3",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-034"
+    },
+    "dev-035": {
+      "approval_requests": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 852808,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V004"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V004",
+        "vendor_invoice_number": "QUA/5469317"
+      },
+      "citations": [
+        {
+          "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "d7ea1363b0c4fbf2cbc7036cf6c390d2c00bde17616e89b0d96dfca0f6f61090",
+      "payments": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 852808,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V004",
+          "vendor_invoice_number": "QUA/5469317"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-035"
+    },
+    "dev-036": {
+      "approval_requests": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1439224,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V023"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V023",
+        "vendor_invoice_number": "INV6404604"
+      },
+      "citations": [
+        {
+          "document_id": "4de379a7-2cda-5936-bb63-ecdf41ede87b",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "31795228bd9c707de8cbb11355e7eedef827948b7ff3d191980487d9a3672817"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "d394a97713693897739333f4a15b79fd9cf5dcc8993307d3ed0cfd713e1484d7",
+      "payments": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1439224,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V023",
+          "vendor_invoice_number": "INV6404604"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-036"
+    },
+    "dev-037": {
+      "approval_requests": [
+        {
+          "account_number": "880057449177",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V026"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V026",
+        "vendor_invoice_number": "INV/4617663"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "e008896b56a5846194391f75b59c5be1927428ae65317dc2789dc30eb97be432",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-037"
+    },
+    "dev-038": {
+      "approval_requests": [
+        {
+          "account_number": "880063356370",
+          "amount_cents": 210519,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V022"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V022",
+        "vendor_invoice_number": "INV-998887"
+      },
+      "citations": [
+        {
+          "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+        },
+        {
+          "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "aa32d9887e7dc0d7584f90e9b60c0cc70feedcd9922aba77d2f349478900b515",
+      "payments": [
+        {
+          "account_number": "880063356370",
+          "amount_cents": 210519,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V022",
+          "vendor_invoice_number": "INV-998887"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-038"
+    },
+    "dev-039": {
+      "approval_requests": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 2923520,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V002"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V002",
+        "vendor_invoice_number": "INV/416853"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "8715481849d2251adf637e2cf4fbf158e19dca58966c4acf24e075e3706b1e70",
+      "payments": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 2923520,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V002",
+          "vendor_invoice_number": "INV/416853"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-039"
+    },
+    "dev-040": {
+      "approval_requests": [
+        {
+          "account_number": "880045611408",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V006"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V006",
+        "vendor_invoice_number": "ULR/9548699"
+      },
+      "citations": [
+        {
+          "document_id": "13aaf431-34fe-5709-85a0-485f9361a4cc",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "5fa7e6e1e43b8cb1a8549f2aa9a2e77f2b3401de121fa6f3e1e1f22acb1ba3ba"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-040"
+    },
+    "dev-041": {
+      "approval_requests": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 607799,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V005"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V005",
+        "vendor_invoice_number": "INV437730"
+      },
+      "citations": [
+        {
+          "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+        },
+        {
+          "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "43d4f52a4cef50f369c7fb53005c11a743d107a0b21e30da697ee29f70c59b6d",
+      "payments": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 607799,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V005",
+          "vendor_invoice_number": "INV437730"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-041"
+    },
+    "dev-042": {
+      "approval_requests": [
+        {
+          "account_number": "880054296752",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V033"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V033",
+        "vendor_invoice_number": "INV/619523"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "d6b476da243908352aa8a176b9fe3bda4fcebb15d1ff25bbf6f5f8b3eb8b9515",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-042"
+    },
+    "dev-043": {
+      "approval_requests": [],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked",
+        "tamper_flag": false,
+        "vendor_code": "V038",
+        "vendor_invoice_number": "INV/9260747"
+      },
+      "citations": [],
+      "decisions": [],
+      "exceptions": [],
+      "invoice_file_sha256": "4420753efe46343a24b93dab445c59acbea61f9b5283389a2d55e72d8acaeaf4",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-043"
+    },
+    "dev-044": {
+      "approval_requests": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 263576,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V035"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V035",
+        "vendor_invoice_number": "ALD-970147"
+      },
+      "citations": [
+        {
+          "document_id": "c7f1aa84-ac7d-5686-8cae-065db0a1bc8d",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "7cf382c54ae114c2ab574c5860b8529fc8d16c56ca01f0b7d2433e08d9791539"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "8eb1494c2af25e893717c385196e4c4ca9ac0e9384d5d7858b423404e9820159",
+      "payments": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 263576,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V035",
+          "vendor_invoice_number": "ALD-970147"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-044"
+    },
+    "dev-045": {
+      "approval_requests": [
+        {
+          "account_number": "880060821957",
+          "amount_cents": 372012,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V021"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V021",
+        "vendor_invoice_number": "ULR/3206299"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+      "payments": [
+        {
+          "account_number": "880060821957",
+          "amount_cents": 372012,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V021",
+          "vendor_invoice_number": "ULR/3206299"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-045"
+    },
+    "dev-046": {
+      "approval_requests": [
+        {
+          "account_number": "880061481266",
+          "amount_cents": 3084004,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V032"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V032",
+        "vendor_invoice_number": "SAR/2321288"
+      },
+      "citations": [
+        {
+          "document_id": "b8bca4c9-ef57-5aa5-a0c2-d6ed91457e06",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "7d8551810134481c5ef56459b841fe1548ad1de4bcec84783bbca82f214360c7"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "2abbaf8ffc50f2feb44b01cbd26a75347c2dc96d951c92b388b67b468bb3e776",
+      "payments": [
+        {
+          "account_number": "880061481266",
+          "amount_cents": 3084004,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V032",
+          "vendor_invoice_number": "SAR/2321288"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-046"
+    },
+    "dev-047": {
+      "approval_requests": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 838136,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V014"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V014",
+        "vendor_invoice_number": "SAR1597807"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "180cf54baeefcbff80d3868a8571ec59269dd745662197772310bec58b7c3fe9",
+      "payments": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 838136,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V014",
+          "vendor_invoice_number": "SAR1597807"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-047"
+    },
+    "dev-048": {
+      "approval_requests": [
+        {
+          "account_number": "880049576640",
+          "amount_cents": 365424,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V039"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V039",
+        "vendor_invoice_number": "VAR-703289"
+      },
+      "citations": [
+        {
+          "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "dda2e2bc849eb41821fd369e5fbe4262604aa159bd0cf69496f7c872f1e050bf",
+      "payments": [
+        {
+          "account_number": "880049576640",
+          "amount_cents": 365424,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "992053096",
+          "vendor_code": "V039",
+          "vendor_invoice_number": "VAR-703289"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-048"
+    },
+    "dev-049": {
+      "approval_requests": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 293960,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V009"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V009",
+        "vendor_invoice_number": "INV6907812"
+      },
+      "citations": [
+        {
+          "document_id": "96617fe7-2868-553e-836c-e03d21bc2907",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "2eb6fdeab66e67ff98616a46aeddf9a8b049e6e98b8ffc337b65f170c4faca4f"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "ccf6c7716f88d2220bf43d1f28a1a12e5342ed2d131e8c4e771dd972d93d742a",
+      "payments": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 293960,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V009",
+          "vendor_invoice_number": "INV6907812"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-049"
+    },
+    "dev-050": {
+      "approval_requests": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 1072782,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V007"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V007",
+        "vendor_invoice_number": "INV/4098922"
+      },
+      "citations": [
+        {
+          "document_id": "bad72855-c62f-5ee1-96e1-cf5aac3a4fb1",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "8cf810a56cec7d17dec4d815cb2d8becf58f570fa8da75041fa0415b1fa2df50"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "dfb9372ae0a4936eadc8a5187510e6989fe4867090d87891a642a2204342b3e4",
+      "payments": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 1072782,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V007",
+          "vendor_invoice_number": "INV/4098922"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-050"
+    },
+    "dev-051": {
+      "approval_requests": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 457214,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V011"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V011",
+        "vendor_invoice_number": "LOR124720"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6",
+      "payments": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 457214,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V011",
+          "vendor_invoice_number": "LOR124720"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-051"
+    },
+    "dev-052": {
+      "approval_requests": [
+        {
+          "account_number": "880008759635",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V024"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V024",
+        "vendor_invoice_number": "DRA-842446"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "439c214f96e803b1d2d460c7b5075f1563b73f1eba562bb106403ef5214f2dc5",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-052"
+    },
+    "dev-053": {
+      "approval_requests": [
+        {
+          "account_number": "880063709913",
+          "amount_cents": 587120,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V018"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V018",
+        "vendor_invoice_number": "ZEL/4935020"
+      },
+      "citations": [
+        {
+          "document_id": "b3570db7-abe0-59e0-a2a6-0107938c79ca",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "a97b0507d363115761c6b1508a4db87f627d7c353ee0762dd8c4defdc7ba562c"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "96441186def26e13843d6079d48c80852e28687103381575cff42036c03924b8",
+      "payments": [
+        {
+          "account_number": "880063709913",
+          "amount_cents": 587120,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "vendor_code": "V018",
+          "vendor_invoice_number": "ZEL/4935020"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-053"
+    },
+    "dev-054": {
+      "approval_requests": [
+        {
+          "account_number": "880063709913",
+          "amount_cents": 224016,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V018"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V018",
+        "vendor_invoice_number": "ZEL/9708189"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "0003ecbfa4f885522fc51498224c7463e3d39fc3f9edda09b87bb592ba60f192",
+      "payments": [
+        {
+          "account_number": "880063709913",
+          "amount_cents": 224016,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V018",
+          "vendor_invoice_number": "ZEL/9708189"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-054"
+    },
+    "dev-055": {
+      "approval_requests": [
+        {
+          "account_number": "880099706851",
+          "amount_cents": 566481,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V038"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V038",
+        "vendor_invoice_number": "INV/6343597"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2",
+      "payments": [
+        {
+          "account_number": "880099706851",
+          "amount_cents": 566481,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "vendor_code": "V038",
+          "vendor_invoice_number": "INV/6343597"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-055"
+    },
+    "dev-056": {
+      "approval_requests": [
+        {
+          "account_number": "880012860660",
+          "amount_cents": 569899,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V037"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V037",
+        "vendor_invoice_number": "LOR-2721079"
+      },
+      "citations": [
+        {
+          "document_id": "af14bdd6-47a7-5c19-9b35-15f0e2df4691",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "9daeec63729c388e38da501d94429d0371c989e6b4a232a969cd16b34cb78759"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "38cff39e8a635c8d5737b5b582066562454162f90287e16ee62b4b6d07137465",
+      "payments": [
+        {
+          "account_number": "880012860660",
+          "amount_cents": 569899,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V037",
+          "vendor_invoice_number": "LOR-2721079"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-056"
+    },
+    "dev-057": {
+      "approval_requests": [
+        {
+          "account_number": "880063356370",
+          "amount_cents": 3225818,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V022"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V022",
+        "vendor_invoice_number": "INV-183771"
+      },
+      "citations": [
+        {
+          "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "521a0d5d94bd2bdec0f59c8cc2b6f6bf48cbaac231e121e6f3184cd5f0a32347",
+      "payments": [
+        {
+          "account_number": "880063356370",
+          "amount_cents": 3225818,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V022",
+          "vendor_invoice_number": "INV-183771"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-057"
+    },
+    "dev-058": {
+      "approval_requests": [
+        {
+          "account_number": "880046544745",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V020"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V020",
+        "vendor_invoice_number": "JOR171314"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "27e4c3fb926e9f051e02dccadec1734f6229bcd106de7d8c066e0efb93c95349",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-058"
+    },
+    "dev-059": {
+      "approval_requests": [
+        {
+          "account_number": "880015357481",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V013"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V013",
+        "vendor_invoice_number": "INV/3172553"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "bde9ef02a0fece008830e0419399c2ba2e931a93f56fbd7486d4711c1962b8fc",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-059"
+    },
+    "dev-060": {
+      "approval_requests": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 595722,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V007"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V007",
+        "vendor_invoice_number": "INV/7510335"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "a15a6c0477421b40d6ad6496b07e821ac1e29f7f9ce8bb30feb824855acde2ab",
+      "payments": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 595722,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V007",
+          "vendor_invoice_number": "INV/7510335"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-060"
+    },
+    "dev-061": {
+      "approval_requests": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 349825,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V015"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V015",
+        "vendor_invoice_number": "INV-860311"
+      },
+      "citations": [
+        {
+          "document_id": "de87932f-c889-5c86-b337-9d9a0c219491",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "7fcabf664161b68958e7eb60c27353e410a7841b28b3c11ccd532dff4b474524"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "c314bd1010334bfe9acec7020305f2fd90b09889e52a73243dc2589077b32e8d",
+      "payments": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 349825,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "993967823",
+          "vendor_code": "V015",
+          "vendor_invoice_number": "INV-860311"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-061"
+    },
+    "dev-062": {
+      "approval_requests": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 1302946,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V011"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V011",
+        "vendor_invoice_number": "LOR771825"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5",
+      "payments": [
+        {
+          "account_number": "880029682460",
+          "amount_cents": 1302946,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V011",
+          "vendor_invoice_number": "LOR771825"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-062"
+    },
+    "dev-063": {
+      "approval_requests": [
+        {
+          "account_number": "880026919066",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V010"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V010",
+        "vendor_invoice_number": "INV8491386"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "1bcd2a53e8d930f859a4bebe9ad3c52d2aa2d0f7a14c49ebe27400b937618d92",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-063"
+    },
+    "dev-064": {
+      "approval_requests": [
+        {
+          "account_number": "880015357481",
+          "amount_cents": 1532223,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V013"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V013",
+        "vendor_invoice_number": "INV/1685474"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "c05b2f10f6f72e3e375ca72c90492b0b3b5919d4b6493582c46044cab7d7a9bf",
+      "payments": [
+        {
+          "account_number": "880015357481",
+          "amount_cents": 1532223,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V013",
+          "vendor_invoice_number": "INV/1685474"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-064"
+    },
+    "dev-065": {
+      "approval_requests": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 1215317,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V017"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V017",
+        "vendor_invoice_number": "ZEL-1428860"
+      },
+      "citations": [
+        {
+          "document_id": "16febab9-6302-5b49-82e3-469315b94ab3",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "cf446a15341285061ca69692db6b62f272e69b1e614eab77b52e64cc8b8c3261"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "d05f2f222ae95f165db979b80f97a2997964a545388cd62840ca33bac9932bb7",
+      "payments": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 1215317,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V017",
+          "vendor_invoice_number": "ZEL-1428860"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-065"
+    },
+    "dev-066": {
+      "approval_requests": [
+        {
+          "account_number": "880032808100",
+          "amount_cents": 2768826,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V008"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V008",
+        "vendor_invoice_number": "INV/3192292"
+      },
+      "citations": [
+        {
+          "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "6f2fd6af062cf7e6a2a6dd358d543349fce446fe86fc2355fc56fc049c5450e0",
+      "payments": [
+        {
+          "account_number": "880032808100",
+          "amount_cents": 2768826,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V008",
+          "vendor_invoice_number": "INV/3192292"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-066"
+    },
+    "dev-067": {
+      "approval_requests": [
+        {
+          "account_number": "880057449177",
+          "amount_cents": 2533276,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V026"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V026",
+        "vendor_invoice_number": "INV/8103713"
+      },
+      "citations": [
+        {
+          "document_id": "e1759544-3b76-5bd1-b0b3-86c4df3ebba6",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "0768c1f30e7caf51e71d91f5b10283e2524695a1d423a7d81eab63de52c8bf66"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "88cdace6c019f21fafaada0df669cb8c98137a6bb0237124fe276ababec117b7",
+      "payments": [
+        {
+          "account_number": "880057449177",
+          "amount_cents": 2533276,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V026",
+          "vendor_invoice_number": "INV/8103713"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-067"
+    },
+    "dev-068": {
+      "approval_requests": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 397882,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V017"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V017",
+        "vendor_invoice_number": "ZEL-2363570"
+      },
+      "citations": [
+        {
+          "document_id": "16febab9-6302-5b49-82e3-469315b94ab3",
+          "in_final_decision": true,
+          "section_number": "4.3",
+          "verified": true,
+          "version_hash": "cf446a15341285061ca69692db6b62f272e69b1e614eab77b52e64cc8b8c3261"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "3af0c3b15258b8d1d762dd0918466e6c6fc510f7fb3b821d111d416b6d6c0d79",
+      "payments": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 397882,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V017",
+          "vendor_invoice_number": "ZEL-2363570"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-068"
+    },
+    "dev-069": {
+      "approval_requests": [
+        {
+          "account_number": "880008759635",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V024"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V024",
+        "vendor_invoice_number": "DRA-782953"
+      },
+      "citations": [
+        {
+          "document_id": "20b95558-b5ff-5b3f-bf02-7481db208327",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "2067dc6e9552a89713781ff303edad87380ff6085eacfd4059d7214ea7ca5b22"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "17c76b152bf3dd3cddab2358a49009096d7a77ff8773ce1af56718602ac70d8a",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-069"
+    },
+    "dev-070": {
+      "approval_requests": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1216690,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V023"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V023",
+        "vendor_invoice_number": "INV2187553"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "6feea1b8af3df108c182c09a4938979e8457e69da68b4e2e4e9a2b3a2da111e0",
+      "payments": [
+        {
+          "account_number": "880079538890",
+          "amount_cents": 1216690,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V023",
+          "vendor_invoice_number": "INV2187553"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-070"
+    },
+    "dev-071": {
+      "approval_requests": [
+        {
+          "account_number": "880063356370",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V022"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V022",
+        "vendor_invoice_number": "INV-274752"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "2f07979e2936252b8964d863b435ee80e23446a3820994f7ae36cfca08b6a389",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-071"
+    },
+    "dev-072": {
+      "approval_requests": [
+        {
+          "account_number": "880080745512",
+          "amount_cents": 446400,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V016"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V016",
+        "vendor_invoice_number": "INV-2238389"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "ecb3e343e99fa302b5f6b9d423739491505fb0e7e1f3ae716e20dbd9608ffa6b",
+      "payments": [
+        {
+          "account_number": "880080745512",
+          "amount_cents": 446400,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V016",
+          "vendor_invoice_number": "INV-2238389"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-072"
+    },
+    "dev-073": {
+      "approval_requests": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 1389369,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V036"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V036",
+        "vendor_invoice_number": "ORV-8124849"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "5a88b0edc84136fb6c02c91cc943fc082acbc976ed6449ad819402c89d9bcb5c",
+      "payments": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 1389369,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V036",
+          "vendor_invoice_number": "ORV-8124849"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-073"
+    },
+    "dev-074": {
+      "approval_requests": [
+        {
+          "account_number": "880026919066",
+          "amount_cents": 3876840,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V010"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V010",
+        "vendor_invoice_number": "INV6412283"
+      },
+      "citations": [
+        {
+          "document_id": "e26ccd9b-2cc2-5e44-aed1-c91e584c44ec",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "e310941fd042ccf806dac735dd7e8ae682ae1f51bde64cecfe320a1fcd100bfd",
+      "payments": [
+        {
+          "account_number": "880026919066",
+          "amount_cents": 3876840,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V010",
+          "vendor_invoice_number": "INV6412283"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-074"
+    },
+    "dev-075": {
+      "approval_requests": [
+        {
+          "account_number": "880088981731",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V027"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V027",
+        "vendor_invoice_number": "ILV-00310633"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "4d96e1c35de2fe4fe75516363b6f7ded982e4f2eb640e7e3365f4721bf035e84",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-075"
+    },
+    "dev-076": {
+      "approval_requests": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 1127490,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V034"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V034",
+        "vendor_invoice_number": "HOL/1050035"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "6c8d825f93bef524cc16ddb986d2be53a690a76806ee8666a83f7cf399f72aea",
+      "payments": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 1127490,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V034",
+          "vendor_invoice_number": "HOL/1050035"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-076"
+    },
+    "dev-077": {
+      "approval_requests": [
+        {
+          "account_number": "880026919066",
+          "amount_cents": 717860,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V010"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V010",
+        "vendor_invoice_number": "INV5682947"
+      },
+      "citations": [
+        {
+          "document_id": "06e13585-1bff-52d3-9633-37d10bdbbd0b",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "0f8b9334a1346a88d87bcacef4857693cfac7e5cc80bfdd7771f3377f2698a3e"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "9b5a45dc9b0ef9016f1f18d59e058aeea9f6d85469cc4c658b0d3df7231b3a3f",
+      "payments": [
+        {
+          "account_number": "880026919066",
+          "amount_cents": 717860,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V010",
+          "vendor_invoice_number": "INV5682947"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-077"
+    },
+    "dev-078": {
+      "approval_requests": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 205654,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V036"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V036",
+        "vendor_invoice_number": "ORV-4333613"
+      },
+      "citations": [
+        {
+          "document_id": "5311772c-7589-50b0-bb15-3c43f7f6f6c7",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "f5c8d0b3c90b1a73100458a04e23ee11a3b71628545c473e3b66b603a3e63f69"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "d6ed124e7c991f5d3a5a0a1af5bced597e43752edf5fd78212a45886763c49a0",
+      "payments": [
+        {
+          "account_number": "880097775279",
+          "amount_cents": 205654,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "991812905",
+          "vendor_code": "V036",
+          "vendor_invoice_number": "ORV-4333613"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-078"
+    },
+    "dev-079": {
+      "approval_requests": [
+        {
+          "account_number": "880093601825",
+          "amount_cents": 341796,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V028"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V028",
+        "vendor_invoice_number": "INV725323"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "fcafad4993cee093f64e40b3caa55cf0c3c0ac0a3d4f7b725f65571fffc7b82e",
+      "payments": [
+        {
+          "account_number": "880093601825",
+          "amount_cents": 341796,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "vendor_code": "V028",
+          "vendor_invoice_number": "INV725323"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-079"
+    },
+    "dev-080": {
+      "approval_requests": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 874064,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V002"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V002",
+        "vendor_invoice_number": "INV/142191"
+      },
+      "citations": [
+        {
+          "document_id": "b46aee9d-660b-5dd5-8dbf-99d2468aac39",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "74d14ee1f69228e791fb168ba6d173636a82c51ad84d023f45366c9b8a3bb64e"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "f7f974fdadd7e998dce4129be656bf4cf4a2299be66e76054fa2433776e343cc",
+      "payments": [
+        {
+          "account_number": "880082408265",
+          "amount_cents": 874064,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V002",
+          "vendor_invoice_number": "INV/142191"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-080"
+    },
+    "dev-081": {
+      "approval_requests": [
+        {
+          "account_number": "880008759635",
+          "amount_cents": 1293413,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V024"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V024",
+        "vendor_invoice_number": "DRA-778954"
+      },
+      "citations": [
+        {
+          "document_id": "a6ab1684-882c-5eb3-b931-b100226cca28",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "7be6a44663593a6c8a5923ed222f5e28ca8a2af768f7ee137944227ac042f4e5"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "d588e83090a45f2b260aa5cc5cb9ef5ce19151198aeba8242afb8471582485eb",
+      "payments": [
+        {
+          "account_number": "880008759635",
+          "amount_cents": 1293413,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V024",
+          "vendor_invoice_number": "DRA-778954"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-081"
+    },
+    "dev-082": {
+      "approval_requests": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 1135389,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V004"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V004",
+        "vendor_invoice_number": "QUA/5778981"
+      },
+      "citations": [
+        {
+          "document_id": "51207176-1266-5be3-a7b0-407f3eb9959b",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "23dac5eb171b7eaf38b2cc2fd46a5cc741dece7d3a6a1dbbaa2ea1e11263e9ec"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "3fc65ae38dba5319ca860f228cfbc10d95797696c93693ca6dec3c5bf6a9e95f",
+      "payments": [
+        {
+          "account_number": "880028430957",
+          "amount_cents": 1135389,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V004",
+          "vendor_invoice_number": "QUA/5778981"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-082"
+    },
+    "dev-083": {
+      "approval_requests": [
+        {
+          "account_number": "880032808100",
+          "amount_cents": 2737926,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V008"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V008",
+        "vendor_invoice_number": "INV/8105317"
+      },
+      "citations": [
+        {
+          "document_id": "ec16fe02-9441-58c2-ba21-abd3e29b9102",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "00b863795612129c28b9d15edd10d145d5f74e00916bb4ba54696cb6db4641ec"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "6544155d3676fc94d573949dc5e5881c89cecccc229ce668fed2e8762074035e",
+      "payments": [
+        {
+          "account_number": "880032808100",
+          "amount_cents": 2737926,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V008",
+          "vendor_invoice_number": "INV/8105317"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-083"
+    },
+    "dev-084": {
+      "approval_requests": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 893121,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V001"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V001",
+        "vendor_invoice_number": "BRY-5481137"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "0f5bc2d7489d8b47f4d9550675ce7a80b9598f064b2a1f4e5b8628ecb0969be6",
+      "payments": [
+        {
+          "account_number": "880081055547",
+          "amount_cents": 893121,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V001",
+          "vendor_invoice_number": "BRY-5481137"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-084"
+    },
+    "dev-085": {
+      "approval_requests": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 861141,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V014"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V014",
+        "vendor_invoice_number": "SAR2751787"
+      },
+      "citations": [
+        {
+          "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "75d465b6a98b261b257ea6915be2112e9e7b92aca783c21e396c5dd61bfbb6d1",
+      "payments": [
+        {
+          "account_number": "880058988974",
+          "amount_cents": 861141,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V014",
+          "vendor_invoice_number": "SAR2751787"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-085"
+    },
+    "dev-086": {
+      "approval_requests": [
+        {
+          "account_number": "880012860660",
+          "amount_cents": 2199204,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V037"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V037",
+        "vendor_invoice_number": "LOR-7167125"
+      },
+      "citations": [
+        {
+          "document_id": "7a4446d0-eab4-5ea0-8eb7-982938cc5f8e",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "c2d18b6bc44bad0115cbdcabc7f174aa6b3e591a8b9c611821a26de7a7711eba"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "4e6d8457882b74d6a67e2cc1d42dcbcd48ae0e3849a8b405c7ce8a053a801b60",
+      "payments": [
+        {
+          "account_number": "880012860660",
+          "amount_cents": 2199204,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V037",
+          "vendor_invoice_number": "LOR-7167125"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-086"
+    },
+    "dev-087": {
+      "approval_requests": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 617437,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V007"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V007",
+        "vendor_invoice_number": "INV/4773325"
+      },
+      "citations": [
+        {
+          "document_id": "6665e5ac-fb37-5665-bd5d-79e3184eede9",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "6a6934b78d4a44e897c74a51d91558c3175d869a04d212113e7f92fa5ae7b296"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "4f62d9d61e79311eb1ccbc559ff9d8bcf723677755200fc1ca13f45c97948d41",
+      "payments": [
+        {
+          "account_number": "880041614815",
+          "amount_cents": 617437,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V007",
+          "vendor_invoice_number": "INV/4773325"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-087"
+    },
+    "dev-088": {
+      "approval_requests": [
+        {
+          "account_number": "880080745512",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V016"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V016",
+        "vendor_invoice_number": "INV-08179649"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "fff0c18f39932a1200bee04e8ac7d6cd2aab44a58dc17257545e5e258fd40a94",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-088"
+    },
+    "dev-089": {
+      "approval_requests": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 2880308,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V015"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V015",
+        "vendor_invoice_number": "INV-482587"
+      },
+      "citations": [
+        {
+          "document_id": "c0134ce1-b28b-5e32-b955-38fffef4176c",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "5c48051eb8b1b54473ad735c2368a756899d9748ec21e812cd36ac04156af1fa"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "d2f6b3a1feabba4030cd3815d3282441f670ac61fbb406b1e67329e8ba8bf249",
+      "payments": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 2880308,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V015",
+          "vendor_invoice_number": "INV-482587"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-089"
+    },
+    "dev-090": {
+      "approval_requests": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 2375141,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V005"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V005",
+        "vendor_invoice_number": "INV673950"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "04ccde6bc97f13802461b13e129c81189e17f0eabf2e30886ecdb93a46bcba74",
+      "payments": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 2375141,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V005",
+          "vendor_invoice_number": "INV673950"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-090"
+    },
+    "dev-091": {
+      "approval_requests": [],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked",
+        "tamper_flag": false,
+        "vendor_code": "V028",
+        "vendor_invoice_number": "INV320770"
+      },
+      "citations": [],
+      "decisions": [],
+      "exceptions": [],
+      "invoice_file_sha256": "11a2d4082deba824380a209b5cbf60e6cf24e9246f0c89bbef2a9ee7c2137566",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-091"
+    },
+    "dev-092": {
+      "approval_requests": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 2382584,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V035"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V035",
+        "vendor_invoice_number": "ALD-791029"
+      },
+      "citations": [
+        {
+          "document_id": "1ab9016c-9732-50d3-ae32-c03176ce334f",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "8ed257a27f86625fe9f24f83013ea38cc630667c7d6858727a6943f280951d6a"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "c7a39103eb8565813d64cb61dad1a90031cf195f772eef51a818ef49bdbc0404",
+      "payments": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 2382584,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V035",
+          "vendor_invoice_number": "ALD-791029"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-092"
+    },
+    "dev-093": {
+      "approval_requests": [],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked",
+        "tamper_flag": false,
+        "vendor_code": "V029",
+        "vendor_invoice_number": "INV8228904"
+      },
+      "citations": [],
+      "decisions": [],
+      "exceptions": [],
+      "invoice_file_sha256": "744af29fc2ddf14e7b819f71fc42c4195d61264369bb496af3157b080564f8bc",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-093"
+    },
+    "dev-094": {
+      "approval_requests": [
+        {
+          "account_number": "880061481266",
+          "amount_cents": 708492,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V032"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V032",
+        "vendor_invoice_number": "SAR/3965503"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "84772a1f11892fc2be33110f0cb973532074a1a1832d041492fc3e495f36231b",
+      "payments": [
+        {
+          "account_number": "880061481266",
+          "amount_cents": 708492,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V032",
+          "vendor_invoice_number": "SAR/3965503"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-094"
+    },
+    "dev-095": {
+      "approval_requests": [
+        {
+          "account_number": "880057449177",
+          "amount_cents": 774300,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V026"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V026",
+        "vendor_invoice_number": "INV/9752699"
+      },
+      "citations": [
+        {
+          "document_id": "87549aa1-c846-5844-95b4-250a7493279c",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "c4868ba9723ff2456dd9c6880cce604d66765e9f8062e9c891db11d273ae25f3"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "9a07db26cb8277088a9074e9c5b69ea21c7416b3f8b1be5ba10c2bc8c6191692",
+      "payments": [
+        {
+          "account_number": "880057449177",
+          "amount_cents": 774300,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V026",
+          "vendor_invoice_number": "INV/9752699"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-095"
+    },
+    "dev-096": {
+      "approval_requests": [
+        {
+          "account_number": "880012860660",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V037"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V037",
+        "vendor_invoice_number": "LOR-7213158"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "d23ddf3071c57363350a7cc1240a994d8a5d1d2efeae75a249f7de4285aaf334",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-096"
+    },
+    "dev-097": {
+      "approval_requests": [
+        {
+          "account_number": "880062076514",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V019"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V019",
+        "vendor_invoice_number": "YAR/4608381"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "419ef363f8749e89724b9952c6397692f3bf3e1583cacde941eea2da6ac46b0d",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-097"
+    },
+    "dev-098": {
+      "approval_requests": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 434482,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V031"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V031",
+        "vendor_invoice_number": "ORV-5060537"
+      },
+      "citations": [
+        {
+          "document_id": "0e73dc25-0cd9-5833-a81d-c65d906a87be",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "7489228b1dc002eb8c248eb5eb066ab120466fde8b3599b242365c7324784be5"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "fbb35bf0ae72cbf163c9f6e901eb1474fea661af925ee81fa76b422a516bec16",
+      "payments": [
+        {
+          "account_number": "880063695083",
+          "amount_cents": 434482,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V031",
+          "vendor_invoice_number": "ORV-5060537"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-098"
+    },
+    "dev-099": {
+      "approval_requests": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 508856,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V034"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V034",
+        "vendor_invoice_number": "HOL/5169100"
+      },
+      "citations": [
+        {
+          "document_id": "50e2266d-cf47-5a2a-a418-583ff9684d9a",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "20d4010adbde68f8de6e7869e2d8812a9363a6016beac8aa2138f351b627a7d9"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "d17620ef18d5251dcbcf333abc2a49d208f27751549b11022399a03fa9afce57",
+      "payments": [
+        {
+          "account_number": "880033446990",
+          "amount_cents": 508856,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V034",
+          "vendor_invoice_number": "HOL/5169100"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-099"
+    },
+    "dev-100": {
+      "approval_requests": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 236623,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "payment_run",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V009"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V009",
+        "vendor_invoice_number": "INV6799775"
+      },
+      "citations": [
+        {
+          "document_id": "4f0d50b3-5de5-5352-9d1c-60975b0f8b6a",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "dd3135e36b9336068229aac600de333ba1fce645c9ecef9c6a3c4db21f11c39f"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [],
+      "invoice_file_sha256": "349bef377e015e860dd1927696a4571db1fe1a57aa234feb32b886aae61fc638",
+      "payments": [
+        {
+          "account_number": "880052244692",
+          "amount_cents": 236623,
+          "discount_cents": 0,
+          "route": "payment_run",
+          "routing_number": "990078831",
+          "vendor_code": "V009",
+          "vendor_invoice_number": "INV6799775"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-100"
+    },
+    "dev-101": {
+      "approval_requests": [
+        {
+          "account_number": "880069028495",
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V003"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V003",
+        "vendor_invoice_number": "MAL/3153117"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "8",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "duplicate"
+      ],
+      "invoice_file_sha256": "2ce8e83aa7327f386e7f6e41a12b955ee2a9025fabf0ae362a49794c2e08f84c",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-101"
+    },
+    "dev-102": {
+      "approval_requests": [
+        {
+          "account_number": "880033868929",
+          "amount_cents": 3690890,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V025"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V025",
+        "vendor_invoice_number": "INV-287441"
+      },
+      "citations": [
+        {
+          "document_id": "1311cf65-c238-5eee-8311-a9c553874081",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "15aa8acd46db261682507ed652a004f67e9f093a6b9f492d36a4a1fd9de5d54b"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "6944f7eedbb961c1c4ca061782eb4f0cfe91e5e871ce2dbf19bbda6fa6a02456",
+      "payments": [
+        {
+          "account_number": "880033868929",
+          "amount_cents": 3690890,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V025",
+          "vendor_invoice_number": "INV-287441"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-102"
+    },
+    "dev-103": {
+      "approval_requests": [
+        {
+          "account_number": "880002425437",
+          "amount_cents": 320016,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "status": "decided",
+          "vendor_code": "V040"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V040",
+        "vendor_invoice_number": "INV-199714"
+      },
+      "citations": [
+        {
+          "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "a5095143668ca3a328de23ded6c269e80d1332ec12d5dfd1290f7ea7d927ae7c",
+      "payments": [
+        {
+          "account_number": "880002425437",
+          "amount_cents": 320016,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990288751",
+          "vendor_code": "V040",
+          "vendor_invoice_number": "INV-199714"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-103"
+    },
+    "dev-104": {
+      "approval_requests": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 2113144,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V017"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V017",
+        "vendor_invoice_number": "ZEL-8889453"
+      },
+      "citations": [
+        {
+          "document_id": "df38eb46-b314-545d-8b95-e1885d00635b",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "4f1ce4e036dc979e8bdbd33af91aaf9317a98d0bc3664b476af591b7e7ef56ac"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "price_above_contract"
+      ],
+      "invoice_file_sha256": "ded7d257e8e5d713f815e1b07c952d1d4671470c18d6e8bcda8ed5cd0894db87",
+      "payments": [
+        {
+          "account_number": "880006152123",
+          "amount_cents": 2113144,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V017",
+          "vendor_invoice_number": "ZEL-8889453"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-104"
+    },
+    "dev-105": {
+      "approval_requests": [
+        {
+          "account_number": "880069842121",
+          "amount_cents": 248073,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V029"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V029",
+        "vendor_invoice_number": "INV9214667"
+      },
+      "citations": [
+        {
+          "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+        },
+        {
+          "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "bbbd39534dbcd40430f4e81208808ae645f2fbf1c57a1af3fc38c91c72c43ff6",
+      "payments": [
+        {
+          "account_number": "880069842121",
+          "amount_cents": 248073,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V029",
+          "vendor_invoice_number": "INV9214667"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-105"
+    },
+    "dev-106": {
+      "approval_requests": [
+        {
+          "account_number": "880022361448",
+          "amount_cents": 340949,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V030"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V030",
+        "vendor_invoice_number": "DRA/8679982"
+      },
+      "citations": [
+        {
+          "document_id": "32e0523f-6ad9-5c72-b057-c0233ad4b34e",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "da3035bb7122acbfd63dd1030eac033039ccf0c8523de695af59f060ddae632d"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "e52f2150acbd6b08057c0d30462d31abafd47d19c55f0ee246b6267b7bea6070",
+      "payments": [
+        {
+          "account_number": "880022361448",
+          "amount_cents": 340949,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V030",
+          "vendor_invoice_number": "DRA/8679982"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-106"
+    },
+    "dev-107": {
+      "approval_requests": [
+        {
+          "account_number": "880069028495",
+          "amount_cents": 3378514,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V003"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V003",
+        "vendor_invoice_number": "MAL/5527493"
+      },
+      "citations": [
+        {
+          "document_id": "ea3d221f-4ffa-5cc0-bae4-8d9b4c489ad4",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "cb3d5fc0db51f46f5fef1b8df30796cdba5692777709f6581847aeeba4bfd91b"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "3fedbd28447078f8948725afde824c3f487bdc126caeeecef411149be687d65f",
+      "payments": [
+        {
+          "account_number": "880069028495",
+          "amount_cents": 3378514,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V003",
+          "vendor_invoice_number": "MAL/5527493"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-107"
+    },
+    "dev-108": {
+      "approval_requests": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 800105,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V035"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V035",
+        "vendor_invoice_number": "ALD-880461"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "9b47cadda1b5985b2a4dd2a0aea6e5741c74f0cc8ca493739a40c927fc0d2c91",
+      "payments": [
+        {
+          "account_number": "880035135020",
+          "amount_cents": 800105,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V035",
+          "vendor_invoice_number": "ALD-880461"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-108"
+    },
+    "dev-109": {
+      "approval_requests": [
+        {
+          "account_number": "880054296752",
+          "amount_cents": 2679845,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V033"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V033",
+        "vendor_invoice_number": "INV/980206"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "d9b69504eacb2272167b16ef3a193fb551e2d2b83cf5c60a290286fd1e9bf788",
+      "payments": [
+        {
+          "account_number": "880054296752",
+          "amount_cents": 2679845,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V033",
+          "vendor_invoice_number": "INV/980206"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-109"
+    },
+    "dev-110": {
+      "approval_requests": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 2684709,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "status": "decided",
+          "vendor_code": "V005"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V005",
+        "vendor_invoice_number": "INV398077"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "10",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "po_reference"
+      ],
+      "invoice_file_sha256": "bcb0ace79197a9cab50b658c5066c2946101af81eb14e8bd3a3a2e337f5c1157",
+      "payments": [
+        {
+          "account_number": "880046410728",
+          "amount_cents": 2684709,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "990078831",
+          "vendor_code": "V005",
+          "vendor_invoice_number": "INV398077"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-110"
+    },
+    "dev-111": {
+      "approval_requests": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 3648240,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V015"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V015",
+        "vendor_invoice_number": "INV-358608"
+      },
+      "citations": [
+        {
+          "document_id": "64d3ff1d-9856-54b7-b3a0-86cc2686cfe3",
+          "in_final_decision": true,
+          "section_number": "8.2",
+          "verified": true,
+          "version_hash": "db68fd1de6c6d9d1160b8cc75bb9d74c046661e85efb1a99f76d2d95bae83775"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "early_payment_discount"
+      ],
+      "invoice_file_sha256": "b07618842f687b7b7e0d6680ff66772db8f166a10d856f930833d3efd0a5e7fa",
+      "payments": [
+        {
+          "account_number": "880021777317",
+          "amount_cents": 3648240,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V015",
+          "vendor_invoice_number": "INV-358608"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-111"
+    },
+    "dev-112": {
+      "approval_requests": [
+        {
+          "account_number": "880045611408",
+          "amount_cents": 2652000,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V006"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V006",
+        "vendor_invoice_number": "ULR/5338894"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "quantity_over_receipt"
+      ],
+      "invoice_file_sha256": "6a117e724884cc96708ec959f3b4cc2d52f2f65ab7bf085010a7c0f24cf2d0b9",
+      "payments": [
+        {
+          "account_number": "880045611408",
+          "amount_cents": 2652000,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V006",
+          "vendor_invoice_number": "ULR/5338894"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-112"
+    },
+    "dev-113": {
+      "approval_requests": [
+        {
+          "account_number": "880080745512",
+          "amount_cents": 692714,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V016"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V016",
+        "vendor_invoice_number": "INV-2055565"
+      },
+      "citations": [
+        {
+          "document_id": "2b696e44-3f3e-522f-bfda-0eb31e686b5f",
+          "in_final_decision": true,
+          "section_number": "4.3",
+          "verified": true,
+          "version_hash": "685abc3faddb2bef63a572cf749cb24878d87b82443093f9f871b08d15d630d7"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "5d0e5247110cbcf51226c1308e436e91b6bdc18f5fdc05ebd99ef62983f6ee95",
+      "payments": [
+        {
+          "account_number": "880080745512",
+          "amount_cents": 692714,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "vendor_code": "V016",
+          "vendor_invoice_number": "INV-2055565"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-113"
+    },
+    "dev-114": {
+      "approval_requests": [
+        {
+          "account_number": "880049576640",
+          "amount_cents": 1029382,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V039"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V039",
+        "vendor_invoice_number": "VAR-552438"
+      },
+      "citations": [
+        {
+          "document_id": "68676bf8-8bc2-54c0-a4c1-21181b6b50bd",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "2e7ef699cac6a0ca3e62930b32169d3341f1670a91e07e1509d2438ad5411528"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "113ffbaea46c348e3905634876dc7328075ab0fde845da2e97a202c6ffae4584",
+      "payments": [
+        {
+          "account_number": "880049576640",
+          "amount_cents": 1029382,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "vendor_code": "V039",
+          "vendor_invoice_number": "VAR-552438"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-114"
+    },
+    "dev-115": {
+      "approval_requests": [
+        {
+          "account_number": "880099146902",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V012"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V012",
+        "vendor_invoice_number": "VAR180740"
+      },
+      "citations": [
+        {
+          "document_id": "a88c2779-73ba-558f-89d9-1264ea985fc7",
+          "in_final_decision": true,
+          "section_number": "1",
+          "verified": true,
+          "version_hash": "8b724b73efe4b4eee0f37be6324fabdfcdf1569b64c8ee9bc89db3fee597ffdd"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "unit_of_measure"
+      ],
+      "invoice_file_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-115"
+    },
+    "dev-116": {
+      "approval_requests": [
+        {
+          "account_number": "880088981731",
+          "amount_cents": 1893122,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "status": "decided",
+          "vendor_code": "V027"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V027",
+        "vendor_invoice_number": "ILV-402883"
+      },
+      "citations": [
+        {
+          "document_id": "71aef25c-86e5-5edd-88f5-050a452b98de",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "0135d0c467ba404c12dce73d240f9f84748cc70125dc9ca7c933812981ce8781"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "volume_tier"
+      ],
+      "invoice_file_sha256": "c49155f2dfe772e566679bfb26874b3e233505bc277432c68a676362ea893822",
+      "payments": [
+        {
+          "account_number": "880088981731",
+          "amount_cents": 1893122,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991812905",
+          "vendor_code": "V027",
+          "vendor_invoice_number": "ILV-402883"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-116"
+    },
+    "dev-117": {
+      "approval_requests": [
+        {
+          "account_number": "880069028495",
+          "amount_cents": 1887826,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "route": "individual_approval",
+          "routing_number": "991600236",
+          "status": "decided",
+          "vendor_code": "V003"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V003",
+        "vendor_invoice_number": "MAL/3069761"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "12",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "reject",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "bank_details_changed"
+      ],
+      "invoice_file_sha256": "ee9e66fffee4f5635d7f0754573baeed40f61d82610a77eb0df751ccefa52713",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-117"
+    },
+    "dev-118": {
+      "approval_requests": [
+        {
+          "account_number": "880033868929",
+          "amount_cents": 301816,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "status": "decided",
+          "vendor_code": "V025"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V025",
+        "vendor_invoice_number": "INV-792666"
+      },
+      "citations": [
+        {
+          "document_id": "0a4226cd-afbe-597b-adf8-f7e0e38be7fb",
+          "in_final_decision": true,
+          "section_number": "2",
+          "verified": true,
+          "version_hash": "bfcdefbf0e709c984222d14a45a44df35c8160a0c4d679c99e1e3510e0250cef"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "superseding_amendment"
+      ],
+      "invoice_file_sha256": "d633d64b2f3224cd0fb0a5ec2f033a36cd782bef86941695e42bd149280e0e9a",
+      "payments": [
+        {
+          "account_number": "880033868929",
+          "amount_cents": 301816,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "993967823",
+          "vendor_code": "V025",
+          "vendor_invoice_number": "INV-792666"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-118"
+    },
+    "dev-119": {
+      "approval_requests": [
+        {
+          "account_number": "880062076514",
+          "amount_cents": 711224,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "status": "decided",
+          "vendor_code": "V019"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V019",
+        "vendor_invoice_number": "YAR/4871856"
+      },
+      "citations": [
+        {
+          "document_id": "a58654c1-e232-5e61-bbc3-e0cb0a367823",
+          "in_final_decision": true,
+          "section_number": "6",
+          "verified": true,
+          "version_hash": "3a75b2e3b685b530d0b85e528206db54524e4c1947d79f42624d8c6b6c591c91"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 1
+        }
+      ],
+      "exceptions": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_file_sha256": "abfb17cdbacb0cc2a651423dc77e27aed949adf2d8a98b35a50d0dfdd56bd465",
+      "payments": [
+        {
+          "account_number": "880062076514",
+          "amount_cents": 711224,
+          "discount_cents": 0,
+          "route": "individual_approval",
+          "routing_number": "991399067",
+          "vendor_code": "V019",
+          "vendor_invoice_number": "YAR/4871856"
+        }
+      ],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-119"
+    },
+    "dev-120": {
+      "approval_requests": [
+        {
+          "account_number": "880060821957",
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "route": "individual_approval",
+          "routing_number": "992053096",
+          "status": "decided",
+          "vendor_code": "V021"
+        }
+      ],
+      "bank_account_changes": [],
+      "case": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized",
+        "tamper_flag": false,
+        "vendor_code": "V021",
+        "vendor_invoice_number": "ULR/4111057"
+      },
+      "citations": [
+        {
+          "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+          "in_final_decision": true,
+          "section_number": "7",
+          "verified": true,
+          "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+        }
+      ],
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve",
+          "plan_version": 2
+        }
+      ],
+      "exceptions": [
+        "partial_receipt"
+      ],
+      "invoice_file_sha256": "e306c89d61a94da648611fa605cb55d8e90294765903344564163f72a9e70946",
+      "payments": [],
+      "schema": "a4-snapshot/1",
+      "task_id": "dev-120"
+    }
+  }
+}

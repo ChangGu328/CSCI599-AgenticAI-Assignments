@@ -1,0 +1,18 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "1e713322185c9f18696dbef81dd47733ff8fa5bf"
+  },
+  "id": "20261201T213407003697Z-change-c49104c939",
+  "kind": "change",
+  "previous": [
+    "20261201T205123550582Z-prompt-59eb97fe1b",
+    "20261201T210401835556Z-prompt-c88710e7a7"
+  ],
+  "recorded_at_utc": "2026-12-01T21:34:07.003697Z",
+  "schema": "a4-ledger/1",
+  "seal": "af1ea1af69852fbceda946aaa64e1247b83d1bce9c8a8bc2cb055ede43e92701",
+  "summary": "Seam fixes on the stack of M5, M6 and M7: the per-case tool budget counts desk's own tool requests only, and two renames let M7's static send-path check read M5's tools. Each has a test or check; both budget mutants are killed."
+}

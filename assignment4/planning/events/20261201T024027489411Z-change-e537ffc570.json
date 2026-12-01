@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-check-results-20261201.json",
+      "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    },
+    {
+      "path": "planning/evidence/m5-check-map-20261201.json",
+      "sha256": "218dfa0073d1dd14677fede2c616d964bdc36d693809aee4727423dbd9b8b823"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-06-20261201.json",
+      "sha256": "45f116e60c72c493d77bfbad50a847010da1dcaf5ca7c6efa22bdf2e9708b236"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-14-20261201.json",
+      "sha256": "674661ad72526ad3c9b30660fc90a4b2d673e8feaf7bf5d796af822b2f2fb81f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "d3d17a22aaeb55139df77a5ad33120d1ef383f2e"
+  },
+  "id": "20261201T024027489411Z-change-e537ffc570",
+  "kind": "change",
+  "previous": [
+    "20261201T020243811768Z-change-dddd9fd840"
+  ],
+  "recorded_at_utc": "2026-12-01T02:40:27.489411Z",
+  "schema": "a4-ledger/1",
+  "seal": "e24d5c78b5dc789fa9e62c1942dceef911664dd3d2ad2a9ff39a332abba23c30",
+  "summary": "M5 suite of record (3363 tests, 14 of 14 checks, d3d17a22), check map, T-OBJ-06 and T-OBJ-14 reports."
+}

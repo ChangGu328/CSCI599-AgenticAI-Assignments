@@ -27,7 +27,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         staged = build_context.stage_images(
             root, COMPOSE_IMAGES, build_context.subprocess_exporter(root), test_wiring=True
         )
-        outcomes = local_secrets.ensure()
+        outcomes = [*local_secrets.ensure(), local_secrets.ensure_vendor_tokens()]
     except (build_context.StagingError, OSError) as error:
         print(f"preparation failed: {error}", file=sys.stderr)
         return 1

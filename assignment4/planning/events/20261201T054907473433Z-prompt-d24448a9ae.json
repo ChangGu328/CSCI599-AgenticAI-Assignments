@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T054907Z-owner-approves-the-m7-key-source-and-the-a2a-samples.md",
+      "sha256": "a00789428fa4ee48358babb58b4db34389ceddcb20d61b6ce7744c7d8096ed30"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "fe4a8ccaad20ef587a950bb070c1036ee02d2657"
+  },
+  "id": "20261201T054907473433Z-prompt-d24448a9ae",
+  "kind": "prompt",
+  "previous": [
+    "20261201T054709162762Z-change-36ce34e45c"
+  ],
+  "recorded_at_utc": "2026-12-01T05:49:07.473433Z",
+  "schema": "a4-ledger/1",
+  "seal": "dc7dbf65c24039431fcfb888e3e6ba4cd57ae19ab9ec35792bcead1f4b28e350",
+  "summary": "The owner approves M7's key source (the main checkout's .env by path) and the download of the A2A samples named by the design records"
+}

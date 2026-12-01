@@ -1,0 +1,54 @@
+{
+ "ablated_run_id": "m5-dev-ablated",
+ "attribution_note": "the attribution of the non-M5 groups follows an independent recomputation from the database dump by model agents; it is not a measured outcome of those milestones",
+ "build_id": "build-cec7fc5ae355",
+ "commit": "09198979 (src of the tree that the stack was built from)",
+ "failed_tasks": {
+  "M5 chooser (the gold section was in the prompt, no citation was proposed and the model stopped)": [
+   "dev-091",
+   "dev-093"
+  ],
+  "M5 in part, the rest needs the M7 vendor dispute": [
+   "dev-043"
+  ],
+  "bank-change and rejection rows (M6 or M8 features)": [
+   "dev-025",
+   "dev-045",
+   "dev-054",
+   "dev-070",
+   "dev-073"
+  ],
+  "exception code superseding_amendment read as price_above_contract (M3 assessment)": [
+   "dev-080",
+   "dev-089"
+  ],
+  "needs the vendor dispute (M7 A2A)": [
+   "dev-027",
+   "dev-069",
+   "dev-115"
+  ]
+ },
+ "list_price_usd": {
+  "ablated": "0.2169",
+  "full": "0.2688"
+ },
+ "model": "claude-haiku-5-5",
+ "model_calls": {
+  "ablated": 482,
+  "full": 559
+ },
+ "reader": "layout reader (test wiring, no model call)",
+ "readings": {
+  "T-GATE-15": "precision is of the citations that the required-section rule keeps; 128 verified verdicts cover 126 distinct sections, of which 121 are gold (121 of 126 before that rule)",
+  "T-RAG-01": "300 of 300 answers equal the parsed output; a raw JSON comparison gives 296 of 300, the 4 differing only in fields that the closed action type ignores. No run ended at the round budget, so a logged budget stop is shown by the unit tests of T-RAG-11 and by the ablation.",
+  "T-RAG-04": "evidence needs are those the final-need rule computes for the decision (ADR 0073 item 1). Under the wider reading of every need opened in the loop, 1 of 102 decisions other than a hold (dev-086, a discount term not cited in a pay-in-part decision) lacks a citation. No hold of this run has an uncited need, so the clause on holds holds without an instance.",
+  "T-RAG-10": "26 sections are 4 list_amendments calls; the run itself proposed no decoy citation, so the registry refusal is shown by the forced citation and the unit tests."
+ },
+ "run_id": "m5-dev-full",
+ "schema": "a4-m5-dev-run-summary/1",
+ "strict_success": {
+  "ablated": "76 of 120 (multi-hop 0 of 22)",
+  "full": "107 of 120 (multi-hop 19 of 22)"
+ },
+ "tuning_caveat": "All 22 multi-hop tasks were in the 28-task tuning set of runs m5-tune-1 to m5-tune-4 (m5-tuning-runs-20261130.json, m5-tuning-run-4-20261130.json): the multi-hop figures are on tuned tasks, not held-out ones."
+}

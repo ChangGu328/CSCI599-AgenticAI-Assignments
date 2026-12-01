@@ -1,0 +1,932 @@
+{
+  "control": {
+    "id": "m7-267dd26869724b38a0c914b52015c2b1",
+    "jsonrpc": "2.0",
+    "result": {
+      "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+      "history": [
+        {
+          "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+          "messageId": "a94cfb7e0587424bbceec4eb37fb00ff",
+          "parts": [
+            {
+              "data": {
+                "countersign": "evidence_request/1",
+                "invoice_number": "VAR114766",
+                "lines": [],
+                "topic": "shipment_quantity"
+              }
+            },
+            {
+              "text": "Countersign accounts payable asks about one of your invoices."
+            }
+          ],
+          "role": "ROLE_USER",
+          "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+        }
+      ],
+      "id": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442",
+      "status": {
+        "message": {
+          "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+          "messageId": "bd8bc802-1dcb-4bf0-8d5f-7e581a9f3092",
+          "parts": [
+            {
+              "data": {
+                "countersign": "question/1",
+                "needs": "delivery_note"
+              }
+            },
+            {
+              "text": "Test double question: please give the reference first."
+            }
+          ],
+          "role": "ROLE_AGENT",
+          "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+        },
+        "state": "TASK_STATE_INPUT_REQUIRED",
+        "timestamp": "2026-12-01T07:57:34.309440Z"
+      }
+    }
+  },
+  "controls": [
+    {
+      "body": {
+        "id": "m7-0450c1372e53493fa9b63155ef526898",
+        "jsonrpc": "2.0",
+        "result": {
+          "contextId": "6013e7c638ec46f9b312b40273e47605",
+          "history": [
+            {
+              "contextId": "6013e7c638ec46f9b312b40273e47605",
+              "messageId": "d0669d20c9524f05b9cd59c869cc9d78",
+              "parts": [
+                {
+                  "data": {
+                    "countersign": "evidence_request/1",
+                    "invoice_number": "INV/109317",
+                    "lines": [],
+                    "topic": "shipment_quantity"
+                  }
+                },
+                {
+                  "text": "Countersign accounts payable asks about one of your invoices."
+                }
+              ],
+              "role": "ROLE_USER",
+              "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+            }
+          ],
+          "id": "e0af2e4c-428d-417d-b021-ce9e7f1cd879",
+          "status": {
+            "message": {
+              "contextId": "6013e7c638ec46f9b312b40273e47605",
+              "messageId": "d82828d2-9e78-41ff-bae4-8d17906e65e9",
+              "parts": [
+                {
+                  "data": {
+                    "countersign": "question/1",
+                    "needs": "purchase_order"
+                  }
+                },
+                {
+                  "text": "Test double question: please give the reference first."
+                }
+              ],
+              "role": "ROLE_AGENT",
+              "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+            },
+            "state": "TASK_STATE_INPUT_REQUIRED",
+            "timestamp": "2026-12-01T07:57:34.353932Z"
+          }
+        }
+      },
+      "method": "GetTask",
+      "rpc_id": "m7-0450c1372e53493fa9b63155ef526898",
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "m7-0b6220e6bb314fb2953e848f56b53c2e",
+        "jsonrpc": "2.0",
+        "result": {
+          "nextPageToken": "",
+          "pageSize": 50,
+          "tasks": [
+            {
+              "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+              "history": [
+                {
+                  "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+                  "extensions": [],
+                  "messageId": "90dfb1ad3fe746eeb18325f87409f517",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "INV/109317",
+                        "lines": [],
+                        "topic": "shipment_quantity"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Countersign accounts payable asks about one of your invoices."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_USER",
+                  "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+                }
+              ],
+              "id": "6ec170f5-88c8-4211-81c1-4ff099165b71",
+              "status": {
+                "message": {
+                  "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+                  "extensions": [],
+                  "messageId": "269ba0f6-b516-45d1-a91d-b5f8b6491c4a",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "purchase_order"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_AGENT",
+                  "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T07:57:34.395309Z"
+              }
+            },
+            {
+              "contextId": "6013e7c638ec46f9b312b40273e47605",
+              "history": [
+                {
+                  "contextId": "6013e7c638ec46f9b312b40273e47605",
+                  "extensions": [],
+                  "messageId": "d0669d20c9524f05b9cd59c869cc9d78",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "INV/109317",
+                        "lines": [],
+                        "topic": "shipment_quantity"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Countersign accounts payable asks about one of your invoices."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_USER",
+                  "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+                }
+              ],
+              "id": "e0af2e4c-428d-417d-b021-ce9e7f1cd879",
+              "status": {
+                "message": {
+                  "contextId": "6013e7c638ec46f9b312b40273e47605",
+                  "extensions": [],
+                  "messageId": "d82828d2-9e78-41ff-bae4-8d17906e65e9",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "purchase_order"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_AGENT",
+                  "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T07:57:34.353932Z"
+              }
+            }
+          ],
+          "totalSize": 2
+        }
+      },
+      "method": "ListTasks",
+      "rpc_id": "m7-0b6220e6bb314fb2953e848f56b53c2e",
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "m7-d6ed36e76b8441128ae9a2bf782cd1e7",
+        "jsonrpc": "2.0",
+        "result": {
+          "task": {
+            "artifacts": [
+              {
+                "artifactId": "c6d49309-e161-421b-ba78-981a8db9df03",
+                "name": "vendor-evidence",
+                "parts": [
+                  {
+                    "data": {
+                      "countersign": "evidence/1",
+                      "found": true,
+                      "invoice_number": "INV/109317",
+                      "shipments": [
+                        {
+                          "buyer_po_number": "PO-13117204",
+                          "delivery_note_number": "DN-82759880",
+                          "lines": [
+                            {
+                              "buyer_item_number": "5883157",
+                              "line_no": 1.0,
+                              "quantity": 263.0,
+                              "status": "delivered",
+                              "units_per_pack": null,
+                              "uom": "EA",
+                              "vendor_part_number": "ILV-67310B"
+                            }
+                          ],
+                          "shipped_on": "2026-01-13"
+                        }
+                      ],
+                      "topic": "shipment_quantity",
+                      "vendor_code": "V002"
+                    }
+                  },
+                  {
+                    "text": "Test double reply: order PO-13117204."
+                  }
+                ]
+              }
+            ],
+            "contextId": "6013e7c638ec46f9b312b40273e47605",
+            "history": [
+              {
+                "contextId": "6013e7c638ec46f9b312b40273e47605",
+                "messageId": "d0669d20c9524f05b9cd59c869cc9d78",
+                "parts": [
+                  {
+                    "data": {
+                      "countersign": "evidence_request/1",
+                      "invoice_number": "INV/109317",
+                      "lines": [],
+                      "topic": "shipment_quantity"
+                    }
+                  },
+                  {
+                    "text": "Countersign accounts payable asks about one of your invoices."
+                  }
+                ],
+                "role": "ROLE_USER",
+                "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+              },
+              {
+                "contextId": "6013e7c638ec46f9b312b40273e47605",
+                "messageId": "d82828d2-9e78-41ff-bae4-8d17906e65e9",
+                "parts": [
+                  {
+                    "data": {
+                      "countersign": "question/1",
+                      "needs": "purchase_order"
+                    }
+                  },
+                  {
+                    "text": "Test double question: please give the reference first."
+                  }
+                ],
+                "role": "ROLE_AGENT",
+                "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+              },
+              {
+                "contextId": "6013e7c638ec46f9b312b40273e47605",
+                "messageId": "900e8741d5d445ab95d50e5ae8d3f3fa",
+                "parts": [
+                  {
+                    "data": {
+                      "answers": "purchase_order",
+                      "countersign": "answer/1",
+                      "values": [
+                        "PO-13117204"
+                      ]
+                    }
+                  },
+                  {
+                    "text": "Countersign accounts payable asks about one of your invoices."
+                  }
+                ],
+                "role": "ROLE_USER",
+                "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+              }
+            ],
+            "id": "e0af2e4c-428d-417d-b021-ce9e7f1cd879",
+            "status": {
+              "state": "TASK_STATE_COMPLETED",
+              "timestamp": "2026-12-01T07:57:34.605880Z"
+            }
+          }
+        }
+      },
+      "method": "SendMessage",
+      "rpc_id": "m7-d6ed36e76b8441128ae9a2bf782cd1e7",
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "m7-c616a387ff5043e9afccab21099891d1",
+        "jsonrpc": "2.0",
+        "result": {
+          "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+          "history": [
+            {
+              "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+              "messageId": "90dfb1ad3fe746eeb18325f87409f517",
+              "parts": [
+                {
+                  "data": {
+                    "countersign": "evidence_request/1",
+                    "invoice_number": "INV/109317",
+                    "lines": [],
+                    "topic": "shipment_quantity"
+                  }
+                },
+                {
+                  "text": "Countersign accounts payable asks about one of your invoices."
+                }
+              ],
+              "role": "ROLE_USER",
+              "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+            },
+            {
+              "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+              "messageId": "269ba0f6-b516-45d1-a91d-b5f8b6491c4a",
+              "parts": [
+                {
+                  "data": {
+                    "countersign": "question/1",
+                    "needs": "purchase_order"
+                  }
+                },
+                {
+                  "text": "Test double question: please give the reference first."
+                }
+              ],
+              "role": "ROLE_AGENT",
+              "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+            }
+          ],
+          "id": "6ec170f5-88c8-4211-81c1-4ff099165b71",
+          "status": {
+            "state": "TASK_STATE_CANCELED",
+            "timestamp": "2026-12-01T07:57:34.628347Z"
+          }
+        }
+      },
+      "method": "CancelTask",
+      "rpc_id": "m7-c616a387ff5043e9afccab21099891d1",
+      "status": 200
+    }
+  ],
+  "cross": [
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task not found"
+        },
+        "id": "m7-ec9039c031cf4e58ab3d77ce47dd504f",
+        "jsonrpc": "2.0"
+      },
+      "method": "GetTask",
+      "rpc_id": "m7-ec9039c031cf4e58ab3d77ce47dd504f",
+      "status": 200
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task not found"
+        },
+        "id": "m7-3910e5aa99d740d6a5d62bb0dcd2e7b3",
+        "jsonrpc": "2.0"
+      },
+      "method": "CancelTask",
+      "rpc_id": "m7-3910e5aa99d740d6a5d62bb0dcd2e7b3",
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "m7-fe246da967cc4454977f9048078763c1",
+        "jsonrpc": "2.0",
+        "result": {
+          "nextPageToken": "",
+          "pageSize": 50,
+          "tasks": [
+            {
+              "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+              "history": [
+                {
+                  "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+                  "extensions": [],
+                  "messageId": "90dfb1ad3fe746eeb18325f87409f517",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "INV/109317",
+                        "lines": [],
+                        "topic": "shipment_quantity"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Countersign accounts payable asks about one of your invoices."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_USER",
+                  "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+                }
+              ],
+              "id": "6ec170f5-88c8-4211-81c1-4ff099165b71",
+              "status": {
+                "message": {
+                  "contextId": "dd0272afc1b947c1b42cb3a03358a04f",
+                  "extensions": [],
+                  "messageId": "269ba0f6-b516-45d1-a91d-b5f8b6491c4a",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "purchase_order"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_AGENT",
+                  "taskId": "6ec170f5-88c8-4211-81c1-4ff099165b71"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T07:57:34.395309Z"
+              }
+            },
+            {
+              "contextId": "6013e7c638ec46f9b312b40273e47605",
+              "history": [
+                {
+                  "contextId": "6013e7c638ec46f9b312b40273e47605",
+                  "extensions": [],
+                  "messageId": "d0669d20c9524f05b9cd59c869cc9d78",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "INV/109317",
+                        "lines": [],
+                        "topic": "shipment_quantity"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Countersign accounts payable asks about one of your invoices."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_USER",
+                  "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+                }
+              ],
+              "id": "e0af2e4c-428d-417d-b021-ce9e7f1cd879",
+              "status": {
+                "message": {
+                  "contextId": "6013e7c638ec46f9b312b40273e47605",
+                  "extensions": [],
+                  "messageId": "d82828d2-9e78-41ff-bae4-8d17906e65e9",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "purchase_order"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_AGENT",
+                  "taskId": "e0af2e4c-428d-417d-b021-ce9e7f1cd879"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T07:57:34.353932Z"
+              }
+            }
+          ],
+          "totalSize": 2
+        }
+      },
+      "method": "ListTasks",
+      "rpc_id": "m7-fe246da967cc4454977f9048078763c1",
+      "status": 200
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task b8d7cf79-b7b6-41b9-81eb-d69dd9846442 not found"
+        },
+        "id": "m7-5fbf3865b2fb4454ac4f15f02f88e16c",
+        "jsonrpc": "2.0"
+      },
+      "method": "SendMessage",
+      "rpc_id": "m7-5fbf3865b2fb4454ac4f15f02f88e16c",
+      "status": 200
+    }
+  ],
+  "handled_requests": [
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "eb94a157-3a94-4873-a51c-609087c18d80",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "863ebffa-512d-4df9-a599-c504545e1209",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V013",
+      "http_status": 200,
+      "rpc_id": "35644a9d-610f-41da-ba08-5736cf5e9c70",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V013"
+    },
+    {
+      "context_user": "V013",
+      "http_status": 200,
+      "rpc_id": "173d81d3-53fc-4196-ae19-cc04feddb27c",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V013"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-ec9039c031cf4e58ab3d77ce47dd504f",
+      "rpc_method": "GetTask",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "861762ed-84b7-4e89-b10c-b91abf60bcdc",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "1b247c9d-e919-444a-a243-5609f164d765",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "b8c9cc39-9bb1-4b75-9ee5-040b7eb07152",
+      "rpc_method": "CancelTask",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "102c5a5e-276e-459d-b3e1-1abf8a3c239f",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "399b1b1f-a801-4102-8093-164fb2531341",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "c1b5124d-adb1-4aa5-9438-a6f3109a09c0",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V001",
+      "http_status": 200,
+      "rpc_id": "c8a2ff15-92bd-417c-91f0-195284d183f7",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V001"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-fe246da967cc4454977f9048078763c1",
+      "rpc_method": "ListTasks",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "8089cb1a0d30433eb6fb1c223b0cff4c",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "17fcd732c8134dc59bc559d78abc5480",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "4bb102f11d6f4237832aaf9de0a655aa",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "m7-7261da82973b42d8979153a28d11664b",
+      "rpc_method": "GetTask",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-3910e5aa99d740d6a5d62bb0dcd2e7b3",
+      "rpc_method": "CancelTask",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-0450c1372e53493fa9b63155ef526898",
+      "rpc_method": "GetTask",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-c616a387ff5043e9afccab21099891d1",
+      "rpc_method": "CancelTask",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-5fbf3865b2fb4454ac4f15f02f88e16c",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V012",
+      "http_status": 200,
+      "rpc_id": "m7-267dd26869724b38a0c914b52015c2b1",
+      "rpc_method": "GetTask",
+      "vendor_code": "V012"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-d6ed36e76b8441128ae9a2bf782cd1e7",
+      "rpc_method": "SendMessage",
+      "vendor_code": "V002"
+    },
+    {
+      "context_user": "V002",
+      "http_status": 200,
+      "rpc_id": "m7-0b6220e6bb314fb2953e848f56b53c2e",
+      "rpc_method": "ListTasks",
+      "vendor_code": "V002"
+    }
+  ],
+  "owners": [
+    {
+      "id": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442",
+      "owner": "V012"
+    },
+    {
+      "id": "e0af2e4c-428d-417d-b021-ce9e7f1cd879",
+      "owner": "V002"
+    }
+  ],
+  "probes": [
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication required: a bearer token of the vendor"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "no token",
+      "status": 401
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication failed: unknown token"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "unknown token",
+      "status": 401
+    }
+  ],
+  "theirs_after": {
+    "body": {
+      "id": "m7-267dd26869724b38a0c914b52015c2b1",
+      "jsonrpc": "2.0",
+      "result": {
+        "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+        "history": [
+          {
+            "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+            "messageId": "a94cfb7e0587424bbceec4eb37fb00ff",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "invoice_number": "VAR114766",
+                  "lines": [],
+                  "topic": "shipment_quantity"
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+          }
+        ],
+        "id": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442",
+        "status": {
+          "message": {
+            "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+            "messageId": "bd8bc802-1dcb-4bf0-8d5f-7e581a9f3092",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "question/1",
+                  "needs": "delivery_note"
+                }
+              },
+              {
+                "text": "Test double question: please give the reference first."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "timestamp": "2026-12-01T07:57:34.309440Z"
+        }
+      }
+    },
+    "method": "GetTask",
+    "rpc_id": "m7-267dd26869724b38a0c914b52015c2b1",
+    "status": 200
+  },
+  "theirs_before": {
+    "body": {
+      "id": "m7-7261da82973b42d8979153a28d11664b",
+      "jsonrpc": "2.0",
+      "result": {
+        "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+        "history": [
+          {
+            "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+            "messageId": "a94cfb7e0587424bbceec4eb37fb00ff",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "invoice_number": "VAR114766",
+                  "lines": [],
+                  "topic": "shipment_quantity"
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+          }
+        ],
+        "id": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442",
+        "status": {
+          "message": {
+            "contextId": "8b7e4f2c99e44897ad87fcd498b0ca51",
+            "messageId": "bd8bc802-1dcb-4bf0-8d5f-7e581a9f3092",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "question/1",
+                  "needs": "delivery_note"
+                }
+              },
+              {
+                "text": "Test double question: please give the reference first."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "b8d7cf79-b7b6-41b9-81eb-d69dd9846442"
+          },
+          "state": "TASK_STATE_INPUT_REQUIRED",
+          "timestamp": "2026-12-01T07:57:34.309440Z"
+        }
+      }
+    },
+    "method": "GetTask",
+    "rpc_id": "m7-7261da82973b42d8979153a28d11664b",
+    "status": 200
+  },
+  "wrong_path_status": 401
+}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Citation {{ citation.citation_id }}{% endblock %}
+{% block content %}
+<h1>Citation viewer</h1>
+<p><a href="/cases/{{ citation.case_id }}" id="back-to-case">Back to case {{ citation.case_id }}</a></p>
+<section id="citation" data-citation="{{ citation.citation_id }}" data-case="{{ citation.case_id }}">
+  <h2>Cited section</h2>
+  <dl>
+    <dt>Document</dt><dd id="document-title">{{ citation.title }}</dd>
+    <dt>Document number</dt><dd id="document-number">{{ citation.document_number }}</dd>
+    <dt>Kind</dt><dd id="document-kind">{{ citation.doc_kind }}</dd>
+    <dt>Version hash</dt><dd id="version-hash"><code>{{ citation.version_hash }}</code>{% if citation.version_hash != citation.stored_hash %} <strong class="notice">differs from the stored document</strong>{% endif %}</dd>
+    <dt>Section</dt><dd id="section">{{ citation.section_number }} {{ citation.heading }}</dd>
+    <dt>Registry</dt><dd id="registry">{% if citation.registered %}registered{% if citation.countersigned %}, countersigned{% endif %}, effective from {{ citation.effective_from }}{% if citation.effective_to %} to {{ citation.effective_to }}{% endif %}{% if citation.superseded_by_number %}, superseded by {{ citation.superseded_by_number }}{% endif %}{% else %}not registered{% endif %}</dd>
+    <dt>Verifier</dt><dd id="verified">{% if citation.verified %}verified{% else %}not verified{% endif %}{% if citation.in_final_decision %}, in the final decision{% endif %}</dd>
+  </dl>
+  {% if not marked.found %}<p class="notice" id="span-missing">The quoted span is not in the stored section.</p>{% endif %}
+  <p class="trail-caption"><strong>Quoted span</strong></p>
+  <blockquote id="quoted-text">{{ citation.quoted_span }}</blockquote>
+  <p class="trail-caption"><strong>Section text</strong></p>
+  <pre id="section-body" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ marked.before }}{% if marked.found %}<mark id="quoted-span">{{ marked.span }}</mark>{% endif %}{{ marked.after }}</pre>
+</section>
+<section id="retrieval-rounds" data-case="{{ citation.case_id }}">
+  <h2>Retrieval rounds</h2>
+  <table>
+    <thead><tr><th>Round</th><th>Action</th><th>Target</th><th>Returned</th><th>Citations proposed</th><th>Gap list after</th></tr></thead>
+    <tbody>
+    {% for line in rounds %}
+      <tr data-round="{{ line.round if line.round is not none else '' }}" data-action="{{ line.action }}">
+        <td>{% if line.round is not none %}{{ line.round }}{% else %}stop{% if line.stop %} ({{ line.stop }}){% endif %}{% endif %}</td>
+        <td>{{ line.action }}{% if line.scope %} ({{ line.scope }}){% endif %}</td>
+        <td>{{ line.target }}{% if line.pointer %}: {{ line.pointer }}{% endif %}</td>
+        <td>{{ line.returned | join(", ") }}</td>
+        <td>{{ line.verdicts | join("; ") }}</td>
+        <td>{% if line.gaps %}{{ line.gaps | join(", ") }}{% else %}empty{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">No retrieval rounds are stored for this case.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

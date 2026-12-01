@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-a2a-samples-20261201.json",
+      "sha256": "e8200d71e446e56b38dc8e512aeb6631dd2ec9063707ddafe6b68a34e5107f9c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "fe4a8ccaad20ef587a950bb070c1036ee02d2657"
+  },
+  "id": "20261201T055100270903Z-change-c8b2fba93e",
+  "kind": "change",
+  "previous": [
+    "20261201T054907473433Z-prompt-d24448a9ae"
+  ],
+  "recorded_at_utc": "2026-12-01T05:51:00.270903Z",
+  "schema": "a4-ledger/1",
+  "seal": "2130e65746e8fdcd402843db85f5e857c4d746108bc907a57d6b9fe2cfb42d44",
+  "summary": "M7: test-kit runner, the T-OBJ-16 origin scan and the manifest of the approved A2A samples"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T052846Z-owner-hands-the-m4-merge-records-to-m5.md",
+      "sha256": "ffa7ef04c6f5eea1ab5a01b4fe6dc2f9b79ccb16697f079607624b80bacd88ea"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "a02f95459f89d73211e4356add5f95678761fc63"
+  },
+  "id": "20261201T052852754038Z-prompt-bb2b9f5b2a",
+  "kind": "prompt",
+  "previous": [
+    "20261201T024040806136Z-milestone-82f9d77ee7"
+  ],
+  "recorded_at_utc": "2026-12-01T05:28:52.754038Z",
+  "schema": "a4-ledger/1",
+  "seal": "72f7970aee0e45abfc8d77294ac3368903f955ba50a7a9e396b9f3f1a6fb4b57",
+  "summary": "The owner hands the M4 merge records to the M5 session, forwarded by the M4 session; push and PR of M5 stay an open question"
+}

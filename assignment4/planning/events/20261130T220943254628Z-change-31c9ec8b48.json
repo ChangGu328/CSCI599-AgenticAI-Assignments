@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-tuning-runs-20261130.json",
+      "sha256": "fc1f7a34fe29291f91d1dfdac046af8342e17fe26b396f812d09f2f37554a351"
+    },
+    {
+      "path": "planning/evidence/m5-review-20261130.json",
+      "sha256": "d23e627fdd8bf95a89074aee3149e020c3f3f492400865552f67cd45576be5be"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "c044975a533a52963e7f1f17f7fd82d79758d58e"
+  },
+  "id": "20261130T220943254628Z-change-31c9ec8b48",
+  "kind": "change",
+  "previous": [
+    "20261130T220942966656Z-decision-26bb55f719"
+  ],
+  "recorded_at_utc": "2026-11-30T22:09:43.254628Z",
+  "schema": "a4-ledger/1",
+  "seal": "56392702ca60693a015b3a137a206968b2a25d64115cd95bc70aec6e3dc5be94",
+  "summary": "M5 tuning runs on a 28-task subset and the adversarial review of HEAD c044975a"
+}

@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-t-rag-06-viewer-20261201.json",
+      "sha256": "e822351a52efe4e2422a6ee9b16b9babe0d0fe07e73eb61d5077bd3aca344005"
+    },
+    {
+      "path": "planning/evidence/m5-t-rag-06-viewer-dom-20261201.html",
+      "sha256": "fc2b724f7399a129aa21e93a8b2d2fd65eb45fa59272753d2c7053dfab008db6"
+    },
+    {
+      "path": "planning/evidence/m5-t-rag-06-viewer-20261201.png",
+      "sha256": "2d3ba175372649e869da23058722843abe08ca32a3fba6cb8d7f3933000ce81a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "dae2fa8517d80f9a52590f49fdc1e2bb9012072f"
+  },
+  "id": "20261201T001751339854Z-change-ecac33266a",
+  "kind": "change",
+  "previous": [
+    "20261201T001258381473Z-change-5ef9df1b0d"
+  ],
+  "recorded_at_utc": "2026-12-01T00:17:51.339854Z",
+  "schema": "a4-ledger/1",
+  "seal": "f79097f842e629352860c6bfc49479325b8158ed1fd11dd7c9c0bd2502e2d128",
+  "summary": "T-RAG-06 rerun on the final viewer template (build-a9f5c18781b9) against the restored database of the development run: passed."
+}

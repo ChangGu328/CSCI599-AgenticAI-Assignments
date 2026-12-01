@@ -1,0 +1,20 @@
+{
+  "build_id": "build-1ef19649c98f",
+  "commit": "b2bed04d7e56a0174239d86778b11b6dd7883492",
+  "commit_note": "the working tree equals its commit",
+  "compose_files": [
+    "deploy/compose/compose.yaml",
+    "deploy/compose/compose.eval.yaml"
+  ],
+  "containers_run_those_images": {
+    "counterparty": true,
+    "desk": true,
+    "gate": true
+  },
+  "image_ids": {
+    "counterparty": "sha256:a6622527fff85502b9d2e90236fd84b63f38edf76595769f2ce208eec18424ed",
+    "desk": "sha256:8f0980104e620e8a2d5ba872a0f87e1956983fcd33a7e7b001bf02a423d96bb9",
+    "gate": "sha256:118e5f8eab36549780408c0df40f93fbbb55a989ad156833dc9cad9527ec66f2"
+  },
+  "note": "the image id is the digest of the local image's configuration; local images have no registry digest"
+}

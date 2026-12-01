@@ -1,0 +1,1143 @@
+{
+  "agent_card": {
+    "capabilities": {
+      "pushNotifications": false,
+      "streaming": false
+    },
+    "defaultInputModes": [
+      "application/json",
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "application/json",
+      "text/plain"
+    ],
+    "description": "The agent of vendor V002. It answers a buyer's questions about this vendor's own records: the shipments an invoice billed, their purchase orders and delivery notes, pack sizes and credit memos.",
+    "name": "Countersign vendor agent V002",
+    "skills": [
+      {
+        "description": "Given one of this vendor's invoice numbers and a topic, returns the vendor's records of the deliveries that invoice billed, as structured data with a short reply.",
+        "id": "invoice-evidence",
+        "name": "Invoice evidence",
+        "tags": [
+          "accounts-payable",
+          "shipments",
+          "pack-size"
+        ]
+      }
+    ],
+    "supportedInterfaces": [
+      {
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0",
+        "url": "http://127.0.0.1:57834/vendors/V002/a2a"
+      }
+    ],
+    "version": "1.0.0"
+  },
+  "check": "T-A2A-05",
+  "counts": {
+    "error": 0,
+    "failure": 5,
+    "passed": 59,
+    "skipped": 199
+  },
+  "criteria": [
+    {
+      "name": "the kit is the pinned commit with a clean tree",
+      "pass": true
+    },
+    {
+      "name": "the served Agent Card names protocol version 1.0",
+      "pass": true,
+      "versions": [
+        "1.0"
+      ]
+    },
+    {
+      "name": "pass and fail counts per test are stored",
+      "pass": true
+    },
+    {
+      "exit": 1,
+      "name": "the kit's run completed",
+      "pass": true
+    }
+  ],
+  "kit": {
+    "clean": true,
+    "commit": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+    "project": "a2aproject/a2a-tck"
+  },
+  "label": "supporting evidence only, not full conformance",
+  "pass": true,
+  "protocol_version": [
+    "1.0"
+  ],
+  "run": {
+    "credential": "added by a forwarding proxy on the loopback address (the kit has no credential option)",
+    "exit": 1,
+    "junit_sha256": "7a7b5805e2f16dbd16775444f4f7e5517f5027dcae0319fb8fe5fff13866f5c5",
+    "models": "the labelled model double",
+    "seconds": 2.5,
+    "stack": "csci599-a4-m7",
+    "started_utc": "2026-12-01T06:02:41Z",
+    "transport": "jsonrpc",
+    "vendor": "V002"
+  },
+  "schema": "a4-m7-tck-result/1",
+  "tests": [
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestAgentCardDiscovery::test_agent_card_retrievable"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestAgentCardProtocol::test_each_interface_validates_against_schema"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestAgentCardProtocol::test_supported_interfaces_non_empty"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestAgentCardStructure::test_agent_card_validates_against_schema"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestAgentCardStructure::test_required_fields_present"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestBindingFieldDeclaration::test_all_protocols_declared"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.agent_card.test_agent_card.TestCustomBindingIdentifiers::test_custom_binding_identifiers_are_uris"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card_caching.TestAgentCardCacheControl::test_cache_control_has_max_age"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card_caching.TestAgentCardCacheControl::test_cache_control_present"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.agent_card.test_agent_card_caching.TestAgentCardETag::test_etag_present"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.agent_card.test_agent_card_caching.TestAgentCardLastModified::test_last_modified_present"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestDataArtifact::test_task_has_data_artifact[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestDataArtifact::test_task_has_data_artifact[http_json]"
+    },
+    {
+      "outcome": "failure",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestDataArtifact::test_task_has_data_artifact[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileArtifact::test_task_has_file_artifact[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileArtifact::test_task_has_file_artifact[http_json]"
+    },
+    {
+      "outcome": "failure",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileArtifact::test_task_has_file_artifact[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileUrlArtifact::test_task_has_file_url_artifact[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileUrlArtifact::test_task_has_file_url_artifact[http_json]"
+    },
+    {
+      "outcome": "failure",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestFileUrlArtifact::test_task_has_file_url_artifact[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestMessageResponse::test_returns_message_with_text_part[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestMessageResponse::test_returns_message_with_text_part[http_json]"
+    },
+    {
+      "outcome": "failure",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestMessageResponse::test_returns_message_with_text_part[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestTextArtifact::test_task_has_text_artifact[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestTextArtifact::test_task_has_text_artifact[http_json]"
+    },
+    {
+      "outcome": "failure",
+      "test": "tests.compatibility.core_operations.test_artifacts.TestTextArtifact::test_task_has_text_artifact[jsonrpc]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_data_model.TestCamelCaseFieldNames::test_no_snake_case_keys"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_data_model.TestEnumSerialization::test_enum_values_are_strings"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_data_model.TestIgnoreUnrecognizedFields::test_extra_fields_ignored_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_data_model.TestIgnoreUnrecognizedFields::test_extra_fields_ignored_rest"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_data_model.TestSendMessageResponseSchema::test_response_validates_against_schema"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_data_model.TestTimestampFormat::test_timestamps_are_iso8601_utc"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityExtendedCard::test_extended_card_not_supported_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityExtensionRequired::test_missing_required_extension_returns_error_http_json"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityExtensionRequired::test_missing_required_extension_returns_error_jsonrpc"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityPushNotifications::test_push_not_supported_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityPushNotifications::test_push_not_supported_rest"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCapabilityStreaming::test_streaming_not_supported_jsonrpc"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCoreErrorStructure::test_error_has_code_and_message_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCoreErrorStructure::test_error_has_code_and_message_rest"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCoreInputValidation::test_malformed_request_rejected_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestCoreInputValidation::test_malformed_request_rejected_rest"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardNotConfigured::test_extended_card_not_configured_grpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardNotConfigured::test_extended_card_not_configured_http_json"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardNotConfigured::test_extended_card_not_configured_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardRequiresAuth::test_extended_card_requires_auth_grpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardRequiresAuth::test_extended_card_requires_auth_http_json"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestExtendedCardRequiresAuth::test_extended_card_requires_auth_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestGrpcErrorStructure::test_grpc_error_for_nonexistent_task"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestJsonRpcErrorStructure::test_a2a_error_codes_in_range"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestJsonRpcErrorStructure::test_a2a_error_type_mappings"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestJsonRpcErrorStructure::test_error_data_contains_error_info"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestJsonRpcErrorStructure::test_error_object_structure"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestRestErrorStructure::test_a2a_error_info_in_details"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestRestErrorStructure::test_error_uses_aip193_format"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestVersionErrors::test_empty_version_treated_as_default_jsonrpc"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestVersionErrors::test_unsupported_version_returns_error_jsonrpc"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_error_handling.TestVersionErrors::test_unsupported_version_returns_error_rest"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_closing_one_stream_does_not_affect_others[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_closing_one_stream_does_not_affect_others[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_closing_one_stream_does_not_affect_others[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_events_broadcast_to_all_streams[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_events_broadcast_to_all_streams[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_events_broadcast_to_all_streams[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_streams_receive_same_events_in_order[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_streams_receive_same_events_in_order[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_multi_stream.TestMultiStreamOrdering::test_streams_receive_same_events_in_order[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_config_persists[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_config_persists[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_config_persists[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_create_push_config[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_create_push_config[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_create_push_config[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_is_idempotent[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_is_idempotent[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_is_idempotent[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_push_config[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_push_config[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_delete_push_config[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_nonexistent_config_returns_error[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_nonexistent_config_returns_error[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_nonexistent_config_returns_error[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_push_config[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_push_config[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_get_push_config[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_list_push_configs[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_list_push_configs[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationCrud::test_list_push_configs[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_at_least_once[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_at_least_once[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_at_least_once[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_includes_auth[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_includes_auth[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_includes_auth[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_payload_format[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_payload_format[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_push_notifications.TestPushNotificationDelivery::test_delivery_payload_format[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-001-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-001-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-001-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-002-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-002-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_may_requirement[CORE-MULTI-002-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-CANCEL-003-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-CANCEL-003-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-CANCEL-003-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-001-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-001-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-001-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-002-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-002-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-EXECUTION-MODE-002-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-GET-002-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-GET-002-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-GET-002-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-001-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-001-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-001-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-002-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-002-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-002-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-003-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-003-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-003-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-004-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-004-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-004-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-005-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-005-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-LIST-005-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-001a-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-001a-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-001a-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-002a-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-002a-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-002a-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-003-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-003-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-003-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-004-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-004-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-MULTI-004-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-001-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-001-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-001-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-003-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-003-http_json]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-SEND-003-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-001-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-001-http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-001-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-002-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-002-http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-002-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-003-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-003-http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[CORE-STREAM-003-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[STREAM-SUB-004-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[STREAM-SUB-004-http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_must_requirement[STREAM-SUB-004-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_should_requirement[no-requirements-grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_should_requirement[no-requirements-http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_requirements::test_should_requirement[no-requirements-jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_stream_ordering.TestStreamEventOrdering::test_streaming_event_ordering[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_stream_ordering.TestStreamEventOrdering::test_streaming_event_ordering[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_stream_ordering.TestStreamEventOrdering::test_streaming_event_ordering[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryContent::test_history_content_matches_sent_messages[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryContent::test_history_content_matches_sent_messages[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryContent::test_history_content_matches_sent_messages[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthLimit::test_get_task_history_does_not_exceed_limit[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthLimit::test_get_task_history_does_not_exceed_limit[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthLimit::test_get_task_history_does_not_exceed_limit[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroGetTask::test_get_task_history_length_zero[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroGetTask::test_get_task_history_length_zero[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroGetTask::test_get_task_history_length_zero[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroSendMessage::test_send_message_history_length_zero[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroSendMessage::test_send_message_history_length_zero[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryLengthZeroSendMessage::test_send_message_history_length_zero[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryOrdering::test_history_messages_in_chronological_order[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryOrdering::test_history_messages_in_chronological_order[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryOrdering::test_history_messages_in_chronological_order[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryPersistence::test_get_task_returns_history[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryPersistence::test_get_task_returns_history[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_history.TestHistoryPersistence::test_get_task_returns_history[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_task_returns_updated_state[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_task_returns_updated_state[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_task_returns_updated_state[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_terminal_task_returns_error[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_terminal_task_returns_error[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestCancelTask::test_cancel_terminal_task_returns_error[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestGetTask::test_get_task_returns_current_state[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestGetTask::test_get_task_returns_current_state[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestGetTask::test_get_task_returns_current_state[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_infer_context_from_task[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_infer_context_from_task[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_infer_context_from_task[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_reject_mismatching_context[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_reject_mismatching_context[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_reject_mismatching_context[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_send_message_to_terminal_task[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_send_message_to_terminal_task[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestMultiTurn::test_send_message_to_terminal_task[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_rejects_terminal_task[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_rejects_terminal_task[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_rejects_terminal_task[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_terminates_at_terminal_state[grpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_terminates_at_terminal_state[http_json]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_task_lifecycle.TestSubscribeLifecycle::test_subscribe_terminates_at_terminal_state[jsonrpc]"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestGrpcProto3::test_response_uses_proto3"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestGrpcService::test_grpc_response_validates_against_proto"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestGrpcServiceParams::test_extensions_metadata_accepted"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestGrpcStreaming::test_grpc_streaming_works"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestJsonRpcFormat::test_content_type_is_application_json"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestJsonRpcFormat::test_response_validates_jsonrpc_envelope"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestJsonRpcMethodNames::test_bindings_use_spec_method_names"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestJsonRpcServiceParams::test_extensions_header_accepted"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestJsonRpcStreaming::test_streaming_content_type"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestFormat::test_response_content_type"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestFormat::test_response_validates_against_schema"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestQueryParams::test_query_params_are_camel_case"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestServiceParams::test_extensions_header_accepted"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestStreaming::test_streaming_content_type"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestUrlPatterns::test_http_methods_correct"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.core_operations.test_transport_behavior.TestRestUrlPatterns::test_url_patterns_defined"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcErrorInfo::test_error_info_in_status_details"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcStatusCodes::test_cancel_missing_task_returns_not_found"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcStatusCodes::test_push_not_supported_returns_expected_error"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcStatusCodes::test_task_not_found_returns_not_found"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcStatusCodes::test_unsupported_operation_returns_expected_error"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_status_codes.TestGrpcStatusCodes::test_version_not_supported_returns_expected_error"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_streaming.TestGrpcStreaming::test_streaming_cancellation"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_streaming.TestGrpcStreaming::test_streaming_error_propagation"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_streaming.TestGrpcStreaming::test_streaming_message_structure"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_streaming.TestGrpcStreaming::test_streaming_response_type"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.grpc.test_streaming.TestGrpcStreaming::test_subscribe_first_event_is_task"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_cancel_missing_task_returns_404"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_content_type_not_supported_returns_expected_error"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_push_not_supported_returns_400"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_success_returns_2xx"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_task_not_found_returns_404"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_unsupported_operation_returns_400"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_http_status.TestHttpJsonStatusCodes::test_version_not_supported_returns_400"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestAIP193ErrorFormat::test_code_field_matches_http_status"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestAIP193ErrorFormat::test_error_object_present"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestAIP193ErrorInfo::test_details_contains_error_info"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestAIP193ErrorInfo::test_error_info_reason_matches_condition"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestAIP193ErrorInfo::test_error_info_valid"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.http_json.test_problem_details.TestHttpJsonErrorMediaType::test_error_content_type"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_content_type_not_supported_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_push_notification_not_supported_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_task_not_cancelable_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_task_not_found_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_unsupported_operation_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeMappings::test_version_not_supported_error"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeRange::test_error_code_in_valid_range[CancelTask-nonexistent]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeRange::test_error_code_in_valid_range[GetTask-nonexistent]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_codes.TestJsonRpcErrorCodeRange::test_error_code_in_valid_range[SendMessage-bad-version]"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_info.TestJsonRpcErrorDetails::test_present_error_data_is_any_array"
+    },
+    {
+      "outcome": "passed",
+      "test": "tests.compatibility.jsonrpc.test_error_info.TestJsonRpcWellKnownErrorDetails::test_error_data_uses_well_known_type"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.jsonrpc.test_sse_streaming.TestSseStreamingFormat::test_streaming_events_contain_stream_response"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.jsonrpc.test_sse_streaming.TestSseStreamingFormat::test_streaming_events_have_jsonrpc_envelope"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.jsonrpc.test_sse_streaming.TestSseSubscribeToTask::test_subscribe_first_event_is_task"
+    },
+    {
+      "outcome": "skipped",
+      "test": "tests.compatibility.jsonrpc.test_sse_streaming.TestSseSubscribeToTask::test_subscribe_nonexistent_task_returns_error"
+    }
+  ]
+}

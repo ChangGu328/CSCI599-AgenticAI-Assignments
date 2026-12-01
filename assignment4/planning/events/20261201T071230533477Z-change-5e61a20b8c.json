@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-a2a-tutorials-20261201.json",
+      "sha256": "77854112b040681455f62295d1e6038d70f235658eaec390076764501caca7d6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "9475278334f0b2d93d445a84d45fb6127a6773a3"
+  },
+  "id": "20261201T071230533477Z-change-5e61a20b8c",
+  "kind": "change",
+  "previous": [
+    "20261201T071230181385Z-decision-41ab2efd39"
+  ],
+  "recorded_at_utc": "2026-12-01T07:12:30.533477Z",
+  "schema": "a4-ledger/1",
+  "seal": "f0a417451cdf47d0b287652a830aabb079857cbbbc31fedf9d89da0a5bcbbdc5",
+  "summary": "M7 code and evidence tools corrected after two audits (ADR 0099)"
+}

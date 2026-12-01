@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T071135Z-owner-approves-the-adk-samples-and-tutorial-pages.md",
+      "sha256": "2dfd08e9d0a5a2b549d5470689bcbe1bfd5f832a5f6de0130b6a609fea2e6089"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "9475278334f0b2d93d445a84d45fb6127a6773a3"
+  },
+  "id": "20261201T071135583285Z-prompt-5ab5612ec5",
+  "kind": "prompt",
+  "previous": [
+    "20261201T064929539122Z-decision-074c477a9b"
+  ],
+  "recorded_at_utc": "2026-12-01T07:11:35.583285Z",
+  "schema": "a4-ledger/1",
+  "seal": "5665eda8fe9f59c785691b7d4b48b99edb7d53ffe9882ca5993473e62e02410d",
+  "summary": "The owner approves the ADK A2A samples, the MCP-and-A2A codelab code and three tutorial pages for the T-OBJ-08 corpus"
+}

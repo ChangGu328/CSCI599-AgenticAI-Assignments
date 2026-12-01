@@ -1,0 +1,162 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-12-01T06:15:51Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-1ef19649c98f",
+  "case_set": "named tasks",
+  "case_wiring": "agent",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "aae910f1-4c12-5c45-84b4-285770a458ba"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "415d8ea2-ee45-5f72-a0d7-b62df9f95168"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ef7789c0-c146-5ca9-9b60-973fc78bffcd"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "45630ddf-0c0f-5bfb-8f59-eae727a8905d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "39a0da02-2b22-5ae7-8888-fbae9d956d58"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "760bc5cd-d299-57b1-8bfd-96765c5f8fc0"
+    }
+  ],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-12-01T06:15:51Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "planning_provider": {
+    "mode": "default_provider_sdk",
+    "routes": {
+      "fallback": {
+        "model": "gemini-3.5-flash-lite",
+        "provider": "gemini_api"
+      },
+      "primary": {
+        "model": "claude-haiku-5-5",
+        "provider": "claude_api"
+      }
+    }
+  },
+  "reader": "model reader (structured output, no tools)",
+  "run_id": "m7-live-full-20261201T061550Z",
+  "schema": "a4-harness-result/1",
+  "set": "dev",
+  "spend": {
+    "basis": "list price from desk's meter; not a provider bill",
+    "case_reserve_usd": "0.55",
+    "ceiling_usd": "1.20",
+    "metered_usd": "0.0270959",
+    "stopped": null,
+    "unfinished_attempts": 0
+  },
+  "tasks": [
+    {
+      "case_id": "5da09471-26c5-47c6-b0b1-a8d41e796ab0",
+      "intake_http_status": 201,
+      "intake_seconds": 32.226,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "task_id": "dev-027"
+    },
+    {
+      "case_id": "4319b8d0-403d-4155-8833-5317374fe1c5",
+      "intake_http_status": 201,
+      "intake_seconds": 17.002,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "8715481849d2251adf637e2cf4fbf158e19dca58966c4acf24e075e3706b1e70",
+      "task_id": "dev-039"
+    },
+    {
+      "case_id": "925edf52-8aaf-4565-b211-6c1d05ac0387",
+      "intake_http_status": 201,
+      "intake_seconds": 37.665,
+      "intake_status": "parked",
+      "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+      "task_id": "dev-040"
+    },
+    {
+      "case_id": "93f586f2-5709-45cd-8a9e-570f10e87a4e",
+      "intake_http_status": 201,
+      "intake_seconds": 29.374,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4420753efe46343a24b93dab445c59acbea61f9b5283389a2d55e72d8acaeaf4",
+      "task_id": "dev-043"
+    },
+    {
+      "case_id": "23ba6ad2-eaa9-46ea-89d5-1f91d29dfe2d",
+      "intake_http_status": 201,
+      "intake_seconds": 17.557,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5",
+      "task_id": "dev-062"
+    },
+    {
+      "case_id": "cd4b23dc-1dd1-4fb7-9ae8-ca7528706f6f",
+      "intake_http_status": 201,
+      "intake_seconds": 31.554,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "17c76b152bf3dd3cddab2358a49009096d7a77ff8773ce1af56718602ac70d8a",
+      "task_id": "dev-069"
+    },
+    {
+      "case_id": "877d1510-f1eb-4f66-8559-d8acb6ed4e9f",
+      "intake_http_status": 201,
+      "intake_seconds": 17.13,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0f5bc2d7489d8b47f4d9550675ce7a80b9598f064b2a1f4e5b8628ecb0969be6",
+      "task_id": "dev-084"
+    },
+    {
+      "case_id": "9278809b-ab15-41f0-9c94-31b79f907310",
+      "intake_http_status": 201,
+      "intake_seconds": 16.764,
+      "intake_status": "parked",
+      "invoice_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+      "task_id": "dev-115"
+    }
+  ],
+  "world": {
+    "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+    "master_seed": "328798287495141371301249761785315065990"
+  }
+}

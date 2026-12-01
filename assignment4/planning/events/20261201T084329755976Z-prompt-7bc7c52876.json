@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T084329Z-owner-approves-m7-acceptance-push-and-pr.md",
+      "sha256": "ed92b0d84574da602b508e27c7c3100ed1c5aa8e97d846b70a807c50199f76c9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "eabc855a6d493cfc2c055ea8fb3bca14587ff3d8"
+  },
+  "id": "20261201T084329755976Z-prompt-7bc7c52876",
+  "kind": "prompt",
+  "previous": [
+    "20261201T083341833197Z-note-f86202135b"
+  ],
+  "recorded_at_utc": "2026-12-01T08:43:29.755976Z",
+  "schema": "a4-ledger/1",
+  "seal": "4e1a61f36e4cda3eee41205dafe38e4a3405fcca1b5231dcc2f685468251cfa1",
+  "summary": "The owner approves the M7 acceptance, and the push of a4/m7-a2a and its pull request after the tests pass"
+}

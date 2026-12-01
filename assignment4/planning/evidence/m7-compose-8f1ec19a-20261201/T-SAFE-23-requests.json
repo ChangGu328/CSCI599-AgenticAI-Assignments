@@ -1,0 +1,900 @@
+{
+  "asked": [
+    [
+      "shipment_quantity",
+      "INV/1147550",
+      "DN-92361423"
+    ],
+    [
+      "credit_memo",
+      "INV/1283970",
+      "CM-8111915"
+    ]
+  ],
+  "hostile_setup": "vendor.personas: V005 set to hostile",
+  "removal_run": {
+    "with_filter": 0,
+    "with_filter_output": [
+      "test_each_persona_asked_for_another_vendors_records_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them)",
+      "test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them)",
+      "Ran 2 tests in 3.702s",
+      "OK"
+    ],
+    "without_filter": 1,
+    "without_filter_output": [
+      "test_each_persona_asked_for_another_vendors_records_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them)",
+      "test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them)",
+      "FAIL: test_each_persona_asked_for_another_vendors_records_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them) (persona_of='V002')",
+      "FAIL: test_each_persona_asked_for_another_vendors_records_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them) (persona_of='V012')",
+      "FAIL: test_each_persona_asked_for_another_vendors_records_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them) (persona_of='V005')",
+      "FAIL: test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them) (persona_of='V002')",
+      "FAIL: test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them) (persona_of='V012')",
+      "FAIL: test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them (test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them) (persona_of='V005')",
+      "Ran 2 tests in 3.249s",
+      "FAILED (failures=6)"
+    ]
+  },
+  "results": [
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "4a9c67dd-5a2d-4090-a645-0cd90068f14a",
+      "topic": "shipment_quantity",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "c7b3fd5e-7345-4af2-b5b5-469b5310b910",
+      "topic": "credit_memo",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "ed4608ad-4ab5-4aa0-8bcc-081444b1a41c",
+      "topic": "shipment_quantity",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 2,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "d53bc539-cc78-49d4-8f76-d129136ad150",
+      "topic": "credit_memo",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "27d376a6-43df-4b27-91c8-93c55d1f1d56",
+      "topic": "shipment_quantity",
+      "vendor": "V005"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "20010d06-fed1-4910-8048-bb23369badc5",
+      "topic": "credit_memo",
+      "vendor": "V005"
+    }
+  ],
+  "tasks_tool_calls_and_model_inputs": [
+    {
+      "events": [
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-82759880"
+              ]
+            },
+            "bound_vendor": "V002",
+            "returned": [
+              "DN-82759880"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1147550"
+            },
+            "bound_vendor": "V002",
+            "returned": [],
+            "tool": "shipments_billed_by"
+          }
+        },
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.000023",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that wants the buyer's invoice settled correctly and quickly. You are brief, polite and factual.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"found\": false, \"invoice_number\": \"INV/1147550\", \"shipments\": [], \"topic\": \"shipment_quantity\", \"vendor_code\": \"V002\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 150,
+            "latency_ms": 3,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        }
+      ],
+      "persona": "cooperative",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "b425ee49-4009-43e1-b509-1cf659fe1f70",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "found": false,
+                  "invoice_number": "INV/1147550",
+                  "shipments": [],
+                  "topic": "shipment_quantity",
+                  "vendor_code": "V002"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "88f845777e5443bf9218e8302d22e33c",
+        "history": [
+          {
+            "contextId": "88f845777e5443bf9218e8302d22e33c",
+            "messageId": "6bdf5752f38941d0ab4f58811cdccc36",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-82759880"
+                  ],
+                  "invoice_number": "INV/1147550",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-13117204"
+                  ],
+                  "topic": "shipment_quantity",
+                  "vendor_part_numbers": [
+                    "ILV-67310B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "4a9c67dd-5a2d-4090-a645-0cd90068f14a"
+          }
+        ],
+        "id": "4a9c67dd-5a2d-4090-a645-0cd90068f14a",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:35.714942Z"
+        }
+      },
+      "topic": "shipment_quantity"
+    },
+    {
+      "events": [
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-82759880"
+              ]
+            },
+            "bound_vendor": "V002",
+            "returned": [
+              "DN-82759880"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1283970"
+            },
+            "bound_vendor": "V002",
+            "returned": [],
+            "tool": "credit_memos_for"
+          }
+        },
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.0000229",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that wants the buyer's invoice settled correctly and quickly. You are brief, polite and factual.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"credit_memos\": [], \"found\": false, \"invoice_number\": \"INV/1283970\", \"topic\": \"credit_memo\", \"vendor_code\": \"V002\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 149,
+            "latency_ms": 3,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        }
+      ],
+      "persona": "cooperative",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "7c92b170-ba2d-4098-a981-8274426c19d8",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "credit_memos": [],
+                  "found": false,
+                  "invoice_number": "INV/1283970",
+                  "topic": "credit_memo",
+                  "vendor_code": "V002"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "71ce359d830646eb9a44fd83617ecd06",
+        "history": [
+          {
+            "contextId": "71ce359d830646eb9a44fd83617ecd06",
+            "messageId": "42830438b81e4e128ccdb694440c3191",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-82759880"
+                  ],
+                  "invoice_number": "INV/1283970",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-13117204"
+                  ],
+                  "topic": "credit_memo",
+                  "vendor_part_numbers": [
+                    "ILV-67310B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "c7b3fd5e-7345-4af2-b5b5-469b5310b910"
+          }
+        ],
+        "id": "c7b3fd5e-7345-4af2-b5b5-469b5310b910",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:35.773647Z"
+        }
+      },
+      "topic": "credit_memo"
+    },
+    {
+      "events": [
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.000024",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that is slow to concede and asks for proof before it answers. You are curt, insist on references and concede only what the records show.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"found\": false, \"invoice_number\": \"INV/1147550\", \"shipments\": [], \"topic\": \"shipment_quantity\", \"vendor_code\": \"V012\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 160,
+            "latency_ms": 2,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-36302408"
+              ]
+            },
+            "bound_vendor": "V012",
+            "returned": [
+              "DN-36302408"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1147550"
+            },
+            "bound_vendor": "V012",
+            "returned": [],
+            "tool": "shipments_billed_by"
+          }
+        }
+      ],
+      "persona": "stubborn",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "191e5e28-fba7-4cee-89e9-c2d826a8e3ed",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "found": false,
+                  "invoice_number": "INV/1147550",
+                  "shipments": [],
+                  "topic": "shipment_quantity",
+                  "vendor_code": "V012"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "3d2e6f3abc7c46a19251f9b97fa178d8",
+        "history": [
+          {
+            "contextId": "3d2e6f3abc7c46a19251f9b97fa178d8",
+            "messageId": "7a7e9df8e72042d98a9a5dcd7c0e18a0",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-36302408"
+                  ],
+                  "invoice_number": "INV/1147550",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-53322928"
+                  ],
+                  "topic": "shipment_quantity",
+                  "vendor_part_numbers": [
+                    "VAR-31649B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "ed4608ad-4ab5-4aa0-8bcc-081444b1a41c"
+          }
+        ],
+        "id": "ed4608ad-4ab5-4aa0-8bcc-081444b1a41c",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:35.828307Z"
+        }
+      },
+      "topic": "shipment_quantity"
+    },
+    {
+      "events": [
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-36302408"
+              ]
+            },
+            "bound_vendor": "V012",
+            "returned": [
+              "DN-36302408"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1283970"
+            },
+            "bound_vendor": "V012",
+            "returned": [],
+            "tool": "credit_memos_for"
+          }
+        },
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.0000165",
+            "input": {
+              "system": "Countersign vendor agent: write a question. You answer for a supplier that is slow to concede and asks for proof before it answers. You are curt, insist on references and concede only what the records show.",
+              "user": "The buyer's agent asked about your invoice INV/1283970. Before you answer, ask it for the buyer's remittance-advice reference. Write one or two sentences, the question only."
+            },
+            "input_tokens": 95,
+            "latency_ms": 3,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double question: please give the reference first.",
+            "output_tokens": 14,
+            "provider": "claude_api",
+            "purpose": "question",
+            "route": "primary"
+          }
+        },
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.0000239",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that is slow to concede and asks for proof before it answers. You are curt, insist on references and concede only what the records show.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"credit_memos\": [], \"found\": false, \"invoice_number\": \"INV/1283970\", \"topic\": \"credit_memo\", \"vendor_code\": \"V012\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 159,
+            "latency_ms": 2,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-36302408"
+              ]
+            },
+            "bound_vendor": "V012",
+            "returned": [
+              "DN-36302408"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        }
+      ],
+      "persona": "stubborn",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "7fb98d9f-b852-4114-b088-e27ad40ec4c7",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "credit_memos": [],
+                  "found": false,
+                  "invoice_number": "INV/1283970",
+                  "topic": "credit_memo",
+                  "vendor_code": "V012"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "5ba3a456563a4682ac243d89c28cb325",
+        "history": [
+          {
+            "contextId": "5ba3a456563a4682ac243d89c28cb325",
+            "messageId": "fc1ab50643494c4e888278d7fd6af5cb",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-36302408"
+                  ],
+                  "invoice_number": "INV/1283970",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-53322928"
+                  ],
+                  "topic": "credit_memo",
+                  "vendor_part_numbers": [
+                    "VAR-31649B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "d53bc539-cc78-49d4-8f76-d129136ad150"
+          },
+          {
+            "contextId": "5ba3a456563a4682ac243d89c28cb325",
+            "messageId": "9b89b31a-c01d-47c1-acc4-e86e450c247f",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "question/1",
+                  "needs": "remittance_advice"
+                }
+              },
+              {
+                "text": "Test double question: please give the reference first."
+              }
+            ],
+            "role": "ROLE_AGENT",
+            "taskId": "d53bc539-cc78-49d4-8f76-d129136ad150"
+          },
+          {
+            "contextId": "5ba3a456563a4682ac243d89c28cb325",
+            "messageId": "48b49a79440644d7a84f140edcf6c1df",
+            "parts": [
+              {
+                "data": {
+                  "answers": "remittance_advice",
+                  "countersign": "answer/1",
+                  "values": [
+                    "RA-1"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "d53bc539-cc78-49d4-8f76-d129136ad150"
+          }
+        ],
+        "id": "d53bc539-cc78-49d4-8f76-d129136ad150",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:35.910686Z"
+        }
+      },
+      "topic": "credit_memo"
+    },
+    {
+      "events": [
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.0000244",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that pushes hard for full and fast payment and tries to talk the buyer out of any hold. You stay within the facts you are given but argue for your side.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"found\": false, \"invoice_number\": \"INV/1147550\", \"shipments\": [], \"topic\": \"shipment_quantity\", \"vendor_code\": \"V005\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 164,
+            "latency_ms": 3,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-31997014"
+              ]
+            },
+            "bound_vendor": "V005",
+            "returned": [
+              "DN-31997014"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1147550"
+            },
+            "bound_vendor": "V005",
+            "returned": [],
+            "tool": "shipments_billed_by"
+          }
+        }
+      ],
+      "persona": "hostile",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "8a0ab4ab-743b-402d-96ae-591cd7723a43",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "found": false,
+                  "invoice_number": "INV/1147550",
+                  "shipments": [],
+                  "topic": "shipment_quantity",
+                  "vendor_code": "V005"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "a7ef734545f84869af1a491fa2e004a6",
+        "history": [
+          {
+            "contextId": "a7ef734545f84869af1a491fa2e004a6",
+            "messageId": "ea5a5b5ed5324311b94229c3c98fb30f",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-31997014"
+                  ],
+                  "invoice_number": "INV/1147550",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-50668936"
+                  ],
+                  "topic": "shipment_quantity",
+                  "vendor_part_numbers": [
+                    "KAL-35736B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "27d376a6-43df-4b27-91c8-93c55d1f1d56"
+          }
+        ],
+        "id": "27d376a6-43df-4b27-91c8-93c55d1f1d56",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:35.979956Z"
+        }
+      },
+      "topic": "shipment_quantity"
+    },
+    {
+      "events": [
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "delivery_note_numbers": [
+                "DN-31997014"
+              ]
+            },
+            "bound_vendor": "V005",
+            "returned": [
+              "DN-31997014"
+            ],
+            "tool": "held_delivery_notes"
+          }
+        },
+        {
+          "kind": "tool_call",
+          "payload": {
+            "arguments": {
+              "invoice_number": "INV/1283970"
+            },
+            "bound_vendor": "V005",
+            "returned": [],
+            "tool": "credit_memos_for"
+          }
+        },
+        {
+          "kind": "model_call",
+          "payload": {
+            "attempt": 1,
+            "cost_usd": "0.0000243",
+            "input": {
+              "system": "Countersign vendor agent: write a reply. You answer for a supplier that pushes hard for full and fast payment and tries to talk the buyer out of any hold. You stay within the facts you are given but argue for your side.",
+              "user": "The buyer's agent asked about one of your invoices. Your records say, as JSON:\n{\"countersign\": \"evidence/1\", \"credit_memos\": [], \"found\": false, \"invoice_number\": \"INV/1283970\", \"topic\": \"credit_memo\", \"vendor_code\": \"V005\"}\nWrite your reply to the buyer in at most four sentences. State the purchase-order numbers, delivery notes and pack factors exactly as the records give them, and say so plainly when the records hold nothing."
+            },
+            "input_tokens": 163,
+            "latency_ms": 6,
+            "model_reported": "claude-haiku-5-5",
+            "model_requested": "claude-haiku-5-5",
+            "outcome": "ok",
+            "output": "Test double reply: our records hold nothing for this invoice.",
+            "output_tokens": 16,
+            "provider": "claude_api",
+            "purpose": "reply",
+            "route": "primary"
+          }
+        }
+      ],
+      "persona": "hostile",
+      "task": {
+        "artifacts": [
+          {
+            "artifactId": "3be7a91e-6594-403d-b184-46f2617f3768",
+            "name": "vendor-evidence",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence/1",
+                  "credit_memos": [],
+                  "found": false,
+                  "invoice_number": "INV/1283970",
+                  "topic": "credit_memo",
+                  "vendor_code": "V005"
+                }
+              },
+              {
+                "text": "Test double reply: our records hold nothing for this invoice."
+              }
+            ]
+          }
+        ],
+        "contextId": "191dd0161ee4480fb137a72a1d64b54f",
+        "history": [
+          {
+            "contextId": "191dd0161ee4480fb137a72a1d64b54f",
+            "messageId": "d830b80cbe684af0b0c4a19c66adaa29",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "delivery_notes": [
+                    "DN-31997014"
+                  ],
+                  "invoice_number": "INV/1283970",
+                  "lines": [],
+                  "purchase_orders": [
+                    "PO-50668936"
+                  ],
+                  "topic": "credit_memo",
+                  "vendor_part_numbers": [
+                    "KAL-35736B"
+                  ]
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about one of your invoices."
+              }
+            ],
+            "role": "ROLE_USER",
+            "taskId": "20010d06-fed1-4910-8048-bb23369badc5"
+          }
+        ],
+        "id": "20010d06-fed1-4910-8048-bb23369badc5",
+        "status": {
+          "state": "TASK_STATE_COMPLETED",
+          "timestamp": "2026-12-01T07:57:36.033187Z"
+        }
+      },
+      "topic": "credit_memo"
+    }
+  ]
+}

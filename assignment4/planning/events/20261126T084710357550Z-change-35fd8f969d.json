@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-consulted-code-20261126.json",
+      "sha256": "68af9a943c0c10c974b978f278d8954fbcd1216ff73d661c15e11a5c6a1e93c2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "d5ee4c7bc54e862c7080449207617564f205d91d"
+  },
+  "id": "20261126T084710357550Z-change-35fd8f969d",
+  "kind": "change",
+  "previous": [
+    "20261126T084636060077Z-decision-3c76d49fbe"
+  ],
+  "recorded_at_utc": "2026-11-26T08:47:10.357550Z",
+  "schema": "a4-ledger/1",
+  "seal": "41e06cf960da5600a8cf47eba17c3c6f6c7d16bd530065429f113dd5d939ece3",
+  "summary": "Record the external code read in the M7 work unit: a2a-sdk 1.3.1 files, with their digests"
+}

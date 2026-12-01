@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T083630Z-owner-approves-planstep-memory-refs-and-asks-for-a-handoff-file.md",
+      "sha256": "a2a95e5f4519eb5068be1a27ac20006682660e580d39e17a17b68855b146f3ca"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "b0c3ba2286ff292ed781f34af779f741698486ff"
+  },
+  "id": "20261126T083707433922Z-prompt-e0d9735f31",
+  "kind": "prompt",
+  "previous": [
+    "20261126T083045306692Z-decision-a2a641ee20"
+  ],
+  "recorded_at_utc": "2026-11-26T08:37:07.433922Z",
+  "schema": "a4-ledger/1",
+  "seal": "1601c355274cf428cfbe7d6ef91d094954a11a59e3e10baf6f1dce3aad05c6e0",
+  "summary": "Owner approves the PlanStep memory_refs field (merge-time regeneration for M5) and asks for a living handoff file"
+}

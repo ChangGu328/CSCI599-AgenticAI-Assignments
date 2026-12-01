@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T053134Z-owner-says-m4-is-merged-use-current-code.md",
+      "sha256": "5e87761ba34318b6bad8029fff5a51f305b478820806f1dbb0c608baaae11d3e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "1f89ac4b2e11704553b195e03a802b7da4ed925b"
+  },
+  "id": "20261201T053139404003Z-prompt-b2948cc73b",
+  "kind": "prompt",
+  "previous": [
+    "20261130T215938874339Z-decision-e0f2225133"
+  ],
+  "recorded_at_utc": "2026-12-01T05:31:39.404003Z",
+  "schema": "a4-ledger/1",
+  "seal": "55ee13beeb2e2368523b119c6d0a10bb8bee83f963b00cdaa6297cf7cd3429e3",
+  "summary": "Record that the owner says M4 is merged and to use the current code"
+}

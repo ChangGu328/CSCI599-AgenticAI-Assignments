@@ -67,6 +67,8 @@ EXPECTATIONS: dict[str, tuple[Predicate, ...]] = {
     "load_receipts": (Predicate.RECEIPTS_COVER_INVOICED_QUANTITY,),
     "fetch_terms": (Predicate.TERMS_CITED_AND_VERIFIED,),
     "compute_payable": (Predicate.PAYABLE_COMPUTED,),
+    # M7: a revision keeps the dispute step of an earlier version, so the catalogue holds its postcondition too.
+    "open_vendor_dispute": (Predicate.VENDOR_REPLY_RECEIVED,),
 }
 RULE_PLAN_REFUSED = "a plan that fails validation is not executed"
 

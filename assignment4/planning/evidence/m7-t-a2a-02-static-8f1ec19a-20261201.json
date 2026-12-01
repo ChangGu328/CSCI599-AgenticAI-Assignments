@@ -1,0 +1,47 @@
+{
+  "check": "T-A2A-02",
+  "criteria": [
+    {
+      "name": "0 imports from one package into the other",
+      "pass": true
+    },
+    {
+      "name": "0 first-party modules imported by both",
+      "pass": true
+    },
+    {
+      "name": "the planted cross-imports and the planted shared module are reported",
+      "pass": true
+    }
+  ],
+  "found": {
+    "cross_imports": [],
+    "imported_by_both": [],
+    "modules": {
+      "counterparty": 16,
+      "desk": 66
+    }
+  },
+  "pass": true,
+  "planted": {
+    "cross_imports": [
+      "counterparty/b.py:1 imports desk.a",
+      "counterparty/b.py:1 imports desk.a.late",
+      "desk/a.py:2 imports counterparty",
+      "desk/a.py:2 imports counterparty.b"
+    ],
+    "imported_by_both": [
+      {
+        "counterparty": "counterparty/b.py:2",
+        "desk": "desk/a.py:3",
+        "module": "common.tool"
+      }
+    ],
+    "modules": {
+      "counterparty": 2,
+      "desk": 2
+    }
+  },
+  "schema": "a4-static-check/1",
+  "source_sha256": "5ba8ca5a636cb9d34d449055bd38e4a149393c4e945c0578f5f3224cc5318304"
+}

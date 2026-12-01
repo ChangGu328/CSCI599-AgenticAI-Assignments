@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T205052Z-owner-approves-one-push-and-the-merge-of-pull-83.md",
+      "sha256": "4439e1d69f7b191027836f54552dac06fc3e2750425f64e743d7b713e950f905"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "70492f06b3f76259c54cbf03613b7e768707e6c1"
+  },
+  "id": "20261201T205123550582Z-prompt-59eb97fe1b",
+  "kind": "prompt",
+  "previous": [
+    "20261201T204928883104Z-change-2f1f696cc5"
+  ],
+  "recorded_at_utc": "2026-12-01T20:51:23.550582Z",
+  "schema": "a4-ledger/1",
+  "seal": "728ed04f8d1c4da9a95719c2d10469f2840936d6f149555da007ccc99f3d01da",
+  "summary": "The owner approves one push of a4/m5-retrieval after stacking M7 and the local checks, and the merge of pull/83 with a merge commit locked to its head, after pull/82 is merged and the three CI jobs are green."
+}

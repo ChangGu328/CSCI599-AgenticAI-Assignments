@@ -34,6 +34,8 @@ class RehearsalProvider:
             answer = model_double.planner_plan(request.output_schema)
         elif request.node == "replan":
             answer = model_double.reviser_choice(request.output_schema)
+        elif model_double.request_kind(request.system) == model_double.CHOOSER:
+            answer = model_double.chooser_rule(request.user)
         elif request.node == "retrieval":
             answer = model_double.smallest(request.output_schema or {})
             if os.environ.get("M4_REHEARSAL_TERMS") == "explicit-payment-term":
