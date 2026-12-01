@@ -177,6 +177,8 @@ def check_isolation(runner: Runner) -> None:
     all_owners = runner.rows(
         "SELECT t.id, t.owner, f.vendor_code FROM vendor.a2a_tasks t JOIN telemetry.a2a_frames f ON f.task_id = t.id"
         " WHERE f.side = 'server' AND f.rpc_method = 'SendMessage' AND f.http_status = 200"
+        # A refused send names another vendor's task and answers an error: it handled no task.
+        " AND f.payload->'response'->'result' IS NOT NULL"
     )
     listed = next(item for item in cross if item["method"] == "ListTasks")["body"].get("result", {}).get("tasks", [])
     owners = runner.rows("SELECT id, owner FROM vendor.a2a_tasks WHERE id = ANY(%s)", [[theirs["id"], ours["id"]]])
