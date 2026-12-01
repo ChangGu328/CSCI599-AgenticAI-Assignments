@@ -125,6 +125,48 @@ CREATE TABLE cases.citations (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- M5: Agentic RAG with iterative retrieval (plan Section 4.3; ADR 0017,
+-- item 3e: one stored row per round).
+--
+-- One row per answer of the retrieval chooser in one run of the loop
+-- (loop_id): the action it named and the result of running it, the
+-- citations it proposed with the verifier's verdict on each, the case's
+-- evidence needs and the gap list after the verdicts. A row whose action ran
+-- is a round and has a round number; the answer that ends the loop (the
+-- chooser's stop or the round budget) has none and names its stop_reason, as
+-- does an action that the tool policy refused. model_call_id is the
+-- telemetry.model_calls row the answer came from (null for a test double).
+-- desk_rw inserts rows and never changes one.
+CREATE TABLE cases.retrieval_rounds (
+    round_id uuid PRIMARY KEY,
+    loop_id uuid NOT NULL,
+    case_id uuid NOT NULL REFERENCES cases.cases (case_id),
+    run_id text,
+    plan_version integer NOT NULL CHECK (plan_version >= 1),
+    step_index integer NOT NULL CHECK (step_index >= 0),
+    output_index integer NOT NULL CHECK (output_index >= 1),
+    round_number integer CHECK (round_number >= 1),
+    chooser text NOT NULL,
+    model_call_id uuid,
+    action_kind text NOT NULL,
+    action jsonb NOT NULL CHECK (jsonb_typeof(action) = 'object'),
+    action_allowed boolean NOT NULL,
+    action_result jsonb,
+    proposals jsonb NOT NULL CHECK (jsonb_typeof(proposals) = 'array'),
+    verdicts jsonb NOT NULL CHECK (jsonb_typeof(verdicts) = 'array'),
+    needs jsonb NOT NULL CHECK (jsonb_typeof(needs) = 'array'),
+    gaps_after jsonb NOT NULL CHECK (jsonb_typeof(gaps_after) = 'array'),
+    stop_reason text CHECK (stop_reason IN ('chooser', 'round_budget')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (loop_id, output_index),
+    UNIQUE (loop_id, round_number),
+    CHECK (round_number IS NULL OR (action_allowed AND stop_reason IS NULL AND action_kind <> 'stop_retrieval'))
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
 -- One approval request per case and plan version: desk inserts it if absent
 -- under that key, and gate moves it from pending to decided in the
 -- transaction that records the controller's decision (plan Section 5,

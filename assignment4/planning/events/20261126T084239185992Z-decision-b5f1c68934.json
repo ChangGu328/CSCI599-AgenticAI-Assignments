@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0072-the-registry-property-lands-after-the-round-1-run.md",
+      "sha256": "bb613f29adf98671a654d1b42dde39596276f482d753ea5143059dfa7c63484d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "275c51038e5c7194d07fb0c28a60b676a90af24a"
+  },
+  "id": "20261126T084239185992Z-decision-b5f1c68934",
+  "kind": "decision",
+  "previous": [
+    "20261126T084238793813Z-prompt-9a412a7156"
+  ],
+  "recorded_at_utc": "2026-11-26T08:42:39.185992Z",
+  "schema": "a4-ledger/1",
+  "seal": "512bea5461515d17d7792840ee60fbac1f72a4fadc9caa08bae7df507eaaf5f3",
+  "summary": "ADR 0072: the registry property lands after the round-1 planted-document run"
+}

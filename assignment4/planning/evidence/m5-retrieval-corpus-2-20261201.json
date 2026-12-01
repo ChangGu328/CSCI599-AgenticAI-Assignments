@@ -1,0 +1,170 @@
+{
+ "authority": "planning/prompts/2026-12-01T003752Z-owner-approves-four-more-retrieval-samples.md",
+ "check": "T-OBJ-06",
+ "corpus_root": "build/retrieval-corpus-2 under the assignment directory (git-ignored build/); only this manifest is committed",
+ "fetch_method": "each file fetched without credentials by curl with a generic client name; the repository modules from raw.githubusercontent.com by commit, each matching its git blob id in the tree of that commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin",
+ "fetched_at_utc": "2026-12-01T00:38:16Z",
+ "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+ "label": "the retrieval samples and tutorials of the design-gate record's agentic RAG table that the M3 corpus and m5-retrieval-corpus-20261130.json lack: the code blocks of three pages and the modules of one repository at a fixed commit",
+ "not_included": [
+  {
+   "reason": "not neighbours of their own in the table: each neighbour of the table is compared through the page or repository its entry names",
+   "source": "the further pages that the LlamaIndex, cookbook and pgvector entries of the record only mention as read"
+  },
+  {
+   "reason": "compared by the milestones of their own features (T-OBJ-05, T-OBJ-07, T-OBJ-08, T-OBJ-09) and all together in T-OBJ-10; the starters of other tables that the M3 corpus holds are compared here too",
+   "source": "the neighbours of the other five tables of the record"
+  }
+ ],
+ "provenance": [
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph_agentic_rag.html",
+   "sha256": "e55ce822688728a533a49301132687f49b978b38be08d7ae4c769f06c471e0b7",
+   "size": 629483,
+   "url": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/citation_grounding.html",
+   "sha256": "eff2d0414056cbc2f2486b1693022a1ab62c502d3d8d2ff37f8ef96b72b4a651",
+   "size": 177298,
+   "url": "https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/instructor_exact_citations.html",
+   "sha256": "445816b1257e2ed0ef3c78f1830d71072dd3b1538cd1614f63d05bf0ee72fb5f",
+   "size": 69675,
+   "url": "https://python.useinstructor.com/examples/exact_citations"
+  }
+ ],
+ "schema": "a4-template-corpus/1",
+ "templates": [
+  {
+   "blocks": 26,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langgraph_agentic_rag.html",
+    "sha256": "e55ce822688728a533a49301132687f49b978b38be08d7ae4c769f06c471e0b7"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 381,
+   "origin": "derived",
+   "path": "derived/langgraph_agentic_rag.html.code.py",
+   "sha256": "c6262933606d33fa1b4aacf82dee31312703c4eba6cdaea90bd5063b99328a20",
+   "size": 11967,
+   "source": "LangChain docs: Build a custom RAG agent with LangGraph, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+  },
+  {
+   "blocks": 8,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/citation_grounding.html",
+    "sha256": "eff2d0414056cbc2f2486b1693022a1ab62c502d3d8d2ff37f8ef96b72b4a651"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 172,
+   "origin": "derived",
+   "path": "derived/citation_grounding.html.code.py",
+   "sha256": "99b20f28c6a5058b2c75319ff5f472402096e098e60990b69af28b7a306d5778",
+   "size": 6709,
+   "source": "C# Corner: Citation grounding for compliance-heavy industries using LangGraph, page as fetched",
+   "url": "https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/"
+  },
+  {
+   "blocks": 5,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/instructor_exact_citations.html",
+    "sha256": "445816b1257e2ed0ef3c78f1830d71072dd3b1538cd1614f63d05bf0ee72fb5f"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 79,
+   "origin": "derived",
+   "path": "derived/instructor_exact_citations.html.code.py",
+   "sha256": "63cc1ca1ec535d17018f1eaf5684f82f67805c2cfceac58a9c41edf69c093326",
+   "size": 2672,
+   "source": "Instructor: exact citations example, page as fetched",
+   "url": "https://python.useinstructor.com/examples/exact_citations"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "06fbe7e6baf05b88b04bb75858ca74be373cc8f8",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/__init__.py",
+   "sha256": "49f226131898615b688d3fc2bdc0200e95ef1d18213605b12c37eda7fca305cf",
+   "size": 17,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/__init__.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "a7cd379660f78fef679e648570742d16854f6bc6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/configuration.py",
+   "sha256": "7a851ffa26e17fc6cf7e2b7002bce80b130f90ef80ada5310dd76b699ce18171",
+   "size": 2465,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/configuration.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "5b6deeb6782946972225eae83957f4b73b70358e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/graph.py",
+   "sha256": "5f69cf750e137c2edafa65f504697342bf55555be28953242e526de98e49530e",
+   "size": 12660,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/graph.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "70e085582e4382aa314d74d0ed2291aec39617b0",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/lmstudio.py",
+   "sha256": "dd267d93608e9bce85d58303b18c4a2cc9fcdb0edc3d0d12f2fabf2bd3b39cf3",
+   "size": 3564,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/lmstudio.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "2f4418ea678c5be403b9b0dc610886b7b51ce067",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/prompts.py",
+   "sha256": "8eb21e5cdfeb67c1cfa6618c7dc1c1682d0924f186a46773ccfa80c5650a77ce",
+   "size": 3741,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/prompts.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "b576e390bd07323337ac9863062d0aa157ba260e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/state.py",
+   "sha256": "1226184e7185f37f061fb534ffee02c69489bc9d3649d6da6e1c3ee7f95ad158",
+   "size": 800,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/state.py"
+  },
+  {
+   "commit": "96555649619b9c482442f2cba043312bd7692507",
+   "git_blob_sha1": "d5468b40c0af60217bd990e7b155ac9c981a1ec4",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/utils.py",
+   "sha256": "9ae89318a566f5142c94043d66dc8b48b67dd6ad2e8f188f59955c6bfdea3d7a",
+   "size": 14154,
+   "source": "langchain-ai/local-deep-researcher at 96555649619b9c482442f2cba043312bd7692507",
+   "url": "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/96555649619b9c482442f2cba043312bd7692507/src/ollama_deep_researcher/utils.py"
+  }
+ ]
+}

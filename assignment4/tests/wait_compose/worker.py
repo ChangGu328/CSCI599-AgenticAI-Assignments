@@ -95,6 +95,8 @@ class ProviderDouble:
             answer = model_double.reviser_choice(
                 schema, ["recheck", "vendor_dispute_unit_conversion", "accept_observed", "park_for_a_person"]
             )
+        elif model_double.request_kind(request.system) == model_double.CHOOSER:
+            answer = model_double.chooser_rule(request.user)
         elif request.node == "retrieval":
             answer = model_double.smallest(schema or {})
             # An actual payment-terms candidate must pass the ordinary section and registry checks.

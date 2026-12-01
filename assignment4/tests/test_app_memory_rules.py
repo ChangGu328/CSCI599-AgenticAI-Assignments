@@ -1073,6 +1073,34 @@ class MergedRuleTests(unittest.TestCase):
                 thread.join()
         self.assertEqual(len(loads), 1)
 
+    def test_recall_and_the_section_search_share_one_loaded_model(self) -> None:
+        """Checks: T-MEM-12
+
+        Targets: desk.memory.service:LazyPinnedEmbedder.load, desk.app:database_ports
+        """
+        from desk import app as desk_app
+        from servicekit.settings import Problems
+
+        loads: list[int] = []
+
+        def load() -> Any:
+            loads.append(1)
+            if len(loads) == 1:
+                raise OSError("TEST DOUBLE: the weights are not there yet")
+            return HashingTestEmbedder()
+
+        database: Any = mock.Mock()
+        ports = desk_app.database_ports(database, {"A4_CASE_WIRING": "agent"}, Problems())
+        assert ports.retrieval is not None
+        search: Any = ports.retrieval.search
+        with mock.patch("desk.embedding.load_pinned_embedder", load):
+            self.assertIsNone(search._vectors())
+            self.assertIn("unavailable", search.embedder_state, "a load that fails is never shown as ok")
+            ports.embedder.embed(["x"])
+            found = search._vectors()
+        self.assertIs(found, ports.embedder.load())
+        self.assertEqual((len(loads), search.embedder_state), (2, "ok"))
+
     def test_health_says_when_no_memory_is_wired(self) -> None:
         """Checks: T-MEM-02
 

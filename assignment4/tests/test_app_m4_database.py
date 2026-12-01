@@ -51,7 +51,7 @@ CLERK, PASSWORD = segments.CLERK, segments.PASSWORD
 @dataclass
 class DoubleProvider:
     """TEST DOUBLE provider adapter: the planner, the clause reader and the reviser answer from the request's
-    own schema; the reviser's choice is scripted per test."""
+    own schema; the reviser's choice is scripted per test, and the chooser follows the fixed rule of deploy's double."""
 
     reviser: Callable[[ModelRequest], Any] = lambda request: model_double.reviser_choice(request.output_schema)
     provider: str = "claude_api"
@@ -64,6 +64,8 @@ class DoubleProvider:
             answer: Any = self.drafter(request)
         elif request.node == "replan":
             answer = self.reviser(request)
+        elif model_double.request_kind(request.system) == model_double.CHOOSER:  # M5's iterative retrieval
+            answer = model_double.chooser_rule(request.user)
         else:
             answer = model_double.smallest(request.output_schema or {})
         return ProviderReply(

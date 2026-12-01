@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-seam-audit-20261201.json",
+      "sha256": "57507ae11841763bcfd7e56234ce0968c2f2aa04aa29508188b0c8634f10b55f"
+    },
+    {
+      "path": "planning/evidence/m5-seam-compose-smoke-20261201.json",
+      "sha256": "78683da64feeec7182e856abecfcaa7ccc9a78fffe07518a2847c8510284cf34"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "5414590e8348c01cb178872c16847c4dffb78b3b"
+  },
+  "id": "20261201T220932580520Z-change-42c635ec6b",
+  "kind": "change",
+  "previous": [
+    "20261201T220932436285Z-decision-a6a565adae"
+  ],
+  "recorded_at_utc": "2026-12-01T22:09:32.580520Z",
+  "schema": "a4-ledger/1",
+  "seal": "c0a09c39879035124ce466782e7c11e207d275430eaa98a68f0cf966b7d2ddc1",
+  "summary": "The stack of M5 on M6 and M7: seam audits M5xM6 and M5xM7, one Compose smoke with the model double (retrieval, dispute, approval), the tick frames left out of the run check, README and report rows for M5."
+}

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-acceptance-report-20261201.json",
+      "sha256": "fe7288d36da34baf3e888008050061ec181f1bb87b57a012719fc83f9320aafc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "6d1b2dd66f8d1eff4b50d00434e82c55e0031207"
+  },
+  "id": "20261201T024040806136Z-milestone-82f9d77ee7",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M5",
+    "status": "complete"
+  },
+  "previous": [
+    "20261201T024027489411Z-change-e537ffc570"
+  ],
+  "recorded_at_utc": "2026-12-01T02:40:40.806136Z",
+  "schema": "a4-ledger/1",
+  "seal": "aa26ed4ab52483bff5045971a6bd146a5e4b1d4cf9e31fe477b3be1a9a8538a8",
+  "summary": "All 14 M5 exit checks pass with the readings of ADR 0073 and ADR 0074; live runs on Compose, suite of record at d3d17a22."
+}

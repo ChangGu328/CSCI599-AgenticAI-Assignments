@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "bbad373658a454b3c71f0fa9707d80e0ce6c838d"
+  },
+  "id": "20261201T001227049269Z-run-a753a06d10",
+  "kind": "run",
+  "previous": [
+    "20261130T234846170360Z-prompt-be4001c371"
+  ],
+  "recorded_at_utc": "2026-12-01T00:12:27.049269Z",
+  "run": {
+    "duration_seconds": 4303.142,
+    "exit_code": 0,
+    "label": "m5-full-suite"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "862c978724b0b9f0564509d9650e57a9b7077ab51343146110047d91b95524f9",
+  "summary": "Run 'm5-full-suite' exited with status 0"
+}

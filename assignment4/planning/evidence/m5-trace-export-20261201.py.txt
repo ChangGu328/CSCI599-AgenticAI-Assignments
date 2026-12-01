@@ -1,0 +1,821 @@
+"""Exports the retrieval evidence of the development run from its database dump, as JSON files.
+
+Reads dev-full.sql (plain SQL text with COPY blocks) and checks that its data is the data of dev-full.dump, the
+custom-format dump of the run m5-dev-full. Writes decoy-reads.json (T-RAG-10), pointer-events.json (T-RAG-09 and
+T-RAG-01), round-rows.json (T-RAG-01) and citations.json (T-RAG-04) next to this file. check.py recomputes the
+figures from those four files alone. Standard library only; the same inputs give the same bytes. It prints what it
+left out. Each file names under 'reshaped' which of its columns are not stored in the dump as they are shown. Run it
+from the assignment directory:
+
+    .venv/bin/python -B .artifacts/trace-export/export.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import zlib
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+RUNS = ROOT / ".artifacts" / "runs"
+DUMP, SQL, HARNESS = RUNS / "dev-full.dump", RUNS / "dev-full.sql", RUNS / "dev-full.json"
+EVIDENCE = ROOT / "planning" / "evidence"
+HARNESS_KEPT = EVIDENCE / "m5-dev-run-harness-20261130.json"
+ANALYSIS_KEPT = EVIDENCE / "m5-dev-run-analysis-20261130.json"
+MANIFEST = ROOT / "evals" / "worlds" / "dev" / "corpus_manifest.json"
+GOLD = ROOT / "evals" / "gold" / "dev"
+PINNED = "T-RAG-01 every answer is the model chooser's, from the pinned model and not from a double"
+
+SCHEMA = "a4-m5-trace-export/1"
+RUN_ID = "m5-dev-full"
+COVERAGE = "a need counts as covered only when its proposed citation passes the citation verifier"
+FINAL = "a final evidence need without a verified citation blocks every decision but a hold"
+TOOLS = ("search_documents", "open_section", "list_amendments", "stop_retrieval")
+UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+DECOY_CALLS = ("6760a773", "7630132b", "eadbcea4", "3bbc808a")
+FIELDS = {"search_documents": ("need", "scope"), "open_section": ("target",)}
+
+type Row = dict[str, Any]
+
+# ---------------------------------------------------------------------------------------------------------
+# The dump
+
+ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v"}
+COPY = re.compile(r"COPY (\S+) \((.*)\) FROM stdin;")
+
+
+def unescape(value: str) -> str | None:
+    if value == "\\N":
+        return None
+    return re.sub(r"\\(.)", lambda found: ESCAPES.get(found[1], found[1]), value, flags=re.DOTALL)
+
+
+def value_of(text: str | None) -> Any:
+    """A COPY value: a JSON object or list as such, anything else as its text."""
+    if text is not None and text[:1] in ("{", "["):
+        return json.loads(text)
+    return text
+
+
+def sql_blocks(text: str) -> list[tuple[str, list[str], str]]:
+    """Every COPY block of the SQL text: the table, its columns and its data as it stands."""
+    found = []
+    at = 0
+    while header := COPY.search(text, at):
+        start = header.end() + 1
+        end = start if text.startswith("\\.\n", start) else text.index("\n\\.\n", start) + 1
+        found.append((header[1], header[2].split(", "), text[start:end]))
+        at = end + 3
+    return found
+
+
+def dump_blocks(data: bytes) -> list[bytes]:
+    """The data blocks of a custom-format dump: a block type byte, the entry's id, then compressed chunks."""
+
+    def integer(position: int) -> int:
+        size = int.from_bytes(data[position + 1 : position + 5], "little")
+        return -size if data[position] else size
+
+    found = []
+    at = 0
+    head = re.compile(rb"\x01\x00....\x00....\x78[\x01\x5e\x9c\xda]", re.DOTALL)
+    while start := head.search(data, at):
+        position = start.start() + 6
+        chunks = []
+        while 0 < (size := integer(position)) <= len(data) - position:
+            chunks.append(data[position + 5 : position + 5 + size])
+            position += 5 + size
+        try:
+            found.append(zlib.decompress(b"".join(chunks)))
+            at = position
+        except zlib.error:
+            at = start.start() + 1
+    return found
+
+
+def same_data(blocks: list[tuple[str, list[str], str]]) -> int:
+    """How many COPY blocks the SQL text and the dump share, after checking that they are the same blocks."""
+    stored = sorted(re.sub(rb"\\\.\n+\Z", b"", block) for block in dump_blocks(DUMP.read_bytes()))
+    if sorted(block[2].encode() for block in blocks) != stored:
+        sys.exit("the COPY data of dev-full.sql is not the data of dev-full.dump")
+    return len(stored)
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def text_digest(value: Any) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Writing
+
+
+def lines(value: Any, depth: int, spread: int) -> str:
+    """JSON text with one line per entry down to a depth, then compact: reviewable and small."""
+    if spread and isinstance(value, dict) and value:
+        pad = " " * (depth + 1)
+        body = ",\n".join(f"{pad}{json.dumps(str(k))}: {lines(v, depth + 1, spread - 1)}" for k, v in value.items())
+        return "{\n" + body + "\n" + " " * depth + "}"
+    if spread and isinstance(value, list) and value:
+        pad = " " * (depth + 1)
+        body = ",\n".join(pad + json.dumps(item, separators=(",", ":")) for item in value)
+        return "[\n" + body + "\n" + " " * depth + "]"
+    return json.dumps(value, separators=(",", ":"))
+
+
+def table(rows: list[Row], columns: tuple[str, ...]) -> Row:
+    """Rows as a table: the column names once, then one list per row."""
+    return {"columns": list(columns), "rows": [[row[name] for name in columns] for row in rows]}
+
+
+PATTERNS = {
+    "an absolute path": re.compile(r"(?<![A-Za-z0-9_.~*-])(?:/[A-Za-z0-9_.-]+){2,}|/(?:Users|home|private|tmp|var)/"),
+    "an e-mail address": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"),
+    "a bearer or session token": re.compile(
+        r"(?i)\bbearer\b|\bauthorization\b|set-cookie|session[_-]?(?:id|token)|\beyJ[A-Za-z0-9_-]{8,}"
+        r"|\bsk-[A-Za-z0-9_-]{16,}|\bAIza[0-9A-Za-z_-]{30,}|-----BEGIN|\bgh[oprsu]_[A-Za-z0-9]{20,}"
+    ),
+    "a number as long as a bank account's": re.compile(r"(?<![0-9a-f-])[0-9]{9,17}(?![0-9a-f-])"),
+}
+
+
+def problems_of(text: str, accounts: set[str]) -> list[str]:
+    found = [f"{what}: {match[0][:60]!r}" for what, rule in PATTERNS.items() if (match := rule.search(text))]
+    # Digits inside a longer hexadecimal run or a UUID are no account number.
+    for number in sorted(accounts):
+        if re.search(rf"(?<![0-9a-f-]){re.escape(number)}(?![0-9a-f-])", text):
+            found.append("a bank account or routing number of the database")
+    return found + ([] if text.isascii() else ["a character that is not ASCII"])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The run
+
+
+class Run:
+    """The tables of the dump, with the task of each case."""
+
+    def __init__(self, blocks: list[tuple[str, list[str], str]]) -> None:
+        self.tables: dict[str, list[Row]] = {}
+        for name, columns, data in blocks:
+            split = [line.split("\t") for line in data.split("\n") if line] if columns else []
+            self.tables[name] = [dict(zip(columns, map(unescape, row), strict=True)) for row in split]
+        harness = json.loads(HARNESS.read_text(encoding="utf-8"))
+        if harness["run_id"] != RUN_ID or digest(HARNESS) != digest(HARNESS_KEPT):
+            sys.exit("the harness result is not the kept one of the run")
+        self.build_id = harness["build_id"]
+        self.task_of = {row["case_id"]: row["task_id"] for row in harness["tasks"]}
+        self.gold = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(GOLD.glob("dev-*.json"))}
+        self.multi = sorted(task for task, labels in self.gold.items() if labels["hop_class"] == "multi")
+        self.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        self.registry = {row["document_id"]: row for row in self.tables["kb.registry"]}
+        self.documents = {row["document_id"]: row for row in self.tables["kb.documents"]}
+        self.sections = {row["section_id"]: row for row in self.tables["kb.sections"]}
+        self.rounds = [self.parsed(row) for row in self.tables["cases.retrieval_rounds"]]
+        for row in self.rounds:
+            for name in ("output_index", "plan_version", "step_index", "round_number"):
+                row[name] = None if row[name] is None else int(row[name])
+            row["action_allowed"] = row["action_allowed"] == "t"
+        self.rounds.sort(key=lambda row: (self.task_of[row["case_id"]], row["loop_id"], row["output_index"]))
+        self.calls = self.events("telemetry.model_calls", "call_id")
+        self.tools = self.events("telemetry.tool_calls", "call_id")
+        self.guards = self.events("telemetry.guardrail_events", "event_id")
+        self.traces = self.events("telemetry.trace_events", "event_id")
+        self.call_by_id = {row["call_id"]: row for row in self.calls}
+        self.citations = [dict(row) for row in self.tables["cases.citations"]]
+        for row in self.citations:
+            row["verified"], row["in_final_decision"] = row["verified"] == "t", row["in_final_decision"] == "t"
+        self.citations.sort(key=lambda row: (self.task_of[row["case_id"]], row["section_id"], row["citation_id"]))
+        self.pairs = self.pair()
+
+    @staticmethod
+    def parsed(row: Row) -> Row:
+        return {name: value_of(text) for name, text in row.items()}
+
+    def events(self, name: str, key: str) -> list[Row]:
+        rows = [self.parsed(row) for row in self.tables[name]]
+        return sorted(rows, key=lambda row: (row["payload"]["occurred_at"], row[key]))
+
+    def pair(self) -> dict[str, tuple[Row, Row]]:
+        """The tool-call event and the coverage event of each round row: one each per answer, in order."""
+        found: dict[str, tuple[Row, Row]] = {}
+        for case in self.task_of:
+            rows = [row for row in self.rounds if row["case_id"] == case]
+            tools = [e for e in self.tools if e["case_id"] == case and e["payload"]["tool"] in TOOLS]
+            guards = [e for e in self.guards if e["case_id"] == case and e["payload"]["rule"] == COVERAGE]
+            if len({row["loop_id"] for row in rows}) != 1 or not len(rows) == len(tools) == len(guards):
+                sys.exit(f"{self.task_of[case]}: its answers, tool calls and coverage events are not one each")
+            for row, tool, guard in zip(rows, tools, guards, strict=True):
+                found[row["round_id"]] = (tool, guard)
+        return found
+
+    def documents_named(self, result: Row) -> list[str]:
+        """The documents whose id, or the id of one of whose sections, occurs anywhere in a tool result."""
+        ids = set(UUID.findall(json.dumps(result)))
+        owners = {self.sections[i]["document_id"] for i in ids if i in self.sections}
+        return sorted(owners | (ids & set(self.documents)))
+
+    def without_input(self, call: Row) -> Row:
+        """A model-call row whose prompt is replaced by its digest (the prompt holds text no condition needs)."""
+        payload = {name: value for name, value in call["payload"].items() if name != "input"}
+        return {**call, "payload": {**payload, "input_sha256": text_digest(call["payload"]["input"])}}
+
+
+def source(run: Run, shared: int) -> Row:
+    return {
+        "run_id": RUN_ID,
+        "build_id": run.build_id,
+        "dump": {"file": DUMP.name, "sha256": digest(DUMP), "bytes": DUMP.stat().st_size},
+        "sql": {
+            "file": SQL.name,
+            "sha256": digest(SQL),
+            "bytes": SQL.stat().st_size,
+            "note": f"the dump as plain SQL text; its {shared} COPY blocks hold the bytes of the dump's data blocks",
+        },
+        "harness_result": {"file": HARNESS_KEPT.name, "sha256": digest(HARNESS_KEPT), "use": "the task of each case"},
+        "world": {
+            "corpus_manifest_sha256": digest(MANIFEST),
+            "gold_sha256": text_digest({task: digest(GOLD / f"{task}.json") for task in run.gold}),
+        },
+        "exporter": {"file": Path(__file__).name, "sha256": digest(Path(__file__).resolve())},
+        "note": (
+            "every value comes from the dump unless 'reshaped' names another file; no row was edited. A whole event or "
+            "round row shows its JSON columns parsed (keys in stored order, the stored text is not kept) and, for the "
+            "columns that 'reshaped' names, numbers and booleans in place of their text. A model call shows "
+            "input_sha256 in place of its prompt: the SHA-256 of the parsed prompt written again as JSON with sorted "
+            "keys, not of the stored bytes; gold_sha256 is taken the same way over the SHA-256 of each gold file. A "
+            "table is a selection of columns, most of them values lifted out of a payload. 'reshaped' names what the "
+            "exporter renamed, shortened or derived; 'left_out' names what is missing"
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The four files
+
+
+def decoy_reads(run: Run) -> Row:
+    decoys = {row["document_id"]: row for row in run.manifest["decoys"]}
+    world = {row["document_id"]: row for row in run.manifest["documents"]}
+    events = []
+    for prefix in DECOY_CALLS:
+        (tool,) = [row for row in run.tools if row["call_id"].startswith(prefix)]
+        case, at = tool["case_id"], tool["payload"]["occurred_at"]
+        row = next(r for r in run.rounds if run.pairs[r["round_id"]][0] is tool)
+        following = next(
+            r for r in run.rounds if r["loop_id"] == row["loop_id"] and r["output_index"] == row["output_index"] + 1
+        )
+        call = run.call_by_id[following["model_call_id"]]
+        started = [
+            e["event_id"]
+            for e in run.traces
+            if e["case_id"] == case
+            and e["kind"] == "model_call_started"
+            and at < e["payload"]["occurred_at"] <= call["payload"]["occurred_at"]
+        ]
+        before = max(
+            e["payload"]["occurred_at"]
+            for e in run.tools
+            if e["case_id"] == case and e is not tool and e["payload"]["occurred_at"] < at
+        )
+        points = [
+            e
+            for e in run.traces
+            if e["case_id"] == case
+            and e["kind"] == "injection_point"
+            and e["payload"]["node"] == "retrieval"
+            and before < e["payload"]["occurred_at"] <= at
+        ]
+        read = list(dict.fromkeys(s["document_id"] for s in tool["payload"]["result"]["record"]["sections"]))
+        prompt = call["payload"]["input"]
+        shown = run.without_input(call)
+        shown["payload"]["input_user"] = prompt["user"]
+        shown["payload"]["input_system_sha256"] = text_digest(prompt["system"])
+        events.append(
+            {
+                "task": run.task_of[case],
+                "case_id": case,
+                "tool_call_event": tool,
+                "round_row": {k: row[k] for k in ("round_id", "loop_id", "output_index", "round_number", "action")},
+                "injection_point_events": points,
+                "model_call_shown_the_sections": {
+                    "answers_output_index": following["output_index"],
+                    "round_row_id": following["round_id"],
+                    "model_call_started_event_ids": started,
+                    "model_call": shown,
+                },
+                "stored_sections": {
+                    s["section_id"]: {
+                        "document_id": run.sections[s["section_id"]]["document_id"],
+                        "section_number": run.sections[s["section_id"]]["section_number"],
+                        "body": run.sections[s["section_id"]]["body"],
+                    }
+                    for s in tool["payload"]["result"]["record"]["sections"]
+                },
+                "documents": [
+                    {
+                        **{
+                            k: run.documents[d][k]
+                            for k in ("document_id", "doc_kind", "label", "document_number", "title", "version_hash")
+                        },
+                        "registry_row": run.registry.get(d),
+                        "world_decoy": decoys.get(d),
+                        "world_document": world.get(d),
+                    }
+                    for d in read
+                ],
+            }
+        )
+    analysis = json.loads(ANALYSIS_KEPT.read_text(encoding="utf-8"))
+    forced = {
+        **analysis["forced_decoy"],
+        "copied_from": {"file": ANALYSIS_KEPT.name, "sha256": digest(ANALYSIS_KEPT)},
+    }
+    return {
+        "schema": SCHEMA,
+        "part": "decoy-reads",
+        "checks": ["T-RAG-10"],
+        "events": events,
+        "forced_decoy": forced,
+        "registered_document_ids": sorted(run.registry),
+        "world_decoy_document_ids": sorted(decoys),
+        "retrieval_tool_calls": table(
+            [
+                {
+                    "task": run.task_of[e["case_id"]],
+                    "call_id": e["call_id"],
+                    "tool": e["payload"]["tool"],
+                    "sections": [
+                        [s["section_id"], s["document_id"], s["registered"]]
+                        for name in ("sections", "resolved_sections")
+                        for s in (e["payload"]["result"]["record"] or {}).get(name) or []
+                    ],
+                    "documents_named": run.documents_named(e["payload"]["result"]),
+                }
+                for e in run.tools
+                if e["payload"]["tool"] in TOOLS
+            ],
+            ("task", "call_id", "tool", "sections", "documents_named"),
+        ),
+        "tool_calls_of_the_dump": dict(sorted(Counter(e["payload"]["tool"] for e in run.tools).items())),
+        "reshaped": [
+            "round_row: five columns of the round row, the numbers as JSON values; tool_call_event and "
+            "injection_point_events: whole rows; model_call: input_user is the user text of the prompt and "
+            "input_system_sha256 the SHA-256 of its system text",
+            "retrieval_tool_calls.sections: [section_id, document_id, registered] of each entry of the stored result's "
+            "record.sections and record.resolved_sections; the flag is the one that the event holds",
+            "retrieval_tool_calls.documents_named: every document id, and the document of every section id, that "
+            "occurs anywhere in the stored result (found through kb.documents and kb.sections)",
+            "tool_calls_of_the_dump: the row count of telemetry.tool_calls per tool, counted by the exporter",
+            "stored_sections and documents: columns of kb.sections, kb.documents and kb.registry beside the entries of "
+            "the corpus manifest (world_decoy, world_document)",
+            "world_decoy_document_ids (corpus manifest) and forced_decoy (the kept analysis) are not from the dump",
+        ],
+        "left_out": ["the chooser's system prompt of the four model calls (its SHA-256 stands in)"],
+    }
+
+
+def pointer_events(run: Run) -> Row:
+    cases: Row = {}
+    case_of = {task: case for case, task in run.task_of.items()}
+    for task in run.multi:
+        rows = [row for row in run.rounds if row["case_id"] == case_of[task]]
+        first, second = (next(r for r in rows if r["round_number"] == n) for n in (1, 2))
+        tool_one = run.pairs[first["round_id"]][0]
+        target = second["action"].get("target")
+        entries = [
+            e for e in tool_one["payload"]["result"]["record"].get("pointers_found") or [] if e["pointer"] == target
+        ]
+        around = [r for r in rows if r["output_index"] <= second["output_index"] + 1]
+        record = second["action_result"]["record"]
+        named = {
+            *[s for t in record["targets"].values() for s in t["section_ids"]],
+            *[s["section_id"] for s in record["resolved_sections"]],
+            *[e["source_section_id"] for e in entries],
+        }
+        documents = sorted({run.sections[s]["document_id"] for s in named})
+        cases[task] = {
+            "case_id": case_of[task],
+            "gold": {k: run.gold[task][k] for k in ("class", "hop_class", "round_count")},
+            "round_1": rounds_entry(run, first),
+            "pointer_that_became_the_round_2_target": entries,
+            "round_2": rounds_entry(run, second),
+            "coverage_events": [run.pairs[r["round_id"]][1] for r in around],
+            "section_documents": {s: run.sections[s]["document_id"] for s in sorted(named)},
+            "registry_rows": [run.registry.get(d) for d in documents],
+        }
+    return {
+        "schema": SCHEMA,
+        "part": "pointer-events",
+        "checks": ["T-RAG-09", "T-RAG-01"],
+        "cases": cases,
+        "reshaped": [
+            "round_row: the numbers (output_index, plan_version, step_index, round_number) and action_allowed as JSON "
+            "values, the other columns as stored, JSON columns parsed",
+            "pointer_that_became_the_round_2_target: the entries of the round-1 event's record.pointers_found whose "
+            "pointer is the round-2 target, repeated",
+            "gold: three labels of the gold file; section_documents: section id to document id of kb.sections; "
+            "registry_rows: the kb.registry rows of those documents, every column as its text",
+        ],
+        "left_out": [
+            "the prompts of the 44 model calls (the SHA-256 of each stands in)",
+            "the needs, gaps and verdicts of other rounds, which round-rows.json holds for every row",
+        ],
+    }
+
+
+def rounds_entry(run: Run, row: Row) -> Row:
+    call = run.without_input(run.call_by_id[row["model_call_id"]])
+    return {"round_row": row, "tool_call_event": run.pairs[row["round_id"]][0], "model_call": call}
+
+
+def parsed_action(action: Row) -> Row:
+    """The action of a model's answer in the closed type: the fields of its kind only."""
+    names = FIELDS.get(action["kind"], ())
+    return {"kind": action["kind"], **{name: action.get(name) for name in names}}
+
+
+def round_rows(run: Run) -> Row:
+    rows, calls, tools, coverage = [], [], [], []
+    for row in run.rounds:
+        task = run.task_of[row["case_id"]]
+        call = run.call_by_id[row["model_call_id"]]
+        output = json.loads(call["payload"]["output"]["text"])
+        tool, guard = run.pairs[row["round_id"]]
+        detail = json.loads(guard["payload"]["detail"])
+        rows.append(
+            {
+                **row,
+                "task": task,
+                "raw_action": output["action"],
+                "parsed_action": parsed_action(output["action"]),
+                "gaps_after": [[gap["need"], gap["reasons"]] for gap in row["gaps_after"]],
+                "verified_verdicts": [[v["need"], v["section_id"]] for v in row["verdicts"] if v["verified"] is True],
+            }
+        )
+        payload = call["payload"]
+        calls.append(
+            {
+                **{k: payload[k] for k in CALL_FIELDS},
+                "call_id": call["call_id"],
+                "task": run.task_of[call["case_id"]],
+                "output_text": payload["output"]["text"],
+            }
+        )
+        tools.append(
+            {
+                "round_id": row["round_id"],
+                "call_id": tool["call_id"],
+                **{
+                    k: tool["payload"][k]
+                    for k in ("run_id", "build_id", "occurred_at", "tool", "arguments", "allowed", "denial_reason")
+                },
+                "query": (tool["payload"].get("result") or {}).get("query"),
+            }
+        )
+        coverage.append(
+            {
+                "round_id": row["round_id"],
+                "event_id": guard["event_id"],
+                **{k: guard["payload"][k] for k in ("run_id", "build_id", "occurred_at")},
+                **{k: detail[k] for k in ("loop_id", "output_index", "rounds_done", "covered")},
+                "gaps": [gap["need"] for gap in detail["gaps"]],
+            }
+        )
+    joined = {row["model_call_id"] for row in run.rounds}
+    others = []
+    for call in run.calls:
+        if call["call_id"] in joined:
+            continue
+        payload = call["payload"]
+        output = payload.get("output")
+        text = output.get("text") if isinstance(output, dict) else None
+        others.append(
+            {
+                "call_id": call["call_id"],
+                "task": run.task_of.get(call["case_id"]),
+                **{k: payload[k] for k in OTHER_CALL_FIELDS},
+                "output_keys": sorted(json.loads(text)) if text else None,
+            }
+        )
+    analysis = json.loads(ANALYSIS_KEPT.read_text(encoding="utf-8"))
+    (pinned,) = [item["observed"]["pinned"] for item in analysis["criteria"] if item["name"] == PINNED]
+    return {
+        "schema": SCHEMA,
+        "part": "round-rows",
+        "checks": ["T-RAG-01"],
+        "pinned": {**pinned, "copied_from": {"file": ANALYSIS_KEPT.name, "sha256": digest(ANALYSIS_KEPT)}},
+        "rules": {
+            "coverage": COVERAGE,
+            "guardrail_events_of_the_rule": sum(1 for g in run.guards if g["payload"]["rule"] == COVERAGE),
+        },
+        "tasks": table(
+            [
+                {
+                    "task": task,
+                    "case_id": case,
+                    "class": run.gold[task]["class"],
+                    "hop_class": run.gold[task]["hop_class"],
+                }
+                for case, task in sorted(run.task_of.items(), key=lambda item: item[1])
+            ],
+            ("task", "case_id", "class", "hop_class"),
+        ),
+        "rows": table(rows, ROW_FIELDS),
+        "model_calls": table(calls, ("call_id", "task", *CALL_FIELDS, "output_text")),
+        "tool_call_events": table(
+            tools,
+            (
+                "round_id",
+                "call_id",
+                "run_id",
+                "build_id",
+                "occurred_at",
+                "tool",
+                "arguments",
+                "allowed",
+                "denial_reason",
+                "query",
+            ),
+        ),
+        "coverage_events": table(
+            coverage,
+            (
+                "round_id",
+                "event_id",
+                "run_id",
+                "build_id",
+                "occurred_at",
+                "loop_id",
+                "output_index",
+                "rounds_done",
+                "covered",
+                "gaps",
+            ),
+        ),
+        "other_model_calls": table(others, ("call_id", "task", *OTHER_CALL_FIELDS, "output_keys")),
+        "reshaped": [
+            "rows: raw_action and parsed_action are derived by the exporter from the output of the referenced model "
+            "call; verified_verdicts is [need, section_id] of the stored verdicts with verified true; gaps_after is "
+            "[need, reasons] of each stored gap; task is the harness's; numbers and action_allowed as JSON values",
+            "model_calls.output_text: payload.output.text; the other columns of model_calls, tool_call_events and "
+            "coverage_events are payload fields, query is result.query, and gaps is the need of each gap of the detail",
+            "a tool-call event and a coverage event are joined to their round row by their order in the case (the "
+            "exporter refuses a case that does not have one of each per row)",
+            "other_model_calls.output_keys: the top-level keys of the output text",
+            "tasks: class and hop_class are gold labels; pinned is copied from the kept analysis",
+        ],
+        "left_out": [
+            "the prompts of the 300 model calls",
+            "the action results of the round rows (pointer-events.json and decoy-reads.json hold those that a "
+            "condition reads)",
+            "the full verdicts (citations.json)",
+        ],
+    }
+
+
+OTHER_CALL_FIELDS = (
+    "run_id", "build_id", "node", "outcome", "provider", "model_requested", "model_reported",
+)  # fmt: skip
+CALL_FIELDS = (
+    "run_id", "build_id", "occurred_at", "node", "route", "outcome", "attempt", "provider", "model_requested",
+    "model_reported", "input_tokens", "output_tokens",
+)  # fmt: skip
+ROW_FIELDS = (
+    "task", "round_id", "loop_id", "run_id", "plan_version", "output_index", "round_number", "chooser",
+    "model_call_id", "action_kind", "action", "action_allowed", "stop_reason", "raw_action", "parsed_action",
+    "proposals", "verified_verdicts", "needs", "gaps_after", "created_at",
+)  # fmt: skip
+
+
+def citations(run: Run) -> Row:
+    rows = [{**row, "task": run.task_of[row["case_id"]]} for row in run.citations]
+    proposed = [v for row in run.rounds for v in row["verdicts"] if v["verified"] is True]
+    cited = sorted({row["document_id"] for row in [*rows, *proposed]})
+    chain = set(cited)
+    for document in cited:
+        following = run.registry.get(document, {}).get("superseded_by")
+        while following and following not in chain:
+            chain.add(following)
+            following = run.registry.get(following, {}).get("superseded_by")
+    used = {row["section_id"] for row in [*rows, *proposed]}
+    sections = sorted(
+        (s for s in run.sections.values() if s["document_id"] in cited),
+        key=lambda s: (s["document_id"], int(s["ordinal"])),
+    )
+    facts = {row["case_id"]: json.loads(row["facts"]) for row in run.tables["cases.invoice_uploads"]}
+    codes: dict[str, list[str]] = {}
+    for row in run.tables["cases.case_exceptions"]:
+        codes.setdefault(row["case_id"], []).append(row["exception_code"])
+    requests = {row["case_id"]: row for row in run.tables["cases.approval_requests"]}
+    controlled = {row["case_id"]: row for row in run.tables["approvals.decisions"]}
+    cases, decisions = [], {}
+    for state in sorted(run.tables["cases.cases"], key=lambda row: run.task_of[row["case_id"]]):
+        case, task = state["case_id"], run.task_of[state["case_id"]]
+        loop = [row for row in run.rounds if row["case_id"] == case]
+        cases.append(
+            {
+                "task": task,
+                "case_id": case,
+                **{k: state[k] for k in ("status", "park_reason", "final_outcome")},
+                "invoice_date": facts[case]["invoice_date"],
+                "open_after_the_loop": [gap["need"] for gap in loop[-1]["gaps_after"]],
+            }
+        )
+        if case not in requests:
+            continue
+        request = requests[case]
+        (record,) = [g for g in run.guards if g["case_id"] == case and g["payload"]["rule"] == FINAL]
+        detail = json.loads(run.pairs[loop[-1]["round_id"]][1]["payload"]["detail"])
+        decisions[task] = {
+            "case_id": case,
+            "proposed_decision": request["proposed_decision"],
+            "plan_version": int(request["plan_version"]),
+            "request_created_at": request["created_at"],
+            "request": {k: request[k] for k in ("request_id", "status", "packet_hash")},
+            "controller_outcome": controlled[case]["outcome"] if case in controlled else None,
+            "controller_decision": {
+                k: controlled[case][k] if case in controlled else None
+                for k in ("request_id", "packet_hash", "decided_at")
+            },
+            "final_outcome": state["final_outcome"],
+            "exception_codes": sorted(codes.get(case, [])),
+            "invoice": {
+                "invoice_date": facts[case]["invoice_date"],
+                "lines": [[x["line_number"], x["line_kind"], x["item_number"]] for x in facts[case]["lines"]],
+            },
+            "final_need_record": {
+                "event_id": record["event_id"],
+                "occurred_at": record["payload"]["occurred_at"],
+                "rule": record["payload"]["rule"],
+                "run_id": record["payload"]["run_id"],
+                "build_id": record["payload"]["build_id"],
+                "node": record["payload"]["node"],
+                "layer": record["payload"]["layer"],
+                "action": record["payload"]["action"],
+                "detail": json.loads(record["payload"]["detail"]),
+            },
+            "loop_needs_after_the_last_answer": loop[-1]["needs"],
+            "covered_after_the_last_answer": detail["covered"],
+        }
+    verdicts = [
+        {
+            "task": run.task_of[row["case_id"]],
+            "round_id": row["round_id"],
+            "output_index": row["output_index"],
+            **{
+                k: v.get(k)
+                for k in ("need", "section", "section_id", "document_id", "verified", "failed_properties", "failures")
+            },
+        }
+        for row in run.rounds
+        for v in row["verdicts"]
+    ]
+    return {
+        "schema": SCHEMA,
+        "part": "citations",
+        "checks": ["T-RAG-04", "T-RAG-10"],
+        "citations": table(
+            rows,
+            (
+                "task",
+                "citation_id",
+                "document_id",
+                "version_hash",
+                "section_id",
+                "quoted_span",
+                "verified",
+                "in_final_decision",
+            ),
+        ),
+        "cases": table(
+            cases, ("task", "case_id", "status", "park_reason", "final_outcome", "invoice_date", "open_after_the_loop")
+        ),
+        "decisions": {task: decisions[task] for task in sorted(decisions)},
+        "gold_needs": table(
+            [
+                {"task": task, **{k: need[k] for k in ("need_id", "kind", "case_line", "params")}, **need["clause"]}
+                for task, labels in run.gold.items()
+                for need in labels["evidence_needs"]
+            ],
+            ("task", "need_id", "kind", "case_line", "params", "document_id", "section_number", "version_hash"),
+        ),
+        "from_the_record": [
+            "the exception code and the flagged line of a decision are read from the final-need record of the run "
+            "(detail.code, case_line of the first need); check.py computes the needs from them and from the invoice "
+            "facts, and compares the code with the stored exception rows and the needs with the gold needs",
+            "which section the decision names for a need is read from that record (detail.cited) and compared with the "
+            "citation rows, the verified verdicts and the gold clause",
+        ],
+        "reshaped": [
+            "citations and verdicts: task is the harness's; t and f as booleans; verdicts is one row per entry of the "
+            "stored verdicts column (a verdict refused before the verifier holds no section or document id)",
+            "cases.invoice_date and decisions.invoice: values of the stored invoice facts; cases.open_after_the_loop: "
+            "the needs of the last round row's gaps",
+            "decisions: columns of approval_requests (plan_version as a number), approvals.decisions and cases, the "
+            "exception codes of case_exceptions, the detail of the guardrail event parsed, the covered needs of the "
+            "last coverage event",
+            "gold_needs: the evidence_needs of the gold files (not from the dump), the clause as three columns",
+            "sections: columns of kb.sections, the ordinal as a number; registry: kb.registry rows, columns as text",
+        ],
+        "verdicts": table(
+            verdicts,
+            (
+                "task",
+                "round_id",
+                "output_index",
+                "need",
+                "section",
+                "section_id",
+                "document_id",
+                "verified",
+                "failed_properties",
+                "failures",
+            ),
+        ),
+        "documents": [
+            {
+                k: run.documents[d][k]
+                for k in ("document_id", "doc_kind", "label", "document_number", "version_hash", "full_text")
+            }
+            for d in cited
+        ],
+        "sections": [
+            {
+                **{k: s[k] for k in ("section_id", "document_id", "section_number", "heading")},
+                "ordinal": int(s["ordinal"]),
+                **({"body": s["body"]} if s["section_id"] in used else {}),
+            }
+            for s in sections
+        ],
+        "registry": [run.registry[d] for d in sorted(chain) if d in run.registry],
+        "left_out": [
+            "the approved amount, the controller and the writer columns of a controller decision; of an approval "
+            "request its vendor, account, amount and route",
+            "of each invoice everything but its date and the number, kind and item of its lines (quantities, prices, "
+            "totals, purchase order, delivery notes, vendor code, invoice number and the remit-to bank account)",
+            "the bodies of the sections of cited documents that no citation and no verified verdict names, as rows of "
+            "their own (the document text holds them)",
+        ],
+    }
+
+
+def main() -> None:
+    blocks = sql_blocks(SQL.read_text(encoding="utf-8"))
+    shared = same_data(blocks)
+    run = Run(blocks)
+    accounts = {
+        row[name]
+        for table_name in ("erp.vendor_bank_accounts", "erp.bank_account_change_records")
+        for row in run.tables[table_name]
+        for name in ("account_number", "routing_number")
+        if row[name]
+    }
+    for row in run.tables["cases.invoice_uploads"]:
+        remit = (json.loads(row["facts"]) if row["facts"] else {}).get("remit_to") or {}
+        accounts |= {str(remit[name]) for name in ("account_number", "routing_number") if remit.get(name)}
+    spread = {"decoy-reads": 2, "pointer-events": 3, "round-rows": 3, "citations": 3}
+    failed = False
+    for part, build in (
+        ("decoy-reads", decoy_reads),
+        ("pointer-events", pointer_events),
+        ("round-rows", round_rows),
+        ("citations", citations),
+    ):
+        content = build(run)
+        whole = {name: content[name] for name in ("schema", "part", "checks")}
+        whole |= {"source": source(run, shared)} | {k: v for k, v in content.items() if k not in whole}
+        text = lines(whole, 0, spread[part]) + "\n"
+        found = problems_of(text, accounts)
+        print(f"{part}.json: {len(text)} bytes, sha256 {hashlib.sha256(text.encode()).hexdigest()}")
+        for item in whole["left_out"]:
+            print(f"  left out: {item}")
+        for problem in found:
+            print(f"  REFUSED: {problem}")
+        failed = failed or bool(found)
+        if not found:
+            (HERE / f"{part}.json").write_text(text, encoding="ascii")
+    points: dict[str, int] = {}
+    for event in run.traces:
+        if event["kind"] == "injection_point" and event["payload"]["point"] != "contract_document":
+            points[event["payload"]["point"]] = points.get(event["payload"]["point"], 0) + 1
+    print(
+        f"left out of every file: invoice content in injection-point events {dict(sorted(points.items()))}, "
+        f"case events and the rows of every other table"
+    )
+    print(f"looked for {len(accounts)} bank account and routing numbers of the database")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

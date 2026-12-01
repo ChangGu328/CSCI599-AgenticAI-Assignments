@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T052752Z-owner-hands-the-m4-merge-records-to-the-m5-session.md",
+      "sha256": "307e2c2cd55dc8a94a9ff6fa9c88288844005e9043f0e8101521abef4f70b1f7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "6f1747a7a14669c416989c14cf058d461be3eb51"
+  },
+  "id": "20261201T052753117977Z-prompt-093320ddf1",
+  "kind": "prompt",
+  "previous": [
+    "20261201T005227329705Z-prompt-10cec2fcc3"
+  ],
+  "recorded_at_utc": "2026-12-01T05:27:53.117977Z",
+  "schema": "a4-ledger/1",
+  "seal": "61619f7c9d111bcdce98ecacb500e69f2d253378fa41af82a4481d508e0dc5f7",
+  "summary": "The owner hands the M4 merge records to the M5 session; pull/80 merged as 5496c27b"
+}

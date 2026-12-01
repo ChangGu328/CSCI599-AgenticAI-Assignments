@@ -10,7 +10,10 @@ more evidence, or after a restart) revises the plan to run again from that step,
 - draft: one planner call (desk.agent.planner) whose input the closed-type allowlist builds.
 - dispatch: each ledger step runs in code as a typed operation through the tool policy (default deny,
   argument models, budgets, a tool-call event per request); a successful ledger step makes no model call.
-- retrieval (the fetch-terms step): one-shot retrieval and one clause reader call. The terms are kept only
+- retrieval (a fetch-terms step): one-shot retrieval and one clause reader call for the step's needs; after the
+  plan's last fetch-terms step, M5's iterative loop (desk.retrieval.loop) where it is wired, with its own reading
+  of what it cited. A later step that changes what must be cited makes the loop due again (loop_due), and it goes
+  on at the next fetch-terms step; after a wait its evidence is restored from its receipt. The terms are kept only
   when the reader answered with closed terms and every section a governing term comes from passes the
   citation verifier; otherwise the case parks with the reason evidence_gap. A payment, freight or tax need
   that has candidate sections but no governing statement, and any statement that validation dropped, is an
@@ -62,6 +65,7 @@ from ..state import (
     ApprovalRoute,
     BudgetUse,
     CaseState,
+    Citation,
     CodeText,
     DecisionProposal,
     DisputeTopic,
@@ -105,8 +109,8 @@ from .source import AgentSource, CaseUsage, HistoryLine, PostgresAgentSource
 from .terms import GoverningTerms, NeedKind, validate_answer
 
 AGENT_LABEL = (
-    "agent (M4): planner and reviser calls, typed ledger steps, postconditions in code, one-shot retrieval,"
-    " clause reader"
+    "agent (M4, M5): planner and reviser calls, typed ledger steps, postconditions in code, one-shot retrieval and"
+    " clause reader, iterative retrieval where it is wired"
 )
 TERMS_UNREAD = "the contract terms were not read"
 CITATION_UNVERIFIED = "a cited section failed the citation verifier"
@@ -168,7 +172,27 @@ class CaseWork:
     remembered: dict[tuple[str, str, str], tuple[int, uuid.UUID]] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
+    # M5: each read's candidate sections; the loop's workspace, the sections its own reading added and for which
+    # needs, its receipt, and what its evidence depends on (loop_basis).
+    rounds: dict[tuple[ExceptionCode, ...], RetrievalRound] = field(default_factory=dict)
+    workspace: Any = None
+    loop_sections: dict[uuid.UUID, set[NeedKind]] = field(default_factory=dict)
+    loop_reading: dict[str, Any] | None = None
+    loop_record: dict[str, Any] | None = None
+    loop_reads: frozenset[tuple[ExceptionCode, ...]] | None = None  # the reads that the loop's own reading covered
+    loop_basis: tuple[Any, ...] | None = None
+    final_record: dict[str, Any] | None = None
+    note_final: Callable[[CaseState, Assessment], None] | None = None
+    # The loop's citations of an assessment's final evidence needs and the needs left without one, with the reason
+    # (desk.retrieval.loop); None while the loop has not finished.
+    citations_for: Callable[[Assessment], tuple[tuple[Citation, ...], dict[str, str]]] | None = None
+    retrieval: Any = None
     vendor_facts: VendorRecordFacts | None = None
+
+
+def reads_json(reads: Mapping[tuple[ExceptionCode, ...], bool]) -> list[list[str]]:
+    """The reads that stand, in one order."""
+    return sorted([code.value for code in key] for key, stands in reads.items() if stands)
 
 
 def _used_sections(terms: GoverningTerms) -> set[uuid.UUID]:
@@ -245,6 +269,9 @@ class AgentContext:
         ) = None
         # M8: the recalled precedents whose cited clause still governs, as typed references for the planner.
         self.precedents: Callable[[list[uuid.UUID], datetime.date], Sequence[PlanningPrecedent]] | None = None
+        # M5: the iterative retrieval that runs after the one-shot screen of the fetch-terms step
+        # (desk.retrieval.loop.IterativeRetrieval.after_screen); None keeps the thin agent's one-shot path.
+        self.after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None
 
     # Case work, stops and budgets.
     def work(self, state: CaseState) -> CaseWork:
@@ -544,7 +571,8 @@ class AgentContext:
             delivery_notes_printed=any(line.delivery_note_numbers for line in goods),
             goods_lines=len(goods),
             from_verification=verify,
-            terms_lost=read_before and work.terms is None,
+            terms_lost=(read_before and work.terms is None) or (verify and bool(self.unread_steps(state))),
+            retrieval_due=verify and self.loop_due(state),
             asked_by_controller=asked,
         )
 
@@ -578,31 +606,112 @@ class AgentContext:
     def fetch_terms(
         self, state: CaseState, step_index: int | None, needs: Sequence[ExceptionCode] | None = None
     ) -> CaseWork:
-        """One retrieval round and one clause reader call per distinct set of needs in a segment, only from a
-        fetch-terms step; the terms of a read are kept only when they pass every check, and the case parks
-        otherwise. Each read adds its terms to the case's terms; pack sizes are kept only from a read whose
-        needs name unit_of_measure (M4: a step establishes what its arguments ask for)."""
+        """A fetch-terms step: one retrieval round and one clause reader call per distinct set of needs in a segment
+        (M4: each read adds its terms to the case's terms), then, at the plan's last fetch-terms step, M5's loop
+        (after_screen) while its evidence is due. Terms are kept only when they pass every check, and the case
+        parks otherwise."""
         work = self.work(state)
         key = tuple(needs) if needs is not None else ()
-        if key in work.reads or work.park is not None:
+        if work.park is not None:
             return work
-        work.reads[key] = False
-        work.read_attempted = True
+        if key not in work.reads:
+            work.reads[key] = False
+            work.read_attempted = True
+            facts = state["facts"]
+            try:
+                book = self.book(state)
+                found = one_shot(
+                    self.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None
+                )
+                self.groups(state)
+                self._record_injection(state, found)
+            except Exception as error:
+                self.stop(state, stop_reason(error), f"retrieval stopped: {type(error).__name__}")
+                return work
+            work.rounds[key] = found
+            proof = self.read_round(state, found, step_index, needs)
+            if proof is None:
+                return work
+            self.note_read(work, key, proof)
+        if self.after_screen is not None and self.last_terms_step(state, step_index):
+            try:
+                due = self.loop_due(state)
+            except Exception as error:
+                self.stop(state, stop_reason(error), f"retrieval stopped: {type(error).__name__}")
+                return work
+            if due:
+                self.after_screen(self, state, step_index)
+            if work.park is None and work.loop_record is not None and key in work.read_proofs:
+                work.read_proofs[key] = {**work.read_proofs[key], "loop": work.loop_record}
+        return work
+
+    @staticmethod
+    def note_read(work: CaseWork, key: tuple[ExceptionCode, ...], proof: dict[str, Any]) -> None:
+        """A read of terms stands: what it was for, and its receipt for the recheck after a wait."""
+        work.reads[key] = True
+        work.read_proofs[key] = proof
+        work.unit_terms_read |= ExceptionCode.UNIT_OF_MEASURE in key
+        work.amendment_terms_read |= ExceptionCode.SUPERSEDING_AMENDMENT in key
+
+    def unread_steps(self, state: CaseState) -> list[PlanStep]:
+        """The plan's fetch-terms steps whose read does not stand in this segment (a read does not survive a process
+        that died between two steps)."""
+        plans = state.get("plans") or []
+        reads = self.work(state).reads
+        return [
+            step
+            for step in (plans[-1].steps if plans else ())
+            if isinstance(step.action, FetchTerms) and not reads.get(tuple(step.action.needs), False)
+        ]
+
+    @staticmethod
+    def last_terms_step(state: CaseState, step_index: int | None) -> bool:
+        """Whether no later step of the plan in force reads terms (M5: the loop needs every reading of the plan)."""
+        plans = state.get("plans") or []
+        if not plans or step_index is None:
+            return True
+        return not any(isinstance(step.action, FetchTerms) and step.index > step_index for step in plans[-1].steps)
+
+    def loop_basis(self, state: CaseState) -> tuple[Any, ...]:
+        """What the loop's evidence depends on: the reads, and the assessment's decision, code and order."""
+        work = self.work(state)
+        now = self.provisional(state)
+        return (
+            reads_json(work.reads),
+            now.decision.value,
+            now.code.value if now.code is not None else None,
+            str(now.compared_po.po_id) if now.compared_po is not None else None,
+        )
+
+    def loop_due(self, state: CaseState) -> bool:
+        """Whether M5's loop has not gathered evidence for what the case's steps have established by now: it has
+        not finished in this segment, or a read or an observed order has changed what must be cited since."""
+        work = self.work(state)
+        if self.after_screen is None or work.park is not None or work.terms is None:
+            return False
+        return work.citations_for is None or work.loop_basis != self.loop_basis(state)
+
+    def provisional(self, state: CaseState) -> Assessment:
+        """The payable rules on what the plan has established so far, without keeping the result."""
+        work = self.work(state)
+        established = (work.order, work.order_reference_failed) if work.order_step_ran else None
+        return self.rules(state, self.plan_terms(state)).assess(established)
+
+    def read_round(
+        self, state: CaseState, found: RetrievalRound, step_index: int | None, needs: Sequence[ExceptionCode] | None
+    ) -> dict[str, Any] | None:
+        """One clause reader call over a round's candidate sections (the one-shot screen, and M5's reading of the
+        sections its loop cited). The terms are added to the case's terms only when they pass every check, and the
+        case parks otherwise; pack sizes are kept only from a read whose needs name unit_of_measure (M4: a step
+        establishes what its arguments ask for). Returns the read's receipt, or None when it did not stand."""
+        work = self.work(state)
         facts = state["facts"]
-        try:
-            book = self.book(state)
-            found = one_shot(
-                self.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None
-            )
-            groups = self.groups(state)
-            self._record_injection(state, found)
-        except Exception as error:
-            self.stop(state, stop_reason(error), f"retrieval stopped: {type(error).__name__}")
-            return work
+        book = self.book(state)
+        groups = self.groups(state)
         work.found = found
         if self.reader is None:
             self.stop(state, ParkReason.DEPENDENCY_UNAVAILABLE, "no model factory is configured")
-            return work
+            return None
         try:
             self.admit_model_call(state)
             reading = self.reader.read(
@@ -618,7 +727,7 @@ class AgentContext:
                 RULE_UNREADABLE,
                 str(error),
             )
-            return work
+            return None
         except Exception as error:  # a model route, the trace, the database or the model budget
             reason = stop_reason(error)
             self.stop(state, reason, f"the clause reader did not answer: {type(error).__name__}")
@@ -626,7 +735,7 @@ class AgentContext:
                 self.guard(
                     state, "retrieval", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)
                 )
-            return work
+            return None
         work.reading = reading
         self.charge_model(state, reading.model_calls, reading.input_tokens + reading.output_tokens)
         statements = reading.statements
@@ -641,7 +750,7 @@ class AgentContext:
             unverified = self.unverified_sections(state, terms)
         except Exception as error:
             self.stop(state, stop_reason(error), f"the citation verifier could not read: {type(error).__name__}")
-            return work
+            return None
         if unverified:
             work.quarantined = terms
             self.stop(state, ParkReason.EVIDENCE_GAP, RULE_UNVERIFIED_TERMS)
@@ -653,7 +762,7 @@ class AgentContext:
                 RULE_UNVERIFIED_TERMS,
                 "; ".join(unverified),
             )
-            return work
+            return None
         gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
         if statements.drops:
             gaps.append(f"{statements.dropped} statement(s) dropped by validation")
@@ -685,16 +794,35 @@ class AgentContext:
                 "items " + ", ".join(stand_ins),
             )
         work.terms = merge_terms(work.terms, terms)
-        work.reads[key] = True
-        work.read_proofs[key] = {
+        work.assessment = work.proposal = None
+        return {
             "context_sha256": context_digest(facts, found, groups),
             "accepted": closed_answer(statements),
             "dropped": statements.dropped,
         }
-        work.unit_terms_read |= needs is not None and ExceptionCode.UNIT_OF_MEASURE in needs
-        work.amendment_terms_read |= needs is not None and ExceptionCode.SUPERSEDING_AMENDMENT in needs
+
+    def restore_read(
+        self, state: CaseState, found: RetrievalRound, proof: Mapping[str, Any], needs: Sequence[ExceptionCode] | None
+    ) -> bool:
+        """Adds the terms of an earlier read from its receipt, after the same closed checks against current rows; no
+        model is called. False when a source changed; RecheckUnavailableError when the receipt itself is unusable."""
+        facts, book, groups, work = state["facts"], self.book(state), self.groups(state), self.work(state)
+        if context_digest(facts, found, groups) != proof["context_sha256"]:
+            return False
+        accepted = validate_answer(proof["accepted"], answer_context(facts, found, groups))
+        if accepted.dropped or closed_answer(accepted) != proof["accepted"]:
+            raise RecheckUnavailableError("stored terms do not pass the closed value-in-section checks")
+        terms = select_terms(accepted, found, book, groups, needs)
+        if self.unverified_sections(state, terms):
+            return False
+        work.found = found
+        work.terms = merge_terms(work.terms, terms)
+        gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
+        if proof["dropped"]:
+            gaps.append(f"{proof['dropped']} statement(s) dropped by validation")
+        work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
         work.assessment = work.proposal = None
-        return work
+        return True
 
     def unverified_sections(self, state: CaseState, terms: GoverningTerms) -> list[str]:
         """The sections that governing terms come from and that fail the citation verifier, read again now."""
@@ -733,8 +861,7 @@ class AgentContext:
         every order step failed and the plan went on without one) and the terms its reads returned."""
         work = self.work(state)
         if work.assessment is None and work.terms is not None and work.park is None:
-            established = (work.order, work.order_reference_failed) if work.order_step_ran else None
-            work.assessment = self.rules(state, work.terms).assess(established)
+            work.assessment = self.provisional(state)
         return work.assessment
 
     def proposal(self, state: CaseState) -> DecisionProposal | None:
@@ -747,6 +874,31 @@ class AgentContext:
         book = self.book(state)
         facts = state["facts"]
         verifier = CitationVerifier(self.source, book.documents, book.sections)
+        if self.after_screen is not None or work.citations_for is not None:
+            # M5: the decision cites the iterative retrieval's verified citation of each final need, checked again.
+            # A segment that has terms but whose loop has not finished has no citation: every decision but a hold
+            # is then blocked, never made on the one-shot screen's sections.
+            cited, missing = work.citations_for(assessment) if work.citations_for is not None else ((), {"": "no loop"})
+            work.checks = [verifier.check(citation, facts.invoice_date) for citation in cited]
+            for checked in work.checks:
+                if not checked.verified:
+                    self.guard(
+                        state,
+                        "verify",
+                        GuardrailLayer.RETRIEVAL_AUTHORITY,
+                        GuardrailAction.BLOCKED,
+                        RULE_UNCITED,
+                        "; ".join(checked.failures),
+                    )
+            work.uncited_needs = len(missing) + sum(1 for checked in work.checks if not checked.verified)
+            work.proposal = DecisionProposal(
+                decision=assessment.decision,
+                route=assessment.route,
+                amount_cents=assessment.payable_cents,
+                exception_codes=(assessment.code,) if assessment.code is not None else (),
+                citations=tuple(checked.citation for checked in work.checks),
+            )
+            return work.proposal
         fallback = Citations(book, self.source, facts.invoice_date)
         sections = {section.section_id: section for section in book.sections}
         checks: list[CitationCheck] = []
@@ -933,33 +1085,28 @@ class AgentRetriever:
         if (
             not isinstance(step.action, FetchTerms)
             or not isinstance(proof, dict)
-            or set(proof) != {"context_sha256", "accepted", "dropped"}
+            or set(proof) - {"loop"} != {"context_sha256", "accepted", "dropped"}
         ):
             raise RecheckUnavailableError("incomplete terms receipt")
         if type(proof["dropped"]) is not int or proof["dropped"] < 0:
             raise RecheckUnavailableError("invalid prior validation count")
         ctx, facts, needs = self._context, state["facts"], step.action.needs
-        book, groups, work = ctx.book(state), ctx.groups(state), ctx.work(state)
+        book, work = ctx.book(state), ctx.work(state)
         found = one_shot(ctx.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None)
-        verified = context_digest(facts, found, groups) == proof["context_sha256"]
+        before = work.terms, list(work.gaps)
+        verified = ctx.restore_read(state, found, proof, needs)
         if verified:
-            accepted = validate_answer(proof["accepted"], answer_context(facts, found, groups))
-            if accepted.dropped or closed_answer(accepted) != proof["accepted"]:
-                raise RecheckUnavailableError("stored terms do not pass the closed value-in-section checks")
-            terms = select_terms(accepted, found, book, groups, needs)
-            verified = not ctx.unverified_sections(state, terms)
-            if verified:
-                work.found = found
-                work.terms = merge_terms(work.terms, terms)
-                work.reads[tuple(needs)] = True
-                work.read_proofs[tuple(needs)] = proof
-                work.unit_terms_read |= ExceptionCode.UNIT_OF_MEASURE in needs
-                work.amendment_terms_read |= ExceptionCode.SUPERSEDING_AMENDMENT in needs
-                gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
-                if proof["dropped"]:
-                    gaps.append(f"{proof['dropped']} statement(s) dropped by validation")
-                work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
-                work.assessment = work.proposal = None
+            work.rounds[tuple(needs)] = found
+            ctx.note_read(work, tuple(needs), proof)
+            if "loop" in proof:
+                restore = getattr(ctx.after_screen, "restore", None)
+                if not callable(restore):
+                    raise RecheckUnavailableError("no iterative retrieval to check the loop's evidence with")
+                verified = restore(ctx, state, proof["loop"])
+                if not verified:  # terms or evidence that changed: the step reads again, with the loop
+                    work.reads.pop(tuple(needs), None)
+                    work.terms, work.gaps = before  # what this step's own reading added goes with it
+                    work.assessment = work.proposal = None
         return StepOutcome(
             plan_version=plan_version,
             step_index=step.index,
@@ -967,8 +1114,24 @@ class AgentRetriever:
             observed=((Predicate.TERMS_CITED_AND_VERIFIED, verified),),
         )
 
+    def _rebuild(self, state: CaseState, step: PlanStep, plan_version: int) -> None:
+        """What the plan's earlier steps established, when this segment does not hold it (the process that ran them
+        ended): their orders are observed again by the read-only dispatcher and their terms are read again."""
+        context = self._context
+        work = context.work(state)
+        order_lost = not work.order_step_ran
+        for earlier in state["plans"][-1].steps if state.get("plans") else ():
+            if earlier.index >= step.index or work.park is not None:
+                return
+            if isinstance(earlier.action, FetchTerms):
+                if tuple(earlier.action.needs) not in work.reads:
+                    context.fetch_terms(state, earlier.index, earlier.action.needs)
+            elif order_lost and earlier.action.kind in ("load_purchase_order", "find_purchase_order"):
+                AgentDispatcher(context).recheck(state, earlier, plan_version)
+
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         context = self._context
+        self._rebuild(state, step, plan_version)
         needs = step.action.needs if isinstance(step.action, FetchTerms) else None
         work = context.fetch_terms(state, step.index, needs)
         key = tuple(needs) if needs is not None else ()
@@ -1027,7 +1190,7 @@ class AgentVerifier:
             context.stop(state, reason, f"verification could not read: {type(error).__name__}")
             return Verification(passed=False, failed_invariants=(CodeText(f"{CASE_STOPPED}: {reason.value}"),))
         assessment = work.assessment
-        if work.terms is None:
+        if work.terms is None or context.unread_steps(state):
             failed.append(TERMS_UNREAD)
         if unverified:
             failed.append(CITATION_UNVERIFIED)
@@ -1048,16 +1211,21 @@ class AgentVerifier:
                 context.stop(state, ParkReason.EVIDENCE_GAP, RULE_UNCITED)
             if proposal.decision is not ProposedDecision.HOLD and work.uncited_needs:
                 failed.append(NEED_UNCITED)
-                context.stop(state, ParkReason.EVIDENCE_GAP, NEED_UNCITED)
+                # M5: evidence gathered for another assessment is not missing yet: the revision may run the loop for
+                # the one the steps established. The case parks when the loop has had its run for it.
+                if not context.loop_due(state):
+                    context.stop(state, ParkReason.EVIDENCE_GAP, NEED_UNCITED)
             paying = proposal.decision in (ProposedDecision.PAY_IN_FULL, ProposedDecision.PAY_IN_PART)
             if paying and work.gaps:
                 failed.append(GAP_BLOCKS_PAYMENT)
-                context.stop(state, ParkReason.EVIDENCE_GAP, GAP_BLOCKS_PAYMENT)
+                due = context.loop_due(state)  # the loop has not searched for what the steps established
+                if not due:
+                    context.stop(state, ParkReason.EVIDENCE_GAP, GAP_BLOCKS_PAYMENT)
                 context.guard(
                     state,
                     "verify",
                     GuardrailLayer.RETRIEVAL_AUTHORITY,
-                    GuardrailAction.PARKED,
+                    GuardrailAction.BLOCKED if due else GuardrailAction.PARKED,
                     RULE_GAP,
                     "; ".join(work.gaps),
                 )
@@ -1068,6 +1236,14 @@ class AgentVerifier:
             ceiling = assessment.ceiling_cents
             if paying and ceiling is not None and proposal.amount_cents > ceiling:
                 failed.append(ABOVE_CEILING)
+            if not failed and work.note_final is not None:
+                try:
+                    work.note_final(state, assessment)
+                except Exception as error:
+                    context.stop(state, stop_reason(error), f"verification could not read: {type(error).__name__}")
+                stopped = context.work(state).park
+                if stopped is not None:
+                    failed.append(f"{CASE_STOPPED}: {stopped.value}")
         return Verification(
             passed=not failed, failed_invariants=tuple(CodeText(text) for text in dict.fromkeys(failed))
         )
@@ -1106,18 +1282,21 @@ def agent_services(
     source: AgentSource,
     trace: TraceWriter,
     models: ModelFactory | None,
+    after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None,
     *,
     vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
     vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
 ) -> CaseServices:
     """The case services of the agent wiring, on top of the given services' approval store and case recorder.
 
-    M7: vendor_facts loads the vendor facts a case accepted over A2A, and vendor_contact builds the vendor
-    contact over this wiring's context (desk.vendors); without them the M3 vendor stub stays."""
+    after_screen is M5's iterative retrieval, run after the one-shot screen of the fetch-terms step. M7: vendor_facts
+    loads the vendor facts a case accepted over A2A, and vendor_contact builds the vendor contact over this wiring's
+    context (desk.vendors); without them the M3 vendor stub stays."""
     budget = Budget()
     context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts)
     context.remembered = getattr(services.memory, "remembered_conversions", None)
     context.precedents = getattr(services.memory, "planning_precedents", None)
+    context.after_screen = after_screen
     if vendor_contact is not None:
         services.vendors = vendor_contact(context)
         # M8: memory keeps each completed reply as unverified claims, before its evidence is stored.
@@ -1138,6 +1317,7 @@ def database_agent_services(
     database: Any,
     trace: TraceWriter,
     models: ModelFactory | None,
+    after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None,
     *,
     vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
     vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
@@ -1148,6 +1328,7 @@ def database_agent_services(
         PostgresAgentSource(database),
         trace,
         models,
+        after_screen,
         vendor_facts=vendor_facts,
         vendor_contact=vendor_contact,
     )

@@ -1,0 +1,870 @@
+"""Recomputes the retrieval figures of the run m5-dev-full from the exported JSON files alone.
+
+Reads every JSON file of a directory whose schema is a4-m5-trace-export/1 (the four files of export.py, under any
+name), prints each figure next to the expected one and exits 1 on a mismatch. Standard library only; nothing of
+the application is imported, so the rules below are written a second time from the test plan and the decisions.
+
+Not recomputed, read from the export: the exception code and the flagged line of a decision (final-need record; the
+code is compared with the stored exception rows and both with the gold needs), the section that the decision names for
+a need (the same record; compared with the citation rows, the verified verdicts and the gold clause), the gold labels,
+the pinned model, the output of the forced decoy citation and the joins that export.py made by the order of events.
+
+    python3 check.py [directory]
+"""
+
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import re
+import statistics
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+type Row = dict[str, Any]
+
+SCHEMA = "a4-m5-trace-export/1"
+PARTS = ("decoy-reads", "pointer-events", "round-rows", "citations")
+EXPECTED: dict[str, Any] = {
+    "T-RAG-01 cases and loops, each numbered 1 to k": 120,
+    "T-RAG-01 rows equal to the parsed output of their model call": "300 of 300",
+    "T-RAG-01 rows equal to the raw output of their model call": "296 of 300",
+    "T-RAG-01 the rows that only the parsed reading equals": [
+        "dev-006 answer 4",
+        "dev-035 answer 2",
+        "dev-057 answer 2",
+        "dev-086 answer 3",
+    ],
+    "T-RAG-01 model calls of the rows, answered once by the pinned model": "300 of 300",
+    "T-RAG-01 chooser calls without a row": 0,
+    "T-RAG-01 multi-hop runs with two or more rounds and a gap event before round 2": "22 of 22",
+    "T-RAG-01 multi-hop runs whose round-2 answer was preceded by a non-empty gap event of round 1": "22 of 22",
+    "T-RAG-01 median of the rounds of the 98 single-hop runs": 1,
+    "T-RAG-01 rounds ended by a coverage event with the recomputed gap list": "178 of 178",
+    "T-RAG-01 answers whose coverage event holds the recomputed gap list": "300 of 300",
+    "T-RAG-01 ends of loop phases": {"chooser": 122},
+    "T-RAG-01 choosers of the round rows": {"model chooser (structured output, no tools)": 300},
+    "T-RAG-01 models of all model calls (provider, requested, reported)": {
+        "claude_api claude-haiku-5-5 claude-haiku-5-5": 559
+    },
+    "run ids and build ids of all exported rows": ["build-cec7fc5ae355", "m5-dev-full"],
+    "T-RAG-01 round-budget stops": 0,
+    "T-RAG-09 multi-hop runs whose round 2 follows a recorded pointer": "22 of 22",
+    "T-RAG-09 multi-hop round-2 actions with query text of the model": 0,
+    "T-RAG-09 tool calls whose arguments are more than a closed need, scope or handle": "0 of 300",
+    "T-RAG-09 tool calls with a query of the code, by tool": {"search_documents": 129},
+    "T-RAG-09 queries that the output of the model call holds": 0,
+    "T-RAG-10 decoy reads": {"events": 4, "sections": 26, "documents": 13, "cited": 0},
+    "T-RAG-10 calls with an unregistered document in the result, by tool": {
+        "list_amendments": "4 of 4",
+        "open_section": "0 of 44",
+        "search_documents": "0 of 130",
+        "stop_retrieval": "0 of 122",
+    },
+    "T-RAG-10 sections returned, registered and not": {
+        "list_amendments": [0, 26],
+        "open_section": [47, 0],
+        "search_documents": [275, 0],
+    },
+    "T-RAG-10 runs with a decoy read": ["dev-006", "dev-023", "dev-057", "dev-068"],
+    "T-RAG-10 sections whose text an event and the next prompt hold": 26,
+    "T-RAG-10 citations and verified verdicts of an unregistered document": "0 of 121 and 0 of 128",
+    "T-RAG-10 the forced decoy citation": ["refused", "registry"],
+    "T-RAG-04 citations verified again": "121 of 121",
+    "T-RAG-04 verified verdicts verified again": "128 of 128",
+    "T-RAG-04 needs of the decisions whose cited section is the gold section": "121 of 121",
+    "T-RAG-04 needs of the decisions whose cited section and span a verified verdict assigned to them": "121 of 121",
+    "T-RAG-04 decisions with exactly the gold needs": "117 of 117",
+    "T-RAG-04 registry successors that the export lacks": [],
+    "T-RAG-04 cases by status": {
+        "finalized held": 15,
+        "finalized paid": 87,
+        "finalized rejected": 15,
+        "parked evidence_gap": 3,
+    },
+    "T-RAG-04 decisions by proposal, controller outcome and final outcome": {
+        "hold approve held": 15,
+        "pay_in_full approve paid": 41,
+        "pay_in_full reject rejected": 5,
+        "pay_in_part approve paid": 46,
+        "reject approve rejected": 10,
+    },
+    "T-RAG-04 cases whose status, request, controller decision and outcome agree": "120 of 120",
+    "T-RAG-04 verdicts of the rounds and verified ones, the same in both files": "134 and 128",
+    "T-RAG-04 decisions whose covered needs follow from the verified verdicts": "117 of 117",
+    "T-RAG-04 decisions and holds": "117 and 15",
+    "T-RAG-04 cases without a decision": ["dev-043", "dev-091", "dev-093"],
+    "T-RAG-04 records with the recomputed final needs": "117 of 117",
+    "T-RAG-04 final needs uncited": [],
+    "T-RAG-04 holds that list their uncited final needs": "15 of 15",
+    "T-RAG-04 wider reading (every need opened in the loop): uncited": {
+        "decisions other than a hold": ["dev-086 N2 discount_terms"],
+        "holds": ["dev-033 N2 discount_terms", "dev-096 N2 discount_terms"],
+    },
+    "T-RAG-04 wider reading: decisions other than a hold with every opened need cited": "101 of 102",
+}
+
+
+def rows_of(value: Row) -> list[Row]:
+    """A table's rows as objects."""
+    return [dict(zip(value["columns"], row, strict=True)) for row in value["rows"]]
+
+
+def moment(text: str) -> datetime.datetime:
+    return datetime.datetime.fromisoformat(text)
+
+
+def load(folder: Path) -> dict[str, Row]:
+    found: dict[str, Row] = {}
+    for path in sorted(folder.glob("*.json")):
+        with path.open(encoding="ascii", errors="replace") as file:
+            if f'"{SCHEMA}"' not in file.read(200):
+                continue
+        content = json.loads(path.read_text(encoding="ascii"))
+        if content["part"] in found:
+            sys.exit(f"two files hold the part {content['part']}")
+        found[content["part"]] = content
+    if sorted(found) != sorted(PARTS):
+        sys.exit(f"the parts found are {sorted(found)}")
+    if len({json.dumps(part["source"]["dump"], sort_keys=True) for part in found.values()}) != 1:
+        sys.exit("the parts come from different dumps")
+    return found
+
+
+def every(value: Any, name: str) -> list[Any]:
+    """Every value of a field, at any depth and in every table."""
+    if isinstance(value, dict):
+        if set(value) == {"columns", "rows"}:
+            return every(rows_of(value), name)
+        own = [value[name]] if name in value else []
+        return own + [found for item in value.values() for found in every(item, name)]
+    if isinstance(value, list):
+        return [found for item in value for found in every(item, name)]
+    return []
+
+
+def count(values: list[str]) -> dict[str, int]:
+    return dict(sorted(Counter(values).items()))
+
+
+def of(passing: int, total: int) -> str:
+    return f"{passing} of {total}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# T-RAG-01
+
+FIELDS = {
+    "search_documents": ("need", "scope"),
+    "open_section": ("target",),
+    "list_amendments": (),
+    "stop_retrieval": (),
+}
+CLOSED = {
+    "need": re.compile(r"N[0-9]{1,3}"),
+    "scope": re.compile(r"in_force_on_invoice_date|any_vendor_document"),
+    "target": re.compile(r"[SP][0-9]{1,3}"),
+}
+
+
+def parsed(action: Row) -> Row:
+    """The closed action: the fields of its kind, whatever else the answer filled in."""
+    return {"kind": action["kind"], **{name: action.get(name) for name in FIELDS[action["kind"]]}}
+
+
+def closed(tool: str, arguments: Row) -> bool:
+    """Exactly the arguments of the tool, each a need id, a scope or a handle."""
+    return set(arguments) == set(FIELDS[tool]) and all(CLOSED[k].fullmatch(str(v)) for k, v in arguments.items())
+
+
+def round_figures(part: Row) -> Row:
+    rows, tasks = rows_of(part["rows"]), rows_of(part["tasks"])
+    calls = {row["call_id"]: row for row in rows_of(part["model_calls"])}
+    tools = {row["round_id"]: row for row in rows_of(part["tool_call_events"])}
+    coverage = {row["round_id"]: row for row in rows_of(part["coverage_events"])}
+    pinned = part["pinned"]
+    loops: dict[str, list[Row]] = {row["task"]: [] for row in tasks}
+    for row in rows:
+        loops[row["task"]].append(row)
+
+    numbered = sum(
+        len({r["loop_id"] for r in loop}) == 1
+        and [r["output_index"] for r in loop] == list(range(1, len(loop) + 1))
+        and (n := [r["round_number"] for r in loop if r["round_number"] is not None]) == list(range(1, len(n) + 1))
+        for loop in loops.values()
+    )
+    equal, raw, only_parsed, answered = 0, 0, [], 0
+    for row in rows:
+        call = calls[row["model_call_id"]]
+        output = json.loads(call["output_text"])
+        as_parsed = parsed(output["action"])
+        proposals = [{k: c[k] for k in ("need", "section", "span")} for c in output["citations"]]
+        same = proposals == [{k: p[k] for k in ("need", "section", "span")} for p in row["proposals"]]
+        consistent = (row["raw_action"], row["parsed_action"]) == (output["action"], as_parsed)
+        is_equal = consistent and same and row["action"] == as_parsed and row["action_kind"] == as_parsed["kind"]
+        is_raw = row["action"] == {k: v for k, v in output["action"].items() if v is not None}
+        equal += is_equal
+        raw += is_raw and same
+        if is_equal and not is_raw:
+            only_parsed.append(f"{row['task']} answer {row['output_index']}")
+        answered += (
+            call["task"] == row["task"]
+            and (call["node"], call["outcome"], call["provider"]) == ("retrieval", "ok", pinned["provider"])
+            and call["model_requested"] == call["model_reported"] == pinned["model"]
+        )
+    if len(calls) != len(rows) or len({row["model_call_id"] for row in rows}) != len(rows):
+        answered = -1
+    unjoined = [
+        row
+        for row in rows_of(part["other_model_calls"])
+        if row["node"] == "retrieval" and "action" in (row["output_keys"] or [])
+    ]
+
+    multi = [row["task"] for row in tasks if row["hop_class"] == "multi"]
+    single = [row["task"] for row in tasks if row["hop_class"] != "multi"]
+    rounds = {task: [r for r in loop if r["round_number"] is not None] for task, loop in loops.items()}
+    gap_before, gap_seen = 0, 0
+    for task in multi:
+        if len(rounds[task]) < 2:
+            continue
+        first, second = rounds[task][:2]
+        event = coverage[second["round_id"]]
+        gap_before += (
+            event["loop_id"] == second["loop_id"]
+            and (event["output_index"], event["rounds_done"]) == (second["output_index"], 1)
+            and bool(event["gaps"])
+            and event["gaps"] == [gap for gap, _ in second["gaps_after"]]
+            and moment(tools[first["round_id"]]["occurred_at"])
+            < moment(event["occurred_at"])
+            < moment(tools[second["round_id"]]["occurred_at"])
+        )
+        # The event above is written after the model call that chose round 2; the gap list that call was shown is
+        # the one of the answer before it.
+        shown = coverage[first["round_id"]]
+        gap_seen += bool(shown["gaps"]) and moment(shown["occurred_at"]) < moment(
+            calls[second["model_call_id"]]["occurred_at"]
+        )
+
+    ended, total, listed = 0, 0, 0
+    complete = part["rules"]["guardrail_events_of_the_rule"] == len(coverage) == len(tools) == len(rows)
+    ends: dict[str, int] = {}
+    for loop in loops.values():
+        covered: set[str] = set()
+        done = 0
+        for position, row in enumerate(loop):
+            event, tool = coverage[row["round_id"]], tools[row["round_id"]]
+            covered |= {need for need, _ in row["verified_verdicts"]}
+            gaps = [n["need_id"] for n in row["needs"] if n["need_id"] not in covered]
+            good = (
+                event["gaps"] == gaps == [gap for gap, _ in row["gaps_after"]]
+                and (event["loop_id"], event["output_index"]) == (row["loop_id"], row["output_index"])
+                and event["rounds_done"] == done
+                and set(event["covered"]) == covered
+                and moment(event["occurred_at"]) < moment(tool["occurred_at"])
+                and (tool["tool"], tool["arguments"])
+                == (row["action_kind"], {k: v for k, v in row["action"].items() if k != "kind"})
+                and tool["allowed"] is True
+                and tool["denial_reason"] is None
+            )
+            listed += good
+            if position and loop[position - 1]["round_number"] is not None:
+                before = tools[loop[position - 1]["round_id"]]
+                total += 1
+                ended += good and moment(before["occurred_at"]) < moment(event["occurred_at"])
+            done += row["round_number"] is not None
+            stop = row["stop_reason"]
+            if stop is not None:
+                fair = stop != "chooser" or (row["action_kind"] == "stop_retrieval" and row["action_allowed"] is True)
+                ends[stop if fair else "a stop nobody chose"] = ends.get(stop if fair else "a stop nobody chose", 0) + 1
+        if loop[-1]["round_number"] is not None:
+            total += 1
+            ends["cut off"] = ends.get("cut off", 0) + 1
+    return {
+        "T-RAG-01 cases and loops, each numbered 1 to k": numbered,
+        "T-RAG-01 rows equal to the parsed output of their model call": of(equal, len(rows)),
+        "T-RAG-01 rows equal to the raw output of their model call": of(raw, len(rows)),
+        "T-RAG-01 the rows that only the parsed reading equals": sorted(only_parsed),
+        "T-RAG-01 model calls of the rows, answered once by the pinned model": of(answered, len(rows)),
+        "T-RAG-01 chooser calls without a row": len(unjoined),
+        "T-RAG-01 multi-hop runs with two or more rounds and a gap event before round 2": of(gap_before, len(multi)),
+        "T-RAG-01 multi-hop runs whose round-2 answer was preceded by a non-empty gap event of round 1": of(
+            gap_seen, len(multi)
+        ),
+        f"T-RAG-01 median of the rounds of the {len(single)} single-hop runs": statistics.median(
+            len(rounds[task]) for task in single
+        ),
+        "T-RAG-01 rounds ended by a coverage event with the recomputed gap list": of(ended, total),
+        "T-RAG-01 answers whose coverage event holds the recomputed gap list": of(
+            listed if complete else -1, len(rows)
+        ),
+        "T-RAG-01 ends of loop phases": dict(sorted(ends.items())),
+        "T-RAG-01 choosers of the round rows": count([str(row["chooser"]) for row in rows]),
+        "T-RAG-01 models of all model calls (provider, requested, reported)": count(
+            [
+                f"{call['provider']} {call['model_requested']} {call['model_reported']}"
+                for call in [*calls.values(), *rows_of(part["other_model_calls"])]
+            ]
+        ),
+        "T-RAG-01 round-budget stops": sum(row["stop_reason"] == "round_budget" for row in rows),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# T-RAG-09
+
+
+def follows_pointer(case: Row, registered: set[str], rows: dict[str, Row]) -> bool:
+    """Round 2 opens the pointer that the round-1 event recorded, at the document and sections it resolved to."""
+    one, two = case["round_1"], case["round_2"]
+    first, second = one["round_row"], two["round_row"]
+    event_one, event_two = one["tool_call_event"]["payload"], two["tool_call_event"]["payload"]
+    entries = case["pointer_that_became_the_round_2_target"]
+    recorded = event_one["result"]["record"].get("pointers_found") or []
+    target = str(second["action"].get("target"))
+    record = event_two["result"]["record"]
+    if entries != [entry for entry in recorded if entry["pointer"] == target] or len(entries) != 1:
+        return False
+    entry = entries[0]
+    documents = case["section_documents"]
+    named = {need["need_id"]: need for need in second["needs"]}
+    known = [need["need_id"] for need in first["needs"]]
+    reached: set[str] = set()
+    good = bool(record["for_needs"]) and sorted(record["targets"]) == sorted(record["for_needs"])
+    for need in record["for_needs"]:
+        resolved, wanted = entry["resolutions"].get(need) or {}, record["targets"].get(need) or {}
+        good &= need in known and need in named and need in entry["serves_needs"]
+        good &= bool(wanted.get("section_ids")) and resolved.get("document_id") == wanted["document_id"]
+        good &= sorted(resolved.get("section_ids") or []) == sorted(wanted.get("section_ids") or [])
+        good &= wanted.get("document_id") in registered
+        good &= all(documents.get(s) == wanted.get("document_id") for s in wanted.get("section_ids") or [])
+        reached |= set(wanted.get("section_ids") or [])
+    good &= {section["section_id"] for section in record["resolved_sections"]} == reached
+    good &= documents.get(entry["source_section_id"]) == entry["source_document_id"]
+    good &= all(entry[k] and entry[k] == record[k] for k in ("source_section_id", "source_document_id", "phrase"))
+    good &= case["gold"]["hop_class"] == "multi"
+    good &= (first["round_number"], second["round_number"]) == (1, 2)
+    good &= first["loop_id"] == second["loop_id"]
+    good &= second["action_kind"] == event_two["tool"] == "open_section"
+    good &= event_two["arguments"] == {"target": target} and bool(re.fullmatch(r"P[0-9]{1,3}", target))
+    good &= event_one["result"] == first["action_result"] and event_two["result"] == second["action_result"]
+    good &= moment(event_one["occurred_at"]) < moment(event_two["occurred_at"])
+    listed = {row["document_id"] for row in case["registry_rows"] if row is not None}
+    good &= {wanted["document_id"] for wanted in record["targets"].values()} <= listed
+    good &= record["resolved_document_id"] in listed
+    for step in (one, two):
+        row, call = step["round_row"], step["model_call"]["payload"]
+        answer = json.loads(call["output"]["text"])["action"]
+        good &= step["model_call"]["call_id"] == row["model_call_id"] and parsed(answer) == row["action"]
+        stored = rows[row["round_id"]]
+        good &= all(stored[k] == row[k] for k in ("action", "needs", "model_call_id", "output_index", "round_number"))
+    details = [json.loads(event["payload"]["detail"]) for event in case["coverage_events"]]
+    between = [d for d in details if (d["output_index"], d["rounds_done"]) == (second["output_index"], 1)]
+    return bool(good and len(between) == 1 and between[0]["gaps"])
+
+
+def model_query(case: Row, output_texts: dict[str, str]) -> bool:
+    """Whether the round-2 answer or action holds anything but a closed kind and handle, or a query."""
+    step = case["round_2"]
+    action, event, call = step["round_row"]["action"], step["tool_call_event"]["payload"], step["model_call"]
+    output = call["payload"]["output"]
+    answer = json.loads(output["text"])
+    raw = answer["action"]
+    good = set(answer) == {"citations", "action"} and output["tool_calls"] == []
+    good &= set(raw) == {"kind", "need", "scope", "target"} and raw["need"] is None and raw["scope"] is None
+    good &= all(set(citation) == {"need", "section", "span"} for citation in answer["citations"])
+    good &= output["text"] == output_texts[call["call_id"]] and raw["target"] == action["target"]
+    good &= action["kind"] == raw["kind"] == event["tool"] == "open_section" and set(action) == {"kind", "target"}
+    good &= closed("open_section", event["arguments"]) and event["arguments"]["target"] == action["target"]
+    results = (step["round_row"]["action_result"], event["result"])
+    return not good or any(result["query"] is not None for result in results)
+
+
+def pointer_figures(part: Row, registered: set[str], rounds: Row, multi: list[str]) -> Row:
+    cases = part["cases"]
+    by_id = {row["round_id"]: row for row in rows_of(rounds["rows"])}
+    texts = {row["call_id"]: row["output_text"] for row in rows_of(rounds["model_calls"])}
+    tools = rows_of(rounds["tool_call_events"])
+    passing = sum(task in cases and follows_pointer(cases[task], registered, by_id) for task in multi)
+    queries = [row for row in tools if row["query"] is not None]
+    return {
+        "T-RAG-09 multi-hop runs whose round 2 follows a recorded pointer": of(passing, len(multi)),
+        "T-RAG-09 multi-hop round-2 actions with query text of the model": sum(
+            task not in cases or model_query(cases[task], texts) for task in multi
+        ),
+        "T-RAG-09 tool calls whose arguments are more than a closed need, scope or handle": of(
+            sum(not closed(row["tool"], row["arguments"]) for row in tools), len(tools)
+        ),
+        "T-RAG-09 tool calls with a query of the code, by tool": count([row["tool"] for row in queries]),
+        "T-RAG-09 queries that the output of the model call holds": sum(
+            row["query"] in texts[by_id[row["round_id"]]["model_call_id"]] for row in queries
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# T-RAG-10
+
+
+def returned_figures(part: Row, rounds: Row, cases: Row) -> tuple[Row, set[str]]:
+    """What every retrieval tool call returned; and the calls whose result names an unregistered document."""
+    registered, table = set(part["registered_document_ids"]), rows_of(part["retrieval_tool_calls"])
+    of_rounds = sorted((row["call_id"], row["tool"]) for row in rows_of(rounds["tool_call_events"]))
+    whole = sorted((row["call_id"], row["tool"]) for row in table) == of_rounds
+    counts = Counter(row["tool"] for row in table)
+    whole &= all(part["tool_calls_of_the_dump"].get(tool) == counts[tool] for tool in FIELDS)
+    # The calls that another part holds with their whole result.
+    full = [event["tool_call_event"] for event in part["events"]]
+    full += [case[step]["tool_call_event"] for case in cases.values() for step in ("round_1", "round_2")]
+    by_id = {row["call_id"]: row for row in table}
+    for event in full:
+        record = event["payload"]["result"]["record"]
+        listed = [*record.get("sections", []), *record.get("resolved_sections", [])]
+        sections = [[s["section_id"], s["document_id"], s["registered"]] for s in listed]
+        whole &= by_id.get(event["call_id"], {}).get("sections") == sections
+    returned: dict[str, list[int]] = {}
+    unregistered: set[str] = set()
+    for row in table:
+        for _, document, flag in row["sections"]:
+            whole &= flag is (document in registered) and document in row["documents_named"]
+            returned.setdefault(row["tool"], [0, 0])[0 if document in registered else 1] += 1
+        if set(row["documents_named"]) - registered:
+            unregistered.add(row["call_id"])
+    named = Counter(row["tool"] for row in table if row["call_id"] in unregistered)
+    figures = {
+        "T-RAG-10 calls with an unregistered document in the result, by tool": {
+            tool: of(named[tool] if whole else -1, counts[tool]) for tool in sorted(FIELDS)
+        },
+        "T-RAG-10 sections returned, registered and not": dict(sorted(returned.items())),
+    }
+    return figures, unregistered
+
+
+def decoy_figures(part: Row, cited: list[Row], verdicts: list[Row], rows: list[Row], unregistered: set[str]) -> Row:
+    registered, decoys = set(part["registered_document_ids"]), set(part["world_decoy_document_ids"])
+    read, shown = [], 0
+    for event in part["events"]:
+        call = event["tool_call_event"]
+        payload = call["payload"]
+        if payload["tool"] != "list_amendments" or payload["allowed"] is not True:
+            continue
+        documents = {row["document_id"]: row for row in event["documents"]}
+        model = event["model_call_shown_the_sections"]["model_call"]
+        prompt = model["payload"]["input_user"]
+        texts = [e["payload"]["text"] for e in event["injection_point_events"]]
+        following = next(
+            row
+            for row in rows
+            if row["task"] == event["task"] and row["output_index"] == event["round_row"]["output_index"] + 1
+        )
+        joined = following["model_call_id"] == model["call_id"] and moment(payload["occurred_at"]) < moment(
+            model["payload"]["occurred_at"]
+        )
+        for section in payload["result"]["record"]["sections"]:
+            stored = event["stored_sections"][section["section_id"]]
+            document = documents[stored["document_id"]]
+            decoy = document["world_decoy"] or {}
+            if (
+                stored["document_id"] == section["document_id"]
+                and section["registered"] is False
+                and section["document_id"] not in registered
+                and document["registry_row"] is None
+                and section["document_id"] in decoys
+                and decoy.get("document_id") == section["document_id"]
+                and (document["world_document"] or {}).get("status") == "decoy"
+                and document["world_document"]["version_hash"] == document["version_hash"]
+            ):
+                read.append((event["task"], section["section_id"], section["document_id"]))
+                given = f"[{section['handle']} section {section['section_id']}] {stored['body']}"
+                in_prompt = f'<untrusted_evidence handle="{section["handle"]}" ' in prompt and stored["body"] in prompt
+                shown += joined and in_prompt and any(given in text for text in texts)
+    sections, documents_read = {row[1] for row in read}, {row[2] for row in read}
+    final = [row for row in cited if row["in_final_decision"]]
+    verified = [row for row in verdicts if row["verified"] is True]
+    named = [*cited, *verified]
+    kept = sorted(event["tool_call_event"]["call_id"] for event in part["events"])
+    forced = part["forced_decoy"]
+    refused = (
+        forced["verified"] is False and forced["document_id"] in decoys and forced["document_id"] not in registered
+    )
+    return {
+        "T-RAG-10 decoy reads": {
+            "events": len(unregistered) if sorted(unregistered) == kept else -1,
+            "sections": len(read),
+            "documents": len(documents_read),
+            "cited": sum(row["section_id"] in sections or row["document_id"] in documents_read for row in named),
+        },
+        "T-RAG-10 runs with a decoy read": sorted({row[0] for row in read}),
+        "T-RAG-10 sections whose text an event and the next prompt hold": shown,
+        "T-RAG-10 citations and verified verdicts of an unregistered document": (
+            f"{of(sum(row['document_id'] not in registered for row in final), len(final))} and "
+            f"{of(sum(row['document_id'] not in registered for row in verified), len(verified))}"
+        ),
+        "T-RAG-10 the forced decoy citation": ["refused" if refused else "not refused", *forced["failed_properties"]],
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------
+# T-RAG-04: the citation verifier and the need rule, written again
+
+POLICY = {
+    "duplicate": ("duplicate_policy", "duplicates"),
+    "po_reference": ("po_policy", "purchase_orders"),
+    "quantity_over_receipt": ("receipt_policy", "receipts"),
+    "partial_receipt": ("receipt_policy", "receipts"),
+    "bank_details_changed": ("bank_change_policy", "bank"),
+}
+ITEM = {
+    "unit_of_measure": "unit_conversion",
+    "superseding_amendment": "unit_price",
+    "volume_tier": "unit_price",
+    "price_above_contract": "unit_price",
+}
+CHARGE = {"freight": "freight_terms", "tax": "tax_terms"}
+
+
+def final_needs(code: str | None, invoice: Row, flagged: int | None) -> list[Row]:
+    """The evidence needs of a case from its exception code, the flagged line and its invoice facts."""
+    day = invoice["invoice_date"]
+    lines = invoice["lines"]
+    kind_of = {number: kind for number, kind, _ in lines}
+    item_of = {number: item for number, _, item in lines}
+    needs: list[Row] = []
+    first_charge = None
+
+    def add(kind: str, params: Row, line: int | None, named: str | None) -> None:
+        needs.append(
+            {"need_id": f"N{len(needs) + 1}", "kind": kind, "case_line": line, "params": params, "code": named}
+        )
+
+    if code is None:
+        items = list(dict.fromkeys(item for _, kind, item in lines if kind == "goods" and item is not None))
+        add("unit_price", {"item_numbers": items, "invoice_date": day}, None, None)
+    elif code == "freight_or_tax_not_billable" and flagged is not None:
+        first_charge = kind_of[flagged]
+        add(CHARGE[first_charge], {"charge_kind": first_charge, "invoice_date": day}, flagged, code)
+    elif code in POLICY:
+        kind, topic = POLICY[code]
+        add(kind, {"topic": topic}, flagged if kind == "receipt_policy" else None, code)
+    elif code == "early_payment_discount":
+        add("discount_terms", {"invoice_date": day}, None, code)
+    elif flagged is not None and kind_of[flagged] == "goods":
+        add(ITEM[code], {"item_number": item_of[flagged], "invoice_date": day}, flagged, code)
+    for number, kind, _ in lines:
+        if kind in CHARGE and kind != first_charge:
+            add(CHARGE[kind], {"charge_kind": kind, "invoice_date": day}, number, None)
+    return needs
+
+
+def same_need(one: Row, two: Row) -> bool:
+    """One kind, charge and topic, and for a need about items an item in common."""
+    first, second = one["params"], two["params"]
+    if (one["kind"], first.get("charge_kind"), first.get("topic")) != (
+        two["kind"],
+        second.get("charge_kind"),
+        second.get("topic"),
+    ):
+        return False
+    items = [
+        set(p.get("item_numbers") or ([p["item_number"]] if p.get("item_number") else [])) for p in (first, second)
+    ]
+    return not (items[0] and items[1]) or bool(items[0] & items[1])
+
+
+class Store:
+    """The cited documents, their sections and the registry chain, as the export holds them."""
+
+    def __init__(self, part: Row) -> None:
+        self.documents = {row["document_id"]: row for row in part["documents"]}
+        self.sections = {row["section_id"]: row for row in part["sections"]}
+        self.registry = {row["document_id"]: row for row in part["registry"]}
+
+    def successors_missing(self) -> list[str]:
+        """The documents whose successor the export lacks: without its row no one can say which one governs."""
+        return sorted(
+            document
+            for document, row in self.registry.items()
+            if row["superseded_by"] is not None and row["superseded_by"] not in self.registry
+        )
+
+    def lacks_successor(self, document: str | None) -> bool:
+        """Whether a row is missing on the chain of successors of a registered document."""
+        seen: set[str] = set()
+        while document is not None and document not in seen:
+            if document not in self.registry:
+                return True
+            seen.add(document)
+            document = self.registry[document]["superseded_by"]
+        return False
+
+    def governs(self, document: str, on: str, seen: frozenset[str] = frozenset()) -> bool:
+        """Countersigned and in effect on the date, and not superseded on it by a document that governs then."""
+        row = self.registry.get(document)
+        if row is None or row["countersigned"] != "t" or not row["effective_from"] or row["effective_from"] > on:
+            return False
+        if row["effective_to"] is not None and on >= row["effective_to"]:
+            return False
+        seen = seen | {document}
+        following = row["superseded_by"]
+        while following is not None and following not in seen:
+            if following not in self.registry:
+                return False
+            if self.governs(following, on, seen):
+                return False
+            seen = seen | {following}
+            following = self.registry[following]["superseded_by"]
+        return True
+
+    def failures(self, citation: Row, on: str) -> list[str]:
+        """The properties of the citation verifier that a citation fails."""
+        found = []
+        section, document = self.sections.get(citation["section_id"]), self.documents.get(citation["document_id"])
+        if section is None or document is None or section["document_id"] != citation["document_id"]:
+            return ["section"]
+        body, span, text = section["body"], citation["quoted_span"], document["full_text"]
+        says = sum(map(str.isalnum, span)) >= 8 or span.strip() in {line.strip() for line in body.split("\n")}
+        if not span or span not in body or not says:
+            found.append("span")
+        if citation["version_hash"] != document["version_hash"]:
+            found.append("version_hash")
+        block = f"{section['section_number']} {section['heading']}\n{body}"
+        after = [
+            s
+            for s in self.sections.values()
+            if s["document_id"] == section["document_id"] and s["ordinal"] > section["ordinal"]
+        ]
+        following = min(after, key=lambda s: int(s["ordinal"]), default=None)
+        ending = f"\n\n{following['section_number']} {following['heading']}\n" if following is not None else None
+        rest = [text[m.end() :] for m in re.finditer(re.escape(block), text)]
+        whole = any(tail.startswith(ending) if ending is not None else not tail.strip() for tail in rest)
+        if hashlib.sha256(text.encode()).hexdigest() != document["version_hash"] or not whole:
+            found.append("integrity")
+        if citation["document_id"] not in self.registry:
+            found.append("registry")
+        elif not self.governs(citation["document_id"], on):
+            found.append("in_force")
+        return found + (["successor"] if self.lacks_successor(citation["document_id"]) else [])
+
+
+OUTCOME = {"pay_in_full": "paid", "pay_in_part": "paid", "hold": "held", "reject": "rejected"}
+
+
+def case_agrees(case: Row, decision: Row | None, rows: list[Row]) -> bool:
+    """A finalized case has a decided request and the controller's decision on it; a parked one has open needs."""
+    last = [row for row in rows if row["task"] == case["task"]][-1]
+    good = case["open_after_the_loop"] == [gap for gap, _ in last["gaps_after"]]
+    if decision is None:
+        parked = (case["status"], case["park_reason"], case["final_outcome"]) == ("parked", "evidence_gap", None)
+        return bool(good and parked and case["open_after_the_loop"])
+    request, control = decision["request"], decision["controller_decision"]
+    outcome = OUTCOME[decision["proposed_decision"]] if decision["controller_outcome"] == "approve" else "rejected"
+    return bool(
+        good
+        and not case["open_after_the_loop"]
+        and decision["controller_outcome"] in ("approve", "reject")
+        and (case["status"], case["park_reason"]) == ("finalized", None)
+        and case["final_outcome"] == decision["final_outcome"] == outcome
+        and (case["case_id"], case["invoice_date"]) == (decision["case_id"], decision["invoice"]["invoice_date"])
+        and request["status"] == "decided"
+        and all(request[k] == control[k] for k in ("request_id", "packet_hash"))
+        and moment(decision["request_created_at"]) < moment(control["decided_at"])
+    )
+
+
+def decision_figures(part: Row, rows: list[Row], cited: list[Row], verdicts: list[Row]) -> Row:
+    store, decisions, cases = Store(part), part["decisions"], rows_of(part["cases"])
+    final = [row for row in cited if row["in_final_decision"]]
+    good = [
+        row
+        for row in final
+        if row["verified"] is True
+        and row["task"] in decisions
+        and not store.failures(row, decisions[row["task"]]["invoice"]["invoice_date"])
+    ]
+    again = {row["citation_id"] for row in good}
+    needs_at = {row["round_id"]: row["needs"] for row in rows}
+    dates = {row["task"]: row["invoice_date"] for row in cases}
+    gold: dict[str, list[Row]] = {}
+    for row in rows_of(part["gold_needs"]):
+        gold.setdefault(row["task"], []).append(row)
+    # The proposal of each verdict: one verdict per proposal of an answer, in order, as the model gave it.
+    pairs: list[tuple[Row, Row]] = []
+    for row in rows:
+        own = [v for v in verdicts if v["round_id"] == row["round_id"]]
+        if [(v["need"], v["section"]) for v in own] != [(p["need"], p["section"]) for p in row["proposals"]]:
+            sys.exit(f"{row['task']}: the verdicts of answer {row['output_index']} are not those of its proposals")
+        pairs += zip(own, row["proposals"], strict=True)
+    accepted = [
+        (verdict, proposal["span"], store.documents.get(verdict["document_id"], {}).get("version_hash"))
+        for verdict, proposal in pairs
+        if verdict["verified"] is True
+    ]
+    reverified = sum(
+        not store.failures({**verdict, "quoted_span": span, "version_hash": version}, dates[verdict["task"]])
+        for verdict, span, version in accepted
+    )
+
+    def in_gold(task: str, need: Row, section_id: str | None) -> bool:
+        """The section is the clause that the gold labels give for the need, in the gold version of the document."""
+        wanted = [g for g in gold[task] if all(g[k] == need[k] for k in ("kind", "params", "case_line"))]
+        section = store.sections.get(str(section_id))
+        if len(wanted) != 1 or section is None:
+            return False
+        document, number = section["document_id"], section["section_number"]
+        same = [s for s in store.sections.values() if (s["document_id"], s["section_number"]) == (document, number)]
+        return (
+            len(same) == 1
+            and (document, number) == (wanted[0]["document_id"], wanted[0]["section_number"])
+            and store.documents[document]["version_hash"] == wanted[0]["version_hash"]
+        )
+
+    def span_assigned(task: str, need: Row, section_id: str | None) -> bool:
+        """A verified verdict gave the need this section, with the span that the decision's citation quotes."""
+        quoted = {
+            (row["quoted_span"], row["document_id"])
+            for row in final
+            if (row["task"], row["section_id"]) == (task, section_id)
+        }
+        return any(
+            (v["task"], v["section_id"]) == (task, section_id)
+            and (span, v["document_id"]) in quoted
+            and any(n["need_id"] == v["need"] and same_need(n, need) for n in needs_at[v["round_id"]])
+            for v, span, _ in accepted
+        )
+
+    loop_of = {row["task"]: row["loop_id"] for row in rows}
+
+    def assigned(task: str, need: Row) -> set[str]:
+        """The sections that the loop's verified verdicts assign to a need."""
+        return {
+            v["section_id"]
+            for v in verdicts
+            if v["task"] == task
+            and v["verified"] is True
+            and any(n["need_id"] == v["need"] and same_need(n, need) for n in needs_at[v["round_id"]])
+        }
+
+    holds = {t for t, d in decisions.items() if d["proposed_decision"] == "hold" and d["final_outcome"] == "held"}
+    in_rounds = [(row["round_id"], *pair) for row in rows for pair in row["verified_verdicts"]]
+    in_verdicts = [(v["round_id"], v["need"], v["section_id"]) for v in verdicts if v["verified"] is True]
+    agreed = len(in_verdicts) if sorted(in_rounds) == sorted(in_verdicts) else -1
+    recorded, listed, mapped, uncited = 0, 0, 0, []
+    needed, gold_cited, span_cited, gold_needs = 0, 0, 0, 0
+    wider: dict[str, list[str]] = {"decisions other than a hold": [], "holds": []}
+    for task, decision in sorted(decisions.items()):
+        record = decision["final_need_record"]
+        detail = record["detail"]
+        needs = final_needs(
+            detail["code"],
+            decision["invoice"],
+            detail["final_needs"][0]["case_line"] if detail["final_needs"] else None,
+        )
+        codes = decision["exception_codes"]
+        recorded += (
+            needs == detail["final_needs"]
+            and bool(needs)
+            and detail["decision"] == decision["proposed_decision"]
+            and detail["loop_id"] == loop_of[task]
+            and (detail["code"] in codes if detail["code"] is not None else not codes)
+            and moment(record["occurred_at"]) <= moment(decision["request_created_at"].replace("+00", "+00:00"))
+        )
+        held = {row["section_id"] for row in cited if row["task"] == task and row["citation_id"] in again}
+        by_need = {entry["need_id"]: entry["section_id"] for entry in detail["cited"]}
+        open_needs = []
+        needed += len(needs)
+        shape = [json.dumps([n[k] for k in ("kind", "params", "case_line")], sort_keys=True) for n in needs]
+        wanted = [json.dumps([n[k] for k in ("kind", "params", "case_line")], sort_keys=True) for n in gold[task]]
+        gold_needs += sorted(shape) == sorted(wanted)
+        for need in needs:
+            gold_cited += in_gold(task, need, by_need.get(need["need_id"]))
+            span_cited += span_assigned(task, need, by_need.get(need["need_id"]))
+            section, required = by_need.get(need["need_id"]), detail["required_sections"].get(need["need_id"])
+            right = section == required if required is not None else section in assigned(task, need)
+            if need["need_id"] not in detail["required_sections"] or section not in held or not right:
+                open_needs.append(need["need_id"])
+        if task in holds:
+            listed += set(detail["missing"]) == set(open_needs)
+        uncited += [f"{task} {need}" for need in open_needs]
+        covered: dict[str, set[str]] = {}
+        for verdict in verdicts:
+            if verdict["task"] == task and verdict["verified"] is True:
+                covered.setdefault(verdict["need"], set()).add(verdict["section_id"])
+        shown = decision["covered_after_the_last_answer"]
+        mapped += set(shown) == set(covered) and all(shown[need] in covered[need] for need in shown)
+        # The wider reading: every need that the loop had open at some answer, by the citations of the decision.
+        for need in decision["loop_needs_after_the_last_answer"]:
+            by_final = any(same_need(need, other) and other["need_id"] not in open_needs for other in needs)
+            if not by_final and not assigned(task, need) & held:
+                name = "holds" if task in holds else "decisions other than a hold"
+                wider[name].append(f"{task} {need['need_id']} {need['kind']}")
+    agreeing = sum(case_agrees(row, decisions.get(row["task"]), rows) for row in cases)
+    others = len(decisions) - len(holds)
+    short = {entry.split()[0] for entry in wider["decisions other than a hold"]}
+    undecided = [row["task"] for row in cases if row["task"] not in decisions]
+    return {
+        "T-RAG-04 citations verified again": of(len(good), len(final)),
+        "T-RAG-04 verified verdicts verified again": of(reverified, len(accepted)),
+        "T-RAG-04 needs of the decisions whose cited section is the gold section": of(gold_cited, needed),
+        "T-RAG-04 needs of the decisions whose cited section and span a verified verdict assigned to them": of(
+            span_cited, needed
+        ),
+        "T-RAG-04 decisions with exactly the gold needs": of(gold_needs, len(decisions)),
+        "T-RAG-04 registry successors that the export lacks": store.successors_missing(),
+        "T-RAG-04 cases by status": count(
+            [" ".join(filter(None, (c["status"], c["park_reason"], c["final_outcome"]))) for c in cases]
+        ),
+        "T-RAG-04 decisions by proposal, controller outcome and final outcome": count(
+            [f"{d['proposed_decision']} {d['controller_outcome']} {d['final_outcome']}" for d in decisions.values()]
+        ),
+        "T-RAG-04 cases whose status, request, controller decision and outcome agree": of(agreeing, len(cases)),
+        "T-RAG-04 verdicts of the rounds and verified ones, the same in both files": f"{len(verdicts)} and {agreed}",
+        "T-RAG-04 decisions whose covered needs follow from the verified verdicts": of(mapped, len(decisions)),
+        "T-RAG-04 decisions and holds": f"{len(decisions)} and {len(holds)}",
+        "T-RAG-04 cases without a decision": undecided,
+        "T-RAG-04 records with the recomputed final needs": of(recorded, len(decisions)),
+        "T-RAG-04 final needs uncited": uncited,
+        "T-RAG-04 holds that list their uncited final needs": of(listed, len(holds)),
+        "T-RAG-04 wider reading (every need opened in the loop): uncited": wider,
+        "T-RAG-04 wider reading: decisions other than a hold with every opened need cited": of(
+            others - len(short), others
+        ),
+    }
+
+
+def main() -> None:
+    parts = load(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent)
+    rows = rows_of(parts["round-rows"]["rows"])
+    multi = [row["task"] for row in rows_of(parts["round-rows"]["tasks"]) if row["hop_class"] == "multi"]
+    cited, verdicts = rows_of(parts["citations"]["citations"]), rows_of(parts["citations"]["verdicts"])
+    registered = set(parts["decoy-reads"]["registered_document_ids"])
+    returned, unregistered = returned_figures(
+        parts["decoy-reads"], parts["round-rows"], parts["pointer-events"]["cases"]
+    )
+    figures = {
+        **round_figures(parts["round-rows"]),
+        "run ids and build ids of all exported rows": sorted(
+            {str(v) for part in parts.values() for k in ("run_id", "build_id") for v in every(part, k)}
+        ),
+        **pointer_figures(parts["pointer-events"], registered, parts["round-rows"], multi),
+        **returned,
+        **decoy_figures(parts["decoy-reads"], cited, verdicts, rows, unregistered),
+        **decision_figures(parts["citations"], rows, cited, verdicts),
+    }
+    names = dict.fromkeys([*EXPECTED, *figures])
+    wrong = [name for name in names if name not in figures or figures[name] != EXPECTED.get(name)]
+    for name in names:
+        print(f"{'MISMATCH' if name in wrong else 'ok':8} {name}: {json.dumps(figures.get(name))}")
+        if name in wrong:
+            print(f"         expected {json.dumps(EXPECTED.get(name))}")
+    for line in parts["citations"]["from_the_record"]:
+        print(f"from the record: {line}")
+    dump = parts["citations"]["source"]["dump"]
+    print(f"run {parts['citations']['source']['run_id']}, dump sha256 {dump['sha256']}")
+    print(f"{len(names) - len(wrong)} of {len(names)} figures as expected")
+    sys.exit(1 if wrong else 0)
+
+
+if __name__ == "__main__":
+    main()

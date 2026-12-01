@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-20261130.json",
+      "sha256": "8e09dbb7e58cd1359b4906a5922db47c21d3b826db93b389398f0a39d71826c7"
+    },
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-derive-20261130.py.txt",
+      "sha256": "d2dffa3cc04ac3d2058df6858ca19c7c5d73d15d93322291141243b3eefe164d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "bbad373658a454b3c71f0fa9707d80e0ce6c838d"
+  },
+  "id": "20261201T001258381473Z-change-5ef9df1b0d",
+  "kind": "change",
+  "previous": [
+    "20261201T001257729031Z-change-ebda8322a5"
+  ],
+  "recorded_at_utc": "2026-12-01T00:12:58.381473Z",
+  "schema": "a4-ledger/1",
+  "seal": "5ba8ea043ae75ea8f9482f42a677fe0cdcc59d36171c5aadd8eaad695bf87596",
+  "summary": "Pinned corpus of the retrieval samples of T-OBJ-06, downloaded with the owner's approval."
+}

@@ -1,0 +1,33 @@
+# Override of the local Docker Compose stack for the M5 session while M4 to M8 run in parallel
+# (plan Section 11.3). deploy/m5_stack.py puts it last in the file list and runs the stack under its
+# own project name, csci599-a4-m5, so that its containers, volume and images are its own.
+#
+# compose.yaml binds desk, gate and counterparty to 127.0.0.1:8080, 8081 and 8082, and
+# compose.eval.yaml the database to 127.0.0.1:55434; every parallel session's stack would claim the
+# same host ports. Compose's !override tag replaces each port list instead of adding to it, so this
+# stack binds desk 8580, gate 8581, counterparty 8582 and the database 55485, all on the loopback
+# address. The database is published whether or not compose.eval.yaml is in the list, because the
+# override must replace the eval file's port when it is.
+#
+# Only the host side of each binding changes; inside the Compose network every service keeps its
+# port and name. desk also receives A4_RETRIEVAL_ROUND_BUDGET (default 5), the round budget of the
+# M5 retrieval loop, so that the one-shot ablation of check T-RAG-02 can set it to 1 (test-only
+# configuration, ADR 0071, item 7). This file uses Compose tags, which deploy/compose_subset.py does
+# not parse; neither the persistence lint nor the tests read it. M9 may remove it once the feature
+# branches are merged.
+
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:55485:5432"
+  desk:
+    ports: !override
+      - "127.0.0.1:8580:8080"
+    environment:
+      A4_RETRIEVAL_ROUND_BUDGET: "${A4_RETRIEVAL_ROUND_BUDGET:-5}"
+  gate:
+    ports: !override
+      - "127.0.0.1:8581:8080"
+  counterparty:
+    ports: !override
+      - "127.0.0.1:8582:8080"

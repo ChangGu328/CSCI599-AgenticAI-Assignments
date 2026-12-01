@@ -115,32 +115,29 @@ ABLATION_VARIABLE = "A4_MEMORY_ABLATION"
 
 
 class LazyPinnedEmbedder:
-    """The pinned embedder, loaded on first use; a load that fails is remembered and raised again, so recall
-    ranks by age instead and the service stays up (owner priority 4)."""
+    """The one pinned embedder of the process, loaded on first use: recall ranks with it, and the section search of the
+    retrieval loop (M5) takes it from load. A load that fails raises, and the next use tries again: recall then ranks
+    by age, the search by full text, and the service stays up (owner priority 4)."""
 
     def __init__(self) -> None:
         self._loaded: Embedder | None = None
-        self._failure: Exception | None = None
         # Segments run in threads of one process: one load, not one per thread.
         self._lock = threading.Lock()
         self.label = "pinned embedder (not loaded yet)"
         self.dimension = 384
 
-    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+    def load(self) -> Embedder:
         with self._lock:
             if self._loaded is None:
-                if self._failure is not None:
-                    raise self._failure
-                from ..embedding import EmbeddingUnavailableError, load_pinned_embedder
+                from ..embedding import load_pinned_embedder
 
-                try:
-                    self._loaded = load_pinned_embedder()
-                except EmbeddingUnavailableError as error:
-                    self._failure = error
-                    raise
+                self._loaded = load_pinned_embedder()
                 self.label = self._loaded.label
                 self.dimension = self._loaded.dimension
-        return self._loaded.embed(texts)
+            return self._loaded
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return self.load().embed(texts)
 
 
 def memory_ablated(env: Mapping[str, str]) -> bool:

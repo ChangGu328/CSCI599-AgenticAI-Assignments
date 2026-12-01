@@ -21,7 +21,7 @@ from __future__ import annotations
 import datetime
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ..baseline import Registry, governs
 from ..baseline_ledger import Document, LedgerBook
@@ -101,6 +101,25 @@ class RetrievalRound:
     needs: tuple[NeedKind, ...]
     governing: tuple[Document, ...]
     candidates: tuple[Candidate, ...]
+
+
+def merge_rounds(rounds: Sequence[RetrievalRound]) -> RetrievalRound:
+    """One round of all the given rounds' needs and candidates, each section once (M5: a plan may read the terms in
+    several steps)."""
+    if len(rounds) == 1:
+        return rounds[0]
+    merged: dict[uuid.UUID, Candidate] = {}
+    for found in rounds:
+        for candidate in found.candidates:
+            known = merged.get(candidate.section.section_id)
+            needs = (*(known.needs if known is not None else ()), *candidate.needs)
+            merged[candidate.section.section_id] = replace(candidate, needs=tuple(sorted(set(needs))))
+    return RetrievalRound(
+        on=rounds[0].on,
+        needs=tuple(dict.fromkeys(need for found in rounds for need in found.needs)),
+        governing=rounds[0].governing,
+        candidates=tuple(merged.values()),
+    )
 
 
 def governing_documents(book: LedgerBook, vendor_id: uuid.UUID, on: datetime.date) -> list[Document]:

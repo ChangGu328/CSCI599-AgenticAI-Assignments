@@ -1,0 +1,90 @@
+"""Derive the compared text files of the M5 retrieval corpus from the fetched pages; standard library only."""
+import hashlib, json, sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+root, out = Path(sys.argv[1]), Path(sys.argv[2])
+C = "96555649619b9c482442f2cba043312bd7692507"
+REPO = "https://raw.githubusercontent.com/langchain-ai/local-deep-researcher/" + C + "/src/ollama_deep_researcher/"
+SOURCES = {
+    "langgraph_agentic_rag.html": ("https://docs.langchain.com/oss/python/langgraph/agentic-rag", "LangChain docs: Build a custom RAG agent with LangGraph"),
+    "citation_grounding.html": ("https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/", "C# Corner: Citation grounding for compliance-heavy industries using LangGraph"),
+    "instructor_exact_citations.html": ("https://python.useinstructor.com/examples/exact_citations", "Instructor: exact citations example"),
+}
+BREAK = {"br", "div", "p", "li", "tr"}
+
+
+class Pre(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth, self.blocks = 0, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.depth += 1
+            if self.depth == 1:
+                self.blocks.append("")
+        elif self.depth and (tag in BREAK or (tag == "span" and "line" in (dict(attrs).get("class") or "").split())):
+            if self.blocks[-1] and not self.blocks[-1].endswith("\n"):
+                self.blocks[-1] += "\n"
+
+    def handle_endtag(self, tag):
+        if tag == "pre" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.blocks[-1] += data
+
+
+def cells(text):
+    return [
+        "".join(c["source"]).rstrip("\n")
+        for c in json.loads(text)["cells"]
+        if c.get("cell_type") == "code"
+    ]
+
+
+templates, provenance = [], []
+for name, (url, title) in SOURCES.items():
+    raw = root / "raw" / name
+    data = raw.read_bytes()
+    notebook = name.endswith(".ipynb")
+    if notebook:
+        blocks = cells(data.decode("utf-8"))
+        conversion = "the source of every code cell in notebook order, without outputs and markdown cells"
+        kind = "tutorial code (notebook code cells)"
+    else:
+        parser = Pre()
+        parser.feed(data.decode("utf-8", "replace"))
+        blocks = list(dict.fromkeys(b.strip("\n") for b in parser.blocks if b.strip()))
+        conversion = "the text of every pre element in page order, duplicates dropped"
+        kind = "tutorial code (code blocks of a web page)"
+    target = root / "derived" / (name + ".code.py")
+    target.write_bytes(("\n\n".join(blocks) + "\n").encode("utf-8"))
+    body = target.read_bytes()
+    provenance.append({"kind": "as fetched (not compared)", "path": "raw/" + name, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "url": url})
+    templates.append({"conversion": conversion, "derived_from": {"path": "raw/" + name, "sha256": hashlib.sha256(data).hexdigest()}, "kind": kind, "origin": "derived", "path": "derived/" + target.name, "sha256": hashlib.sha256(body).hexdigest(), "size": len(body), "source": title + (", commit " + C if notebook else ", page as fetched"), "url": url, "blocks": len(blocks), "lines": body.count(b"\n")})
+for path in sorted((root / "repo").glob("*.py")):
+    body = path.read_bytes()
+    blob = hashlib.sha1(b"blob %d\0" % len(body) + body).hexdigest()
+    templates.append({"kind": "sample module", "origin": "downloaded", "commit": C, "git_blob_sha1": blob, "path": "repo/" + path.name, "sha256": hashlib.sha256(body).hexdigest(), "size": len(body), "source": "langchain-ai/local-deep-researcher at " + C, "url": REPO + path.name})
+doc = {
+    "schema": "a4-template-corpus/1",
+    "check": "T-OBJ-06",
+    "label": "the retrieval samples and tutorials of the design-gate record's agentic RAG table that the M3 corpus and m5-retrieval-corpus-20261130.json lack: the code blocks of three pages and the modules of one repository at a fixed commit",
+    "authority": sys.argv[3],
+    "corpus_root": "build/retrieval-corpus-2 under the assignment directory (git-ignored build/); only this manifest is committed",
+    "fetched_at_utc": (root / ".fetched").read_text().strip(),
+    "fetch_method": "each file fetched without credentials by curl with a generic client name; the repository modules from raw.githubusercontent.com by commit, each matching its git blob id in the tree of that commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin",
+    "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+    "not_included": [
+        {"source": "the further pages that the LlamaIndex, cookbook and pgvector entries of the record only mention as read", "reason": "not neighbours of their own in the table: each neighbour of the table is compared through the page or repository its entry names"},
+        {"source": "the neighbours of the other five tables of the record", "reason": "compared by the milestones of their own features (T-OBJ-05, T-OBJ-07, T-OBJ-08, T-OBJ-09) and all together in T-OBJ-10; the starters of other tables that the M3 corpus holds are compared here too"},
+    ],
+    "provenance": provenance,
+    "templates": templates,
+}
+out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="ascii")
+for t in templates:
+    print(t["path"], t.get("blocks"), t.get("lines"), t["size"])

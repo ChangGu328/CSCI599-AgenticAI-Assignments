@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-t-rag-02-ablation-final-20261201.json",
+      "sha256": "d36430e696412f0ad3397928480513d55542ce91b41a28e81263721148de4473"
+    },
+    {
+      "path": "planning/evidence/m5-t-rag-02-ablation-recheck-20261201.json",
+      "sha256": "32ba8db61c29be07e7525b70ea5718f72ca054c50274464c7ef13191dd022423"
+    },
+    {
+      "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+      "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "047da8795fb5ff3eccd34857c688d12f5123fcda"
+  },
+  "id": "20261201T001802883488Z-change-187cab314a",
+  "kind": "change",
+  "previous": [
+    "20261201T001751339854Z-change-ecac33266a"
+  ],
+  "recorded_at_utc": "2026-12-01T00:18:02.883488Z",
+  "schema": "a4-ledger/1",
+  "seal": "d980ad785ca7b63397ed9a090aafd522476512023c2e28245c619a838ecce687",
+  "summary": "T-RAG-02 of record after the repaired criterion (19 of 22 against 0 of 22), its recheck, and the corrected dev-run summary."
+}

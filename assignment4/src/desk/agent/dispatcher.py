@@ -222,6 +222,11 @@ class AgentDispatcher:
         work.reads.clear()
         # M8: a fact may be confirmed or superseded while the case waits.
         work.remembered = None
+        work.rounds.clear()
+        work.loop_sections.clear()
+        work.workspace = work.loop_reading = work.loop_record = None
+        work.loop_reads = work.loop_basis = work.citations_for = work.retrieval = None
+        work.final_record = work.note_final = None
 
     def recheck(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         """Only the registered, policy-checked ledger reads/computation; never the retrieval or vendor executor."""

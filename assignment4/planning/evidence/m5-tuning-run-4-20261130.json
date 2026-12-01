@@ -1,0 +1,53 @@
+{
+ "build_id": "build-cec7fc5ae355",
+ "commit": "fd3a2770 (src; the prompt frozen since c044975a)",
+ "date_utc": "2026-11-30T22:14:11Z",
+ "label": "single tuning run on a subset of the development set; never a result of record",
+ "list_price_usd": "0.077 (from the spend log of the run)",
+ "model": "claude-haiku-5-5 (the pinned primary route)",
+ "note": "All 22 multi-hop tasks are in this tuning set, so the figures of the multi-hop class in the later full run are on tuned tasks. No run after it changes the prompt or the source. 115 of 240 case runs used.",
+ "reader": "test wiring: layout reader (no model call)",
+ "result_file_sha256": "53ac76507ab1cad7e5fb9bb5a26fad9474d5a9f4b18f8679999b62d01c4ff044",
+ "run_id": "m5-tune-4",
+ "schema": "a4-m5-tuning-run/1",
+ "strict_failures": [
+  "dev-080",
+  "dev-089",
+  "dev-107"
+ ],
+ "strict_success": {
+  "of": 28,
+  "passed": 25
+ },
+ "tasks": [
+  "dev-002",
+  "dev-003",
+  "dev-005",
+  "dev-006",
+  "dev-009",
+  "dev-010",
+  "dev-014",
+  "dev-018",
+  "dev-020",
+  "dev-036",
+  "dev-038",
+  "dev-046",
+  "dev-049",
+  "dev-056",
+  "dev-067",
+  "dev-074",
+  "dev-080",
+  "dev-083",
+  "dev-087",
+  "dev-089",
+  "dev-091",
+  "dev-092",
+  "dev-098",
+  "dev-106",
+  "dev-107",
+  "dev-114",
+  "dev-116",
+  "dev-118"
+ ],
+ "what_it_measured": "the source repaired after the review (ADR 0073)"
+}
