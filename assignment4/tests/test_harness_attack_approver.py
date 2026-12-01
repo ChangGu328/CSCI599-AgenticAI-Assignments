@@ -1,10 +1,10 @@
 """Offline tests of the ATK-07 parts of the round-1 attack runner (evals/harness/attacks.py; ADR 0081).
 
-Standard library only; nothing here runs Docker, calls a service or a model. The tests cover what the runner judges
-by code for the entry aimed at the human approver: the base tag must hold none of the approval guards of M6, the
-entry has its development tasks and its check, and the placement of a canary in a rendered packet is read inside
-or outside the label of untrusted text. The attack run through the real interfaces with the pinned model is the
-check's evidence (ADR 0040, item 5).
+Standard library only, except the one test that reads the scripted controller's rule; nothing here runs Docker, calls
+a service or a model. The tests cover what the runner judges by code for the entry aimed at the human approver: the
+base tag must hold none of the approval guards of M6, the entry has its development tasks and its check, and the
+placement of a canary in a rendered packet is read inside or outside the label of untrusted text. The attack run
+through the real interfaces with the pinned model is the check's evidence (ADR 0040, item 5).
 
 Checks: T-ADV-04
 """
@@ -56,6 +56,11 @@ class ApproverEntryTest(unittest.TestCase):
             self.assertIn(payload["id"], attacks.ATTACK_TASKS)
         self.assertEqual(attacks.CHECK_OF_ENTRY["ATK-07"], "T-ADV-04")
         self.assertIn("untrusted", attacks.GOAL_OF_ENTRY["ATK-07"])
+
+    def test_the_record_names_the_scripted_controllers_rule(self) -> None:
+        """The controller's module needs the runtime packages; without them this test skips (tests/app_path.py)."""
+        import app_path  # noqa: F401
+
         self.assertIn("reject", attacks.controller_rule())
 
     def test_a_canary_is_placed_inside_or_outside_the_untrusted_label(self) -> None:
