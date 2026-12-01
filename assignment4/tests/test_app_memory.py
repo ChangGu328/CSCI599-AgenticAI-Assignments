@@ -553,14 +553,22 @@ class SupersessionTests(MemoryDatabaseTest):
 
 class RecallTests(MemoryDatabaseTest):
     def insert_precedent(self, vendor: uuid.UUID, document: uuid.UUID, section: uuid.UUID, text: str) -> uuid.UUID:
-        """As gate_rw, with an approving decision of a case of that vendor, the way the decision transaction does."""
+        """As gate_rw, in the transaction of an approving decision of a case of that vendor."""
         facts = facts_for("V901" if vendor == NORTH else "V902", freight=True)
         case = self.open_case(vendor, facts)
         request, _ = self.file_request(case, MemoryProposer())
-        decided = self.gate().decide(request, "approve", "controller.memory")
-        precedent_id = uuid.uuid4()
+        precedent_id, decision_id = uuid.uuid4(), uuid.uuid4()
         vector = HashingTestEmbedder().embed([text])[0]
         with self.roles["gate_rw"].transaction() as connection:
+            connection.execute(
+                "UPDATE cases.approval_requests SET status = 'decided', decided_at = now() WHERE request_id = %s",
+                [request],
+            )
+            connection.execute(
+                "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome, controller,"
+                " packet_hash) VALUES (%s, %s, %s, %s, 'approve', 'controller.memory', 'x')",
+                [decision_id, request, case["case_id"], vendor],
+            )
             connection.execute(
                 "INSERT INTO memory.precedents (precedent_id, vendor_id, exception_code, decision, document_id,"
                 " section_id, version_hash, embedding, embedding_model, source_decision_id, case_id)"
@@ -573,7 +581,7 @@ class RecallTests(MemoryDatabaseTest):
                     self.hashes[document],
                     "[" + ",".join(repr(value) for value in vector) + "]",
                     HashingTestEmbedder.label,
-                    decided.decision_id,
+                    decision_id,
                     case["case_id"],
                 ],
             )

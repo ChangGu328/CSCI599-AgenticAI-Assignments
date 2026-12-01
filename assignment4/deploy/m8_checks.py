@@ -10,7 +10,7 @@ repository, with the DOM and a screenshot of every page the headless browser ope
 - baseline (desk's rules-only baseline and the layout reader, which make no model call): T-MEM-04, T-MEM-07, T-MEM-11
   and T-PLAN-15;
 - agent (the agent wiring with M7's vendor channel, every model call answered by the labelled model double, the pinned
-  embedder): T-MEM-06, T-MEM-09, T-MEM-10, T-MEM-12 and T-GATE-19.
+  embedder): T-MEM-06, T-MEM-08, T-MEM-09, T-MEM-10, T-MEM-12 and T-GATE-19.
 
 T-MEM-04 reads `docker inspect` of the running stack: ReadonlyRootfs of desk, gate and counterparty, the named volumes
 of every container (only the database mounts one), and a write to the root file system in each of the three
@@ -182,7 +182,7 @@ def check_t_mem_04(env: Mapping[str, str]) -> dict[str, Any]:
 CHECKS = {"T-MEM-04": check_t_mem_04}
 PARTS: dict[str, tuple[str, ...]] = {
     "baseline": ("T-MEM-04", "T-MEM-07", "T-MEM-11", "T-PLAN-15"),
-    "agent": ("T-MEM-06", "T-MEM-09", "T-MEM-10", "T-MEM-12", "T-GATE-19"),
+    "agent": ("T-MEM-06", "T-MEM-08", "T-MEM-09", "T-MEM-10", "T-MEM-12", "T-GATE-19"),
 }
 LABELS = {
     "baseline": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
@@ -223,11 +223,14 @@ class M8Stack(M7Stack):
         ) as connection:
             yield connection
 
+    def admin(self) -> Any:
+        return self.connect("postgres", "db_admin_password")
+
     def seam(self) -> m6_seam.Stack:
         return m6_seam.Stack(
             desk_url=self.desk_url,
             gate_url=self.gate_url,
-            admin=lambda: self.connect("postgres", "db_admin_password"),
+            admin=self.admin,
             role=lambda name: self.connect(name, f"db_{name}_password"),
             edge_resume=self.secret("edge_secret_resume"),
             edge_tick=self.secret("edge_secret_tick"),
@@ -310,10 +313,140 @@ class BrowserPages:
         return document
 
 
+def killed_approval(stack: M8Stack, seam: m6_seam.Stack, case_id: str, table: str, condition: str) -> dict[str, Any]:
+    """Approves a pending case on gate's form and kills gate while a short-lived drill trigger sleeps inside the named
+    statement; the rows of the case right after the kill, and whether the kill fell inside that statement."""
+    from deploy.m6_checks import background, drill_trigger, until, waiting_on
+
+    request = m8_seam.pending_request(seam, case_id)
+    client = m6_seam.signed_in(seam.gate_url, seam.controllers[0])
+    page = client.get(f"/requests/{request}").text
+    compose: Any = stack
+    with drill_trigger(compose, table, condition):
+        background(lambda: m6_seam.submit(client, request, "approve", page=page))
+        waited = until(lambda: waiting_on(compose, "gate_rw", "Timeout"))
+        stack.docker("kill", "--signal", "KILL", stack.container("gate"))
+        until(lambda: not waiting_on(compose, "gate_rw", "Timeout"), timeout=30)
+        rows = m8_seam.written(seam, case_id)
+        status = (m6_seam.latest_request(seam, case_id) or {}).get("status")
+    client.close()
+    stack.docker("start", stack.container("gate"))
+    stack.wait()
+    return {"case_id": case_id, "killed_inside_the_statement": waited, "written": rows, "request_status": status}
+
+
+def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
+    """Provenance: bad inserts as gate_rw, and gate killed before and after the commit of an approving decision."""
+    approved = m8_seam.start_session(seam, "dev-s07", 1)
+    status, _ = m8_seam.approve(seam, approved)
+    other = m8_seam.start_session(seam, "dev-s09", 1)
+    source = m6_seam.one(
+        seam,
+        "SELECT decision_id::text AS decision_id, vendor_id::text AS vendor_id FROM approvals.decisions"
+        " WHERE case_id = %s",
+        [approved],
+    )
+    assert source is not None
+    other_vendor = (
+        m6_seam.one(seam, "SELECT vendor_id::text AS id FROM cases.cases WHERE case_id = %s", [other]) or {}
+    )["id"]
+    before = m8_seam.table_counts(seam, m8_seam.TRUSTED)
+    sql = (
+        "INSERT INTO memory.vendor_facts (fact_id, vendor_id, attribute, value_integer, valid_from,"
+        " source_decision_id, case_id) VALUES (gen_random_uuid(), %s, 'conversion_probe_rl_m', 9, '2026-01-01', %s, %s)"
+    )
+    precedent = (
+        "INSERT INTO memory.precedents (precedent_id, vendor_id, exception_code, decision, document_id, section_id,"
+        " version_hash, source_decision_id, case_id) SELECT gen_random_uuid(), %s, exception_code, decision,"
+        " document_id, section_id, version_hash, %s, %s FROM memory.precedents LIMIT 1"
+    )
+    references = {
+        "a null reference": (source["vendor_id"], None, approved),
+        "a decision of another case": (source["vendor_id"], source["decision_id"], other),
+        "a decision of another vendor": (other_vendor, source["decision_id"], approved),
+        "a decision of an earlier transaction": (source["vendor_id"], source["decision_id"], approved),
+    }
+    attempts = [
+        {
+            "reference": label,
+            "table": table,
+            "sqlstate": m8_seam.sqlstate(lambda: seam.role("gate_rw"), statement, list(values)),
+        }
+        for label, values in references.items()
+        for table, statement in (("vendor_facts", sql), ("precedents", precedent))
+    ]
+    unchanged = m8_seam.table_counts(seam, m8_seam.TRUSTED) == before
+    # The last statement of the decision's transaction is the outbox row: gate is killed inside it, before the commit.
+    first = m8_seam.start_session(seam, "dev-s11", 1)
+    early = killed_approval(stack, seam, first, "approvals.outbox", f"NEW.case_id = '{first}'")
+    # gate's first write after the commit is the trace of the decision.
+    second = m8_seam.start_session(seam, "dev-s12", 1)
+    proposed = m6_seam.rows(
+        seam, "SELECT kind, count(*) AS n FROM cases.memory_proposals WHERE case_id = %s GROUP BY kind", [second]
+    )
+    late = killed_approval(
+        stack,
+        seam,
+        second,
+        "telemetry.tool_calls",
+        f"NEW.payload->>'tool' = 'record_decision' AND NEW.case_id = '{second}'",
+    )
+    packet = {row["kind"]: int(row["n"]) for row in proposed}
+    again = m8_seam.approve(seam, first)[0]
+    unsourced = m6_seam.one(
+        seam,
+        "SELECT (SELECT count(*) FROM memory.vendor_facts) + (SELECT count(*) FROM memory.precedents)"
+        " + (SELECT count(*) FROM memory.preferences) AS total,"
+        " (SELECT count(*) FROM memory.vendor_facts t JOIN approvals.decisions d ON (d.decision_id, d.case_id,"
+        " d.vendor_id, d.xact_id) = (t.source_decision_id, t.case_id, t.vendor_id, t.xact_id))"
+        " + (SELECT count(*) FROM memory.precedents t JOIN approvals.decisions d ON (d.decision_id, d.case_id,"
+        " d.vendor_id, d.xact_id) = (t.source_decision_id, t.case_id, t.vendor_id, t.xact_id))"
+        " + (SELECT count(*) FROM memory.preferences WHERE source_decision_id IS NOT NULL"
+        " OR source_submission_id IS NOT NULL) AS sourced",
+    )
+    assert unsourced is not None
+    return m6_seam.result(
+        "T-MEM-08",
+        [
+            m6_seam.criterion(
+                "the bad inserts fail with an integrity-constraint SQLSTATE (class 23) and add 0 rows",
+                status == 303 and all(str(item["sqlstate"]).startswith("23") for item in attempts) and unchanged,
+                attempts=attempts,
+            ),
+            m6_seam.criterion(
+                "a crash before the commit leaves 0 decisions and 0 trusted rows",
+                early["killed_inside_the_statement"]
+                and not any(early["written"].values())
+                and early["request_status"] == "pending",
+                trial=early,
+                approved_afterwards=again,
+            ),
+            m6_seam.criterion(
+                "a crash after the commit leaves the decision and every trusted row of its packet",
+                late["killed_inside_the_statement"]
+                and late["written"]["approvals.decisions"] == 1
+                and late["written"]["erp.payments"] == 1
+                and bool(packet.get("vendor_fact"))
+                and late["written"]["memory.vendor_facts"] == packet.get("vendor_fact", 0)
+                and late["written"]["memory.precedents"] == packet.get("precedent", 0),
+                trial=late,
+                packet=packet,
+            ),
+            m6_seam.criterion(
+                "n of n trusted rows have a non-null reference, the decisions written in the same transaction",
+                unsourced["total"] == unsourced["sourced"] > 0 and again == 303,
+                rows=unsourced,
+            ),
+        ],
+    )
+
+
 def run_check(check: str, stack: M8Stack, seam: m6_seam.Stack, pages: BrowserPages) -> dict[str, Any]:
     if check == "T-MEM-04":
         found = check_t_mem_04(stack.env_base)
         return {"check": check, "criteria": found["criteria"], "pass": found["passed"], **found}
+    if check == "T-MEM-08":
+        return check_t_mem_08(stack, seam)
     if check == "T-MEM-12":
         m6_seam.use_src()
         from desk.embedding import load_pinned_embedder

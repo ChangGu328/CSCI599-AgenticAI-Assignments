@@ -19,6 +19,7 @@ from typing import Any
 
 from servicekit.pg import Database
 from servicekit.trace import TraceWriter
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
 from ..planning.fact_refs import PlanningPrecedent
 from ..state import CaseState
@@ -26,6 +27,8 @@ from ..store import Lease
 from .proposals import ConversionSource, MemoryProposer
 from .recall import NODE, TOOL, Embedder, MemoryReader, RecalledFact, RecallResult, recall_for
 from .vocabulary import parse_conversion
+
+RULE_UNDECIDED = "a memory row without the approving decision of its own transaction is never recalled"
 
 
 def conversions_by_key(facts: list[RecalledFact]) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
@@ -83,6 +86,18 @@ class PostgresMemory:
                 degraded=f"memory is unavailable: {type(error).__name__}",
             )
         write_recall_event(self._trace, state, result)
+        if result.untrusted:
+            self._trace.write(
+                "guardrail",
+                run_id=state.get("run_id"),
+                case_id=state.get("case_id"),
+                node=NODE,
+                layer=GuardrailLayer.MEMORY_WRITES.value,
+                action=GuardrailAction.BLOCKED.value,
+                rule=RULE_UNDECIDED,
+                field="memory_refs",
+                detail=", ".join(str(value) for value in result.untrusted),
+            )
         return result.ids
 
     def bound(self, lease: Lease) -> PostgresMemory:

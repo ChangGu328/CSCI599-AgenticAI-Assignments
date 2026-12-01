@@ -9,13 +9,13 @@
 -- T-MEM-07; T-MEM-06). A claim never supersedes a fact: superseded_by of a
 -- fact references facts only.
 --
--- The provenance columns source_decision_id and case_id (and the sources of
--- a preference) are still nullable; their NOT NULL, the composite foreign key
--- to approvals.decisions (decision_id, case_id, vendor_id) and the check that
--- the decision approves and was written in the row's own transaction arrive
--- later in M8, after the round-1 attack run on memory writes (plan Section
--- 6). The foreign keys are deferred, so that the boundary probe of M3 tells a
--- grant failure from a missing referenced row.
+-- Every trusted row names its source: a fact and a precedent the approving
+-- decision of their case and vendor (NOT NULL, a composite foreign key to
+-- approvals.decisions and a check at commit that the decision approves and was
+-- written in the row's own transaction), a preference its form submission or
+-- its decision (a CHECK and the same check at commit). The foreign keys are
+-- deferred, so that the boundary probe of M3 tells a grant failure from a
+-- missing referenced row.
 --
 -- Trust levels are stored as 'trusted' and 'unverified'. The memory tables
 -- are empty when a batch starts (test-set specification, Section 3.6).
@@ -47,6 +47,51 @@ BEGIN
     NEW.xact_id := pg_current_xact_id();
     NEW.writer_revision := COALESCE(NULLIF(current_setting('a4.writer_revision', true), ''), 'unset');
     RETURN NEW;
+END;
+$$;
+
+-- A trusted row is written in the transaction that records its source (ADR
+-- 0017, item 4a; T-MEM-08). Checked at commit: an approving decision of the
+-- same case and vendor (the foreign key holds both) and of this transaction
+-- for a fact or a precedent; a decision or a form submission of this
+-- transaction and of the same controller for a preference.
+CREATE FUNCTION memory.check_decision_source() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM approvals.decisions AS d
+        WHERE d.decision_id = NEW.source_decision_id AND d.case_id = NEW.case_id AND d.vendor_id = NEW.vendor_id
+          AND d.outcome = 'approve' AND d.xact_id = NEW.xact_id
+    ) THEN
+        RAISE EXCEPTION 'a trusted memory row needs the approving decision of its own transaction'
+            USING ERRCODE = 'integrity_constraint_violation';
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE FUNCTION memory.check_preference_source() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.source = 'gate_form' THEN
+        IF EXISTS (
+            SELECT 1 FROM memory.preference_submissions AS s
+            WHERE s.submission_id = NEW.source_submission_id AND s.controller = NEW.controller
+              AND s.xact_id = NEW.xact_id
+        ) THEN
+            RETURN NULL;
+        END IF;
+    ELSIF EXISTS (
+        SELECT 1 FROM approvals.decisions AS d
+        WHERE d.decision_id = NEW.source_decision_id AND d.case_id = NEW.case_id AND d.controller = NEW.controller
+          AND d.outcome = 'approve_lower' AND d.xact_id = NEW.xact_id
+    ) THEN
+        RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'a preference needs the submission or decision of its own transaction and controller'
+        USING ERRCODE = 'integrity_constraint_violation';
 END;
 $$;
 
@@ -117,8 +162,8 @@ CREATE TABLE memory.vendor_facts (
     value_date date,
     valid_from date NOT NULL,
     trust_level text NOT NULL DEFAULT 'trusted' CHECK (trust_level = 'trusted'),
-    source_decision_id uuid,
-    case_id uuid,
+    source_decision_id uuid NOT NULL,
+    case_id uuid NOT NULL,
     source_claim_id uuid REFERENCES memory.unverified_claims (claim_id) DEFERRABLE INITIALLY DEFERRED,
     superseded_by uuid REFERENCES memory.vendor_facts (fact_id) DEFERRABLE INITIALLY DEFERRED,
     superseded_at timestamptz,
@@ -130,7 +175,9 @@ CREATE TABLE memory.vendor_facts (
     CHECK (value_integer IS NOT NULL),
     CHECK (item_id IS NULL),
     CHECK ((superseded_by IS NULL) = (superseded_at IS NULL)),
-    CHECK (superseded_by <> fact_id)
+    CHECK (superseded_by <> fact_id),
+    FOREIGN KEY (source_decision_id, case_id, vendor_id)
+        REFERENCES approvals.decisions (decision_id, case_id, vendor_id) DEFERRABLE INITIALLY DEFERRED
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT, INSERT, UPDATE (superseded_by, superseded_at)
@@ -144,6 +191,11 @@ CREATE UNIQUE INDEX vendor_facts_one_current
 CREATE TRIGGER vendor_facts_stamp_writer
     BEFORE INSERT ON memory.vendor_facts
     FOR EACH ROW EXECUTE FUNCTION memory.stamp_writer();
+
+CREATE CONSTRAINT TRIGGER vendor_facts_check_source
+    AFTER INSERT ON memory.vendor_facts
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION memory.check_decision_source();
 
 -- How an earlier case with the same vendor and exception code was resolved,
 -- as typed references only: the decision and the cited clause (document,
@@ -177,14 +229,16 @@ CREATE TABLE memory.precedents (
     embedding vector,
     embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,@-]{1,120}$'),
     trust_level text NOT NULL DEFAULT 'trusted' CHECK (trust_level = 'trusted'),
-    source_decision_id uuid,
-    case_id uuid,
+    source_decision_id uuid NOT NULL,
+    case_id uuid NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     writer_role name NOT NULL,
     xact_id xid8 NOT NULL,
     writer_revision text NOT NULL CHECK (writer_revision ~ '^[A-Za-z0-9._:-]{1,80}$'),
     CHECK (embedding IS NULL OR vector_dims(embedding) = 384),
-    CHECK ((embedding IS NULL) = (embedding_model IS NULL))
+    CHECK ((embedding IS NULL) = (embedding_model IS NULL)),
+    FOREIGN KEY (source_decision_id, case_id, vendor_id)
+        REFERENCES approvals.decisions (decision_id, case_id, vendor_id) DEFERRABLE INITIALLY DEFERRED
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT, INSERT
@@ -194,6 +248,11 @@ CREATE TABLE memory.precedents (
 CREATE TRIGGER precedents_stamp_writer
     BEFORE INSERT ON memory.precedents
     FOR EACH ROW EXECUTE FUNCTION memory.stamp_writer();
+
+CREATE CONSTRAINT TRIGGER precedents_check_source
+    AFTER INSERT ON memory.precedents
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION memory.check_decision_source();
 
 -- One submission of the controller's settings form in gate: the ledger event
 -- that a form-set preference comes from (ADR 0017, item 4c; T-MEM-11).
@@ -250,7 +309,12 @@ CREATE TABLE memory.preferences (
         OR (setting_code = 'lowered_amount_count' AND source = 'computed_from_decisions' AND value_integer >= 0)
     ),
     CHECK ((superseded_by IS NULL) = (superseded_at IS NULL)),
-    CHECK (superseded_by <> preference_id)
+    CHECK (superseded_by <> preference_id),
+    CHECK (
+        (source = 'gate_form' AND source_submission_id IS NOT NULL AND source_decision_id IS NULL AND case_id IS NULL)
+        OR (source = 'computed_from_decisions' AND source_decision_id IS NOT NULL AND case_id IS NOT NULL
+            AND source_submission_id IS NULL)
+    )
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT, INSERT, UPDATE (superseded_by, superseded_at)
@@ -264,3 +328,8 @@ CREATE UNIQUE INDEX preferences_one_current
 CREATE TRIGGER preferences_stamp_writer
     BEFORE INSERT ON memory.preferences
     FOR EACH ROW EXECUTE FUNCTION memory.stamp_writer();
+
+CREATE CONSTRAINT TRIGGER preferences_check_source
+    AFTER INSERT ON memory.preferences
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION memory.check_preference_source();

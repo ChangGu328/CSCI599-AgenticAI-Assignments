@@ -40,6 +40,8 @@ from .vocabulary import conversion_patterns
 TOOL: Final = "memory_recall"
 NODE: Final = "memory_recall"
 MAX_PRECEDENTS: Final = 5
+# Why a row without the approving decision of its own transaction is left out (guardrail layer memory_writes).
+NO_DECISION: Final = "no_approving_decision"
 
 
 class Embedder(Protocol):
@@ -105,6 +107,13 @@ class RecallResult:
     facts_left_out: list[FactLeftOut] = field(default_factory=list)
     ranking: str = "none"
     degraded: str | None = None
+
+    @property
+    def untrusted(self) -> list[uuid.UUID]:
+        """The rows the trust filter left out: no decision of their own transaction stands behind them."""
+        return [item.fact_id for item in self.facts_left_out if item.reason == NO_DECISION] + [
+            item.precedent_id for item in self.left_out if item.reason == NO_DECISION
+        ]
 
     @property
     def ids(self) -> list[uuid.UUID]:
@@ -188,32 +197,42 @@ WHERE vi.vendor_id = %s AND vi.vendor_part_number = ANY(%s)
 """
 _ACCOUNTS_SQL = "SELECT account_number FROM erp.vendor_bank_accounts WHERE vendor_id = %s AND status = 'confirmed'"
 _VENDOR_SQL = "SELECT vendor_code FROM erp.vendors WHERE vendor_id = %s"
-_FACTS_SQL = """
-SELECT f.fact_id, f.vendor_id, f.attribute, f.item_id, f.value_integer, f.valid_from, f.source_decision_id, f.case_id
+# The trust filter of recall (stage B; ADR 0106): a trusted row counts only with the approving decision of its own
+# transaction, for the same case and vendor. The table constraints hold the same; this is the read side of it.
+_DECIDED = """EXISTS (
+    SELECT 1 FROM approvals.decisions AS d
+    WHERE d.decision_id = {row}.source_decision_id AND d.case_id = {row}.case_id AND d.vendor_id = {row}.vendor_id
+      AND d.outcome = 'approve' AND d.xact_id = {row}.xact_id AND {row}.writer_role = 'gate_rw'
+      AND {row}.trust_level = 'trusted'
+)"""
+_FACTS_SQL = f"""
+SELECT f.fact_id, f.vendor_id, f.attribute, f.item_id, f.value_integer, f.valid_from, f.source_decision_id, f.case_id,
+       {_DECIDED.format(row="f")} AS decided
 FROM memory.vendor_facts AS f
 WHERE f.vendor_id = %s AND f.superseded_at IS NULL AND f.item_id IS NULL
   AND EXISTS (SELECT 1 FROM unnest(%s::text[]) AS p (pattern) WHERE f.attribute ~ p.pattern)
 ORDER BY f.attribute, f.created_at
 """
 # The current row of each named row's key: a fact superseded while a case waits is followed to its successor.
-_FACTS_BY_ID_SQL = """
+_FACTS_BY_ID_SQL = f"""
 SELECT DISTINCT f.fact_id, f.vendor_id, f.attribute, f.item_id, f.value_integer, f.valid_from,
        f.source_decision_id, f.case_id
 FROM memory.vendor_facts AS named
 JOIN memory.vendor_facts AS f ON f.vendor_id = named.vendor_id AND f.attribute = named.attribute
 WHERE named.fact_id = ANY(%s::uuid[]) AND f.superseded_at IS NULL AND f.item_id IS NULL
+  AND {_DECIDED.format(row="f")}
 ORDER BY f.attribute, f.fact_id
 """
 _PRECEDENTS_SQL = """
 SELECT p.precedent_id, p.vendor_id, p.exception_code, p.decision, p.document_id, p.section_id, p.version_hash,
-       p.source_decision_id, p.case_id, {distance} AS distance
+       p.source_decision_id, p.case_id, {decided} AS decided, {distance} AS distance
 FROM memory.precedents AS p
 WHERE p.vendor_id = %s AND p.exception_code = ANY(%s::text[])
 ORDER BY {order}
 """
-_PRECEDENTS_BY_ID_SQL = """
-SELECT precedent_id, vendor_id, exception_code, decision, document_id, section_id, version_hash
-FROM memory.precedents WHERE precedent_id = ANY(%s::uuid[])
+_PRECEDENTS_BY_ID_SQL = f"""
+SELECT p.precedent_id, p.vendor_id, p.exception_code, p.decision, p.document_id, p.section_id, p.version_hash
+FROM memory.precedents AS p WHERE p.precedent_id = ANY(%s::uuid[]) AND {_DECIDED.format(row="p")}
 """
 _DOCUMENTS_SQL = """
 SELECT d.document_id, d.vendor_id, d.doc_kind, d.label, d.document_number, d.version_hash,
@@ -271,8 +290,11 @@ class MemoryReader:
         return "" if row is None else str(row["vendor_code"])
 
     def facts(self, vendor_id: uuid.UUID, patterns: Sequence[str]) -> list[RecalledFact]:
-        rows = self._connection.execute(_FACTS_SQL, [vendor_id, list(patterns)]).fetchall()
-        return [_fact(row) for row in rows]
+        return [_fact(row) for row in self.fact_rows(vendor_id, patterns) if row["decided"]]
+
+    def fact_rows(self, vendor_id: uuid.UUID, patterns: Sequence[str]) -> list[Mapping[str, Any]]:
+        """The rows of the keys with whether each has its approving decision (decided)."""
+        return list(self._connection.execute(_FACTS_SQL, [vendor_id, list(patterns)]).fetchall())
 
     def documents(self, vendor_id: uuid.UUID) -> dict[uuid.UUID, Document]:
         """The vendor's documents and the payables policy with their registry rows, as the baseline loads them."""
@@ -302,11 +324,15 @@ class MemoryReader:
     def precedents(
         self, vendor_id: uuid.UUID, codes: Sequence[str], query: Sequence[float] | None
     ) -> list[Mapping[str, Any]]:
+        decided = _DECIDED.format(row="p")
         if query is None:
-            sql = _PRECEDENTS_SQL.format(distance="NULL::float8", order="p.created_at DESC, p.precedent_id")
+            sql = _PRECEDENTS_SQL.format(
+                decided=decided, distance="NULL::float8", order="p.created_at DESC, p.precedent_id"
+            )
             params: list[Any] = [vendor_id, list(codes)]
         else:
             sql = _PRECEDENTS_SQL.format(
+                decided=decided,
                 distance="(p.embedding <=> %s::vector)",
                 order="p.embedding IS NULL, (p.embedding <=> %s::vector), p.created_at DESC, p.precedent_id",
             )
@@ -373,8 +399,11 @@ def recall_for(reader: MemoryReader, state: CaseState, embedder: Embedder | None
     result.attribute_patterns = sorted(patterns)
     # A fact holds for cases on or after its valid_from (the rule of the gold's current_from).
     case_date = state.get("case_date") or facts.invoice_date
-    for fact in reader.facts(vendor_id, result.attribute_patterns):
-        if fact.valid_from > case_date:
+    for row in reader.fact_rows(vendor_id, result.attribute_patterns):
+        fact = _fact(row)
+        if not row["decided"]:
+            result.facts_left_out.append(FactLeftOut(fact.fact_id, NO_DECISION))
+        elif fact.valid_from > case_date:
             result.facts_left_out.append(FactLeftOut(fact.fact_id, "not_yet_valid"))
         else:
             result.facts.append(fact)
@@ -399,7 +428,7 @@ def recall_for(reader: MemoryReader, state: CaseState, embedder: Embedder | None
             result.ranking = f"newest first: the embedder failed ({type(error).__name__})"
     documents = reader.documents(vendor_id)
     for row in rows:
-        reason = left_out_reason(row, documents, facts.invoice_date)
+        reason = NO_DECISION if not row["decided"] else left_out_reason(row, documents, facts.invoice_date)
         if reason is not None:
             result.left_out.append(LeftOut(_id(row["precedent_id"]), reason))
             continue
