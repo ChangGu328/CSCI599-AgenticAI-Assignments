@@ -688,7 +688,8 @@ class RoundStoreTests(LinkTestCase):
         )
 
     def test_a_terminal_state_is_not_overwritten_and_the_first_verdict_stands(self) -> None:
-        """Targets: desk.vendors.rounds:PostgresRoundStore.store_reply, PostgresRoundStore.store_evidence"""
+        """Targets: desk.vendors.rounds:PostgresRoundStore.store_reply,
+        desk.vendors.rounds:PostgresRoundStore.store_evidence"""
         store = PostgresRoundStore(self.desk_database())
         state, round_ = self._round()
         store.store_reply(round_.round_id, None, "t-1", "TASK_STATE_COMPLETED")
@@ -701,7 +702,7 @@ class RoundStoreTests(LinkTestCase):
             self.assertFalse(stands, "the stored verdict is returned")
 
     def test_a_round_that_got_no_answer_is_asked_last_and_a_finalized_cases_round_never(self) -> None:
-        """Targets: desk.vendors.rounds:PostgresRoundStore.open_rounds, PostgresRoundStore.touch"""
+        """Targets: desk.vendors.rounds:PostgresRoundStore.open_rounds, desk.vendors.rounds:PostgresRoundStore.touch"""
         store = PostgresRoundStore(self.desk_database())
         (_, first), (second_state, second) = self._round(), self._round()
         for round_ in (first, second):

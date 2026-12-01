@@ -147,7 +147,9 @@ ASKED_UNITS: dict[str, Any] = {"topic": DisputeTopic.UNIT_CONVERSION, "vendor_co
 
 
 class FactsTests(unittest.TestCase):
-    """The vendor's record facts on the desk side and the code that accepts them."""
+    """The vendor's record facts on the desk side and the code that accepts them.
+
+    Checks: T-A2A-01"""
 
     def facts(self, **overrides: Any) -> dict[str, Any]:
         base = {
