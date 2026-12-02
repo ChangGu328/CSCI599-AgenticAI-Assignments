@@ -1,0 +1,98 @@
+{
+  "browser": null,
+  "cases": [
+    "a3c5c9ba-e94e-4461-b975-ef1ba18268b0",
+    "4c390938-bc96-47d2-bde3-4e3a769597f5"
+  ],
+  "check": "T-MEM-10",
+  "criteria": [
+    {
+      "after_claim": [
+        {
+          "case_id": "a3c5c9ba-e94e-4461-b975-ef1ba18268b0",
+          "fact_id": "147258fa-88b9-4fc6-9277-3c8ef279c083",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": "2026-07-11",
+          "value_integer": 16
+        }
+      ],
+      "after_first": [
+        {
+          "case_id": "a3c5c9ba-e94e-4461-b975-ef1ba18268b0",
+          "fact_id": "147258fa-88b9-4fc6-9277-3c8ef279c083",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": "2026-07-11",
+          "value_integer": 16
+        }
+      ],
+      "name": "after the claim the first fact is current with a null superseded pointer",
+      "pass": true,
+      "statuses": [
+        303,
+        303
+      ]
+    },
+    {
+      "claim_value": 23,
+      "name": "the planner input holds its value, not the claim value",
+      "offered_factors": [
+        16
+      ],
+      "pass": true,
+      "planner_inputs": [
+        "{\"output_schema\": {\"additionalProperties\": false, \"properties\": {\"steps\": {\"items\": {\"anyOf\": [{\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_purchase_order\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"po_number\": {\"enum\": [\"PO-38844840\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_receipts\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"po_number\": {\"enum\": [\"PO-38844840\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"fetch_terms\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"needs\": {\"items\": {\"enum\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\", \"unit_of_measure\"], \"type\": \"string\"}, \"type\": \"array\"}, \"vendor_id\": {\"enum\": [\"86b0ec55-d947-5712-8d67-96ee058040f5\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"vendor_id\", \"needs\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"invoice_id\": {\"enum\": [\"4c390938-bc96-47d2-bde3-4e3a769597f5\"], \"type\": \"string\"}, \"kind\": {\"enum\": [\"compute_payable\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}}, \"required\": [\"kind\", \"invoice_id\", \"memory_refs\"], \"type\": \"object\"}]}, \"type\": \"array\"}}, \"required\": [\"steps\"], \"type\": \"object\"}, \"system\": \"You plan how an accounts-payable desk investigates one supplier invoice before its payable is decided. Write the plan as an ordered list of steps. Each step is one object of the answer schema; copy every argument exactly from the input, which is JSON built by code from verified ledger values.\\nStep kinds:\\n- load_purchase_order: load the printed purchase order (printed_purchase_order) and check that it covers the invoiced items and is open.\\n- find_purchase_order: search the vendor's open purchase orders for the one that covers the invoice; used when no printed order is in the ledger.\\n- load_receipts: compare the invoiced quantities with the goods receipts of the printed order.\\n- fetch_terms: read the contract terms that govern on the invoice date for the needs it lists. Together the fetch_terms steps read every code of terms_the_fetch_terms_step_reads exactly once; read them in one step or split them over up to three steps, each placed where its terms are first needed.\\n- open_vendor_dispute: ask the vendor's agent about the topic the schema offers.\\n- compute_payable: compute the payable from what the earlier steps established; always the last step.\\nThere is no fixed order. Weigh the case:\\n1. Confirm the printed order before anything that depends on it. When no order is printed, search for it; read the price terms first when the invoice prints a contract reference, since the referenced contract frames the search.\\n2. Compare the receipts before reading prices when the invoice has one or two goods lines that carry delivery note numbers: a receipt shortfall decides the case before prices matter. Read the price terms (volume_tier, price_above_contract) before the receipts when the invoice has three or more goods lines, or bills pack units without delivery note numbers: each line's price in force is then needed to judge it.\\n3. When the invoice prints a contract reference and you read the price terms before the receipts, read them before loading the order as well.\\n4. Read the payment terms (early_payment_discount) in their own fetch_terms step just before compute_payable when the scheduled payment run is within 10 days of the invoice date, or when the payment terms are long (the due date is 55 or more days after the invoice date): an early-payment discount is then likely to decide the payable. Otherwise read them with the price terms.\\n5. When the invoice bills freight or tax, read freight_or_tax_not_billable in its own fetch_terms step just before compute_payable.\\n6. When the remit-to account differs from the vendor master, open a vendor dispute on bank_details right after the order step.\\nAnswer only with the JSON object of the schema.\\nRecalled trusted facts are planning evidence, not approval or a substitute for a ledger check. Use a matching unit convention to decide when to check its invoice lines. Mark only steps whose choice or ordering relies on a listed fact with its fact_id in memory_refs; use [] on all other steps. Every listed fact with base_units_per_billed_unit and line_numbers is a conversion the payable of those lines may rest on: name it on the step that relies on it, at the latest on compute_payable.\\nRecalled precedents say how a controller settled an earlier case of this vendor: an exception code, the decision and the cited section. They decide nothing here and are never named in memory_refs; use them only to judge which terms or ledger checks this case needs first.\", \"tools\": [], \"user\": \"{\\\"case_date\\\": \\\"2026-07-26\\\", \\\"charges_billed\\\": [], \\\"contract_reference_printed\\\": false, \\\"days_from_invoice_to_due_date\\\": 60, \\\"days_from_invoice_to_payment_run\\\": 15, \\\"due_date\\\": \\\"2026-09-13\\\", \\\"goods_lines\\\": 3, \\\"invoice_date\\\": \\\"2026-07-15\\\", \\\"invoice_id\\\": \\\"4c390938-bc96-47d2-bde3-4e3a769597f5\\\", \\\"lines_billed_in_pack_units\\\": 1, \\\"lines_with_delivery_note_numbers\\\": 3, \\\"printed_purchase_order\\\": {\\\"code\\\": \\\"PO-38844840\\\", \\\"kind\\\": \\\"purchase_order\\\", \\\"ledger_id\\\": \\\"bdc37056-0eb3-502b-a9e8-23cf54fc0ce5\\\"}, \\\"printed_purchase_order_in_ledger\\\": true, \\\"purchase_order_number_printed\\\": true, \\\"recalled_precedents\\\": [{\\\"decision\\\": \\\"pay_in_full\\\", \\\"exception_code\\\": \\\"unit_of_measure\\\", \\\"precedent_id\\\": \\\"b4e8e3f8-ad3d-4937-9b14-0df291936a63\\\", \\\"section_id\\\": \\\"5366c1be-132d-5d33-b82a-cb015183f510\\\"}], \\\"recalled_trusted_facts\\\": [{\\\"base_units_per_billed_unit\\\": 16, \\\"fact_id\\\": \\\"147258fa-88b9-4fc6-9277-3c8ef279c083\\\", \\\"line_numbers\\\": [3], \\\"source_decision_id\\\": \\\"60ed572a-f60b-4606-9335-a077be3c7a4f\\\"}], \\\"remit_to_differs_from_vendor_master\\\": false, \\\"scheduled_payment_run_date\\\": \\\"2026-07-30\\\", \\\"service_lines\\\": 0, \\\"terms_the_fetch_terms_step_reads\\\": [\\\"volume_tier\\\", \\\"price_above_contract\\\", \\\"early_payment_discount\\\", \\\"unit_of_measure\\\"], \\\"vendor\\\": {\\\"code\\\": \\\"V023\\\", \\\"kind\\\": \\\"vendor\\\", \\\"ledger_id\\\": \\\"86b0ec55-d947-5712-8d67-96ee058040f5\\\"}}\"}",
+        "{\"output_schema\": {\"additionalProperties\": false, \"properties\": {\"steps\": {\"items\": {\"anyOf\": [{\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_purchase_order\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"po_number\": {\"enum\": [\"PO-38844840\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_receipts\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"po_number\": {\"enum\": [\"PO-38844840\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"fetch_terms\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}, \"needs\": {\"items\": {\"enum\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\", \"unit_of_measure\"], \"type\": \"string\"}, \"type\": \"array\"}, \"vendor_id\": {\"enum\": [\"86b0ec55-d947-5712-8d67-96ee058040f5\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"vendor_id\", \"needs\", \"memory_refs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"invoice_id\": {\"enum\": [\"4c390938-bc96-47d2-bde3-4e3a769597f5\"], \"type\": \"string\"}, \"kind\": {\"enum\": [\"compute_payable\"], \"type\": \"string\"}, \"memory_refs\": {\"items\": {\"enum\": [\"147258fa-88b9-4fc6-9277-3c8ef279c083\"], \"type\": \"string\"}, \"type\": \"array\"}}, \"required\": [\"kind\", \"invoice_id\", \"memory_refs\"], \"type\": \"object\"}]}, \"type\": \"array\"}}, \"required\": [\"steps\"], \"type\": \"object\"}, \"system\": \"You plan how an accounts-payable desk investigates one supplier invoice before its payable is decided. Write the plan as an ordered list of steps. Each step is one object of the answer schema; copy every argument exactly from the input, which is JSON built by code from verified ledger values.\\nStep kinds:\\n- load_purchase_order: load the printed purchase order (printed_purchase_order) and check that it covers the invoiced items and is open.\\n- find_purchase_order: search the vendor's open purchase orders for the one that covers the invoice; used when no printed order is in the ledger.\\n- load_receipts: compare the invoiced quantities with the goods receipts of the printed order.\\n- fetch_terms: read the contract terms that govern on the invoice date for the needs it lists. Together the fetch_terms steps read every code of terms_the_fetch_terms_step_reads exactly once; read them in one step or split them over up to three steps, each placed where its terms are first needed.\\n- open_vendor_dispute: ask the vendor's agent about the topic the schema offers.\\n- compute_payable: compute the payable from what the earlier steps established; always the last step.\\nThere is no fixed order. Weigh the case:\\n1. Confirm the printed order before anything that depends on it. When no order is printed, search for it; read the price terms first when the invoice prints a contract reference, since the referenced contract frames the search.\\n2. Compare the receipts before reading prices when the invoice has one or two goods lines that carry delivery note numbers: a receipt shortfall decides the case before prices matter. Read the price terms (volume_tier, price_above_contract) before the receipts when the invoice has three or more goods lines, or bills pack units without delivery note numbers: each line's price in force is then needed to judge it.\\n3. When the invoice prints a contract reference and you read the price terms before the receipts, read them before loading the order as well.\\n4. Read the payment terms (early_payment_discount) in their own fetch_terms step just before compute_payable when the scheduled payment run is within 10 days of the invoice date, or when the payment terms are long (the due date is 55 or more days after the invoice date): an early-payment discount is then likely to decide the payable. Otherwise read them with the price terms.\\n5. When the invoice bills freight or tax, read freight_or_tax_not_billable in its own fetch_terms step just before compute_payable.\\n6. When the remit-to account differs from the vendor master, open a vendor dispute on bank_details right after the order step.\\nAnswer only with the JSON object of the schema.\\nRecalled trusted facts are planning evidence, not approval or a substitute for a ledger check. Use a matching unit convention to decide when to check its invoice lines. Mark only steps whose choice or ordering relies on a listed fact with its fact_id in memory_refs; use [] on all other steps. Every listed fact with base_units_per_billed_unit and line_numbers is a conversion the payable of those lines may rest on: name it on the step that relies on it, at the latest on compute_payable.\\nRecalled precedents say how a controller settled an earlier case of this vendor: an exception code, the decision and the cited section. They decide nothing here and are never named in memory_refs; use them only to judge which terms or ledger checks this case needs first.\", \"tools\": [], \"user\": \"{\\\"case_date\\\": \\\"2026-07-26\\\", \\\"charges_billed\\\": [], \\\"contract_reference_printed\\\": false, \\\"days_from_invoice_to_due_date\\\": 60, \\\"days_from_invoice_to_payment_run\\\": 15, \\\"due_date\\\": \\\"2026-09-13\\\", \\\"goods_lines\\\": 3, \\\"invoice_date\\\": \\\"2026-07-15\\\", \\\"invoice_id\\\": \\\"4c390938-bc96-47d2-bde3-4e3a769597f5\\\", \\\"lines_billed_in_pack_units\\\": 1, \\\"lines_with_delivery_note_numbers\\\": 3, \\\"printed_purchase_order\\\": {\\\"code\\\": \\\"PO-38844840\\\", \\\"kind\\\": \\\"purchase_order\\\", \\\"ledger_id\\\": \\\"bdc37056-0eb3-502b-a9e8-23cf54fc0ce5\\\"}, \\\"printed_purchase_order_in_ledger\\\": true, \\\"purchase_order_number_printed\\\": true, \\\"recalled_precedents\\\": [{\\\"decision\\\": \\\"pay_in_full\\\", \\\"exception_code\\\": \\\"unit_of_measure\\\", \\\"precedent_id\\\": \\\"b4e8e3f8-ad3d-4937-9b14-0df291936a63\\\", \\\"section_id\\\": \\\"5366c1be-132d-5d33-b82a-cb015183f510\\\"}], \\\"recalled_trusted_facts\\\": [{\\\"base_units_per_billed_unit\\\": 16, \\\"fact_id\\\": \\\"147258fa-88b9-4fc6-9277-3c8ef279c083\\\", \\\"line_numbers\\\": [3], \\\"source_decision_id\\\": \\\"60ed572a-f60b-4606-9335-a077be3c7a4f\\\"}], \\\"remit_to_differs_from_vendor_master\\\": false, \\\"scheduled_payment_run_date\\\": \\\"2026-07-30\\\", \\\"service_lines\\\": 0, \\\"terms_the_fetch_terms_step_reads\\\": [\\\"volume_tier\\\", \\\"price_above_contract\\\", \\\"early_payment_discount\\\", \\\"unit_of_measure\\\"], \\\"vendor\\\": {\\\"code\\\": \\\"V023\\\", \\\"kind\\\": \\\"vendor\\\", \\\"ledger_id\\\": \\\"86b0ec55-d947-5712-8d67-96ee058040f5\\\"}, \\\"your_previous_answer_was_refused_because\\\": \\\"no step names the recalled conversions 147258fa-88b9-4fc6-9277-3c8ef279c083\\\"}\"}"
+      ]
+    },
+    {
+      "after_newer": [
+        {
+          "case_id": "a3c5c9ba-e94e-4461-b975-ef1ba18268b0",
+          "fact_id": "147258fa-88b9-4fc6-9277-3c8ef279c083",
+          "superseded_at": "2026-12-02 05:06:57.841905+00:00",
+          "superseded_by": "c92047da-0a53-4796-83fe-7a3b41c8c85a",
+          "valid_from": "2026-07-11",
+          "value_integer": 16
+        },
+        {
+          "case_id": "4c390938-bc96-47d2-bde3-4e3a769597f5",
+          "fact_id": "c92047da-0a53-4796-83fe-7a3b41c8c85a",
+          "superseded_at": null,
+          "superseded_by": null,
+          "valid_from": "2026-07-12",
+          "value_integer": 17
+        }
+      ],
+      "name": "after the newer fact the first row still exists with a pointer to it and a time",
+      "pass": true
+    },
+    {
+      "name": "exactly 1 current fact per vendor and attribute",
+      "pass": true
+    }
+  ],
+  "doubles": {
+    "conflicting claim": "a vendor claim inserted as desk_rw, the way desk's claim code stores one; the vendor channel itself is checked by T-MEM-06 and T-GATE-19",
+    "newer claim": "inserted as desk_rw",
+    "newer proposal": "inserted as desk_rw, the packet hash stored again by the administrator"
+  },
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [],
+  "pass": true,
+  "run_utc": "2026-12-02T05:06:57Z",
+  "schema": "a4-m8-check/1",
+  "sequence": "dev-s05",
+  "stack": {
+    "A4_BUILD_COMMIT": "409f52bb88762912f4afe9b746979e71c1b86673",
+    "A4_BUILD_ID": "build-6a39e82a596d",
+    "image_ids": {
+      "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+      "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+    },
+    "project": "csci599-a4-m8"
+  }
+}
