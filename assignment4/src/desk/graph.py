@@ -37,6 +37,7 @@ from .planning.nodes import (
     make_no_replan_stop,
     make_replan,
     make_verify,
+    route_after_approval_request,
     route_after_check,
     route_after_decide,
     route_after_dispatch,
@@ -161,7 +162,7 @@ def build_case_graph(services: CaseServices, *, without_replan: bool = False) ->
         "verify", route_after_verify, {"decide": "decide", "replan": revision_target, "finalize": "finalize"}
     )
     graph.add_conditional_edges("decide", route_after_decide, ["approval_request", "finalize"])
-    graph.add_edge("approval_request", "interrupt")
+    graph.add_conditional_edges("approval_request", route_after_approval_request, ["interrupt", "finalize"])
     graph.add_edge("interrupt", "decision_read")
     graph.add_conditional_edges(
         "decision_read",

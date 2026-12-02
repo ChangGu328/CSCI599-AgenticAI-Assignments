@@ -49,7 +49,16 @@ from .vocabulary import LEDGER_KINDS
 from .wait import RecheckUnavailableError, WaitJournal, revalidate
 
 Node = Callable[[CaseState], dict[str, Any]]
-GUARDED_NODES = ("dispatch", "retrieval", "check", "replan", "verify", "decide")
+GUARDED_NODES = (
+    "dispatch",
+    "retrieval",
+    "vendor_contact_and_wait",
+    "check",
+    "replan",
+    "verify",
+    "decide",
+    "approval_request",
+)
 CHANGED = "what the plan established has changed"
 NOT_VERIFIED = "what the plan established does not pass verification again"
 
@@ -71,6 +80,8 @@ class Continuation:
             "replan": self._replan,
             "verify": self._verify,
             "decide": self._decide,
+            "vendor_contact_and_wait": self._vendor,
+            "approval_request": self._approval_request,
         }[name]
 
         def node(state: CaseState) -> dict[str, Any]:
@@ -119,14 +130,18 @@ class Continuation:
         return any(not self._holds(state, plan, step) for step in plan.steps[:upto])
 
     # Establishing again.
-    def _establish(self, node: str, state: CaseState, upto: int) -> dict[str, Any]:
-        """The state's new outcomes, with a world-change mismatch or a park when there is one."""
+    def _establish(self, node: str, state: CaseState, upto: int, *, keep: bool = True) -> dict[str, Any]:
+        """The state's new outcomes, with a world-change mismatch or a park when there is one. Without keep only the
+        memory is established: the outcomes stay as the steps observed them, and a change is left to the node's own
+        check."""
         services, plan = self.services, state["plans"][-1]
         try:
             observed, changed = revalidate(services, state, plan, upto, self.journal, node=node, continued=True)
         except Exception as error:
             return self._parked(node, state, error)
         self._steps(state).update((plan.version, index) for index in range(upto))
+        if not keep:
+            return {}
         values: dict[str, Any] = {"outcomes": [*(state.get("outcomes") or []), *observed]}
         if changed is not None:
             record_mismatch(services, state, changed, "recheck")
@@ -174,6 +189,19 @@ class Continuation:
         if self._lost(state, upto):
             values = self._establish(name, state, upto)
             if "mismatches" in values or "status" in values:
+                return values
+        return self._run(name, action, state, values)
+
+    def _vendor(self, name: str, action: Node, state: CaseState) -> dict[str, Any]:
+        """The vendor contact asks about the lines that the plan's terms and order leave open, so what the steps before
+        it established stands first. A change during the wait is found by the check after the reply (T-PLAN-11),
+        which observes those steps again; the vendor is never asked again here."""
+        step = current_step(state)
+        upto = step.index if step is not None else 0
+        values: dict[str, Any] = {}
+        if self._lost(state, upto):
+            values = self._establish(name, state, upto, keep=False)
+            if "status" in values:
                 return values
         return self._run(name, action, state, values)
 
@@ -256,4 +284,17 @@ class Continuation:
             if not result.passed:
                 reason = requested_park(self.services, state) or ParkReason.DEPENDENCY_UNAVAILABLE
                 return {**values, "verification": result, **self._park(name, state, reason, NOT_VERIFIED)}
+        return self._run(name, action, state, values)
+
+    def _approval_request(self, name: str, action: Node, state: CaseState) -> dict[str, Any]:
+        """The request is written from the proposal in the state, and what M8 proposes to remember comes from the
+        assessment it rests on; a segment that continues here establishes that assessment again or parks."""
+        values: dict[str, Any] = {}
+        upto = len(state["plans"][-1].steps)
+        if self._lost(state, upto):
+            values = self._establish(name, state, upto)
+            if "status" in values:
+                return values
+            if "mismatches" in values:
+                return {**values, **self._park(name, state, ParkReason.DEPENDENCY_UNAVAILABLE, CHANGED)}
         return self._run(name, action, state, values)

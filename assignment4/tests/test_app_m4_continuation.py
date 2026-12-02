@@ -237,9 +237,10 @@ class ContinuationTest(m4_database.M4DatabaseTest):
 
     def test_the_packet_is_built_on_a_whole_assessment(self) -> None:
         """The assessment that the approval request reads (M8 reads the vendor factors it used from it) is the one an
-        uninterrupted run builds, never one rebuilt from part of the steps, at each boundary after the last read.
+        uninterrupted run builds, never one rebuilt from part of the steps and never none, at each boundary after the
+        last read, also when the segment ends between decide and the request.
 
-        Targets: desk.planning.continuation:Continuation._decide
+        Targets: desk.planning.continuation:Continuation._approval_request
         """
         seen: list[Any] = []
 
@@ -265,7 +266,7 @@ class ContinuationTest(m4_database.M4DatabaseTest):
                         case = self.intake(client, "dev-022")["case_id"]
                     with self.subTest(when=when, at=at, node=death.node):
                         self.settle(client, case)
-                        self.assertIn(seen[-1], (whole, None))
+                        self.assertEqual(seen[-1], whole)
                         self.assertEqual(self.outcome(case)[0], "waiting_approval")
 
     def test_every_boundary_of_a_discount_read_before_the_prices(self) -> None:
@@ -275,17 +276,34 @@ class ContinuationTest(m4_database.M4DatabaseTest):
         self.every_boundary("dev-064", (), ("accept_observed", "recheck"))
 
     def test_every_boundary_of_a_vendor_dispute(self) -> None:
-        """The vendor contact is the labelled M3 stub: no vendor agent runs here."""
+        """The vendor contact is a labelled TEST DOUBLE over the M3 stub: no vendor agent runs here. Each contact sees
+        what the steps before it established, as M7's question rests on the terms and the order.
+
+        Targets: desk.planning.continuation:Continuation._vendor
+        """
         build = desk_app.case_services
+        asked: list[tuple[Any, ...]] = []
+
+        class SeeingVendor(StubVendorContact):
+            def __init__(self, context: Any) -> None:
+                self.context = context
+
+            def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+                work = self.context.work(state)
+                asked.append((work.terms, sorted(work.reads), work.order_step_ran, work.order))
+                return super().contact_and_wait(state, step, plan_version)
 
         def with_vendor(ports: Any, trace: Any) -> CaseServices:
             services = build(ports, trace)
-            services.vendors = StubVendorContact()
+            services.vendors = SeeingVendor(getattr(services.retriever, "_context", None))
             return services
 
         preferences = ("vendor_dispute_shipment_quantity", "accept_observed", "recheck")
         with mock.patch.object(desk_app, "case_services", with_vendor):
             self.every_boundary("dev-001", (), preferences)
+        self.assertGreater(len(asked), 1)
+        self.assertTrue(asked[0][2], "the plan loads its order before it asks")
+        self.assertEqual([seen for seen in asked if seen != asked[0]], [], "every contact sees the same work")
 
     def test_a_plan_is_established_again_without_a_model_or_a_vendor(self) -> None:
         """The continuation reads the ledger and the receipts; the clause reader and the vendor are not asked again.

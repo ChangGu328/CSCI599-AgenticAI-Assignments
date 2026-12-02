@@ -579,6 +579,11 @@ def route_after_decide(state: CaseState) -> str:
     return "finalize" if state.get("status") == CaseStatus.PARKED else "approval_request"
 
 
+def route_after_approval_request(state: CaseState) -> str:
+    """A continued segment that could not establish the plan again parks before the interrupt (ADR 0064)."""
+    return "finalize" if state.get("status") == CaseStatus.PARKED else "interrupt"
+
+
 def make_decide(services: CaseServices) -> Any:
     def decide(state: CaseState) -> dict[str, Any]:
         proposal = services.decision_maker.propose(state)
