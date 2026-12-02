@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0065-the-guard-also-covers-the-vendor-contact-and-the-approval-request.md",
+      "sha256": "72fb7bdfe37fe0cbfce3c63a070fa4d042e2a31f69546316e119ba0170a0d2bf"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "dc361d2d439c2cb076071fa8e3543901f6532b46"
+  },
+  "id": "20261202T010133230801Z-decision-a8f728eadc",
+  "kind": "decision",
+  "previous": [
+    "20261202T005512833788Z-run-25cdabf813"
+  ],
+  "recorded_at_utc": "2026-12-02T01:01:33.230801Z",
+  "schema": "a4-ledger/1",
+  "seal": "9f53ace2fb4c77a3b3fe6d5bc7de1e5b5d4714b191260e233a62b9930674ad1f",
+  "summary": "ADR 0065: the continuation guard also covers the vendor contact and the approval request"
+}
