@@ -36,7 +36,7 @@ from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config
 from desk.planning.revision import AlternativeKind, alternatives, build_revision
 from desk.planning.vocabulary import make_step
-from desk.planning.wait import RecheckUnavailableError
+from desk.planning.wait import RECEIPT, RecheckUnavailableError
 from desk.ports import CaseServices
 from desk.retrieval.chooser import RuleChooser
 from desk.retrieval.loop import (
@@ -67,7 +67,7 @@ from desk.state import (
     ProposedDecision,
     StepOutcome,
 )
-from servicekit.trace_schema import GuardrailEvent
+from servicekit.trace_schema import CaseEvent, GuardrailEvent
 
 AMENDED = fixtures.section_id("Amendment 1", "2")
 LATE_RUN = datetime.date(2026, 5, 29)
@@ -259,6 +259,23 @@ def recheck_all(case: Case, proofs: list[Any]) -> list[bool]:
     return held
 
 
+def stored_receipts(case: Case) -> Callable[..., Any]:
+    """TEST DOUBLE of desk.store:CaseStore.wait_receipt over the case events that an earlier process wrote."""
+
+    def wait_receipt(case_id: Any, run_id: Any, version: int, index: int) -> Any:
+        for event in reversed(case.sink.events):
+            if (
+                isinstance(event, CaseEvent)
+                and event.node == "check"
+                and (event.plan_version, event.step_index) == (version, index)
+                and event.data.get("schema") == RECEIPT
+            ):
+                return event.event_id, json.loads(json.dumps(event.data))
+        return None
+
+    return wait_receipt
+
+
 def new_process(before: Case, **changes: Any) -> Case:
     """The case's checkpointed state in a process that holds no work, with the same doubles."""
     case = Case(**changes)
@@ -416,8 +433,12 @@ class LoopInPlanTests(unittest.TestCase):
         self.assertTrue(case.services.verifier.verify(case.state).passed)
         self.assertEqual(len(final_records(case)), 2)
 
-    def test_a_step_that_ran_in_a_process_that_died_is_read_again_before_the_next(self) -> None:
-        """Targets: desk.agent.services:AgentRetriever._rebuild"""
+    def test_a_step_that_ran_in_a_process_that_died_is_established_again_from_its_receipt(self) -> None:
+        """The continuation guard restores the earlier reading, without a reader call, before the next step runs
+        (ADR 0064).
+
+        Targets: desk.planning.continuation:Continuation.guarded, desk.agent.services:AgentRetriever.recheck
+        """
 
         class ProcessDiedError(BaseException):
             pass
@@ -437,11 +458,38 @@ class LoopInPlanTests(unittest.TestCase):
                 config = thread_config(str(loop_fixtures.CASE))
                 with self.assertRaises(ProcessDiedError):
                     compile_case_graph(first.services, saver).invoke(first.state, config)
+                self.assertEqual(first.reads(), 1)
                 second = Case(plan=payment_first_plan, loop=loop)
+                second.services.cases.wait_receipt = stored_receipts(first)  # type: ignore[attr-defined]
                 result = compile_case_graph(second.services, saver).invoke(None, config)
                 self.assertEqual(result["proposal"].amount_cents, 117_600)
                 self.assertEqual([len(key) for key in second.work.reads], [1, 2])
                 self.assertIsNotNone(second.work.order)
+                whole = Case(plan=payment_first_plan, loop=loop)
+                whole.run()
+                self.assertEqual(second.reads(), whole.reads() - 1, "the first step's reading is not repeated")
+
+    def test_a_process_that_holds_no_receipt_parks_the_case(self) -> None:
+        """Targets: desk.planning.continuation:Continuation._establish"""
+
+        class ProcessDiedError(BaseException):
+            pass
+
+        def dies(state: Any, step: PlanStep, version: int) -> Any:
+            raise ProcessDiedError
+
+        saver = InMemorySaver(serde=checkpoint_serializer())
+        first = Case(plan=split_plan)
+        first.services.dispatcher.run = dies  # type: ignore[method-assign,assignment]
+        config = thread_config(str(loop_fixtures.CASE))
+        with self.assertRaises(ProcessDiedError):
+            compile_case_graph(first.services, saver).invoke(first.state, config)
+        second = Case(plan=split_plan)
+        result = compile_case_graph(second.services, saver).invoke(None, config)
+        self.assertEqual(result["status"].value, "parked")
+        self.assertEqual(result["park_reason"].value, "dependency_unavailable")
+        self.assertNotIn("proposal", result)
+        self.assertEqual(second.reads(), 0)
 
     def test_a_decision_without_every_steps_reading_does_not_pass(self) -> None:
         """Targets: desk.agent.services:AgentContext.unread_steps"""

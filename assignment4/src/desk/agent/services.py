@@ -4,8 +4,8 @@ maker that the case graph's nodes call (plan Section 4.1, M3 minimal plan-and-ac
 One CaseWork per case holds what the steps found within one run segment: the ledger book, the retrieval
 round, the clause reader's statements, the governing terms and the assessment. The graph state keeps only
 its fixed closed types (desk.state), so the terms do not survive a segment: the clause reader runs only
-inside the fetch-terms step, and a segment that finds no read terms (the one after a controller asked for
-more evidence, or after a restart) revises the plan to run again from that step, with all its checks.
+inside the fetch-terms step. A segment that continues a plan establishes its completed steps again
+(desk.planning.continuation), and one that a controller's request for more evidence starts runs the plan again.
 
 - draft: one planner call (desk.agent.planner) whose input the closed-type allowlist builds.
 - dispatch: each ledger step runs in code as a typed operation through the tool policy (default deny,
@@ -1041,24 +1041,8 @@ class AgentRetriever:
             observed=((Predicate.TERMS_CITED_AND_VERIFIED, verified),),
         )
 
-    def _rebuild(self, state: CaseState, step: PlanStep, plan_version: int) -> None:
-        """What the plan's earlier steps established, when this segment does not hold it (the process that ran them
-        ended): their orders are observed again by the read-only dispatcher and their terms are read again."""
-        context = self._context
-        work = context.work(state)
-        order_lost = not work.order_step_ran
-        for earlier in state["plans"][-1].steps if state.get("plans") else ():
-            if earlier.index >= step.index or work.park is not None:
-                return
-            if isinstance(earlier.action, FetchTerms):
-                if tuple(earlier.action.needs) not in work.reads:
-                    context.fetch_terms(state, earlier.index, earlier.action.needs)
-            elif order_lost and earlier.action.kind in ("load_purchase_order", "find_purchase_order"):
-                AgentDispatcher(context).recheck(state, earlier, plan_version)
-
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         context = self._context
-        self._rebuild(state, step, plan_version)
         needs = step.action.needs if isinstance(step.action, FetchTerms) else None
         work = context.fetch_terms(state, step.index, needs)
         key = tuple(needs) if needs is not None else ()
