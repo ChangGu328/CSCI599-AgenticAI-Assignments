@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T232351Z-owner-approves-the-merge-of-pull-83.md",
+      "sha256": "cf7a97fc6701a6ffdc010e5fbc3fd13a5710a6dc9b394dd0b3a77f6a208f4234"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-more-samples",
+    "dirty": true,
+    "revision": "ef9ef28a6cce077c4030f99b27f66dba5abb5cd4"
+  },
+  "id": "20261201T232628781449Z-prompt-528c807297",
+  "kind": "prompt",
+  "previous": [
+    "20261201T220932580520Z-change-42c635ec6b"
+  ],
+  "recorded_at_utc": "2026-12-01T23:26:28.781449Z",
+  "schema": "a4-ledger/1",
+  "seal": "238e4bedeee499a6f48048f717293c411ec9477be916afc27636d34d85ce91ec",
+  "summary": "The owner approved the merge of pull/83 (merged as ef9ef28a after three green jobs on de2ce849; the tree CI tested equals main)"
+}

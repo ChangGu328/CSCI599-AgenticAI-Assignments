@@ -43,7 +43,7 @@ Agentic RAG with iterative retrieval (M5) is complete as of 2026-12-01: a model
 chooses among search, opening a section, listing amendments and stopping, code
 verifies every citation and derives which needs are still open; the 14 exit
 checks pass (decision records 0071 to 0074; its place inside the plans of M4
-and the seams with M6 and M7 are in 0075 and 0076). Setup, run
+and the seams with M6 and M7 are in 0075 and 0076, further samples in 0077). Setup, run
 and deployment instructions come with the release candidate (M10). The
 Capability-to-Code Map below lists what is implemented and verified; an
 advanced feature gets its row only after its milestone's exit checks pass.

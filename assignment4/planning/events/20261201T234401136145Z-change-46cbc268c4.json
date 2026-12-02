@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-3-20261201.json",
+      "sha256": "95fbbf388c581ffea03dc781411b0895439787ddc04c7adb94fa808cb4ea7dd3"
+    },
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-3-derive-20261201.py.txt",
+      "sha256": "bf541c3b949d27c3dbbf893fbc17ea9c0beaf42bfb68984bde8a61f917fcb29b"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-06-strict-20261201.json",
+      "sha256": "9e2a0077ee13f2334bbb387053aecf6c38d2935b0cc22be438d9cdcb38d5e001"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-06-strict-control-20261201.json",
+      "sha256": "24a054d9c5d21e3947f457cc4a8259a8628eaf7d41a60ac04b3b68e465bedbf5"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-06-strict-control-20261201.py.txt",
+      "sha256": "9733539a45c56fb179cc3bd147b2e3df7d8f42cc9381f0f2a692eed59cbe3774"
+    },
+    {
+      "path": "planning/evidence/m5-t-obj-06-strict-review-20261201.json",
+      "sha256": "d00016453675e8e21e17187bb48dd5c4f29ddbdf8d81e7f39a4e2c2b05ac46bb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-more-samples",
+    "dirty": true,
+    "revision": "7c56338f5078a8956b3630d4e9621c10105de672"
+  },
+  "id": "20261201T234401136145Z-change-46cbc268c4",
+  "kind": "change",
+  "previous": [
+    "20261201T234400859050Z-decision-48a5010ecc"
+  ],
+  "recorded_at_utc": "2026-12-01T23:44:01.136145Z",
+  "schema": "a4-ledger/1",
+  "seal": "375f843550bf72531e8bd53e1e9e88c5bce04bd664cd492ad3e75b2ddcfff9ea",
+  "summary": "Strict T-OBJ-06 evidence: third corpus derived block by block, 47 modules against 275 templates pass, control and two reviews kept"
+}
