@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import psycopg
 
-from db import apply
+# The db package lies at the root of the assignment, which is on the import path only when the suite starts there
+# (scripts/check_results.py starts it from scripts/).
+ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
+if str(ASSIGNMENT_ROOT) not in sys.path:
+    sys.path.insert(0, str(ASSIGNMENT_ROOT))
+
+from db import apply  # noqa: E402
 
 
 @dataclass(frozen=True)
