@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
+from unittest import mock
 
 import test_app_m4_continuation as continued
 import test_app_m8_sequence as sequences
@@ -22,6 +23,7 @@ import test_app_segments as segments
 from starlette.testclient import TestClient
 
 from gate.store import GateStore
+from servicekit.pg import Database
 
 # The nodes from the vendor contact to the approval request; a segment ends once at the first entry of one of them.
 AFTER_CONTACT = ("vendor_contact_and_wait", "check", "replan", "dispatch", "retrieval", "verify", "decide")
@@ -76,6 +78,16 @@ class MemoryContinuationTest(sequences.SequenceTest):
     test_a_fact_of_one_vendor_is_not_recalled_for_another = None  # type: ignore[assignment]
     test_a_hostile_reply_leaves_claims_and_no_trusted_fact = None  # type: ignore[assignment]
     test_the_order_of_the_factor_sources_on_the_merged_build = None  # type: ignore[assignment]
+
+    def setUp(self) -> None:
+        super().setUp()
+        # Some thirty segments open thousands of sessions; the labelled pool double of the M4 boundary tests keeps
+        # them from using up the local ports that the rest of the suite needs.
+        kept = continued.KeptSessions()
+        self.addCleanup(kept.close)
+        patched = mock.patch.object(Database, "connect", lambda database, **how: kept.connect(database, **how))
+        patched.start()
+        self.addCleanup(patched.stop)
 
     def settle(self, client: TestClient, case: str) -> None:
         for _ in range(6):
