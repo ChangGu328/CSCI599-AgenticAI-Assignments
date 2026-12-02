@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T235847Z-owner-keeps-the-graph-guard-alone.md",
+      "sha256": "73fbf6246bb742e0e45e56fc2889999a5c713b7af3eb058d99ca067e4a6e9b80"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "f7e956be1e199fa632e5153cbe39070311e283f7"
+  },
+  "id": "20261201T235847907940Z-prompt-43714482c8",
+  "kind": "prompt",
+  "previous": [
+    "20261201T204231664606Z-prompt-3e6e3920d3",
+    "20261201T220932580520Z-change-42c635ec6b"
+  ],
+  "recorded_at_utc": "2026-12-01T23:58:47.907940Z",
+  "schema": "a4-ledger/1",
+  "seal": "6a53e96cd1f37ed33df95ea15cba146ed8dbe19a793c25d66c496c702adde3af",
+  "summary": "The owner keeps the graph guard alone and M5's rebuild of earlier steps is removed"
+}
