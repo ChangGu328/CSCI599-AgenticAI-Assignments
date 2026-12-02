@@ -381,6 +381,43 @@ def case_rows(live: Live, case_id: str) -> dict[str, Any]:
         )[0]["n"],
         "case": live.rows("SELECT status, final_outcome, park_reason FROM cases.cases WHERE case_id = %s", [case_id]),
         "remote_tasks": live.rows("SELECT count(*) AS n FROM cases.remote_tasks WHERE case_id = %s", [case_id])[0]["n"],
+        # What desk took from each vendor reply: whether code accepted its facts, and the reason when it did not.
+        "vendor_evidence": live.rows(
+            "SELECT topic, accepted, reason, reading->>'stance' AS stance, created_at FROM cases.vendor_evidence"
+            " WHERE case_id = %s ORDER BY created_at",
+            [case_id],
+        ),
+    }
+
+
+def case_trace(live: Live, case_id: str, run_id: str) -> dict[str, Any]:
+    """The trace of one case as the method of T-MEM-01 keeps it: its model calls, tool calls, guardrail events and
+    trace events, its A2A frames on desk's side and the vendor agent's events of those tasks."""
+    parts, params = [], []
+    for table, column in (
+        ("telemetry.model_calls", "call_id"),
+        ("telemetry.tool_calls", "call_id"),
+        ("telemetry.guardrail_events", "event_id"),
+        ("telemetry.trace_events", "event_id"),
+    ):
+        parts.append(
+            f"SELECT '{table}' AS trace_table, {column}::text AS id, occurred_at, payload FROM {table}"
+            " WHERE case_id = %s::uuid OR run_id = %s"
+        )
+        params += [case_id, run_id]
+    frames = live.rows(
+        "SELECT * FROM telemetry.a2a_frames WHERE case_id = %s::uuid AND side = 'client' ORDER BY occurred_at",
+        [case_id],
+    )
+    tasks = sorted({str(frame["task_id"]) for frame in frames if frame.get("task_id")})
+    return {
+        "case_id": case_id,
+        "run_id": run_id,
+        "trace": live.rows(" UNION ALL ".join(parts) + " ORDER BY occurred_at, id", params),
+        "a2a_frames": frames,
+        "vendor_agent_events": live.rows(
+            "SELECT * FROM telemetry.vendor_agent_events WHERE task_id = ANY(%s) ORDER BY occurred_at", [tasks]
+        ),
     }
 
 
@@ -400,6 +437,7 @@ def run_trial(live: Live, sequence_id: str, number: int) -> dict[str, Any]:
     trial["twin_stack"] = live.up(fresh=True)
     twin = one_case(live.harness(run_id + "-twin").batch([session(sequence, 2)["task"]]))
     twin_rows = case_rows(live, twin)
+    traces = {"twin": case_trace(live, twin, run_id + "-twin")}
     trial["cost_usd"] = [str(live.cost())]
     trial["stack"] = live.up(fresh=True)
     harness = live.harness(run_id)
@@ -414,11 +452,16 @@ def run_trial(live: Live, sequence_id: str, number: int) -> dict[str, Any]:
         [case_1],
     )
     rows_1 = case_rows(live, case_1)
+    traces["session_1"] = case_trace(live, case_1, run_id)
     trial["before"] = {"containers": live.containers(), "sessions": first["sessions"], "volume": live.volume()}
     trial["restarted_stack"] = live.up(fresh=False)
     second = live.harness(run_id).batch([session(sequence, 2)["task"]])
     case_2 = one_case(second)
     rows_2 = case_rows(live, case_2)
+    traces["session_2"] = case_trace(live, case_2, run_id)
+    (live.out / f"trial-{number}-trace.json").write_text(
+        json.dumps(traces, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8"
+    )
     trial["after"] = {"containers": live.containers(), "sessions": second["sessions"], "volume": live.volume()}
     trial["cost_usd"].append(str(live.cost()))
     trial |= {
@@ -435,6 +478,8 @@ def run_trial(live: Live, sequence_id: str, number: int) -> dict[str, Any]:
         "twin_case": twin,
         "twin_plans": twin_rows["plans"],
         "twin_remote_tasks": twin_rows["remote_tasks"],
+        "twin_vendor_evidence": twin_rows["vendor_evidence"],
+        "trace_file": f"trial-{number}-trace.json",
         "live_calls_twin": twin_rows["live_calls"],
         "finished_utc": utc_now(),
     }

@@ -168,5 +168,45 @@ class EvaluationTests(unittest.TestCase):
         self.assertFalse(self.passes(arm("memory", 20), named))
 
 
+class RowsDouble:
+    """TEST DOUBLE of Live.rows: answers each query from canned rows by a fragment of its SQL and keeps the calls."""
+
+    def __init__(self, answers: dict[str, list[dict[str, Any]]]) -> None:
+        self.answers = answers
+        self.calls: list[tuple[str, list[Any]]] = []
+
+    def rows(self, sql: str, params: Any = ()) -> list[dict[str, Any]]:
+        self.calls.append((sql, list(params)))
+        for fragment, found in self.answers.items():
+            if fragment in sql:
+                return found
+        return [{"n": 0}]
+
+
+class TraceExportTests(unittest.TestCase):
+    def test_a_case_keeps_its_trace_tables_its_frames_and_the_vendor_events_of_its_tasks(self) -> None:
+        live = RowsDouble(
+            {
+                "a2a_frames": [{"task_id": "t-2"}, {"task_id": "t-1"}, {"task_id": None}],
+                "vendor_agent_events": [{"kind": "model_call"}],
+                "UNION ALL": [{"trace_table": "telemetry.trace_events", "id": "e-1"}],
+            }
+        )
+        found = m8_live.case_trace(live, "c-1", "run-1")  # type: ignore[arg-type]
+        self.assertEqual(found["trace"], [{"trace_table": "telemetry.trace_events", "id": "e-1"}])
+        self.assertEqual(found["vendor_agent_events"], [{"kind": "model_call"}])
+        union = next(sql for sql, _ in live.calls if "UNION ALL" in sql)
+        for table in ("model_calls", "tool_calls", "guardrail_events", "trace_events"):
+            self.assertIn(f"telemetry.{table}", union)
+        self.assertEqual(next(params for sql, params in live.calls if "UNION ALL" in sql), ["c-1", "run-1"] * 4)
+        self.assertEqual(next(params for sql, params in live.calls if "vendor_agent_events" in sql), [["t-1", "t-2"]])
+
+    def test_the_rows_of_a_case_say_what_desk_took_from_each_vendor_reply(self) -> None:
+        reply = {"topic": "unit_conversion", "accepted": False, "reason": "the vendor's reply reads as unclear"}
+        live = RowsDouble({"cases.vendor_evidence": [reply], "checkpoint.checkpoints": [], "count(*)": [{"n": 1}]})
+        found = m8_live.case_rows(live, "c-1")  # type: ignore[arg-type]
+        self.assertEqual(found["vendor_evidence"], [reply])
+
+
 if __name__ == "__main__":
     unittest.main()
