@@ -198,7 +198,18 @@ class RestatedQueriesTests(unittest.TestCase):
     def test_every_query_is_one_that_m8_live_runs_on_the_compose_stack(self) -> None:
         found = statements(ASSIGNMENT_ROOT / "deploy" / "m8_live.py")
         for key, query in db_report.MEMORY_ROWS.items():
+            if key == "cost_usd":
+                continue  # m8_live sums its own fresh database; the report sums one case (next test)
             self.assertIn(normalized(query), found, key)
+
+    def test_the_cost_of_a_case_sums_what_m8_live_sums_restricted_to_that_case(self) -> None:
+        query = db_report.MEMORY_ROWS["cost_usd"]
+        for table in ("telemetry.model_calls", "telemetry.vendor_agent_events"):
+            self.assertIn(table, query)
+        self.assertIn("kind = 'model_call'", query)
+        self.assertIn("(payload->>'cost_usd')::numeric", query)
+        self.assertEqual(query.count("%(case)s"), 2)
+        self.assertIn("FROM cases.remote_tasks WHERE case_id = %(case)s", query)
 
     def test_the_recall_filter_and_the_case_own_arguments_equal_their_sources(self) -> None:
         self.assertEqual(db_report.DESK_RECALL, recall_event.DESK_RECALL)

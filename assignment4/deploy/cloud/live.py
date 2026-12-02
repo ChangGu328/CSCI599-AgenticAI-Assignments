@@ -105,8 +105,25 @@ a yes before it sends anything:
         full again. --kill-mode disconnect keeps the first design (the client gives up at the limit),
         which on Cloud Run orphans nothing: the server finishes the segment.
 
-Results of edges, e2e and a9 leave rows on the deployed database (cases, trace events, one payment for
-e2e). Only a9 in its replace mode changes a cloud resource (desk's revisions and traffic, restored at
+    uv run --no-sync python -m deploy.cloud.live memory --project PROJECT --out FILE \\
+            [--clerk-user CLERK --controller-user CONTROLLER] [--sequence dev-s01]... [--ceiling-usd 0.60]
+        T-MEM-03 (ADR 0067). Prompts: both passwords and a yes; --dry-run prints every command and sends
+        nothing. One trial per sequence (dev-s01, dev-s03, dev-s04): the deployed database is dropped
+        and rebuilt (gcloud run jobs execute csci599-a4-migrate --wait
+        --update-env-vars=A4_RECREATE_DATABASE=countersign), the twin uploads session 2's task alone,
+        the database is rebuilt again, session 1 runs to its payment under the scripted controller's
+        rule on gate's forms, a new revision of desk and of gate is deployed (marker A4_M8_REDEPLOY),
+        and a new browser session uploads session 2's task. Ticks are forced with
+        gcloud scheduler jobs run; each case's memory rows come from an execution of the migration job
+        (deploy/db_report.py memory) read back from Cloud Logging. 9 cases with vendor turns, model
+        spend estimated from the rows and stopped between trials at the ceiling; 6 rebuilds of about 3
+        minutes; 1 to 3 hours. Every rebuild loses all rows of the deployed database. At its end, also
+        when it stops early, it removes the marker with one more revision of each service, once it
+        deployed one. The spend is an estimate: the rows reports count only desk's ok calls of the pinned model.
+
+Results of edges, e2e, a9 and memory leave rows on the deployed database (cases, trace events, one payment for
+e2e). a9 in its replace mode changes a cloud resource (desk's revisions and traffic, restored at its
+end), and memory rebuilds the database and deploys revisions of desk and gate (the marker removed at
 its end); grants --plan names commands that do, for the coordinator.
 """
 
@@ -115,12 +132,13 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Callable, Sequence
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 from deploy import build_context
 
-from . import live_cases, live_edges, live_grants, live_iam, live_inventory, live_redeploy, names
+from . import live_cases, live_edges, live_grants, live_iam, live_inventory, live_memory, live_redeploy, names
 from .live_record import DEPLOY_RECORD, Live, LiveCheckError, write_result
 from .live_web import Transport, UrllibTransport, ask_password
 from .records import CredentialShapeError
@@ -133,6 +151,24 @@ def _common(parser: argparse.ArgumentParser, *, out: bool = True) -> None:
     parser.add_argument("--project", required=True, help="id of the Assignment 4 project (never stored in a file)")
     if out:
         parser.add_argument("--out", type=Path, required=True, help="a new JSON file for the result")
+
+
+def _usd(text: str) -> Decimal:
+    try:
+        value = Decimal(text)
+    except InvalidOperation as error:
+        raise argparse.ArgumentTypeError(f"not an amount: {text}") from error
+    if not value.is_finite() or value <= 0:
+        raise argparse.ArgumentTypeError("the ceiling must be a positive amount")
+    return value
+
+
+def _sequence(text: str) -> str:
+    try:
+        live_memory.load_session_task(text, 1)
+    except (OSError, ValueError) as error:
+        raise argparse.ArgumentTypeError(f"not a development sequence with two sessions: {text}") from error
+    return text
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -202,6 +238,19 @@ def build_parser() -> argparse.ArgumentParser:
     redeploy.add_argument("--controller-user", default="", help="asked for when absent or empty")
     redeploy.add_argument("--trials", type=int, default=3)
     redeploy.add_argument("--yes", action="store_true")
+    memory = sub.add_parser(
+        "memory", help="T-MEM-03: a session-1 fact changes another case's plan across new revisions (owner; 9 cases)"
+    )
+    memory.add_argument("--project", required=True, help="id of the Assignment 4 project (never stored in a file)")
+    memory.add_argument("--out", type=Path, help="a new JSON file for the result (not needed with --dry-run)")
+    memory.add_argument("--clerk-user", default="", help="asked for when absent or empty")
+    memory.add_argument("--controller-user", default="", help="asked for when absent or empty")
+    memory.add_argument(
+        "--sequence", action="append", type=_sequence, default=[], help="a development sequence (repeat; default 3)"
+    )
+    memory.add_argument("--ceiling-usd", type=_usd, default=live_memory.DEFAULT_CEILING_USD)
+    memory.add_argument("--dry-run", action="store_true", help="print the plan; send nothing, ask for nothing")
+    memory.add_argument("--yes", action="store_true")
     return parser
 
 
@@ -247,6 +296,11 @@ def main(
 
     if args.command == "grants" and args.plan:
         for line in live_grants.plan_lines(args.project, args.record):
+            print(line)
+        return 0
+    sequences = (args.sequence or list(live_memory.DRILL_SEQUENCES)) if args.command == "memory" else []
+    if args.command == "memory" and args.dry_run:
+        for line in live_memory.plan_lines(args.project, sequences, args.ceiling_usd):
             print(line)
         return 0
     if getattr(args, "out", None) is None:
@@ -318,6 +372,28 @@ def main(
             clerk=(username(args.clerk_user, "clerk"), password("clerk")),
             controller=(username(args.controller_user, "controller"), password("controller")),
             trials=args.trials,
+        )
+    elif args.command == "memory":
+        text = (
+            f"memory runs up to {len(sequences)} trials ({', '.join(sequences)}). Each trial drops and rebuilds the"
+            " deployed database twice (every row on it is lost; about 3 minutes and about a cent each), runs 3 cases"
+            " with vendor turns (the twin, session 1, session 2), forces Cloud Scheduler tick runs, runs 3"
+            " executions of the migration job for the memory rows, and deploys one new revision of desk and one of"
+            f" gate (same image, marker {live_memory.MARKER}). It stops between trials at a ceiling of USD"
+            f" {args.ceiling_usd}, judged on an estimate: desk's ok calls of the pinned model from the rows reports,"
+            " each priced as a whole case, a margin meant to cover the vendor agent's calls, retries and fallback"
+            " calls, which the reports do not count. At its end, also when it stops early, it removes the marker"
+            " with one more revision of each, once it deployed one."
+        )
+        if not confirm(text, ask, args.yes):
+            return 1
+        record = live_memory.run_memory(
+            live,
+            web,
+            clerk=(username(args.clerk_user, "clerk"), password("clerk")),
+            controller=(username(args.controller_user, "controller"), password("controller")),
+            sequences=sequences,
+            ceiling=args.ceiling_usd,
         )
     else:
         tasks = (

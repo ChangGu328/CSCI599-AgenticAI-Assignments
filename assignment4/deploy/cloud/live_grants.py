@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Mapping
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -500,7 +501,19 @@ def memory_rows(report: Mapping[str, Any]) -> dict[str, Any] | None:
         "recalls": recalls,
         "remote_tasks": _int(report.get("remote_tasks")),
         "live_calls": _int(report.get("live_calls")),
+        "cost_usd": _money(report.get("cost_usd")),
     }
+
+
+def _money(value: Any) -> str | None:
+    """A decimal sum of money from the report, or None when the report holds none."""
+    if not isinstance(value, str):
+        return None
+    try:
+        amount = Decimal(value)
+    except ArithmeticError:
+        return None
+    return str(amount) if amount.is_finite() and amount >= 0 else None
 
 
 def read_memory(live: Live, execution: str) -> tuple[dict[str, Any] | None, str | None]:

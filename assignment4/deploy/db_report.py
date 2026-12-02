@@ -50,6 +50,7 @@ import re
 import sys
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from decimal import Decimal
 from typing import Any
 
 from db import apply, catalog, grants
@@ -118,6 +119,15 @@ MEMORY_ROWS = {
     "live_calls": (
         "SELECT count(*) FROM telemetry.model_calls WHERE case_id = %(case)s AND payload->>'outcome' = 'ok'"
         " AND payload->>'model_reported' = payload->>'model_requested'"
+    ),
+    # The metered list-price spend of the case, as deploy/m8_live.py's cost() sums it: desk's model calls of
+    # every outcome, and the vendor agent's model calls of the case's remote tasks (ADR 0067).
+    "cost_usd": (
+        "SELECT (SELECT COALESCE(sum((payload->>'cost_usd')::numeric), 0) FROM telemetry.model_calls"
+        " WHERE case_id = %(case)s)"
+        " + (SELECT COALESCE(sum((payload->>'cost_usd')::numeric), 0) FROM telemetry.vendor_agent_events"
+        " WHERE kind = 'model_call' AND task_id IN"
+        " (SELECT task_id FROM cases.remote_tasks WHERE case_id = %(case)s AND task_id IS NOT NULL))"
     ),
 }
 FACT_COLUMNS = (
@@ -386,7 +396,14 @@ def case_memory(conn: Any, case_id: uuid.UUID) -> dict[str, Any]:
         "recalls": [recall_entry(*row) for row in rows("recalls")],
         "remote_tasks": _count_of(conn, "remote_tasks", parameters),
         "live_calls": _count_of(conn, "live_calls", parameters),
+        "cost_usd": _decimal_of(conn, "cost_usd", parameters),
     }
+
+
+def _decimal_of(conn: Any, key: str, parameters: Mapping[str, Any]) -> str:
+    """A sum of money as decimal text, so that the JSON line keeps it exact."""
+    row = conn.execute(MEMORY_ROWS[key], parameters).fetchone()
+    return "0" if row is None or row[0] is None else str(Decimal(str(row[0])))
 
 
 def _count_of(conn: Any, key: str, parameters: Mapping[str, Any]) -> int:
