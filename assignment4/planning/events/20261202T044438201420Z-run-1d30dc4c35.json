@@ -1,0 +1,23 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": false,
+    "revision": "604cc9dffa85c82ab9c908a37947335c181c8330"
+  },
+  "id": "20261202T044438201420Z-run-1d30dc4c35",
+  "kind": "run",
+  "previous": [
+    "20261201T235352208915Z-prompt-4b53c0e504",
+    "20261202T044258399576Z-prompt-eef753297f"
+  ],
+  "recorded_at_utc": "2026-12-02T04:44:38.201420Z",
+  "run": {
+    "duration_seconds": 56.173,
+    "exit_code": 0,
+    "label": "casework-continuation-foundation-tests-after-pull-84"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "f1fa714a09e4d780a00d8cd6b6d501a4c82afbd1b5de8e8d48948382129c5e7f",
+  "summary": "Run 'casework-continuation-foundation-tests-after-pull-84' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T204231Z-task-to-fix-the-loss-of-case-work-between-segments.md",
+      "sha256": "add6ddd56c54990cfbfb431641ac79b3b68f8c9425a3f88d5438228c3e213d03"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "7332be914fa4429bdfdd4c5482e1685734b8c3bf"
+  },
+  "id": "20261201T204231664606Z-prompt-3e6e3920d3",
+  "kind": "prompt",
+  "previous": [
+    "20261201T100829804592Z-prompt-407080e2ed"
+  ],
+  "recorded_at_utc": "2026-12-01T20:42:31.664606Z",
+  "schema": "a4-ledger/1",
+  "seal": "b788a6df29f07a3335fed29d33c9f86ce9ba8d14b6b1e5c69da320f458655d8a",
+  "summary": "Task from the M6 session to fix the loss of case work between run segments of a plan"
+}

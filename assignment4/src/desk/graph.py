@@ -28,6 +28,7 @@ from langgraph.graph import END, START, StateGraph
 
 from .approvals.nodes import make_approval_request, make_decision_read, make_interrupt, route_after_decision_read
 from .memory.nodes import make_memory_recall
+from .planning.continuation import GUARDED_NODES, Continuation
 from .planning.nodes import (
     make_check,
     make_decide,
@@ -36,7 +37,9 @@ from .planning.nodes import (
     make_no_replan_stop,
     make_replan,
     make_verify,
+    route_after_approval_request,
     route_after_check,
+    route_after_decide,
     route_after_dispatch,
     route_after_replan,
     route_after_verify,
@@ -125,6 +128,10 @@ def build_case_graph(services: CaseServices, *, without_replan: bool = False) ->
         "memory_recall": make_memory_recall(services),
         "finalize": make_finalize(services),
     }
+    # What the steps of a plan establish lives in the memory of one segment (ADR 0064).
+    continuation = Continuation(services)
+    for name in GUARDED_NODES:
+        nodes[name] = continuation.guarded(name, nodes[name])
     revision_target = "replan"
     if without_replan:
         revision_target = "park_without_replan"
@@ -151,9 +158,11 @@ def build_case_graph(services: CaseServices, *, without_replan: bool = False) ->
         graph.add_edge(revision_target, "finalize")
     else:
         graph.add_conditional_edges("replan", route_after_replan, ["dispatch", "finalize"])
-    graph.add_conditional_edges("verify", route_after_verify, {"decide": "decide", "replan": revision_target})
-    graph.add_edge("decide", "approval_request")
-    graph.add_edge("approval_request", "interrupt")
+    graph.add_conditional_edges(
+        "verify", route_after_verify, {"decide": "decide", "replan": revision_target, "finalize": "finalize"}
+    )
+    graph.add_conditional_edges("decide", route_after_decide, ["approval_request", "finalize"])
+    graph.add_conditional_edges("approval_request", route_after_approval_request, ["interrupt", "finalize"])
     graph.add_edge("interrupt", "decision_read")
     graph.add_conditional_edges(
         "decision_read",

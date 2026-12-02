@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0064-a-continued-plan-establishes-its-completed-steps-again.md",
+      "sha256": "d00ca75118a98b9c0b2303c00e92eb61eb5e176c561dbae70bcf705efdb60d8f"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "1109031797a5a8423ee35dbe32b1e094c8e4bc2f"
+  },
+  "id": "20261202T004447230916Z-decision-458af9cc92",
+  "kind": "decision",
+  "previous": [
+    "20261202T004317281124Z-run-3942f45cff"
+  ],
+  "recorded_at_utc": "2026-12-02T00:44:47.230916Z",
+  "schema": "a4-ledger/1",
+  "seal": "de0f113b006539dc1b213472eaacbdc8c221ffebad49d63944e47ed38d2d79f0",
+  "summary": "ADR 0064: a continued plan establishes its completed steps again; the guard alone by the owner's choice"
+}
