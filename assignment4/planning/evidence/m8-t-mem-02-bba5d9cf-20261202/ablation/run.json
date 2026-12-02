@@ -1,0 +1,39 @@
+{
+ "ceiling_usd": "2.00",
+ "cost_usd": "0.2678704",
+ "finished_utc": "2026-12-02T10:24:04Z",
+ "harness_exit": 0,
+ "label": "test-only wiring: memory ablated",
+ "mode": "ablation",
+ "run_id": "m8-ablation-20261202T095234Z",
+ "schema": "a4-m8-evaluation-run/1",
+ "stack": {
+  "build_id": "build-6a39e82a596d",
+  "commit": "bba5d9cfc76efb3063395533182b569f2f9b8f4c",
+  "image_ids": {
+   "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+   "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+   "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+  },
+  "memory": "ablated (test-only wiring)",
+  "planning_provider": {
+   "mode": "default_provider_sdk",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   }
+  },
+  "process_started_at": {
+   "desk": "2026-12-02T09:52:14.924397Z",
+   "gate": "2026-12-02T09:52:14.500136Z"
+  },
+  "project": "csci599-a4-m8"
+ },
+ "started_utc": "2026-12-02T09:52:34Z"
+}
