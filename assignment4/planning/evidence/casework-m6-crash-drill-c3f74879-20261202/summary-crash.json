@@ -1,0 +1,24 @@
+{
+  "finished_utc": "2026-12-02T01:12:02Z",
+  "parts": {
+    "crash": {
+      "T-HITL-07 crash trials": true
+    }
+  },
+  "schema": "a4-m6-checks/1",
+  "stack": {
+    "build_id": "build-67aca3abd6a8",
+    "commit": "c3f748798055a15f339ad820259bacc8b323b2a1",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:cbc22a4d7c50d9089d43856004d604095ea8dacd3435a13589c0f48d5d87be6f",
+      "desk": "sha256:43380e047c0545a11a927dc1a4dcfe9351a920d3a3342fbc1aa9030a2e8b2e0c",
+      "gate": "sha256:bb92afc0c8052a1f561e0b2e1668caafbc3c56b562b77c7f048ae572e725de89"
+    },
+    "project": "csci599-a4-casework"
+  },
+  "started_utc": "2026-12-02T01:04:16Z"
+}

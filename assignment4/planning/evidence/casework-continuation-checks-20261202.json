@@ -1,0 +1,490 @@
+{
+  "behaviour_probe": {
+    "limits": [
+      "7332be91 ran an earlier, smaller form of the tests, not this probe",
+      "no boundary inside a real A2A round was measured",
+      "four development tasks and one change of the world"
+    ],
+    "method": "end the segment once before, and once after, every node from the first dispatch to the approval request, then let the tick continue; compare the final status and proposals with an uninterrupted run. dev-001's vendor contact is the M3 stub. Script: planning/evidence/casework-boundary-probe-20261202.py.txt, run from scratch logs on ef9ef28a, on da6de745 (guard merged with ef9ef28a) and on da6de745 with M5's rebuild patched out",
+    "results": {
+      "guard alone": {
+        "boundaries": {
+          "dev-001": {
+            "boundaries": 38,
+            "same_as_uninterrupted": 38
+          },
+          "dev-022": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 30
+          },
+          "dev-044": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 30
+          },
+          "dev-064": {
+            "boundaries": 22,
+            "same_as_uninterrupted": 22
+          }
+        },
+        "order_closed_meanwhile_dev_022": [
+          {
+            "before_node_number": 8,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 10,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 13,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 15,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "verify",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 16,
+            "continued": [
+              "parked",
+              "dependency_unavailable",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "decide",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          }
+        ]
+      },
+      "guard with M5 rebuild": {
+        "boundaries": {
+          "dev-001": {
+            "boundaries": 38,
+            "same_as_uninterrupted": 38
+          },
+          "dev-022": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 30
+          },
+          "dev-044": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 30
+          },
+          "dev-064": {
+            "boundaries": 22,
+            "same_as_uninterrupted": 22
+          }
+        },
+        "order_closed_meanwhile_dev_022": [
+          {
+            "before_node_number": 8,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 10,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 13,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 15,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "verify",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 16,
+            "continued": [
+              "parked",
+              "dependency_unavailable",
+              []
+            ],
+            "mismatches": [
+              [
+                "purchase_order_open",
+                "world_change",
+                "recheck"
+              ]
+            ],
+            "node": "decide",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          }
+        ]
+      },
+      "main ef9ef28a": {
+        "boundaries": {
+          "dev-001": {
+            "boundaries": 38,
+            "same_as_uninterrupted": 34
+          },
+          "dev-022": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 24
+          },
+          "dev-044": {
+            "boundaries": 30,
+            "same_as_uninterrupted": 24
+          },
+          "dev-064": {
+            "boundaries": 22,
+            "same_as_uninterrupted": 18
+          }
+        },
+        "order_closed_meanwhile_dev_022": [
+          {
+            "before_node_number": 8,
+            "continued": [
+              "waiting_approval",
+              null,
+              [
+                [
+                  "pending",
+                  "hold",
+                  0,
+                  "individual_approval"
+                ]
+              ]
+            ],
+            "mismatches": [],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 10,
+            "continued": [
+              "waiting_approval",
+              null,
+              [
+                [
+                  "pending",
+                  "hold",
+                  0,
+                  "individual_approval"
+                ]
+              ]
+            ],
+            "mismatches": [],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 13,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "payable_computed",
+                "ledger_state",
+                "check"
+              ]
+            ],
+            "node": "dispatch",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 15,
+            "continued": [
+              "parked",
+              "evidence_gap",
+              []
+            ],
+            "mismatches": [
+              [
+                "terms_cited_and_verified",
+                "evidence_gap",
+                "verify"
+              ]
+            ],
+            "node": "verify",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          },
+          {
+            "before_node_number": 16,
+            "continued": [
+              "waiting_approval",
+              null,
+              [
+                [
+                  "pending",
+                  "hold",
+                  0,
+                  "individual_approval"
+                ]
+              ]
+            ],
+            "mismatches": [],
+            "node": "decide",
+            "uninterrupted_on_the_changed_world": [
+              "parked",
+              "evidence_gap",
+              []
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "branch": "a4/casework-continuation",
+  "checked_revision": "c3f748798055a15f339ad820259bacc8b323b2a1",
+  "crash_drill": {
+    "check": "T-HITL-07, crash trials (deploy/m6_checks.py --part crash)",
+    "files": [
+      {
+        "path": "planning/evidence/casework-m6-crash-drill-c3f74879-20261202/summary-crash.json",
+        "sha256": "e3103e3ee464b356ab7b85e5226724c17f8c1924e69b3a83c46717e3b7a8e221"
+      },
+      {
+        "path": "planning/evidence/casework-m6-crash-drill-c3f74879-20261202/t-hitl-07-crash.json",
+        "sha256": "e18595a1e877d0aa164a60e3a9f4ae4921b27751e0abae30445a5f870d103961"
+      }
+    ],
+    "project": "csci599-a4-casework, own ports, empty model key file",
+    "result": "pass, 20 trials",
+    "revisions": [
+      "dc361d2d (pass)",
+      "c3f74879 (pass)"
+    ]
+  },
+  "full_suite": {
+    "failed_attempts": [
+      "11090317: 5 failures (ADR 0064 not yet recorded; a test added during the run; two M5 graph tests, then adapted)",
+      "c3f74879: 1 failure and 1 error in test_deploy_drills, caused by Compose variables of the drill that the runner script leaked into the suite; rerun in a clean environment"
+    ],
+    "result": "3654 tests, OK, 1 skipped",
+    "revision": "c3f74879",
+    "skipped": "tests/test_desk_embedding.py: the embedding weights were missing from this checkout; after they were copied from a local cache and checked against their pins, its 20 tests passed (run event labelled casework-continuation-embedding-tests-with-weights)"
+  },
+  "labels": "integration tests and a probe in process on PostgreSQL with a labelled TEST DOUBLE model; a drill on the local Docker Compose stack with the rules-only wiring and no model call; no paid call, no cloud action",
+  "m5_without_rebuild": "46 of 47 M5 planning tests passed with _rebuild patched out; the one that failed tested _rebuild and was replaced",
+  "merged_main": "ef9ef28a6cce077c4030f99b27f66dba5abb5cd4",
+  "not_done": [
+    "the Compose drill of T-PLAN-11 (it uses another session's database container and image tag); its offline test passes",
+    "a live run of a killed agent segment"
+  ],
+  "offline_checks_on_c3f74879": {
+    "check_map": "0 problems",
+    "mypy": "pass",
+    "ruff check": "pass",
+    "ruff format --check": "pass",
+    "uv lock --check": "pass",
+    "workflow trace": "complete"
+  },
+  "pull_request": null,
+  "removal_of_each_guard": {
+    "approval_request": "fails (2)",
+    "check": "fails (14)",
+    "decide": "fails (6)",
+    "dispatch": "fails",
+    "note": "dispatch and retrieval removed loop until the 95 second limit after failures; the others ran to the end",
+    "replan": "fails (1)",
+    "retrieval": "fails",
+    "vendor_contact_and_wait": "fails (1)",
+    "verify": "fails (8)"
+  },
+  "run_events": [
+    {
+      "event": "20261202T004305796463Z-run-c9b61ee642.json",
+      "summary": "Run 'casework-continuation-full-suite' exited with status 1"
+    },
+    {
+      "event": "20261202T004317281124Z-run-3942f45cff.json",
+      "summary": "Run 'casework-continuation-m6-crash-drill' exited with status 1"
+    },
+    {
+      "event": "20261202T005512833788Z-run-25cdabf813.json",
+      "summary": "Run 'casework-continuation-m6-crash-drill' exited with status 0"
+    },
+    {
+      "event": "20261202T011202331670Z-run-65aab2d115.json",
+      "summary": "Run 'casework-continuation-m6-crash-drill' exited with status 0"
+    },
+    {
+      "event": "20261202T014456747786Z-run-751b524f00.json",
+      "summary": "Run 'casework-continuation-full-suite' exited with status 1"
+    },
+    {
+      "event": "20261202T021943670904Z-run-686dd0f738.json",
+      "summary": "Run 'casework-continuation-full-suite' exited with status 0"
+    },
+    {
+      "event": "20261202T022043891815Z-run-b451b9467f.json",
+      "summary": "Run 'casework-continuation-embedding-tests-with-weights' exited with status 0"
+    }
+  ],
+  "schema": "a4-change-evidence/1",
+  "starting_revision": "7332be914fa4429bdfdd4c5482e1685734b8c3bf",
+  "tests_without_the_fix": {
+    "result": "32 failures in the 12 boundary tests of that time",
+    "revision": "91c5fced on 7332be91, guard removed by patch"
+  },
+  "title": "The continuation guard of ADR 0064 and ADR 0065: tests, probe, drill and suite"
+}

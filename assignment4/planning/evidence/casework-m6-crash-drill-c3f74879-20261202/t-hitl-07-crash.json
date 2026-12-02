@@ -1,0 +1,655 @@
+{
+  "check": "T-HITL-07",
+  "criteria": [
+    {
+      "name": "20 of 20 trials end with exactly 1 decision, 1 payment and a finalized case",
+      "pass": true
+    },
+    {
+      "covered": [
+        "after_gate_commit",
+        "after_request_row",
+        "before_request_row",
+        "before_resume_delivered",
+        "concurrent double submit",
+        "during_resume"
+      ],
+      "name": "the trials cover the five boundaries and the double submit",
+      "pass": true
+    }
+  ],
+  "label": "drill on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "part": "crash trials",
+  "pass": true,
+  "skipped": [
+    {
+      "at_boundary": true,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "proposed": {
+        "account_id": "c5947e6e-0072-5933-99e3-c9d3e1bbf5b9",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "d9021045-bb2d-55ae-93bf-0e54e2a0323b"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "c5947e6e-0072-5933-99e3-c9d3e1bbf5b9",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "d9021045-bb2d-55ae-93bf-0e54e2a0323b"
+      },
+      "request_rows_at_restart": 0,
+      "request_status": "pending",
+      "requests": 1,
+      "skipped": "the task proposes no payment without a crash either; the trial is made again",
+      "task": "dev-001"
+    },
+    {
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "proposed": {
+        "account_id": "54ad0890-2182-5cde-a6ac-da476eda94de",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "c63133fc-c240-5ea4-9614-2fe2a2d9f104"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "54ad0890-2182-5cde-a6ac-da476eda94de",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "c63133fc-c240-5ea4-9614-2fe2a2d9f104"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "skipped": "the task proposes no payment without a crash either; the trial is made again",
+      "task": "dev-007"
+    },
+    {
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "proposed": {
+        "account_id": "fb8b24ae-84e9-5599-a643-178db6bff121",
+        "amount_cents": 0,
+        "proposed_decision": "reject",
+        "route": "individual_approval",
+        "vendor_id": "0af72439-b65c-50ab-83d3-29ab3db5d572"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "fb8b24ae-84e9-5599-a643-178db6bff121",
+        "amount_cents": 0,
+        "proposed_decision": "reject",
+        "route": "individual_approval",
+        "vendor_id": "0af72439-b65c-50ab-83d3-29ab3db5d572"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "skipped": "the task proposes no payment without a crash either; the trial is made again",
+      "task": "dev-008"
+    },
+    {
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "proposed": {
+        "account_id": "ef9ac04b-b72e-5901-8c1f-0ef737428879",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "0eb2d9e7-c54c-566a-a512-a581c5e67158"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "ef9ac04b-b72e-5901-8c1f-0ef737428879",
+        "amount_cents": 0,
+        "proposed_decision": "hold",
+        "route": "individual_approval",
+        "vendor_id": "0eb2d9e7-c54c-566a-a512-a581c5e67158"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "skipped": "the task proposes no payment without a crash either; the trial is made again",
+      "task": "dev-009"
+    }
+  ],
+  "stack": {
+    "build_id": "build-67aca3abd6a8",
+    "commit": "c3f748798055a15f339ad820259bacc8b323b2a1",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:cbc22a4d7c50d9089d43856004d604095ea8dacd3435a13589c0f48d5d87be6f",
+      "desk": "sha256:43380e047c0545a11a927dc1a4dcfe9351a920d3a3342fbc1aa9030a2e8b2e0c",
+      "gate": "sha256:bb92afc0c8052a1f561e0b2e1668caafbc3c56b562b77c7f048ae572e725de89"
+    },
+    "project": "csci599-a4-casework"
+  },
+  "trials": [
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "fb37fe79-c750-5906-8778-9ad1eb4ac18b",
+        "amount_cents": 735043,
+        "proposed_decision": "pay_in_full",
+        "route": "payment_run",
+        "vendor_id": "edfdd468-1949-5fab-a5d8-6b5eff90fa3f"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "fb37fe79-c750-5906-8778-9ad1eb4ac18b",
+        "amount_cents": 735043,
+        "proposed_decision": "pay_in_full",
+        "route": "payment_run",
+        "vendor_id": "edfdd468-1949-5fab-a5d8-6b5eff90fa3f"
+      },
+      "request_rows_at_restart": 0,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-002"
+    },
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "2aead05a-13ee-5791-baa6-23ee8cec68d3",
+        "amount_cents": 1066988,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "2aead05a-13ee-5791-baa6-23ee8cec68d3",
+        "amount_cents": 1066988,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49"
+      },
+      "request_rows_at_restart": 0,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-003"
+    },
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "2ad1a7dd-5be7-5673-b4ba-71d59545b957",
+        "amount_cents": 1176800,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "c3561613-db1d-5ef4-8155-4efd9b8e8af3"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "2ad1a7dd-5be7-5673-b4ba-71d59545b957",
+        "amount_cents": 1176800,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "c3561613-db1d-5ef4-8155-4efd9b8e8af3"
+      },
+      "request_rows_at_restart": 0,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-004"
+    },
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "752f5f98-2d7c-571b-ae59-72c0be7015f7",
+        "amount_cents": 2855199,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "752f5f98-2d7c-571b-ae59-72c0be7015f7",
+        "amount_cents": 2855199,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-005"
+    },
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "c0004a78-f3d2-5d60-864d-fa57b12e0169",
+        "amount_cents": 1305003,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "268ff7fd-d2b4-5e8d-a6c0-29d78cd1ddd3"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "c0004a78-f3d2-5d60-864d-fa57b12e0169",
+        "amount_cents": 1305003,
+        "proposed_decision": "pay_in_full",
+        "route": "individual_approval",
+        "vendor_id": "268ff7fd-d2b4-5e8d-a6c0-29d78cd1ddd3"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-006"
+    },
+    {
+      "approve_http_status": 303,
+      "at_boundary": true,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "proposed": {
+        "account_id": "c723c483-3b4a-5466-a6c1-8a1d8912706f",
+        "amount_cents": 514428,
+        "proposed_decision": "pay_in_part",
+        "route": "individual_approval",
+        "vendor_id": "e6341779-8e89-58a6-aeb0-c82e627b152e"
+      },
+      "proposed_without_a_crash": {
+        "account_id": "c723c483-3b4a-5466-a6c1-8a1d8912706f",
+        "amount_cents": 514428,
+        "proposed_decision": "pay_in_part",
+        "route": "individual_approval",
+        "vendor_id": "e6341779-8e89-58a6-aeb0-c82e627b152e"
+      },
+      "request_rows_at_restart": 1,
+      "request_status": "pending",
+      "requests": 1,
+      "task": "dev-010"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "after_gate_commit",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-011"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "after_gate_commit",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-012"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "after_gate_commit",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-014"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "before_resume_delivered",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-016"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "before_resume_delivered",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-018"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 1,
+        "outbox": {
+          "attempts": 0,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "before_resume_delivered",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-021"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 2,
+        "outbox": {
+          "attempts": 1,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "during_resume",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-024"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 2,
+        "outbox": {
+          "attempts": 1,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "during_resume",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-025"
+    },
+    {
+      "at_kill": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "interrupt_node_runs": 2,
+        "outbox": {
+          "attempts": 1,
+          "delivered": false
+        },
+        "payments": 1
+      },
+      "boundary": "during_resume",
+      "delivered": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-028"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-029"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-031"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-032"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-035"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-036"
+    }
+  ]
+}

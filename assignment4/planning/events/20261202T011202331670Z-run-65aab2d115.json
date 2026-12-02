@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": false,
+    "revision": "c3f748798055a15f339ad820259bacc8b323b2a1"
+  },
+  "id": "20261202T011202331670Z-run-65aab2d115",
+  "kind": "run",
+  "previous": [
+    "20261202T010133230801Z-decision-a8f728eadc"
+  ],
+  "recorded_at_utc": "2026-12-02T01:12:02.331670Z",
+  "run": {
+    "duration_seconds": 466.139,
+    "exit_code": 0,
+    "label": "casework-continuation-m6-crash-drill"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "a714314cc869db9bf9616aa5aba14c30b1ad510ffb02e87511aed330e887ccef",
+  "summary": "Run 'casework-continuation-m6-crash-drill' exited with status 0"
+}

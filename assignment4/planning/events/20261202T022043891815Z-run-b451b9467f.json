@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "c3f748798055a15f339ad820259bacc8b323b2a1"
+  },
+  "id": "20261202T022043891815Z-run-b451b9467f",
+  "kind": "run",
+  "previous": [
+    "20261202T021943670904Z-run-686dd0f738"
+  ],
+  "recorded_at_utc": "2026-12-02T02:20:43.891815Z",
+  "run": {
+    "duration_seconds": 0.396,
+    "exit_code": 0,
+    "label": "casework-continuation-embedding-tests-with-weights"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2e5ab4ef5986ce2ad764a7322a5abb1d78d4e6b0a8c6bc4c699da8277c76ae49",
+  "summary": "Run 'casework-continuation-embedding-tests-with-weights' exited with status 0"
+}
