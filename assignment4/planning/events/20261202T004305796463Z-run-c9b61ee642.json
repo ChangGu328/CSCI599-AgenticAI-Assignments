@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "1109031797a5a8423ee35dbe32b1e094c8e4bc2f"
+  },
+  "id": "20261202T004305796463Z-run-c9b61ee642",
+  "kind": "run",
+  "previous": [
+    "20261201T235847907940Z-prompt-43714482c8"
+  ],
+  "recorded_at_utc": "2026-12-02T00:43:05.796463Z",
+  "run": {
+    "duration_seconds": 2481.906,
+    "exit_code": 1,
+    "label": "casework-continuation-full-suite"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "5351affef80f7f0829bbfe7d6b7640f77d3dd95639864665eb2194a2d4bec6b0",
+  "summary": "Run 'casework-continuation-full-suite' exited with status 1"
+}

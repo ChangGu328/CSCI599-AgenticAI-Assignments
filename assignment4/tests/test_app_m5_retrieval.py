@@ -26,6 +26,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import Any, Literal
+from unittest import mock
 
 import app_path  # noqa: F401
 
@@ -48,6 +49,7 @@ from desk.agent.terms import GoverningTerms, PriceStatement
 from desk.baseline import Registry, governs, in_effect
 from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config
+from desk.planning.continuation import Continuation
 from desk.planning.nodes import make_verify, route_after_verify
 from desk.ports import CaseServices, StubApprovalStore, StubCaseRecorder, StubPlanner
 from desk.retrieval import subgraph as subgraph_module
@@ -2067,7 +2069,10 @@ class DecisionStopsTests(unittest.TestCase):
         config = thread_config(str(case.state["case_id"]))
         graph.update_state(config, case.state, as_node="check")
         assert graph.get_state(config).next == ("verify",)
-        graph.invoke(None, config)
+        # The test built the case's work in this process, as the segment that ran the plan does; the continuation
+        # guard (ADR 0064) would otherwise establish the steps again from receipts that this test does not write.
+        with mock.patch.object(Continuation, "_lost", return_value=False):
+            graph.invoke(None, config)
         values: dict[str, Any] = dict(graph.get_state(config).values)
         values["next"] = graph.get_state(config).next
         return values

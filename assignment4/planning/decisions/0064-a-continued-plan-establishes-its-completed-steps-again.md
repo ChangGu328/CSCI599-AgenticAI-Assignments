@@ -1,6 +1,6 @@
 # ADR 0064: A Continued Plan Establishes Its Completed Steps Again
 
-- Captured at (UTC): 2026-12-02T00:00:24Z
+- Captured at (UTC): 2026-12-02T00:44:38Z
 - Drafted at (UTC): 2026-12-01T20:54:42Z, on main at `7332be91`; revised on `ef9ef28a`.
 - Status: accepted. The owner chose item 9 (prompt record
   2026-12-01T23:58:47Z); the rest is an agent
@@ -79,13 +79,25 @@ uninterrupted run parks.
    `m4-continuation-recheck/1`, in the existing data field, so the counts of
    T-PLAN-11 do not change. No shared type, state schema, trace schema or
    database object changes. ADR 0083, 0084, 0086 and 0090 stay in force.
-9. The guard is the one mechanism (owner). `AgentRetriever._rebuild`, the first
-   half of item 5 of ADR 0075, is removed: with the guard it never finds anything
-   to do, and the probe gave the same 120 results and the same model calls with
-   and without it. The second half, that verify refuses a decision while a
-   fetch-terms step has no standing reading, stays. The test of the removed
-   function is replaced by one that restores the reading from its receipt and
-   one that parks without a receipt.
+9. The guard is the one mechanism (owner, in this session). This record
+   replaces the first half of item 5 of ADR 0075 (M5, accepted), which ADR 0075
+   itself does not say: `AgentRetriever._rebuild`, which read the terms of
+   earlier steps again with the model and observed their order again, is
+   removed. With the guard it never finds anything to do, and the probe gave the
+   same 120 results and the same model calls with and without it. The second
+   half, that verify refuses a decision while a fetch-terms step has no standing
+   reading, stays. The test of the removed function is replaced by one that, on
+   a dispatcher with the receipts of the earlier process, shows that the terms
+   of the earlier step stand again before the next step runs, without a reader
+   call, and by one that parks without a receipt.
+10. The assessment that the approval request reads, from which M8 takes the
+    vendor factors a payment used, is the one of the whole plan or none: decide
+    establishes every step again before it proposes. A test asserts it at each
+    boundary from the last read of terms to the approval request.
+11. It closes the three known limits that ADR 0076 records for a process that
+    ends between two steps: the hold of nothing that waits for approval, the
+    park as budget_exhausted after the last read of terms, and an order closed
+    between the death and the tick without a world-change mismatch.
 
 ## Alternatives
 
@@ -114,6 +126,11 @@ uninterrupted run parks.
 - Technical risk: M8 is not merged and changes what a step can use. A result that
   it keeps in CaseWork and that the recheck of its step does not restore is
   lost again; the boundary tests must run on each merge with a case of theirs.
+- Limits of the comparison: on `7332be91` an earlier, smaller form of the tests
+  ran, not the probe, so that main and `ef9ef28a` are compared on different
+  sets; the vendor contact of dev-001 was the M3 stub, so no boundary inside a
+  real A2A wait of M7 was measured on this build; and the probe covers four
+  development tasks and one change of the world.
 - The guard also runs in the rules-only wiring, whose stubs can observe a step
   again, so the crash drill of M6 exercises it with no model. The agent's own
   steps are covered in process on PostgreSQL with a test double model

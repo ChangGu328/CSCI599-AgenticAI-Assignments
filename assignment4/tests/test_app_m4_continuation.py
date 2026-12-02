@@ -31,6 +31,7 @@ from desk import app as desk_app
 from desk import graph as desk_graph
 from desk.agent.dispatcher import AgentDispatcher
 from desk.agent.services import AgentContext, AgentVerifier
+from desk.approvals.nodes import make_approval_request
 from desk.planning.continuation import Continuation
 from desk.planning.vocabulary import make_step
 from desk.ports import CaseServices, StubVendorContact
@@ -233,6 +234,39 @@ class ContinuationTest(m4_database.M4DatabaseTest):
 
     def test_every_boundary_of_two_reads_of_terms(self) -> None:
         self.every_boundary("dev-022", (ORDER, "prices", RECEIPTS, "payment", PAYABLE))
+
+    def test_the_packet_is_built_on_a_whole_assessment(self) -> None:
+        """The assessment that the approval request reads (M8 reads the vendor factors it used from it) is the one an
+        uninterrupted run builds, never one rebuilt from part of the steps, at each boundary after the last read.
+
+        Targets: desk.planning.continuation:Continuation._decide
+        """
+        seen: list[Any] = []
+
+        def recording(services: CaseServices) -> Any:
+            node = make_approval_request(services)
+
+            def approval_request(state: CaseState) -> dict[str, Any]:
+                context = getattr(services.retriever, "_context", None)
+                seen.append(context.work(state).assessment if context is not None else "no context")
+                return dict(node(state))
+
+            return approval_request
+
+        plan = (ORDER, "prices", RECEIPTS, "payment", PAYABLE)
+        client = self.desk(self.provider(plan, ()))
+        with mock.patch.object(desk_graph, "make_approval_request", recording):
+            self.intake(client, "dev-022")
+            self.assertIsNotNone(seen[-1])
+            whole = seen[-1]
+            for when in ("before", "after"):
+                for at in range(11, 18):  # from the last retrieval to the approval request
+                    with dying(Death(at, when)) as death:
+                        case = self.intake(client, "dev-022")["case_id"]
+                    with self.subTest(when=when, at=at, node=death.node):
+                        self.settle(client, case)
+                        self.assertIn(seen[-1], (whole, None))
+                        self.assertEqual(self.outcome(case)[0], "waiting_approval")
 
     def test_every_boundary_of_a_discount_read_before_the_prices(self) -> None:
         self.every_boundary("dev-044", (ORDER, "payment", RECEIPTS, "prices", PAYABLE))
