@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T232628Z-owner-approves-the-twelve-further-samples.md",
+      "sha256": "6b9289e0d0a9dca1c9401386e6fd618b87c4df8cb0e080153459524fcef19bf7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-more-samples",
+    "dirty": true,
+    "revision": "ef9ef28a6cce077c4030f99b27f66dba5abb5cd4"
+  },
+  "id": "20261201T232628990832Z-prompt-3720924ed2",
+  "kind": "prompt",
+  "previous": [
+    "20261201T232628781449Z-prompt-528c807297"
+  ],
+  "recorded_at_utc": "2026-12-01T23:26:28.990832Z",
+  "schema": "a4-ledger/1",
+  "seal": "81ca7ff2aa273c05cac1acaaa78574ab56caa0b9fdc5aee5026d83e8666b53df",
+  "summary": "The owner approved the download of the twelve further samples of ADR 0074 item 2 for the strict reading of T-OBJ-06"
+}

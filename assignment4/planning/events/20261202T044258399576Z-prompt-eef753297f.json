@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-02T044258Z-owner-approves-the-casework-push-and-pull-request.md",
+      "sha256": "6549d0d14e4e7ffd388ffbe3caa08af7e71e309a2f806614091ace6168d1260e"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "fb296bd2d1be67938a77b045aff9162902ed5d26"
+  },
+  "id": "20261202T044258399576Z-prompt-eef753297f",
+  "kind": "prompt",
+  "previous": [
+    "20261202T022101403779Z-change-85a18de5c8"
+  ],
+  "recorded_at_utc": "2026-12-02T04:42:58.399576Z",
+  "schema": "a4-ledger/1",
+  "seal": "ca4d24027565d4d3470a2bab1e7d6e26a68d7d19ab1579d6d146640872bb5edd",
+  "summary": "The owner approves one push of a4/casework-continuation and its pull request"
+}

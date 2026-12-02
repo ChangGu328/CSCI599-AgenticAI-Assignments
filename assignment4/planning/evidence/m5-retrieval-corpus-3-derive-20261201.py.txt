@@ -1,0 +1,188 @@
+"""Derive the compared text files of the third M5 retrieval corpus from files already fetched; standard library only.
+
+Each source gives at most two templates. <name>.code.py holds, in order, every code block that parses as Python
+(interactive prompts, shell and magic lines removed first), so that the comparison removes comments and imports from
+it as it does from a project module; duplicates stay, so that neighbours stay neighbours. <name>.other.txt holds the
+remaining blocks (shell, output, JSON, prose, code that does not parse, blocks of only bare values or names). The sources of the two earlier M5 corpora and the two notebooks of the M3 corpus are derived again in
+the same way from the bytes that those manifests pin.
+
+Usage: derive_corpus3.py ASSIGNMENT_DIR MANIFEST AUTHORITY FETCH_LIST (tab-separated: repository, commit, path, blob, size)
+"""
+import ast, hashlib, json, re, sys, textwrap
+from html.parser import HTMLParser
+from pathlib import Path
+
+base, out, authority, fetch_list = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
+root = base / "build/retrieval-corpus-3"
+NOTE = "the record names this source without an address; the publisher's own page or module of that name is used"
+PAGES = {
+    "anthropic_citations.html": ("https://platform.claude.com/docs/en/build-with-claude/citations", "Anthropic documentation: Citations", {}),
+    "dspy_multihop.html": ("https://dspy.ai/current/tutorials/multihop_search/", "DSPy tutorial: multi-hop search", {}),
+    "hf_agent_rag.html": ("https://huggingface.co/learn/cookbook/en/agent_rag", "Hugging Face cookbook: Agentic RAG", {}),
+    "langchain_rag.html": ("https://docs.langchain.com/oss/python/langchain/rag", "LangChain docs: RAG", {"redirected_to": "https://docs.langchain.com/oss/python/deepagents/rag"}),
+    "langchain_retrieval.html": ("https://docs.langchain.com/oss/python/langchain/retrieval", "LangChain docs: Retrieval", {"redirected_to": "https://docs.langchain.com/oss/python/deepagents/retrieval"}),
+    "llamaindex_citation_query_engine.html": ("https://developers.llamaindex.ai/python/examples/query_engine/citation_query_engine/", "LlamaIndex example: CitationQueryEngine", {"address_note": NOTE}),
+    "llamaindex_corrective_rag.html": ("https://developers.llamaindex.ai/python/examples/workflow/corrective_rag_pack/", "LlamaIndex example: Corrective RAG workflow", {}),
+    "llamaindex_multi_document_agents.html": ("https://developers.llamaindex.ai/python/examples/agent/multi_document_agents-v1/", "LlamaIndex example: Multi-Document Agents (V1)", {"address_note": NOTE}),
+}
+EARLIER = (
+    ("m3-template-corpus-20261125.json", "build/template-corpus"),
+    ("m5-retrieval-corpus-20261130.json", "build/retrieval-corpus"),
+    ("m5-retrieval-corpus-2-20261201.json", "build/retrieval-corpus-2"),
+)
+BREAK = {"br", "div", "p", "li", "tr"}
+
+
+class Pre(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth, self.blocks = 0, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.depth += 1
+            if self.depth == 1:
+                self.blocks.append("")
+        elif self.depth and (tag in BREAK or (tag == "span" and "line" in (dict(attrs).get("class") or "").split())):
+            if self.blocks[-1] and not self.blocks[-1].endswith("\n"):
+                self.blocks[-1] += "\n"
+
+    def handle_endtag(self, tag):
+        if tag == "pre" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.blocks[-1] += data
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def prompts(block):
+    if not re.search(r"^>>> ", block, re.M):
+        return block
+    return "\n".join(re.sub(r"^(?:>>>|\.\.\.)(?: |$)", "", line) for line in block.split("\n"))
+
+
+def parsed(block):
+    """The block as Python text that parses, shell and magic lines removed; None when it does not parse."""
+    plain = textwrap.dedent(block)
+    for text in (plain, "\n".join(line for line in plain.split("\n") if not re.match(r"\s*[!%]", line))):
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
+            continue
+        # One bare word, number or JSON value is output, not code.
+        return text if any(not isinstance(node, ast.Expr) or isinstance(node.value, ast.Call | ast.Await) for node in tree.body) or not tree.body else None
+    return None
+
+
+def split(blocks):
+    code, other = [], []
+    for block in (prompts(b).strip("\n") for b in blocks if b.strip()):
+        text = parsed(block)
+        (other if text is None else code).append(block if text is None else text.strip("\n"))
+    return [c for c in code if c.strip()], other
+
+
+def blocks_of(name, data):
+    if name.endswith(".ipynb"):
+        return ["".join(c["source"]) for c in json.loads(data.decode("utf-8"))["cells"] if c.get("cell_type") == "code"], "the source of every code cell in notebook order, without outputs and markdown cells", "tutorial code (notebook code cells)"
+    if name.endswith(".html"):
+        parser = Pre()
+        parser.feed(data.decode("utf-8", "replace"))
+        return parser.blocks, "the text of every pre element in page order, interactive prompts removed", "tutorial code (code blocks of a web page)"
+    text = data.decode("utf-8")
+    return [m.group(2) for m in re.finditer(r"^[ \t]*(`{3,})[^\n`]*\n(.*?)^[ \t]*\1[ \t]*$", text, re.M | re.S)], "the text of every fenced code block in order", "sample code (fenced blocks of a README)"
+
+
+templates, provenance, empty, again = [], [], [], []
+
+
+def derive(folder, raw_name, flat, data, source, url, extra):
+    blocks, conversion, kind = blocks_of(raw_name, data)
+    code, other = split(blocks)
+    made = 0
+    for part, suffix, what in ((code, ".code.py", "; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped"), (other, ".other.txt", "; the remaining blocks: those that do not parse as Python and those that hold only bare values or names")):
+        if not part:
+            continue
+        target = root / folder / (flat + suffix)
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(("\n\n".join(part) + "\n").encode("utf-8"))
+        body = target.read_bytes()
+        templates.append({"blocks": len(part), "conversion": conversion + what, "derived_from": {"path": raw_name, "sha256": digest(data)}, "kind": kind, "lines": body.count(b"\n"), "origin": "derived", "path": folder + "/" + target.name, "sha256": digest(body), "size": len(body), "source": source, "url": url, **extra})
+        made += 1
+    if not made:
+        empty.append({"path": raw_name, "source": source, "reason": "no code block"})
+
+
+for old in (root / "derived", root / "again"):
+    for file in old.glob("*") if old.is_dir() else ():
+        file.unlink()
+for name, (url, title, extra) in sorted(PAGES.items()):
+    data = (root / "raw" / name).read_bytes()
+    provenance.append({"kind": "as fetched (not compared)", "path": "raw/" + name, "sha256": digest(data), "size": len(data), "url": url, **extra})
+    derive("derived", "raw/" + name, name, data, title + ", page as fetched", url, extra)
+for repo, commit, path, blob, size in (line.split("\t") for line in fetch_list.read_text().splitlines()):
+    file = root / "repo" / repo / path
+    data = file.read_bytes()
+    if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != blob:
+        sys.exit("blob id mismatch: " + path)
+    url = "https://raw.githubusercontent.com/%s/%s/%s" % (repo, commit, path)
+    extra = {"commit": commit, "git_blob_sha1": blob, **({"address_note": NOTE} if repo == "langchain-ai/langchain" else {})}
+    name = "repo/%s/%s" % (repo, path)
+    text = data.decode("utf-8")
+    if path.endswith(".py") and len(text.splitlines()) != len(text.split("\n")) - text.endswith("\n"):
+        # Characters that str.splitlines breaks at and the tokenizer does not (U+2028 and others) would shift the line
+        # numbers of the comparison: such a module is compared in a copy with those characters replaced by a space.
+        provenance.append({"kind": "as fetched (not compared)", "path": name, "sha256": digest(data), "size": len(data), "url": url, **extra})
+        target = root / "derived" / ((repo + "/" + path).replace("/", "__"))
+        target.write_bytes(re.sub("[\x0b\x0c\x1c-\x1e\x85\u2028\u2029]", " ", text).encode("utf-8"))
+        body = target.read_bytes()
+        templates.append({"conversion": "the module with its line separator characters other than the line feed replaced by a space", "derived_from": {"path": name, "sha256": digest(data)}, "kind": "sample module", "origin": "derived", "path": "derived/" + target.name, "sha256": digest(body), "size": len(body), "source": "%s at %s" % (repo, commit), "url": url, **extra})
+    elif path.endswith(".py"):
+        templates.append({"kind": "sample module", "origin": "downloaded", "path": name, "sha256": digest(data), "size": len(data), "source": "%s at %s" % (repo, commit), "url": url, **extra})
+    else:
+        provenance.append({"kind": "as fetched (not compared)", "path": name, "sha256": digest(data), "size": len(data), "url": url, **extra})
+        derive("derived", name, (repo + "/" + path).replace("/", "__"), data, "%s at %s" % (repo, commit), url, extra)
+for manifest, corpus in EARLIER:
+    for item in json.loads((base / "planning/evidence" / manifest).read_text())["templates"]:
+        if "derived_from" not in item:
+            continue
+        raw_name, pin = item["derived_from"]["path"], item["derived_from"]["sha256"]
+        data = (base / corpus / raw_name).read_bytes()
+        if digest(data) != pin:
+            sys.exit("pin mismatch: " + raw_name)
+        derive("again", raw_name, manifest.split("-2026")[0] + "__" + Path(raw_name).name, data, item["source"], item["url"], {"derived_again_from_manifest": manifest})
+        again.append(manifest + ": " + raw_name)
+
+doc = {
+    "schema": "a4-template-corpus/1",
+    "check": "T-OBJ-06",
+    "label": "the further retrieval samples and tutorials of ADR 0074 item 2 (eight pages and 124 files of five repositories at fixed commits), and the derived sources of the three earlier corpora derived again block by block",
+    "authority": authority,
+    "corpus_root": "build/retrieval-corpus-3 under the assignment directory (git-ignored build/); only this manifest is committed",
+    "fetch_started_at_utc": (root / ".fetched").read_text().strip(),
+    "fetch_method": "each file fetched without credentials by curl with a generic client name, following https redirects, within one minute of the start; the repository files from raw.githubusercontent.com at the default-branch commit read on that day (the Gemini quickstart commit equals the one that the M3 corpus pins), each matching its git blob id in the tree of that commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin. The file lists of eight public repositories were read to choose the files; no file was taken from huggingface/cookbook, run-llama/llama_index and stanfordnlp/dspy",
+    "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+    "derived_again": again,
+    "not_compared": empty,
+    "not_included": [
+        {"source": "VectifyAI/PageIndex: tests, sub-READMEs and other files", "reason": "the record names the repository and read its README; its README, package modules, root script and cookbook script and notebooks are included"},
+        {"source": "tomasonjo-labs/legal-tech-chat: the TypeScript front end, the READMEs and the two empty package files", "reason": "its Python modules and notebooks are included"},
+        {"source": "pgvector/pgvector-python and langchain-ai/langchain: every other file", "reason": "the record names the README of the first and one module of the second"},
+        {"source": "google-gemini/gemini-fullstack-langgraph-quickstart: README, utils.py, __init__.py, cli_research.py, the test notebook and the TypeScript front end", "reason": "not listed in ADR 0074 item 2; graph.py, state.py, app.py, tools_and_schemas.py and configuration.py are in the M3 corpus and prompts.py is here"},
+        {"source": "Anthropic citations page: the eight language tabs other than Python", "reason": "the served page renders the Python tab; the others are in its script payload only"},
+        {"source": "the LlamaIndex post on agentic retrieval, Google's check grounding page, the Deterministic Quoting post (no code given), the README of langchain-ai/rag-research-agent-template and the README of Local Deep Researcher", "reason": "read for the record, not listed in ADR 0074 item 2 and so not covered by the owner's approval"},
+        {"source": "papers and course landing pages read at abstract level, and the stub or redirect addresses that the record could not read", "reason": "no code read for the record"},
+    ],
+    "provenance": provenance,
+    "templates": templates,
+}
+out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="ascii")
+print("templates", len(templates), "derived", sum(t["origin"] == "derived" for t in templates), "again", len(again), "not compared", empty)
+for t in templates:
+    if t["path"].endswith(".other.txt"):
+        print(t["path"], t["blocks"], t["lines"])
