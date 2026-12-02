@@ -1,4 +1,5 @@
-"""Read back completed work after a vendor wait. No reader, vendor sender or model is called here.
+"""Read back completed work after a vendor wait, or in the segment that continues a plan which another segment
+began (desk.planning.continuation, ADR 0064). No reader, vendor sender or model is called here.
 
 A completed index belongs to the current version or its uninterrupted frozen prefix, not to any older action
 that happened to occupy the same index. Ledger predicates are observed through the read-only dispatcher.
@@ -22,6 +23,7 @@ from .vocabulary import LEDGER_KINDS
 
 RECEIPT = "m4-step-observation/1"
 RECHECK = "m4-wait-recheck/1"
+CONTINUED = "m4-continuation-recheck/1"
 
 
 def digest(value: Any) -> str:
@@ -83,8 +85,10 @@ class WaitJournal:
         return event_id, value
 
 
-def original(state: CaseState, plan: PlanVersion, step: PlanStep) -> StepOutcome:
-    """Walk only the same action in frozen ancestors, including an explicitly accepted observation."""
+def original(state: CaseState, plan: PlanVersion, step: PlanStep, *, expected: bool = True) -> StepOutcome:
+    """Walk only the same action in frozen ancestors, including an explicitly accepted observation. Without expected,
+    the observation counts as it was made: a step that a revision accepted as observed can have a second predicate
+    that the acceptance did not name."""
     versions = {p.version: p for p in state.get("plans") or []}
     source = plan
     while step.index < source.frozen_through and source.parent_version is not None:
@@ -108,15 +112,25 @@ def original(state: CaseState, plan: PlanVersion, step: PlanStep) -> StepOutcome
     if prior is None:
         raise RecheckUnavailableError("checkpoint has no observation for this completed step")
     values = dict(prior.observed)
-    if any(c.predicate not in values or values[c.predicate] != c.expected for c in step.expects):
+    if any(c.predicate not in values or (expected and values[c.predicate] != c.expected) for c in step.expects):
         raise RecheckUnavailableError("checkpointed observations do not establish this step's expectations")
     return prior
 
 
 def revalidate(
-    services: CaseServices, state: CaseState, plan: PlanVersion, upto: int, journal: WaitJournal
+    services: CaseServices,
+    state: CaseState,
+    plan: PlanVersion,
+    upto: int,
+    journal: WaitJournal,
+    *,
+    node: str = "check",
+    continued: bool = False,
 ) -> tuple[list[StepOutcome], MismatchRecord | None]:
-    if upto < 0 or upto >= len(plan.steps) or any(s.index != i for i, s in enumerate(plan.steps)):
+    """Observes the steps before upto again, in order. After a vendor wait each must still meet its expectations. In a
+    continuation each must give what it gave when it ran, which is what the rest of the plan rests on, and upto can be
+    the end of the plan."""
+    if upto < 0 or upto >= len(plan.steps) + continued or any(s.index != i for i, s in enumerate(plan.steps)):
         raise RecheckUnavailableError("invalid completed step range")
     begin = getattr(services.dispatcher, "begin_recheck", None)
     if callable(begin):
@@ -124,7 +138,7 @@ def revalidate(
     checked: list[StepOutcome] = []
     first: MismatchRecord | None = None
     for step in plan.steps[:upto]:
-        prior = original(state, plan, step)
+        prior = original(state, plan, step, expected=not continued)
         evidence: tuple[uuid.UUID, ...] = ()
         if step.action.kind in LEDGER_KINDS:
             reader = getattr(services.dispatcher, "recheck", None)
@@ -164,30 +178,36 @@ def revalidate(
         observed, before = dict(again.observed), dict(prior.observed)
         if any(c.predicate not in observed or observed[c.predicate] is None for c in step.expects):
             raise RecheckUnavailableError("observer did not return every registered predicate")
+        wanted = {c.predicate: before[c.predicate] if continued else c.expected for c in step.expects}
         comparisons = [
             {
                 "predicate": c.predicate.value,
-                "expected": c.expected,
+                "expected": wanted[c.predicate],
                 "before": before[c.predicate],
                 "observed": observed[c.predicate],
-                "held": observed[c.predicate] == c.expected,
+                "held": observed[c.predicate] == wanted[c.predicate],
             }
             for c in step.expects
         ]
-        failed = [c for c in step.expects if observed[c.predicate] != c.expected]
+        failed = [c for c in step.expects if observed[c.predicate] != wanted[c.predicate]]
         phase = CasePhase.VERIFICATION_FAILED if failed else CasePhase.POSTCONDITION_HELD
-        summary = "a postcondition changed" if failed else "postconditions still hold"
+        if continued:
+            summary = "established again by a new segment, " + ("an observation changed" if failed else "as observed")
+        else:
+            summary = "rechecked after the vendor wait, " + (
+                "a postcondition changed" if failed else "postconditions still hold"
+            )
         event = case_event(
             services,
             state,
-            "check",
+            node,
             phase,
-            f"step {step.index}: rechecked after the vendor wait, {summary}",
+            f"step {step.index}: {summary}",
             plan_version=plan.version,
             step_index=step.index,
             data={
-                "schema": RECHECK,
-                "wait_step": upto,
+                "schema": CONTINUED if continued else RECHECK,
+                "established_upto" if continued else "wait_step": upto,
                 "step_kind": step.action.kind,
                 "source_version": prior.plan_version,
                 "predicates": comparisons,
@@ -198,14 +218,15 @@ def revalidate(
             c = failed[0]
             ident = uuid.uuid5(
                 uuid.NAMESPACE_URL,
-                f"case:{state.get('case_id')}:{state.get('run_id')}:{plan.version}:{upto}:{step.index}:{c.predicate.value}",
+                f"case:{state.get('case_id')}:{state.get('run_id')}:{plan.version}:{upto}:{step.index}:{c.predicate.value}"
+                + (":continued" if continued else ""),
             )
             first = MismatchRecord(
                 mismatch_id=ident,
                 plan_version=plan.version,
                 step_index=step.index,
                 predicate=c.predicate,
-                expected=c.expected,
+                expected=wanted[c.predicate],
                 observed=observed[c.predicate],
                 source=MismatchSource.WORLD_CHANGE,
                 evidence_ids=(event.event_id, *evidence),

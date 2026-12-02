@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/casework-continuation-checks-20261202.json",
+      "sha256": "3f51aae432124314ff20bf6212759c6cd29ba50d433aa32c1fda693e618396e2"
+    },
+    {
+      "path": "planning/evidence/casework-m6-crash-drill-c3f74879-20261202/summary-crash.json",
+      "sha256": "e3103e3ee464b356ab7b85e5226724c17f8c1924e69b3a83c46717e3b7a8e221"
+    },
+    {
+      "path": "planning/evidence/casework-m6-crash-drill-c3f74879-20261202/t-hitl-07-crash.json",
+      "sha256": "e18595a1e877d0aa164a60e3a9f4ae4921b27751e0abae30445a5f870d103961"
+    },
+    {
+      "path": "planning/evidence/casework-boundary-probe-20261202.py.txt",
+      "sha256": "5427af85863e8337636b76091c4e3efff1e95a48810f365b615c45fccef0cce7"
+    }
+  ],
+  "git": {
+    "branch": "a4/casework-continuation",
+    "dirty": true,
+    "revision": "c3f748798055a15f339ad820259bacc8b323b2a1"
+  },
+  "id": "20261202T022101403779Z-change-85a18de5c8",
+  "kind": "change",
+  "previous": [
+    "20261202T022043891815Z-run-b451b9467f"
+  ],
+  "recorded_at_utc": "2026-12-02T02:21:01.403779Z",
+  "schema": "a4-ledger/1",
+  "seal": "7084b6b47b86ae55b40a8acd566b3a29f599772acc2cd0bde2410029799b1770",
+  "summary": "Continuation guard of ADR 0064 and 0065: boundary tests, behaviour probe, M6 crash drill and full suite on c3f74879"
+}

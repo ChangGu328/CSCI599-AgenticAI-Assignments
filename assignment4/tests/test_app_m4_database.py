@@ -92,6 +92,7 @@ class M4DatabaseTest(unittest.TestCase):
             "BudgetAcrossRestartTest": "02",
             "WorldChangeTest": "03",
             "MergedReplanTest": "04",
+            "ContinuationTest": "05",
         }
         named = ["--name", f"a4_fresh_{prefix}{slots[cls.__name__]}"] if prefix is not None else []
         built = segments._apply("fresh", "--world", "evals/worlds/dev", *named)

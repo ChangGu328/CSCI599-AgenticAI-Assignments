@@ -240,6 +240,8 @@ def make_dispatch(services: CaseServices) -> Any:
 
 def route_after_dispatch(state: CaseState) -> str:
     step = current_step(state)
+    if state.get("status") == CaseStatus.PARKED or needs_replan(state):
+        return "check"  # the guard of a continued plan stopped the step (desk.planning.continuation)
     if step is not None and step.action.kind == "fetch_terms":
         return "retrieval"
     if step is not None and step.action.kind == "open_vendor_dispute":
@@ -356,12 +358,16 @@ def make_check(services: CaseServices) -> Any:
     return check
 
 
+def needs_replan(state: CaseState) -> bool:
+    """Whether a mismatch of the plan in force is open."""
+    mismatch = open_mismatch(state)
+    return mismatch is not None and mismatch.plan_version == state["plans"][-1].version
+
+
 def route_after_check(state: CaseState) -> str:
     if state.get("status") == CaseStatus.PARKED:
         return "finalize"
-    plan = state["plans"][-1]
-    mismatches = state.get("mismatches") or []
-    if mismatches and mismatches[-1].plan_version == plan.version and not _revised_after(state, mismatches[-1]):
+    if needs_replan(state):
         return "replan"
     return "dispatch" if current_step(state) is not None else "verify"
 
@@ -563,8 +569,19 @@ def make_verify(services: CaseServices) -> Any:
 
 
 def route_after_verify(state: CaseState) -> str:
+    if state.get("status") == CaseStatus.PARKED:
+        return "finalize"
     verification = state.get("verification")
     return "decide" if verification is not None and verification.passed else "replan"
+
+
+def route_after_decide(state: CaseState) -> str:
+    return "finalize" if state.get("status") == CaseStatus.PARKED else "approval_request"
+
+
+def route_after_approval_request(state: CaseState) -> str:
+    """A continued segment that could not establish the plan again parks before the interrupt (ADR 0064)."""
+    return "finalize" if state.get("status") == CaseStatus.PARKED else "interrupt"
 
 
 def make_decide(services: CaseServices) -> Any:

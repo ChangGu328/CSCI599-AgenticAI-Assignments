@@ -1,0 +1,89 @@
+"""Behaviour only: the final outcome after a death at each boundary. argv: label [guard|noguard] [norebuild]"""
+import sys, json, unittest
+sys.path[:0]=["tests","."]
+from typing import Any
+import app_path
+from unittest import mock
+import test_app_m4_database as m4
+import test_app_segments as segments
+from test_app_m6_replan_merged import ReadingProvider, choosing, drafted
+from langchain_core.runnables import RunnableLambda
+from desk import graph as G
+label=sys.argv[1]; opts=sys.argv[2:]
+if "noguard" in opts and hasattr(G,"GUARDED_NODES"): G.GUARDED_NODES=()
+if "norebuild" in opts:
+    from desk.agent import services as SV
+    SV.AgentRetriever._rebuild=lambda self,*a,**k: None
+O,R,F,P="load_purchase_order","load_receipts","fetch_terms","compute_payable"
+CASES=[("dev-022",(O,"prices",R,"payment",P),()),("dev-044",(O,"payment",R,"prices",P),()),
+ ("dev-064",(),("accept_observed","recheck")),("dev-001",(),("vendor_dispute_shipment_quantity","accept_observed","recheck"))]
+class Gone(RuntimeError): pass
+class D:
+    def __init__(s,at,when): s.at,s.when,s.n,s.node=at,when,0,None
+    def wrap(s,name,act):
+        def node(state):
+            s.n+=1; here=s.n==s.at and s.node is None
+            if here and s.when=="before": s.node=name; raise Gone(name)
+            r=act(state)
+            if here: s.node=name; raise Gone(name)
+            return r
+        return node
+build=G.build_case_graph
+def dying(d):
+    def w(services,**k):
+        g=build(services,**k)
+        for n,sp in g.nodes.items(): sp.runnable=RunnableLambda(d.wrap(n,sp.runnable.invoke))
+        return g
+    return mock.patch.object(G,"build_case_graph",w)
+class Probe(m4.M4DatabaseTest):
+    def prov(s,plan,pref):
+        p=ReadingProvider(reviser=choosing(*pref)) if pref else ReadingProvider()
+        if plan: p.drafter=drafted(*plan)
+        return p
+    def out(s,case):
+        st=s.rows("SELECT status, park_reason FROM cases.cases WHERE case_id=%s",[case])[0]
+        pr=s.rows("SELECT status, proposed_decision, amount_cents, route FROM cases.approval_requests WHERE case_id=%s ORDER BY plan_version",[case])
+        return [*st,[list(x) for x in pr]]
+    def settle(s,c,case):
+        for _ in range(4):
+            if s.rows("SELECT status FROM cases.cases WHERE case_id=%s",[case])[0][0]!="open": return
+            s.tick(c)
+    def emit(s,**k):
+        print("PROBE "+json.dumps({"label":label,**k},default=str),flush=True)
+    def test(s):
+        import time
+        only=[o[5:] for o in opts if o.startswith("only=")]
+        for task,plan,pref in [c for c in CASES if not only or c[0] in only]:
+            prov=s.prov(plan,pref); c=s.desk(prov)
+            whole=s.out(s.intake(c,task)["case_id"]); s.emit(task=task,whole=whole,calls=len(prov.received))
+            for when in ("before","after"):
+                for at in range(3,40):
+                    base=len(prov.received)
+                    d=D(at,when)
+                    with dying(d): case=s.intake(c,task)["case_id"]
+                    if d.node is None: break
+                    s.settle(c,case); o=s.out(case)
+                    s.emit(task=task,when=when,at=at,node=d.node,same=o==whole,got=o,calls=len(prov.received)-base)
+                    if d.node=="approval_request": break
+        if only and "world" not in only: return
+        # an order that is closed between the death and the tick
+        task,plan,pref=CASES[0]; c=s.desk(s.prov(plan,("park_for_a_person",)))
+        for at in (8,10,13,15,16):
+            d=D(at,"before")
+            with dying(d): case=s.intake(c,task)["case_id"]
+            po=s.rows("SELECT p.po_id FROM erp.purchase_orders AS p JOIN cases.invoice_uploads AS u ON p.po_number=u.facts->>'po_number_as_billed' WHERE u.case_id=%s",[case])[0][0]
+            s.admin("UPDATE erp.purchase_orders SET status='closed' WHERE po_id=%s",[po])
+            try:
+                fresh=s.out(s.intake(c,task)["case_id"]); s.settle(c,case)
+            finally: s.admin("UPDATE erp.purchase_orders SET status='open' WHERE po_id=%s",[po])
+            mm=s.rows("SELECT predicate, source, detected_by FROM cases.mismatches WHERE case_id=%s ORDER BY created_at",[case])
+            s.emit(world_changed=True,at=at,node=d.node,uninterrupted_on_changed_world=fresh,got=s.out(case),mismatches=[list(m) for m in mm])
+from desk import app as A
+from desk import ports as PT
+_orig=A.case_services
+def _with_vendor(ports,trace):
+    b=_orig(ports,trace)
+    b.vendors=next(v for k,v in vars(PT).items() if k.startswith("Stub") and "Vendor" in k)()
+    return b
+A.case_services=_with_vendor
+unittest.main(argv=["x"])
