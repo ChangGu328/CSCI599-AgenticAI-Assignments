@@ -1,0 +1,30 @@
+{
+ "check": "T-OBJ-06",
+ "manifest": "m5-retrieval-corpus-3-20261201.json",
+ "manifest_sha256": "95fbbf388c581ffea03dc781411b0895439787ddc04c7adb94fa808cb4ea7dd3",
+ "missed": [],
+ "passed": true,
+ "problems": [],
+ "schema": "a4-exit-check-control/1",
+ "shorter_than_min_run": [
+  {
+   "kept_lines": 5,
+   "template": "derived/hf_agent_rag.html.other.txt"
+  },
+  {
+   "kept_lines": 4,
+   "template": "derived/llamaindex_corrective_rag.html.other.txt"
+  },
+  {
+   "kept_lines": 2,
+   "template": "repo/VectifyAI/PageIndex/pageindex/flash/__init__.py"
+  },
+  {
+   "kept_lines": 5,
+   "template": "repo/VectifyAI/PageIndex/pageindex/integrations/__init__.py"
+  }
+ ],
+ "statement_windows_planted": 4036,
+ "templates": 162,
+ "whole_copies_reported": 158
+}

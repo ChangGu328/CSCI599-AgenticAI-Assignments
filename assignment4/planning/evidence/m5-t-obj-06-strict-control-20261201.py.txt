@@ -1,0 +1,60 @@
+"""Planted copies for the T-OBJ-06 comparison over the third M5 corpus (run from the assignment directory).
+
+1. Every template, given whole as a module under its own name, must be reported with a run of all its kept lines.
+2. From every top-level statement of a Python template, the statement and as many of the following ones as it takes to
+   reach 6 kept lines, given together as a module x.py, must be reported with a run of all their kept lines.
+
+Usage: control.py MANIFEST REPORT
+"""
+import ast, json, sys
+from pathlib import Path
+
+sys.path.insert(0, "scripts")
+import module_compare
+import sample_scan
+
+manifest, root = Path(sys.argv[1]), Path("build/retrieval-corpus-3")
+templates, problems, kept = sample_scan.load_corpus(manifest, root)
+whole, short, missed, statements = 0, [], [], 0
+for template in templates:
+    raw = (root / template.path).read_bytes()
+    if len(template.lines) < module_compare.MIN_RUN:
+        short.append({"template": template.path, "kept_lines": len(template.lines)})
+        continue
+    rows, failures = module_compare.compare(template.path, raw, [template])
+    if failures and rows[0]["longest_run"] == len(template.lines):
+        whole += 1
+    else:
+        missed.append({"template": template.path, "kept_lines": len(template.lines), "rows": rows})
+    if not template.path.endswith(".py"):
+        continue
+    text = raw.decode("utf-8")
+    body, source = ast.parse(text).body, text.split("\n")
+    for index, node in enumerate(body):
+        first = min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])])
+        for last in body[index:]:
+            segment = "\n".join(source[first - 1 : last.end_lineno]) + "\n"
+            lines = sample_scan.normalized_lines("x.py", segment.encode())
+            if len(lines) >= module_compare.MIN_RUN:
+                break
+        else:
+            continue
+        rows, failures = module_compare.compare("x.py", segment.encode(), [template])
+        statements += 1
+        if not failures or rows[0]["longest_run"] != len(lines):
+            missed.append({"template": template.path, "line": node.lineno, "kept_lines": len(lines), "rows": rows})
+report = {
+    "schema": "a4-exit-check-control/1",
+    "check": "T-OBJ-06",
+    "manifest": manifest.name,
+    "manifest_sha256": kept["manifest_sha256"],
+    "problems": problems,
+    "templates": len(templates),
+    "whole_copies_reported": whole,
+    "statement_windows_planted": statements,
+    "missed": missed,
+    "shorter_than_min_run": short,
+    "passed": not problems and not missed,
+}
+Path(sys.argv[2]).write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="ascii")
+print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in report.items()}))

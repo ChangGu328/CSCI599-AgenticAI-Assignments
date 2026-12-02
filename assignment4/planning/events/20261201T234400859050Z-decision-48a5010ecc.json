@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0077-the-further-samples-of-the-strict-reading.md",
+      "sha256": "e13d03a7bd47131465005f55f01d3851b17d1dc0decb646c1c50090e08e915d0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-more-samples",
+    "dirty": true,
+    "revision": "7c56338f5078a8956b3630d4e9621c10105de672"
+  },
+  "id": "20261201T234400859050Z-decision-48a5010ecc",
+  "kind": "decision",
+  "previous": [
+    "20261201T232628990832Z-prompt-3720924ed2"
+  ],
+  "recorded_at_utc": "2026-12-01T23:44:00.859050Z",
+  "schema": "a4-ledger/1",
+  "seal": "5a0833e3f898bada72352a0c4ec1bfa8a447742cc9abc92523299a2502482984",
+  "summary": "ADR 0077: the twelve further samples of ADR 0074 item 2 are compared; strict T-OBJ-06 passes, longest shared run 3"
+}
