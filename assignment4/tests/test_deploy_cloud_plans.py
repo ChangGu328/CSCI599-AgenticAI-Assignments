@@ -49,6 +49,9 @@ NUMBER = "123456789012"
 DIGEST = "sha256:" + "ab" * 32
 HASH = "0" * 64
 DEPLOY_ROOT = ASSIGNMENT_ROOT / "deploy"
+# Synthetic vendor codes of the fake world: the vendor token secret holds one line per code.
+FAKE_VENDOR_CODES = ("V001", "V002", "V010")
+TOKEN_LINE = re.compile(r"A4_VENDOR_TOKEN_(V\d{3})=([A-Za-z0-9_-]{43})")
 # Synthetic stand-ins for the pinned embedding weights that the desk image carries (plan Section 8).
 FAKE_WEIGHTS = {"model.onnx": b"synthetic model\n", "tokenizer.json": b"{}\n"}
 FAKE_WEIGHTS_SOURCE = build_context.WeightsSource(
@@ -155,7 +158,9 @@ def fake_tree(root: Path) -> None:
     for world in ("dev", "demo"):
         (root / "evals" / "worlds" / world / "tables").mkdir(parents=True)
         (root / "evals" / "worlds" / world / "manifest.json").write_text("{}\n", encoding="ascii")
-        (root / "evals" / "worlds" / world / "tables" / "erp.vendors.jsonl").write_text("{}\n", encoding="ascii")
+        (root / "evals" / "worlds" / world / "tables" / "erp.vendors.jsonl").write_text(
+            "".join(json.dumps({"vendor_code": code}) + "\n" for code in reversed(FAKE_VENDOR_CODES)), encoding="ascii"
+        )
     (root / FAKE_WEIGHTS_SOURCE.cache).mkdir(parents=True)
     for name, data in FAKE_WEIGHTS.items():
         (root / FAKE_WEIGHTS_SOURCE.cache / name).write_bytes(data)
@@ -258,9 +263,28 @@ class NamingTests(unittest.TestCase):
             self.assertEqual(readers[names.SECRET_DB[role]], {names.MIGRATE})
         self.assertEqual(readers[names.SECRET_SIGN_IN_USERS], {names.MIGRATE})
         self.assertEqual(readers[names.SECRET_SESSION[names.GATE]], {names.GATE})
-        self.assertEqual(readers[names.SECRET_ANTHROPIC], {names.DESK})
-        counterparty = {secret for secret, account in commands.SECRET_READERS if account == names.COUNTERPARTY}
-        self.assertEqual(counterparty, {names.SECRET_DB[names.ROLE_VENDOR]})
+        # ADR 0067: the vendor agents on counterparty read the owner's model keys, and desk and counterparty
+        # alone read the generated vendor tokens (before M8 counterparty read only its database password).
+        for secret in (*names.MODEL_KEY_SECRETS, names.SECRET_VENDOR_TOKENS):
+            self.assertEqual(readers[secret], {names.DESK, names.COUNTERPARTY}, secret)
+        by_account = {
+            account: {secret for secret, reader in commands.SECRET_READERS if reader == account}
+            for account in names.SERVICES
+        }
+        self.assertEqual(
+            by_account[names.COUNTERPARTY],
+            {names.SECRET_DB[names.ROLE_VENDOR], *names.MODEL_KEY_SECRETS, names.SECRET_VENDOR_TOKENS},
+        )
+        self.assertEqual(
+            by_account[names.DESK],
+            {
+                names.SECRET_DB[names.ROLE_DESK],
+                names.SECRET_SESSION[names.DESK],
+                *names.MODEL_KEY_SECRETS,
+                names.SECRET_VENDOR_TOKENS,
+            },
+        )
+        self.assertEqual(by_account[names.GATE], {names.SECRET_DB[names.ROLE_GATE], names.SECRET_SESSION[names.GATE]})
         for job in names.SCHEDULER_JOBS:
             argv = commands.create_scheduler_job(PROJECT, job)
             sched = names.service_account_email(names.SCHED, PROJECT)
@@ -280,7 +304,10 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(gate["A4_ALLOWED_CALLERS_TICK"], names.service_account_email(names.SCHED, PROJECT))
         self.assertNotIn("A4_ALLOWED_CALLERS_RESUME", gate)
         self.assertNotIn("PORT", desk)
-        self.assertEqual(set(commands.url_environment(names.DESK)), {"A4_SELF_URL", "A4_GATE_URL"})
+        # ADR 0067: desk also reads the vendor agents' base URL, counterparty its own public base URL.
+        self.assertEqual(
+            set(commands.url_environment(names.DESK)), {"A4_SELF_URL", "A4_GATE_URL", "A4_VENDOR_BASE_URL"}
+        )
         self.assertEqual(set(commands.url_environment(names.GATE)), {"A4_SELF_URL", "A4_DESK_URL"})
         self.assertEqual(
             set(commands.service_secret_env(names.DESK)),
@@ -290,12 +317,28 @@ class NamingTests(unittest.TestCase):
             set(commands.service_secret_env(names.DESK, model_keys=False)), {"A4_DB_PASSWORD", "A4_SESSION_SECRET"}
         )
         counterparty = commands.service_environment(PROJECT, names.COUNTERPARTY)
-        self.assertEqual(set(counterparty), {"A4_IMAGE_DIGEST", "A4_DB_USER", "A4_DB_NAME", "A4_DB_INSTANCE"})
-        self.assertEqual(counterparty["A4_DB_USER"], "vendor_rw")
         self.assertEqual(
-            commands.service_secret_env(names.COUNTERPARTY), {"A4_DB_PASSWORD": "csci599-a4-db-vendor-rw:latest"}
+            set(counterparty),
+            {"A4_IMAGE_DIGEST", "A4_DB_USER", "A4_DB_NAME", "A4_DB_INSTANCE", "A4_VENDOR_TOKEN_FILE"},
         )
-        self.assertEqual(commands.url_environment(names.COUNTERPARTY), {})
+        self.assertEqual(counterparty["A4_DB_USER"], "vendor_rw")
+        self.assertNotIn("A4_IDENTITY_MODE", counterparty)
+        self.assertEqual(
+            commands.service_secret_env(names.COUNTERPARTY),
+            {
+                "A4_DB_PASSWORD": "csci599-a4-db-vendor-rw:latest",
+                "ANTHROPIC_API_KEY": "csci599-a4-anthropic-key:latest",
+                "GEMINI_API_KEY": "csci599-a4-gemini-key:latest",
+            },
+        )
+        self.assertEqual(
+            commands.service_secret_env(names.COUNTERPARTY, model_keys=False),
+            {"A4_DB_PASSWORD": "csci599-a4-db-vendor-rw:latest"},
+        )
+        self.assertEqual(
+            commands.url_environment(names.COUNTERPARTY), {"A4_PUBLIC_BASE_URL": commands.url_ref(names.COUNTERPARTY)}
+        )
+        self.assertNotIn("A4_VENDOR_TOKEN_FILE", gate)
 
     def test_three_services_run_with_three_distinct_service_accounts(self) -> None:
         self.assertEqual(len(names.SERVICES), 3)
@@ -305,7 +348,8 @@ class NamingTests(unittest.TestCase):
         ]
         self.assertEqual(len(set(accounts)), 3)
         self.assertIn(names.COUNTERPARTY, names.SERVICE_ACCOUNTS)
-        self.assertNotIn(names.COUNTERPARTY, {callee for callee, _ in commands.INVOKERS}, "no caller before M7")
+        # ADR 0067: desk is the one caller of counterparty (before M8 nothing called it).
+        self.assertEqual({caller for callee, caller in commands.INVOKERS if callee == names.COUNTERPARTY}, {names.DESK})
 
     def test_the_migration_job_runs_as_the_administrator_and_migrator_with_every_role_password(self) -> None:
         environment = commands.migrate_environment(PROJECT)
@@ -433,31 +477,45 @@ class LiveDeployTests(unittest.TestCase):
         update = next(
             argv for argv in runner.argvs() if argv[:5] == ("gcloud", "run", "services", "update", names.DESK)
         )
-        self.assertIn(f"--update-env-vars=A4_SELF_URL={url_of(names.DESK)},A4_GATE_URL={url_of(names.GATE)}", update)
+        self.assertIn(
+            f"--update-env-vars=A4_SELF_URL={url_of(names.DESK)},A4_GATE_URL={url_of(names.GATE)}"
+            f",A4_VENDOR_BASE_URL={url_of(names.COUNTERPARTY)}",
+            update,
+        )
         tick = next(argv for argv in runner.argvs() if names.TICK_GATE in argv and "create" in argv)
         self.assertIn(f"--oidc-token-audience={url_of(names.GATE)}", tick)
         self.assertIn(f"--uri={url_of(names.GATE)}/internal/tick", tick)
         built = [argv for argv in runner.argvs() if argv[:3] == ("gcloud", "builds", "submit")]
         self.assertEqual(len(built), 4)
         updates = [argv[4] for argv in runner.argvs() if argv[:4] == ("gcloud", "run", "services", "update")]
-        self.assertEqual(updates, [names.DESK, names.GATE], "counterparty needs no peer URL")
+        self.assertEqual(updates, [names.DESK, names.GATE, names.COUNTERPARTY], "counterparty reads its own URL")
         self.assertTrue(all(re.search(r":build-[0-9a-f]{12}$", argv[5]) for argv in built))
 
     def test_generated_secrets_travel_on_standard_input_and_never_in_a_command_or_the_record(self) -> None:
         runner = FakeRunner(self.root)
         status, ctx = self.run_deploy(runner)
         self.assertEqual(status, 0)
-        values = [stdin for _, stdin in runner.calls if stdin is not None]
-        self.assertEqual(len(values), len(names.GENERATED_SECRETS))
+        created = {argv[3]: stdin for argv, stdin in runner.calls if stdin is not None}
+        self.assertEqual(set(created), set(names.GENERATED_SECRETS))
+        tokens = created.pop(names.SECRET_VENDOR_TOKENS)
+        assert tokens is not None
+        lines = [TOKEN_LINE.fullmatch(line) for line in tokens.splitlines()]
+        self.assertTrue(all(lines), "every line has the format of the Compose token file")
+        self.assertEqual([line.group(1) for line in lines if line], list(FAKE_VENDOR_CODES))
+        values = [*created.values(), *(line.group(2) for line in lines if line)]
+        self.assertEqual(len(set(values)), len(values), "every generated value is a value of its own")
         everything = json.dumps([argv for argv, _ in runner.calls])
         record = deploy.deploy_record(ctx, status, "2026-11-24T00:00:00Z", None)
         urls = {key.removeprefix("url:"): value for key, value in ctx.values.items() if key.startswith("url:")}
         text = records.render(record, records.project_redactor(PROJECT, NUMBER, urls))
+        printed = ctx.out.getvalue() if isinstance(ctx.out, io.StringIO) else ""
+        self.assertTrue(printed)
         for value in values:
             assert value is not None
             self.assertRegex(value, r"^[A-Za-z0-9_-]{43}$")
             self.assertNotIn(value, everything)
             self.assertNotIn(value, text)
+            self.assertNotIn(value, printed)
         login = next(body for method, _, body in self.http.requests if method == "PUT")
         self.assertEqual(login, {"name": "postgres", "password": ctx.secrets[names.ROLE_ADMIN]})
 
@@ -493,8 +551,13 @@ class LiveDeployTests(unittest.TestCase):
         runner = FakeRunner(self.root, versions=frozenset({names.SECRET_SIGN_IN_USERS}))
         status, _ = self.run_deploy(runner, model_keys=False)
         self.assertEqual(status, 0)
-        desk = next(argv for argv in runner.argvs() if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
-        self.assertFalse(any("ANTHROPIC_API_KEY" in item for item in desk))
+        for service in (names.DESK, names.COUNTERPARTY):
+            argv = next(argv for argv in runner.argvs() if argv[:4] == ("gcloud", "run", "deploy", service))
+            self.assertFalse(any("ANTHROPIC_API_KEY" in item or "GEMINI_API_KEY" in item for item in argv), service)
+            mounted = next(item for item in argv if item.startswith("--set-secrets="))
+            self.assertIn(f"{names.SECRET_FILE_PATH[names.SECRET_VENDOR_TOKENS]}=", mounted, service)
+        granted = [argv for argv in runner.argvs() if argv[:4] == ("gcloud", "secrets", "add-iam-policy-binding")]
+        self.assertFalse(any(argv[4] in names.MODEL_KEY_SECRETS for argv in granted))
 
     def test_the_deploy_stops_before_anything_with_a_cost_until_the_owner_fills_the_sign_in_users(self) -> None:
         runner = FakeRunner(self.root, versions=frozenset(names.MODEL_KEY_SECRETS))
@@ -525,6 +588,154 @@ class LiveDeployTests(unittest.TestCase):
         self.assertFalse(data["complete"])
         self.assertRegex(data["billing_window_start_utc"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertEqual(len(data["failures"]), 1)
+
+
+class VendorLinkTests(unittest.TestCase):
+    """desk's A2A link to the vendor agents on counterparty, and desk's memory limit (ADR 0067)."""
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name) / "assignment"
+        fake_tree(self.root)
+        weights = mock.patch.object(build_context, "pinned_weights", return_value=FAKE_WEIGHTS_SOURCE)
+        weights.start()
+        self.addCleanup(weights.stop)
+
+    def live_deploy(self, *, model_keys: bool = True) -> tuple[int, Context, FakeRunner]:
+        runner = FakeRunner(self.root)
+        ctx = Context(
+            runner=runner, out=io.StringIO(), live=True, http=FakeHttp(), sleep=lambda _: None, root=self.root
+        )
+        read_project_number(ctx, PROJECT)
+        return execute(deploy.build_plan(PROJECT, model_keys=model_keys), ctx), ctx, runner
+
+    @staticmethod
+    def flag(argv: Sequence[str], name: str) -> list[str]:
+        return [item.split("=", 1)[1] for item in argv if item.startswith(f"--{name}=")]
+
+    def test_desk_runs_with_one_gib_and_gate_and_counterparty_keep_512_mib(self) -> None:
+        expected = {names.DESK: "1Gi", names.GATE: "512Mi", names.COUNTERPARTY: "512Mi"}
+        services = {item["name"]: item for item in render.definitions(PROJECT)["cloud_run_services"]}
+        for service, memory in expected.items():
+            with self.subTest(service=service):
+                argv = commands.deploy_service(PROJECT, service)
+                self.assertEqual(self.flag(argv, "memory"), [memory], "exactly one memory flag")
+                self.assertEqual(services[service]["memory"], memory)
+                self.assertIn(f"--memory={memory}", services[service]["cost_settings"])
+        self.assertFalse(any(item.startswith("--memory=") for item in commands.SERVICE_COST_FLAGS))
+
+    def test_desk_alone_may_call_counterparty_and_the_deploy_grants_it(self) -> None:
+        callers = {caller for callee, caller in commands.INVOKERS if callee == names.COUNTERPARTY}
+        self.assertEqual(callers, {names.DESK})
+        self.assertIn("--no-allow-unauthenticated", commands.deploy_service(PROJECT, names.COUNTERPARTY))
+        grants = [
+            step.argv
+            for step in deploy.build_plan(PROJECT)
+            if isinstance(step, Command) and step.argv[:4] == ("gcloud", "run", "services", "add-iam-policy-binding")
+        ]
+        on_counterparty = [argv for argv in grants if argv[4] == names.COUNTERPARTY]
+        self.assertEqual(on_counterparty, [commands.grant_invoker(PROJECT, names.COUNTERPARTY, names.DESK)])
+        services = {item["name"]: item for item in render.definitions(PROJECT)["cloud_run_services"]}
+        self.assertEqual(services[names.COUNTERPARTY]["invokers"], [names.service_account_email(names.DESK, PROJECT)])
+
+    def test_desk_and_counterparty_mount_the_vendor_token_secret_and_name_its_file(self) -> None:
+        path = names.SECRET_FILE_PATH[names.SECRET_VENDOR_TOKENS]
+        self.assertTrue(path.startswith("/") and path.count("/") >= 3, "a directory of its own")
+        for service in names.SERVICES:
+            with self.subTest(service=service):
+                argv = commands.deploy_service(PROJECT, service)
+                (secrets,) = self.flag(argv, "set-secrets")
+                (environment,) = self.flag(argv, "set-env-vars")
+                mounted = f"{path}={names.SECRET_VENDOR_TOKENS}:latest" in secrets.split(",")
+                named = f"A4_VENDOR_TOKEN_FILE={path}" in environment.split(",")
+                reads = service in (names.DESK, names.COUNTERPARTY)
+                self.assertEqual((mounted, named), (reads, reads))
+                self.assertNotIn("A4_VENDOR_TOKEN_", secrets.replace(path, ""), "no per-vendor variable")
+        self.assertIn(names.SECRET_VENDOR_TOKENS, names.ALL_SECRETS)
+        self.assertIn(names.SECRET_VENDOR_TOKENS, names.GENERATED_SECRETS)
+        self.assertNotIn(names.SECRET_VENDOR_TOKENS, names.OWNER_SECRETS)
+        deletions = [step.argv for step in teardown.build_plan(PROJECT) if isinstance(step, Delete)]
+        self.assertIn(commands.delete_secret(PROJECT, names.SECRET_VENDOR_TOKENS), deletions)
+
+    def test_counterparty_reads_the_owners_model_keys_unless_the_deploy_runs_without_them(self) -> None:
+        for model_keys in (True, False):
+            with self.subTest(model_keys=model_keys):
+                for service in (names.DESK, names.COUNTERPARTY):
+                    argv = commands.deploy_service(PROJECT, service, model_keys=model_keys)
+                    (secrets,) = self.flag(argv, "set-secrets")
+                    keys = {
+                        f"ANTHROPIC_API_KEY={names.SECRET_ANTHROPIC}:latest",
+                        f"GEMINI_API_KEY={names.SECRET_GEMINI}:latest",
+                    }
+                    self.assertEqual(keys <= set(secrets.split(",")), model_keys, service)
+                    self.assertEqual("API_KEY" in secrets, model_keys, service)
+        gate = self.flag(commands.deploy_service(PROJECT, names.GATE), "set-secrets")[0]
+        self.assertNotIn("API_KEY", gate)
+
+    def test_the_peer_urls_make_the_card_address_the_one_desk_expects(self) -> None:
+        status, _, runner = self.live_deploy()
+        self.assertEqual(status, 0)
+        updates = {
+            argv[4]: dict(item.split("=", 1) for item in self.flag(argv, "update-env-vars")[0].split(","))
+            for argv in runner.argvs()
+            if argv[:4] == ("gcloud", "run", "services", "update")
+        }
+        self.assertEqual(updates[names.DESK]["A4_VENDOR_BASE_URL"], url_of(names.COUNTERPARTY))
+        self.assertEqual(updates[names.COUNTERPARTY], {"A4_PUBLIC_BASE_URL": url_of(names.COUNTERPARTY)})
+        self.assertTrue(updates[names.COUNTERPARTY]["A4_PUBLIC_BASE_URL"].startswith("https://"))
+        self.assertFalse(updates[names.COUNTERPARTY]["A4_PUBLIC_BASE_URL"].endswith("/"))
+        # The URL update of counterparty runs after every URL is read and before desk is granted the invoker role.
+        argvs = runner.argvs()
+        update = next(
+            index
+            for index, argv in enumerate(argvs)
+            if argv[:5] == ("gcloud", "run", "services", "update", names.COUNTERPARTY)
+        )
+        grant = argvs.index(commands.grant_invoker(PROJECT, names.COUNTERPARTY, names.DESK))
+        last_read = max(index for index, argv in enumerate(argvs) if "--format=value(status.url)" in argv)
+        self.assertLess(last_read, update)
+        self.assertLess(update, grant)
+
+    def test_no_vendor_token_reaches_a_command_the_output_the_record_or_the_rendered_plan(self) -> None:
+        sentinels = iter(f"SENTINEL{index:035d}" for index in range(1000))
+        with mock.patch("deploy.cloud.steps.generate_secret", side_effect=lambda: next(sentinels)):
+            status, ctx, runner = self.live_deploy()
+        self.assertEqual(status, 0)
+        tokens = next(
+            stdin
+            for argv, stdin in runner.calls
+            if argv[:4] == commands.create_secret(PROJECT, names.SECRET_VENDOR_TOKENS)[:4]
+        )
+        assert tokens is not None
+        values = [match.group(2) for match in map(TOKEN_LINE.fullmatch, tokens.splitlines()) if match]
+        self.assertEqual(len(values), len(FAKE_VENDOR_CODES))
+        self.assertTrue(all(value.startswith("SENTINEL") for value in values))
+        record = deploy.deploy_record(ctx, status, "2026-11-24T00:00:00Z", None)
+        urls = {key.removeprefix("url:"): value for key, value in ctx.values.items() if key.startswith("url:")}
+        texts = {
+            "commands": json.dumps(runner.argvs()),
+            "output": ctx.out.getvalue() if isinstance(ctx.out, io.StringIO) else "",
+            "record": records.render(record, records.project_redactor(PROJECT, NUMBER, urls)),
+            "rendered plan": json.dumps(render.definitions(PROJECT)),
+            "dry run": dry_run(deploy, "--project", PROJECT),
+        }
+        for where, text in texts.items():
+            with self.subTest(where=where):
+                self.assertNotIn("SENTINEL", text)
+        self.assertIn("vendor_code", (self.root / "evals/worlds/dev/tables/erp.vendors.jsonl").read_text("ascii"))
+
+    def test_an_unreadable_vendor_table_stops_the_deploy_before_the_secret_is_created(self) -> None:
+        (self.root / "evals" / "worlds" / names.WORLD / "tables" / "erp.vendors.jsonl").write_text(
+            "{}\n", encoding="ascii"
+        )
+        status, ctx, runner = self.live_deploy()
+        self.assertEqual(status, 1)
+        self.assertIn("vendor codes", ctx.failures[0]["error"])
+        self.assertFalse(
+            any(argv[:4] == commands.create_secret(PROJECT, names.SECRET_VENDOR_TOKENS)[:4] for argv in runner.argvs())
+        )
+        self.assertFalse(any(argv[:3] == ("gcloud", "run", "deploy") for argv in runner.argvs()))
 
 
 class DeskConfigurationTests(unittest.TestCase):
