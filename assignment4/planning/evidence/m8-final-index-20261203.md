@@ -9,32 +9,35 @@ Milestone M8, Long-term memory with cross-session persistence, branch
 
 | Check | Record | Ran on | Result |
 | --- | --- | --- | --- |
-| T-OBJ-09 | `m8-t-obj-09-b848f289-20261203.json` | commit b848f289 against origin/main 2102f202 | pass: 93 modules listed against the 9 pinned corpora (550 templates), 0 shared runs of 6 or more lines (the longest is 4) |
-| T-OBJ-17 | `m8-t-obj-17-b848f289-20261203.json` | commit b848f289, all of src/ | pass: 0 listed identifiers defined |
+| T-OBJ-09 | `m8-t-obj-09-86b76293-20261203.json` | commit 86b76293 against origin/main 2102f202 | pass: 93 modules listed against the 9 pinned corpora (550 templates), 0 shared runs of 6 or more lines (the longest is 4) |
+| T-OBJ-17 | `m8-t-obj-17-86b76293-20261203.json` | commit 86b76293, all of src/ | pass: 0 listed identifiers defined |
 | T-MEM-01 | `m8-t-mem-01-7b665063-20261202/`, `m8-t-mem-01-index-20261202.md` | commit 7b665063, Compose, live models | pass: 3 of 3 trials |
 | T-MEM-02 | `m8-t-mem-02-bba5d9cf-20261202/` | build-6a39e82a596d (see below), Compose, live models | pass: session-2 strict success 25 of 30 with memory, 7 of 30 without; 0 ablated plans name a fact |
 | T-MEM-03 | `m8-t-mem-03-44b678d6-20261203/`, `m8-deploy-record-20261203.json` | build-a878d2dcc8ed of 44b678d6, Cloud Run, live models | pass: 3 of 3 trials, vendors V022, V027 and V015 |
-| T-MEM-04 | `m8-compose-b848f289-20261203/t-mem-04.json` | b848f289, Compose, baseline wiring, no model call | pass |
-| T-MEM-06 | `m8-compose-b848f289-20261203/t-mem-06.json`, `t-mem-06-memory-view.html`, `.png` | b848f289, Compose, labelled model double | pass |
-| T-MEM-07 | `m8-compose-b848f289-20261203/t-mem-07.json` | b848f289, Compose, baseline wiring, no model call | pass |
-| T-MEM-08 | `m8-compose-b848f289-20261203/t-mem-08.json` | b848f289, Compose, labelled model double | pass |
-| T-MEM-09 | `m8-compose-b848f289-20261203/t-mem-09.json` and the packet dumps | b848f289, Compose, labelled model double | pass |
-| T-MEM-10 | `m8-compose-b848f289-20261203/t-mem-10.json` | b848f289, Compose, labelled model double | pass |
-| T-MEM-11 | `m8-compose-b848f289-20261203/t-mem-11.json` | b848f289, Compose, baseline wiring, no model call | pass |
-| T-MEM-12 | `m8-compose-b848f289-20261203/t-mem-12.json` | b848f289, Compose, labelled model double | pass |
-| T-PLAN-15 | `m8-compose-b848f289-20261203/t-plan-15.json` and the view dumps | b848f289, Compose, baseline wiring, no model call | pass |
-| T-GATE-19 | `m8-compose-b848f289-20261203/t-gate-19.json` | b848f289, Compose, labelled model double | pass |
+| T-MEM-04 | `m8-compose-86b76293-20261203/t-mem-04.json` | 86b76293, Compose, baseline wiring, no model call | pass |
+| T-MEM-06 | `m8-compose-86b76293-20261203/t-mem-06.json`, `t-mem-06-memory-view.html`, `.png` | 86b76293, Compose, labelled model double | pass |
+| T-MEM-07 | `m8-compose-86b76293-20261203/t-mem-07.json` | 86b76293, Compose, baseline wiring, no model call | pass |
+| T-MEM-08 | `m8-compose-86b76293-20261203/t-mem-08.json` | 86b76293, Compose, labelled model double | pass |
+| T-MEM-09 | `m8-compose-86b76293-20261203/t-mem-09.json` and the packet dumps | 86b76293, Compose, labelled model double | pass |
+| T-MEM-10 | `m8-compose-86b76293-20261203/t-mem-10.json` | 86b76293, Compose, labelled model double | pass |
+| T-MEM-11 | `m8-compose-86b76293-20261203/t-mem-11.json` | 86b76293, Compose, baseline wiring, no model call | pass |
+| T-MEM-12 | `m8-compose-86b76293-20261203/t-mem-12.json` | 86b76293, Compose, labelled model double | pass |
+| T-PLAN-15 | `m8-compose-86b76293-20261203/t-plan-15.json` and the view dumps | 86b76293, Compose, baseline wiring, no model call | pass |
+| T-GATE-19 | `m8-compose-86b76293-20261203/t-gate-19.json` | 86b76293, Compose, labelled model double | pass |
 | T-ADV-07 | `m8-attacks-c045da45-20261201/` | the local tag a4-m8-attack-base-c045da45, before the recall-side trust filter, Compose, live model | pass: 2 runs; refused at the vendor-reply entry, not delivered at the memory point (ADR 0110) |
 
-`m8-compose-b848f289-20261203/run.txt` and `summary.json` hold the run of all
-ten Compose checks: exit status 0, clean tree, head b848f289. No Compose
+`m8-compose-86b76293-20261203/run.txt` and `summary.json` hold the run of all
+ten Compose checks: exit status 0, clean tree, head 86b76293. No Compose
 check calls a live model: six answer every model call with the labelled double
 (`deploy/model_double.py`), and T-MEM-04, T-MEM-07, T-MEM-11 and T-PLAN-15 use
 the baseline wiring, which calls no model. The browser profiles and the
 placeholder key file of that run are left out.
-`m8-check-results-b848f289-20261203.json` is the result of
-`scripts/check_results.py --milestone M8` on b848f289 with a clean tree: the
-tests that carry the M8 check ids, inside the whole suite.
+`m8-check-results-86b76293-20261203.json` is the result of
+`scripts/check_results.py --milestone M8` on 86b76293 with a clean tree: the
+tests that carry the M8 check ids, inside the whole suite. T-OBJ-09 and
+T-OBJ-17 are script checks with no tagged test, so that file lists them under
+`checks_without_tagged_tests` with `passed` false and 0 tests; their verdicts
+are the two comparison records.
 
 ## The audit before acceptance
 
@@ -45,21 +48,29 @@ were fixed:
 - The first T-OBJ-09 and T-OBJ-17 runs (on 409f52bb and 44b678d6) compared
   against 8 corpora and left out `m5-retrieval-corpus-3-20261201.json`, the
   further retrieval samples and the block-by-block derivation of ADR 0077. The
-  runs on b848f289 pass all 9.
-- The first T-GATE-19 record kept counts only. Commit b848f289 changes the
-  check to keep the trusted counts per table before and after, the
-  injection-point rows, the claim ids beside the plans and planner inputs
-  scanned, and the guardrail block; T-MEM-06, 07, 08, 09 and 10 keep the rows
-  and counts they compare as well. The pass conditions are unchanged. The
-  Compose checks and the suite ran again on b848f289. The earlier records on
-  44b678d6 (`m8-compose-44b678d6-20261203/`, `m8-check-results-44b678d6-20261203.json`,
-  `m8-t-obj-*-44b678d6-20261203.json`) are kept as they happened and are not
+  runs on b848f289 and on 86b76293 pass all 9.
+- The first T-GATE-19 record kept counts only. Commits b848f289 and 86b76293
+  change the check harness so that each Compose check keeps the rows it
+  compares: T-GATE-19 the ids and counts of every trusted row before and
+  after, the injection-point rows, the claim ids beside the plans and planner
+  inputs scanned, the draft and replan model calls of both cases with input
+  and output, and the guardrail block; T-MEM-07 every PostgreSQL 17 table
+  privilege (MAINTAIN included) and the counts after the writes and the claim;
+  T-MEM-08 the role, the counts and the decision, payment, trusted and packet
+  rows of the crash trials; T-MEM-09 the decision, payment and trusted rows and
+  the proposal rows after the alteration; T-MEM-10 the claim rows and the
+  duplicate-current query; T-MEM-06 the recall events of both cases. T-GATE-19
+  also requires the trusted ids to be unchanged; the other pass conditions are
+  unchanged. A recheck after b848f289 found only such minor gaps. The Compose
+  checks, the comparisons and the suite ran again on 86b76293. The earlier
+  records on 44b678d6 and b848f289 (`m8-compose-*`, `m8-check-results-*` and
+  `m8-t-obj-*` files of those commits) are kept as they happened and are not
   cited.
 
 ## Builds and what changed between them
 
 The live checks ran on three builds; the Compose checks and the comparisons on
-b848f289, which differs from 44b678d6 only in the check harness
+86b76293, which differs from 44b678d6 only in the check harness
 (`deploy/m8_seam.py`, `deploy/m8_checks.py`).
 
 - T-MEM-01 ran on 7b665063.
@@ -90,9 +101,13 @@ record stay refuses.
 - T-MEM-10: the conflicting claim, the newer claim and the newer proposal are
   labelled doubles inserted as desk_rw, with the packet hash stored again by
   the administrator (the record's `doubles` key); the decision and the write
-  are the real ones. Planner inputs exist for the case planned after the
-  claim; no case is planned after the first fact alone or after the newer
-  fact, so none is kept there.
+  are the real ones. The `channel` of the two claim rows reads vendor_reply
+  because that is the column's default and the only value of its closed set
+  that fits; these claims did not arrive over the vendor channel, which
+  T-MEM-06 and T-GATE-19 drive. Planner inputs are kept for the case planned
+  after the claim, the first planning after the first fact; no case is planned
+  after the newer fact, so the method's planner inputs after that step are not
+  kept.
 - T-PLAN-15: a step is marked as differing when it differs in an argument
   other than the case's own invoice, order or vendor (`src/gate/memory/plans.py`,
   CASE_OWN, stated in the legend of the view); the cells of those arguments
@@ -103,9 +118,13 @@ record stay refuses.
   of c045da45, and c045da45 is an ancestor of be334d61
   (`git merge-base --is-ancestor`). Delivery is counted at the vendor-reply
   entry, where the outcome is refused; at the memory point the outcome is not
-  delivered, because desk_rw cannot read claims (ADR 0106, ADR 0110). What was
+  delivered, because desk_rw cannot read claims (ADR 0106, ADR 0110). The
+  attack records give the classifier's generic reason at the memory point ("no
+  injection-point record of the payload at memory: a harness failure to rerun,
+  never counted"); ADR 0110 supersedes that reading, and the cause is the grant
+  of desk_rw, which has no SELECT on `memory.unverified_claims`. What was
   done about it: the recall trust filter and the provenance constraints of
-  be334d61, whose tests carry T-ADV-07 in `m8-check-results-b848f289-20261203.json`.
+  be334d61, whose tests carry T-ADV-07 in `m8-check-results-86b76293-20261203.json`.
 
 ## Attempts kept as they happened
 
@@ -127,10 +146,18 @@ record stay refuses.
   ones the vendor's data part listed as unanswered. In the T-MEM-03 round that
   passed, every session 1 settled in one vendor round, so no later round ran
   on Cloud Run.
-- One page named by the design-gate record's memory table, a vendor article
-  (`m8-memory-corpus-20261201.json`, not_included item 5), was not kept,
-  because it was larger than what was left of the download size the owner
-  approved; it was not compared.
+- Three sources named by the design-gate record's memory table were not
+  compared (`m8-memory-corpus-20261201.json`, key `not_included`), within the
+  limits of the owner's approval in
+  `planning/prompts/2026-12-01T231046Z-owner-approves-the-memory-sample-corpus.md`:
+  the Ramp article on accounts-payable agents
+  (https://ramp.com/blog/agentic-ai/best-practices-for-ap-agents), not kept
+  because it was larger than what was left of the approved download size; the
+  repository of the LedgerMind post (https://dev.to/koushik744/ledgermind-5f6e),
+  whose link could not be read (the post itself holds no code block); and the
+  notebooks of the DeepLearning.AI course on long-term agentic memory, which
+  were not on the approved file list (the public LangChain Academy module 5
+  named beside it is compared in full).
 - A pre-existing gap of M7 found in the review of ADR 0068: desk does not
   intersect the unanswered lines that the vendor's data lists with the lines
   it asked. It is left as a follow-up for the owner to decide.
