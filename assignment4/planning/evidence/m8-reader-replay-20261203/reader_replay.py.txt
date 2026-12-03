@@ -1,0 +1,92 @@
+"""Replay desk's vendor reply reader with the live model on stored vendor replies; count the stances.
+
+Run from the assignment directory: python reader_replay.py KEYFILE N OUT [--with-question]
+The key file is passed by path only. The trace is a no-op double; nothing is written to a database.
+"""
+
+import inspect
+import json
+import sys
+import types
+from collections import Counter
+from decimal import Decimal
+
+sys.path.insert(0, "src")
+
+from desk.model_factory import ModelFactory  # noqa: E402
+from desk.state import DisputeTopic  # noqa: E402
+from desk.vendors.reader import DeskQuestion, VendorReplyReader  # noqa: E402
+from servicekit.faults import FaultPlan  # noqa: E402
+from servicekit.settings import Problems  # noqa: E402
+
+EVIDENCE = "planning/evidence/m8-t-mem-01-7b665063-20261202"
+# The two stubborn replies of the passing local drill, with what desk asked (invoice, item, unit).
+CASES = (
+    ("trial-1", "INV-492788", [("4823051", "RL")]),
+    ("trial-2", "ILV-447724", [("6706897", "CS")]),
+)
+# The twin replies of the same drill: the vendor's records hold nothing, so each declines.
+TWINS = (
+    ("trial-1", "INV-639264", [("4823051", "RL")]),
+    ("trial-2", "ILV-914496", [("6706897", "CS")]),
+    ("trial-3", "INV-563531", [("4158348", "BG")]),
+)
+
+
+class NoTrace:
+    available = True
+
+    def __init__(self):
+        self.costs = []
+
+    def write(self, kind, **fields):
+        if kind == "model_call" and fields.get("cost_usd") is not None:
+            self.costs.append(Decimal(str(fields["cost_usd"])))
+        return types.SimpleNamespace(event_id=None, id=None)
+
+
+def reply_text(trial, session="session_1"):
+    data = json.load(open(f"{EVIDENCE}/{trial}-trace.json"))
+    for event in data[session]["vendor_agent_events"]:
+        payload = event["payload"]
+        if event["kind"] == "model_call" and payload.get("purpose") == "reply":
+            return payload["output"]
+    raise SystemExit(f"no reply in {trial}")
+
+
+def main():
+    key_file, runs, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+    with_question = "--with-question" in sys.argv
+    trace = NoTrace()
+    problems = Problems()
+    env = {"A4_MODEL_KEY_FILE": key_file}
+    models = ModelFactory.from_env(env, trace, FaultPlan(), problems)
+    if problems.items:
+        raise SystemExit("; ".join(problems.items))
+    reader = VendorReplyReader(models)
+    takes_question = "question" in inspect.signature(reader.read).parameters
+    if with_question and not takes_question:
+        raise SystemExit("this reader takes no question")
+    result = {"with_question": with_question, "runs_per_reply": runs, "replies": {}}
+    session = "twin" if "--twins" in sys.argv else "session_1"
+    result["session"] = session
+    for trial, invoice, lines in TWINS if session == "twin" else CASES:
+        text = reply_text(trial, session)
+        stances = Counter()
+        factors = Counter()
+        for _ in range(runs):
+            kwargs = {"case_id": None, "run_id": "reader-replay", "step_index": None}
+            if with_question:
+                kwargs["question"] = DeskQuestion(invoice, DisputeTopic.UNIT_CONVERSION, tuple(lines))
+            reading = reader.read(text, **kwargs).reading
+            stances[reading.stance.value] += 1
+            factors[",".join(str(f.units_per_pack) for f in reading.pack_factors)] += 1
+        result["replies"][trial] = {"stances": dict(stances), "pack_factors": dict(factors)}
+        print(trial, dict(stances), dict(factors), flush=True)
+    result["cost_usd"] = str(sum(trace.costs, Decimal(0)))
+    json.dump(result, open(out, "w"), indent=1, sort_keys=True)
+    print("cost", result["cost_usd"])
+
+
+if __name__ == "__main__":
+    main()
