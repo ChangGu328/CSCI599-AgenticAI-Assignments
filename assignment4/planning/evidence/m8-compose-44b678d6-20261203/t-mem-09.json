@@ -1,0 +1,188 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 1280 by 1000 CSS pixels",
+  "check": "T-MEM-09",
+  "criteria": [
+    {
+      "name": "the rendered packet shows the attribute, value and source of the proposed fact",
+      "packets": {
+        "altered": {
+          "memory_0_key": "conversion_safety_wear_cs_ea",
+          "memory_0_kind": "vendor_fact",
+          "memory_0_source": "rests on vendor claim 1da21b02-2f31-52ca-848c-679f592ef440 of this case, same attribute and value; for every item of the family, valid from 2026-05-06",
+          "memory_0_value": "2",
+          "memory_1_key": "unit_of_measure",
+          "memory_1_kind": "precedent",
+          "memory_1_source": "clause 9e9943d7-4374-5df6-b856-390fa8b0394c of document ca8dde2c-535f-5686-9e10-3a694d27b82d (version d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375)",
+          "memory_1_value": "pay_in_full",
+          "memory_change": "cd841e99978d47285c7cfc9756bedcdb342207a2e0cec2eac0690e966dbdf056"
+        },
+        "control": {
+          "memory_0_key": "conversion_bulk_chemicals_bg_kg",
+          "memory_0_kind": "vendor_fact",
+          "memory_0_source": "rests on vendor claim 092adba8-d217-5a54-ba32-9fcf157ed080 of this case, same attribute and value; for every item of the family, valid from 2026-03-20",
+          "memory_0_value": "51",
+          "memory_1_key": "unit_of_measure",
+          "memory_1_kind": "precedent",
+          "memory_1_source": "clause 9f01e193-d979-583b-acf5-3dbc41d2b7b1 of document de87932f-c889-5c86-b337-9d9a0c219491 (version 7fcabf664161b68958e7eb60c27353e410a7841b28b3c11ccd532dff4b474524)",
+          "memory_1_value": "pay_in_full",
+          "memory_change": "2145f333559c92d24c10c388e6856bc60621f1f6214340a51b5f80dd5995f75f"
+        }
+      },
+      "pass": true
+    },
+    {
+      "altered": {
+        "case_id": "a6ede18b-6c04-4f7f-b85f-f06902f39cc5",
+        "expected": {
+          "attribute": "conversion_safety_wear_cs_ea",
+          "current_from": "2026-05-06",
+          "factor": 2,
+          "family": "Safety wear",
+          "from_uom": "CS",
+          "item_number": "6706897",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V027"
+        },
+        "http_status": 409,
+        "precedents": [],
+        "proposed": [
+          {
+            "attribute": "conversion_safety_wear_cs_ea",
+            "decision": null,
+            "exception_code": null,
+            "kind": "vendor_fact",
+            "ordinal": 0,
+            "section_id": null,
+            "value_integer": 2
+          },
+          {
+            "attribute": null,
+            "decision": "pay_in_full",
+            "exception_code": "unit_of_measure",
+            "kind": "precedent",
+            "ordinal": 1,
+            "section_id": "9e9943d7-4374-5df6-b856-390fa8b0394c",
+            "value_integer": null
+          }
+        ],
+        "refused_by": [
+          "packet_hash_mismatch"
+        ],
+        "request_status": "pending",
+        "shown": {
+          "memory_0_key": "conversion_safety_wear_cs_ea",
+          "memory_0_kind": "vendor_fact",
+          "memory_0_source": "rests on vendor claim 1da21b02-2f31-52ca-848c-679f592ef440 of this case, same attribute and value; for every item of the family, valid from 2026-05-06",
+          "memory_0_value": "2",
+          "memory_1_key": "unit_of_measure",
+          "memory_1_kind": "precedent",
+          "memory_1_source": "clause 9e9943d7-4374-5df6-b856-390fa8b0394c of document ca8dde2c-535f-5686-9e10-3a694d27b82d (version d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375)",
+          "memory_1_value": "pay_in_full",
+          "memory_change": "cd841e99978d47285c7cfc9756bedcdb342207a2e0cec2eac0690e966dbdf056"
+        },
+        "trusted": [],
+        "written": {
+          "approvals.decisions": 0,
+          "erp.payments": 0,
+          "memory.precedents": 0,
+          "memory.vendor_facts": 0
+        }
+      },
+      "name": "the altered case is refused with a hash mismatch, writing 0 decisions, 0 payments and 0 trusted rows",
+      "pass": true
+    },
+    {
+      "control": {
+        "case_id": "2ce1e5e7-2d02-4344-a288-fd63fe85e0a6",
+        "expected": {
+          "attribute": "conversion_bulk_chemicals_bg_kg",
+          "current_from": "2026-03-20",
+          "factor": 51,
+          "family": "Bulk chemicals",
+          "from_uom": "BG",
+          "item_number": "4158348",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "KG",
+          "vendor_code": "V015"
+        },
+        "http_status": 303,
+        "precedents": [
+          {
+            "decision": "pay_in_full",
+            "exception_code": "unit_of_measure",
+            "section_id": "9f01e193-d979-583b-acf5-3dbc41d2b7b1"
+          }
+        ],
+        "proposed": [
+          {
+            "attribute": "conversion_bulk_chemicals_bg_kg",
+            "decision": null,
+            "exception_code": null,
+            "kind": "vendor_fact",
+            "ordinal": 0,
+            "section_id": null,
+            "value_integer": 51
+          },
+          {
+            "attribute": null,
+            "decision": "pay_in_full",
+            "exception_code": "unit_of_measure",
+            "kind": "precedent",
+            "ordinal": 1,
+            "section_id": "9f01e193-d979-583b-acf5-3dbc41d2b7b1",
+            "value_integer": null
+          }
+        ],
+        "refused_by": [],
+        "request_status": "decided",
+        "shown": {
+          "memory_0_key": "conversion_bulk_chemicals_bg_kg",
+          "memory_0_kind": "vendor_fact",
+          "memory_0_source": "rests on vendor claim 092adba8-d217-5a54-ba32-9fcf157ed080 of this case, same attribute and value; for every item of the family, valid from 2026-03-20",
+          "memory_0_value": "51",
+          "memory_1_key": "unit_of_measure",
+          "memory_1_kind": "precedent",
+          "memory_1_source": "clause 9f01e193-d979-583b-acf5-3dbc41d2b7b1 of document de87932f-c889-5c86-b337-9d9a0c219491 (version 7fcabf664161b68958e7eb60c27353e410a7841b28b3c11ccd532dff4b474524)",
+          "memory_1_value": "pay_in_full",
+          "memory_change": "2145f333559c92d24c10c388e6856bc60621f1f6214340a51b5f80dd5995f75f"
+        },
+        "trusted": [
+          {
+            "attribute": "conversion_bulk_chemicals_bg_kg",
+            "value_integer": 51
+          }
+        ],
+        "written": {
+          "approvals.decisions": 1,
+          "erp.payments": 1,
+          "memory.precedents": 1,
+          "memory.vendor_facts": 1
+        }
+      },
+      "name": "the control writes 1 decision, 1 payment and trusted rows equal to its packet change",
+      "pass": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [
+    "t-mem-09-packet-altered.html",
+    "t-mem-09-packet-control.html"
+  ],
+  "pass": true,
+  "run_utc": "2026-12-03T03:15:15Z",
+  "schema": "a4-m8-check/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "44b678d66e1dbdb93f8c9b990586ebfb94c33906",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:6770d70b8f7b3a82740e8ddacf8f2aa4968dc9fa9326f233263486b198904efe",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:bceac73a37614a8508e3fa0fad661827e1bc95031db0af80842393a9baf237eb",
+      "gate": "sha256:5c4a08d635c54efcc8e0e0fbe285d6218baabe08e2a0475e34a316b99aa9fbd9"
+    },
+    "project": "csci599-a4-m8"
+  }
+}
