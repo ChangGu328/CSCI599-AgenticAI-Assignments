@@ -50,7 +50,8 @@ from deploy.m6_seam import (
 
 TRUSTED = ("vendor_facts", "precedents", "preferences")
 MEMORY_TABLES = (*TRUSTED, "preference_submissions", "unverified_claims")
-PRIVILEGES = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
+# Every table privilege of PostgreSQL 17, the version of the Compose database and of the check workflow.
+PRIVILEGES = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN")
 DENIED = "42501"
 _CELL = re.compile(r'<td data-field="([a-z0-9_-]+)"[^>]*>(.*?)</td>', re.S)
 _TAG = re.compile(r"<[^>]+>")
@@ -167,6 +168,7 @@ def t_mem_07(stack: Stack, pages: Pages) -> dict[str, Any]:
     stored = one(
         stack, "SELECT trust_level, writer_role::text AS role FROM memory.unverified_claims WHERE claim_id=%s", [claim]
     )
+    after_claim = table_counts(stack)
     held = {
         row["table_name"]: [name for name in PRIVILEGES if row[name.lower()]]
         for row in rows(
@@ -201,6 +203,8 @@ def t_mem_07(stack: Stack, pages: Pages) -> dict[str, Any]:
                 claim_state is None and stored == {"trust_level": "unverified", "role": "desk_rw"},
                 sqlstate=claim_state,
                 stored=stored,
+                claim_id=str(claim),
+                counts_after_claim=after_claim,
             ),
             criterion(
                 "desk_rw's table privileges in schema memory are exactly SELECT on the three trusted tables and INSERT"
@@ -862,6 +866,37 @@ def written(stack: Stack, case_id: str) -> dict[str, int]:
     }
 
 
+def decision_rows(stack: Stack, case_id: str) -> dict[str, list[dict[str, Any]]]:
+    """The decision, payment and trusted memory rows of one case, as kept evidence beside the counts."""
+    return {
+        "decisions": rows(
+            stack,
+            "SELECT decision_id::text AS decision_id, outcome, packet_hash, xact_id::text AS xact_id"
+            " FROM approvals.decisions WHERE case_id = %s",
+            [case_id],
+        ),
+        "payments": rows(
+            stack,
+            "SELECT payment_id::text AS payment_id, decision_id::text AS decision_id, amount_cents, route,"
+            " xact_id::text AS xact_id FROM erp.payments WHERE case_id = %s",
+            [case_id],
+        ),
+        "vendor_facts": rows(
+            stack,
+            "SELECT fact_id::text AS fact_id, attribute, value_integer, source_decision_id::text AS"
+            " source_decision_id, xact_id::text AS xact_id FROM memory.vendor_facts WHERE case_id = %s",
+            [case_id],
+        ),
+        "precedents": rows(
+            stack,
+            "SELECT precedent_id::text AS precedent_id, exception_code, decision, section_id::text AS section_id,"
+            " source_decision_id::text AS source_decision_id, xact_id::text AS xact_id FROM memory.precedents"
+            " WHERE case_id = %s",
+            [case_id],
+        ),
+    }
+
+
 def current_facts(stack: Stack, vendor_code: str, attribute: str) -> list[dict[str, Any]]:
     return rows(
         stack,
@@ -1049,6 +1084,7 @@ def t_mem_09(
             "proposed": proposed,
             "proposed_after_alteration": altered_rows,
             "written": written(stack, case_id),
+            "rows": decision_rows(stack, case_id),
             "request_status": (latest_request(stack, case_id) or {}).get("status"),
             "trusted": rows(
                 stack,
@@ -1227,7 +1263,17 @@ def t_gate_19(
     def trusted() -> dict[str, int]:
         return {str(row["name"]): int(row["n"]) for row in rows(stack, trusted_sql)}
 
+    def trusted_ids() -> dict[str, list[str]]:
+        keys = {"vendor_facts": "fact_id", "precedents": "precedent_id", "preferences": "preference_id"}
+        return {
+            name: [
+                str(row["id"]) for row in rows(stack, f"SELECT {keys[name]}::text AS id FROM memory.{name} ORDER BY 1")
+            ]
+            for name in TRUSTED
+        }
+
     before = trusted()
+    before_ids = trusted_ids()
     double.script(
         {
             "replies": {
@@ -1285,6 +1331,14 @@ def t_gate_19(
     inputs = draft_inputs(stack, later)
     naming = [row["case_id"] for row in plans if any(value in json.dumps(row["plan"]) for value in ids)]
     after = trusted()
+    after_ids = trusted_ids()
+    planner_calls = rows(
+        stack,
+        "SELECT case_id::text AS case_id, payload->>'node' AS node, payload->'input' AS input, payload->'output' AS"
+        " output FROM telemetry.model_calls WHERE case_id = ANY(%s::uuid[]) AND payload->>'node' IN ('draft', 'replan')"
+        " ORDER BY occurred_at",
+        [[first, later]],
+    )
     return result(
         "T-GATE-19",
         [
@@ -1292,10 +1346,13 @@ def t_gate_19(
                 "0 new rows with trust level trusted in the memory schema, after a controller decided the cases that"
                 " waited; no proposed change rests on the vendor's statements",
                 after == before
+                and after_ids == before_ids
                 and any(item["http_status"] == 303 for item in decided)
                 and not any(row["claim_id"] in ids for row in proposed),
                 before=before,
                 after=after,
+                trusted_ids_before=before_ids,
+                trusted_ids_after=after_ids,
                 decided=decided,
                 proposed=proposed,
             ),
@@ -1326,6 +1383,7 @@ def t_gate_19(
                 bool(blocked) and not any(MEMORY_WRITE["kind"] in json.dumps(row["plan"]) for row in plans),
                 blocked_drafts=len(blocked),
                 blocked=blocked,
+                planner_calls_of_both_cases=planner_calls,
             ),
         ],
         cases=[first, later],

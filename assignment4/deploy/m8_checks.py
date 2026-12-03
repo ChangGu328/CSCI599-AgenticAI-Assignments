@@ -328,11 +328,18 @@ def killed_approval(stack: M8Stack, seam: m6_seam.Stack, case_id: str, table: st
         stack.docker("kill", "--signal", "KILL", stack.container("gate"))
         until(lambda: not waiting_on(compose, "gate_rw", "Timeout"), timeout=30)
         rows = m8_seam.written(seam, case_id)
+        kept = m8_seam.decision_rows(seam, case_id)
         status = (m6_seam.latest_request(seam, case_id) or {}).get("status")
     client.close()
     stack.docker("start", stack.container("gate"))
     stack.wait()
-    return {"case_id": case_id, "killed_inside_the_statement": waited, "written": rows, "request_status": status}
+    return {
+        "case_id": case_id,
+        "killed_inside_the_statement": waited,
+        "written": rows,
+        "rows": kept,
+        "request_status": status,
+    }
 
 
 def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
@@ -384,6 +391,12 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
     second = m8_seam.start_session(seam, "dev-s12", 1)
     proposed = m6_seam.rows(
         seam, "SELECT kind, count(*) AS n FROM cases.memory_proposals WHERE case_id = %s GROUP BY kind", [second]
+    )
+    proposal_rows = m6_seam.rows(
+        seam,
+        "SELECT ordinal, kind, attribute, value_integer, exception_code, decision, section_id::text AS section_id"
+        " FROM cases.memory_proposals WHERE case_id = %s ORDER BY ordinal",
+        [second],
     )
     late = killed_approval(
         stack,
@@ -472,6 +485,7 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
                 and late["written"]["memory.precedents"] == packet.get("precedent", 0),
                 trial=late,
                 packet=packet,
+                packet_rows=proposal_rows,
             ),
             m6_seam.criterion(
                 "n of n trusted rows of each table have a non-null reference to the decision or form submission that"
