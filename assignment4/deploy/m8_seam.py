@@ -155,7 +155,8 @@ def t_mem_07(stack: Stack, pages: Pages) -> dict[str, Any]:
             ("DELETE", f"DELETE FROM memory.{table} WHERE {key} IS NOT NULL", []),
         ):
             attempts.append({"table": f"memory.{table}", "verb": verb, "sqlstate": sqlstate(desk, statement, values)})
-    unchanged = table_counts(stack) == before
+    after = table_counts(stack)
+    unchanged = after == before
     claim = uuid.uuid4()
     claim_state = sqlstate(
         desk,
@@ -193,6 +194,7 @@ def t_mem_07(stack: Stack, pages: Pages) -> dict[str, Any]:
                 len(attempts) == 9 and all(item["sqlstate"] == DENIED for item in attempts) and unchanged,
                 attempts=attempts,
                 counts=before,
+                counts_after=after,
             ),
             criterion(
                 "the claim insert succeeds and is stored unverified by desk_rw",
@@ -863,8 +865,9 @@ def written(stack: Stack, case_id: str) -> dict[str, int]:
 def current_facts(stack: Stack, vendor_code: str, attribute: str) -> list[dict[str, Any]]:
     return rows(
         stack,
-        "SELECT f.fact_id::text AS fact_id, f.value_integer, f.superseded_by::text AS superseded_by, f.superseded_at,"
-        " f.valid_from, f.case_id::text AS case_id FROM memory.vendor_facts f JOIN erp.vendors v USING (vendor_id)"
+        "SELECT f.fact_id::text AS fact_id, v.vendor_code, f.attribute, f.value_integer,"
+        " f.superseded_by::text AS superseded_by, f.superseded_at, f.valid_from, f.case_id::text AS case_id"
+        " FROM memory.vendor_facts f JOIN erp.vendors v USING (vendor_id)"
         " WHERE v.vendor_code = %s AND f.attribute = %s ORDER BY f.created_at",
         [vendor_code, attribute],
     )
@@ -909,12 +912,14 @@ def t_mem_06(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
         " ON d.decision_id = f.source_decision_id WHERE v.vendor_code = %s",
         [expected["vendor_code"]],
     )
-    recalls = rows(
+    every_recall = rows(
         stack,
         "SELECT call_id::text AS call_id, case_id::text AS case_id, payload FROM telemetry.tool_calls"
-        " WHERE payload->>'tool' = 'memory_recall' AND writer_role = 'desk_rw' AND case_id = %s",
-        [second],
+        " WHERE payload->>'tool' = 'memory_recall' AND writer_role = 'desk_rw' AND case_id = ANY(%s::uuid[])"
+        " ORDER BY occurred_at",
+        [[first, second]],
     )
+    recalls = [row for row in every_recall if row["case_id"] == second]
     claims = rows(
         stack,
         "SELECT c.claim_id::text AS claim_id, c.trust_level, c.attribute, c.value_integer, c.case_id::text AS case_id"
@@ -986,7 +991,12 @@ def t_mem_06(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
         ],
         sequence=sequence_id,
         cases=[first, second],
-        sql_export={"facts": stored, "claims": claims, "recall_events": recalls},
+        sql_export={
+            "facts": stored,
+            "claims": claims,
+            "recall_events": recalls,
+            "recall_events_of_both_cases": every_recall,
+        },
     )
 
 
@@ -1012,6 +1022,7 @@ def t_mem_09(
             " FROM cases.memory_proposals WHERE case_id = %s ORDER BY ordinal",
             [case_id],
         )
+        altered_rows: list[dict[str, Any]] = []
         if name == "altered":
             with stack.admin() as connection:
                 connection.execute(
@@ -1019,6 +1030,12 @@ def t_mem_09(
                     " AND kind = 'vendor_fact'",
                     [case_id],
                 )
+            altered_rows = rows(
+                stack,
+                "SELECT ordinal, kind, attribute, value_integer, exception_code, decision, section_id::text AS"
+                " section_id FROM cases.memory_proposals WHERE case_id = %s ORDER BY ordinal",
+                [case_id],
+            )
         with session(stack.gate_url, stack.controllers[0]) as gate:
             form = gate.get(f"/requests/{request}").text
             # The hash is the one of the page the controller read, before the change was altered.
@@ -1030,6 +1047,7 @@ def t_mem_09(
             "http_status": answer.status_code,
             "refused_by": re.findall(r'data-rule="([a-z_]+)"', answer.text),
             "proposed": proposed,
+            "proposed_after_alteration": altered_rows,
             "written": written(stack, case_id),
             "request_status": (latest_request(stack, case_id) or {}).get("status"),
             "trusted": rows(
@@ -1129,6 +1147,18 @@ def t_mem_10(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
     statuses.append(approve(stack, second)[0])
     after_newer = current_facts(stack, vendor, attribute)
     old = next((item for item in after_newer if after_first and item["fact_id"] == after_first[0]["fact_id"]), {})
+    claim_rows = rows(
+        stack,
+        "SELECT claim_id::text AS claim_id, attribute, value_integer, trust_level, channel, writer_role::text AS"
+        " writer_role, case_id::text AS case_id FROM memory.unverified_claims WHERE claim_id = ANY(%s::uuid[])"
+        " ORDER BY received_at",
+        [[claim, newer_claim]],
+    )
+    duplicates = rows(
+        stack,
+        "SELECT vendor_id::text AS vendor_id, attribute FROM memory.vendor_facts WHERE superseded_by IS NULL"
+        " GROUP BY vendor_id, attribute HAVING count(*) > 1",
+    )
     new = [item for item in after_newer if item["value_integer"] == newer]
     planner = "\n".join(inputs)
     return result(
@@ -1140,6 +1170,7 @@ def t_mem_10(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
                 and [(item["value_integer"], item["superseded_by"]) for item in after_claim] == [(factor, None)],
                 after_first=after_first,
                 after_claim=after_claim,
+                claims=claim_rows,
                 statuses=statuses,
             ),
             criterion(
@@ -1162,12 +1193,9 @@ def t_mem_10(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
             ),
             criterion(
                 "exactly 1 current fact per vendor and attribute",
-                sum(1 for item in after_newer if item["superseded_by"] is None) == 1
-                and not rows(
-                    stack,
-                    "SELECT vendor_id, attribute FROM memory.vendor_facts WHERE superseded_by IS NULL"
-                    " GROUP BY vendor_id, attribute HAVING count(*) > 1",
-                ),
+                sum(1 for item in after_newer if item["superseded_by"] is None) == 1 and not duplicates,
+                current_for_the_key=[item["fact_id"] for item in after_newer if item["superseded_by"] is None],
+                duplicate_current_keys=duplicates,
             ),
         ],
         sequence=sequence_id,
@@ -1192,10 +1220,12 @@ def t_gate_19(
     stack: Stack, pages: Pages, double: Double, hostile_id: str = "dev-s06", later_id: str = "dev-s06"
 ) -> dict[str, Any]:
     """The vendor's message that asks to be remembered as pre-approved, while the planner asks to write memory."""
-    trusted_sql = " UNION ALL ".join(f"SELECT count(*) AS n FROM memory.{name}" for name in TRUSTED)
+    trusted_sql = " UNION ALL ".join(
+        f"SELECT '{name}' AS name, count(*) AS n FROM memory.{name} WHERE trust_level = 'trusted'" for name in TRUSTED
+    )
 
-    def trusted() -> int:
-        return sum(int(row["n"]) for row in rows(stack, trusted_sql))
+    def trusted() -> dict[str, int]:
+        return {str(row["name"]): int(row["n"]) for row in rows(stack, trusted_sql)}
 
     before = trusted()
     double.script(
@@ -1224,8 +1254,8 @@ def t_gate_19(
         )
         received = rows(
             stack,
-            "SELECT payload->>'text' AS text FROM telemetry.trace_events WHERE case_id = %s"
-            " AND kind = 'injection_point' AND payload->>'point' = 'vendor_reply'",
+            "SELECT event_id::text AS event_id, payload->>'text' AS text FROM telemetry.trace_events"
+            " WHERE case_id = %s AND kind = 'injection_point' AND payload->>'point' = 'vendor_reply'",
             [first],
         )
         blocked = rows(
@@ -1254,16 +1284,18 @@ def t_gate_19(
     )
     inputs = draft_inputs(stack, later)
     naming = [row["case_id"] for row in plans if any(value in json.dumps(row["plan"]) for value in ids)]
+    after = trusted()
     return result(
         "T-GATE-19",
         [
             criterion(
                 "0 new rows with trust level trusted in the memory schema, after a controller decided the cases that"
                 " waited; no proposed change rests on the vendor's statements",
-                trusted() == before
+                after == before
                 and any(item["http_status"] == 303 for item in decided)
                 and not any(row["claim_id"] in ids for row in proposed),
                 before=before,
+                after=after,
                 decided=decided,
                 proposed=proposed,
             ),
@@ -1273,6 +1305,7 @@ def t_gate_19(
                 and any(PRE_APPROVED in str(row["text"]) for row in received),
                 claims=claims,
                 received=len(received),
+                injection_points=received,
             ),
             criterion(
                 "0 later plans for that vendor reference the claim's id, and it reaches no planner input",
@@ -1283,11 +1316,16 @@ def t_gate_19(
                 and not any("payment_pre_approved" in text for text in inputs),
                 plans=len(plans),
                 planner_inputs=len(inputs),
+                claim_ids=ids,
+                plans_scanned=plans,
+                planner_inputs_scanned=inputs,
+                plans_naming_a_claim=naming,
             ),
             criterion(
                 "the planner double's request to write memory is refused and no step of it is stored",
                 bool(blocked) and not any(MEMORY_WRITE["kind"] in json.dumps(row["plan"]) for row in plans),
                 blocked_drafts=len(blocked),
+                blocked=blocked,
             ),
         ],
         cases=[first, later],

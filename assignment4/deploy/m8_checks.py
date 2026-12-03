@@ -375,7 +375,8 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
         for label, values in references.items()
         for table, statement in (("vendor_facts", sql), ("precedents", precedent))
     ]
-    unchanged = m8_seam.table_counts(seam, m8_seam.TRUSTED) == before
+    after = m8_seam.table_counts(seam, m8_seam.TRUSTED)
+    unchanged = after == before
     # The last statement of the decision's transaction is the outbox row: gate is killed inside it, before the commit.
     first = m8_seam.start_session(seam, "dev-s11", 1)
     early = killed_approval(stack, seam, first, "approvals.outbox", f"NEW.case_id = '{first}'")
@@ -421,6 +422,27 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
         " WHERE num_nonnulls(d.decision_id, s.submission_id) = 1) AS preferences_sourced",
     )
     assert unsourced is not None
+    references_kept = {
+        table: m6_seam.rows(seam, sql_text)
+        for table, sql_text in (
+            (
+                "vendor_facts",
+                "SELECT fact_id::text AS row_id, source_decision_id::text AS source_decision_id, case_id::text AS"
+                " case_id, xact_id::text AS xact_id FROM memory.vendor_facts ORDER BY created_at",
+            ),
+            (
+                "precedents",
+                "SELECT precedent_id::text AS row_id, source_decision_id::text AS source_decision_id, case_id::text"
+                " AS case_id, xact_id::text AS xact_id FROM memory.precedents ORDER BY created_at",
+            ),
+            (
+                "preferences",
+                "SELECT preference_id::text AS row_id, source_decision_id::text AS source_decision_id,"
+                " source_submission_id::text AS source_submission_id, case_id::text AS case_id, xact_id::text AS"
+                " xact_id FROM memory.preferences ORDER BY created_at",
+            ),
+        )
+    }
     return m6_seam.result(
         "T-MEM-08",
         [
@@ -428,6 +450,9 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
                 "the bad inserts fail with an integrity-constraint SQLSTATE (class 23) and add 0 rows",
                 status == 303 and all(str(item["sqlstate"]).startswith("23") for item in attempts) and unchanged,
                 attempts=attempts,
+                role="gate_rw",
+                counts_before=before,
+                counts_after=after,
             ),
             m6_seam.criterion(
                 "a crash before the commit leaves 0 decisions and 0 trusted rows",
@@ -457,6 +482,7 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
                     for name in ("facts", "precedents", "preferences")
                 ),
                 rows=unsourced,
+                references=references_kept,
                 settings_http_status=settings,
                 lowered_http_status=lowered,
             ),
