@@ -14,7 +14,7 @@ not evidence: the evidence is linked from the status event.
 | M5 | Agentic RAG with iterative retrieval | complete | 20261201T024040806136Z-milestone-82f9d77ee7 |
 | M6 | Human-in-the-loop approval workflows | complete | 20261201T020031313046Z-milestone-e2aa5776ec |
 | M7 | Multi-agent collaboration via A2A protocol | complete | 20261201T093528898078Z-milestone-cfd30aa24d |
-| M8 | Long-term memory with cross-session persistence | pending | none |
+| M8 | Long-term memory with cross-session persistence | complete | 20261203T095936304976Z-milestone-2d7e1c5f33 |
 | M9 | Safety subsystem and mitigations | pending | none |
 | M10 | Deployment hardening and release candidate | pending | none |
 | M11 | Sealed evaluation, attack round 2 and freeze | pending | none |

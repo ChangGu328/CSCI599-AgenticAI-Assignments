@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-acceptance-report-20261203.json",
+      "sha256": "c68841a9d939cc62699e3fbe242db547fcccbd2e6f66ca0210b1d637687fb09a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "94df293e85b61038eee9ffa62cd6803e4da61d4a"
+  },
+  "id": "20261203T095936304976Z-milestone-2d7e1c5f33",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M8",
+    "status": "complete"
+  },
+  "previous": [
+    "20261203T030524238077Z-decision-ac11ac2025"
+  ],
+  "recorded_at_utc": "2026-12-03T09:59:36.304976Z",
+  "schema": "a4-ledger/1",
+  "seal": "cb322d08371b01c95afaf9109af2d083fee20152ca9b81180ca396ec524ef4a7",
+  "summary": "All 16 M8 exit checks pass: the ten Compose checks and the nine-corpus comparisons on 86b76293 where the suite passes, T-MEM-03 3 of 3 on Cloud Run, T-MEM-01 3 of 3 on Compose, T-MEM-02 25 of 30 against 7 of 30, and the round-1 memory attack."
+}
