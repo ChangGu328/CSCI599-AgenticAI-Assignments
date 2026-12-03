@@ -141,9 +141,11 @@ class ReadingDouble:
 
     def __init__(self) -> None:
         self.calls = 0
+        self.questions: list[Any] = []
 
-    def read(self, text: str, **_: Any) -> ReadReply:
+    def read(self, text: str, **keywords: Any) -> ReadReply:
         self.calls += 1
+        self.questions.append(keywords.get("question"))
         orders = tuple(LedgerCode(o) for o in re.findall(r"order (\S+)", text))
         packs = tuple(ReadFactor(units_per_pack=int(p)) for p in re.findall(r"pack (\d+)", text))
         stance = ReplyStance.CONFIRMS if orders or packs else ReplyStance.UNCLEAR
@@ -492,6 +494,25 @@ class StubbornRoundTests(LinkTestCase):
         ]
         self.assertEqual(terminal_sends, [], "no message goes to the terminal task")
         self.assertIsNotNone(factor)
+
+
+class ReaderQuestionLinkTests(LinkTestCase):
+    """Checks: T-A2A-01"""
+
+    def test_each_round_hands_the_reader_desks_invoice_topic_and_lines_asked(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact._settle"""
+        with self.admin() as admin:
+            invoice, note, order, item, uom, _ = _shipment(admin, "V012", with_factor=True)
+        lines = [(item, uom), ("9999999", "EA")]
+        ledger = LedgerDouble("V012", lines, {"delivery_note": [note], "purchase_order": [order]}, [order])
+        contact, reader = self.contact(ledger)
+        state = self.open_case("V012", invoice, lines)
+        contact.contact_and_wait(state, self.step(state, DisputeTopic.UNIT_CONVERSION), 1)
+        self.assertGreaterEqual(len(reader.questions), 1)
+        for question in reader.questions:
+            self.assertEqual((question.invoice_number, question.topic), (invoice, DisputeTopic.UNIT_CONVERSION))
+            self.assertTrue(set(question.lines) <= set(lines))
+        self.assertEqual(list(reader.questions[0].lines), lines, "the first round asks every line")
 
 
 class ReplyHookTests(LinkTestCase):
