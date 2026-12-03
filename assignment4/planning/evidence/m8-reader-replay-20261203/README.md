@@ -16,7 +16,7 @@ with a no-op trace double; nothing was written to a database. Script:
 | `replay-twins-after.json` | the same three | 4 | with desk's question | 12 refuses |
 
 The pack factor read was the recorded one (15 and 2) in every run with the
-records, and none was read in the twin replies. Cost USD 0.0189561 in all
+records, and none was read in the twin replies. Cost USD 0.0189555 in all
 (0.0064280, 0.0051470, 0.0037993, 0.0035812).
 
 Limits: two stubborn replies and three declining replies, all written by the

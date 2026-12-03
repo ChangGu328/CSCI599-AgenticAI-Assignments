@@ -1,0 +1,5 @@
+start=2026-12-02T08:57:38Z head=7b665063 clean=yes
+trial 1 (dev-s01): pass
+trial 2 (dev-s03): pass
+trial 3 (dev-s04): pass
+exit=0 end=2026-12-02T09:16:34Z clean=yes

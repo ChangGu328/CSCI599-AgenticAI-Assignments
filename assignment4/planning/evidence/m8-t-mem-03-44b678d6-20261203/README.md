@@ -19,11 +19,18 @@ reader change of ADR 0068. The drill's health read of desk reports that build,
 3 of 3 trials pass every condition (`fact_changes_plan_across_new_revisions`).
 Estimated cost USD 0.0374142, on the drill's estimate basis stated in the file.
 
-| Trial | Sequence | desk revision before / after | gate revision before / after | Session-1 fact (trusted, by gate_rw, paid) |
-| --- | --- | --- | --- | --- |
-| 1 | dev-s01 | 00031-b5g / 00032-mrq | 00018-s8g / 00019-r6v | 97bef5ca-0a37-4318-b82f-0bfc687329db, 15 per pack |
-| 2 | dev-s03 | 00032-mrq / 00033-d87 | 00019-r6v / 00020-vvs | 2cf36fd7-b849-47ec-af64-b99956c72b23, 2 per pack |
-| 3 | dev-s04 | 00033-d87 / 00034-xpq | 00020-vvs / 00021-7vm | 8f519831-8647-4f32-8680-b5795ef0f46b, 51 per pack |
+| Trial | Sequence | Vendor | desk revision before / after | gate revision before / after | Session-1 fact (trusted, by gate_rw, paid) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | dev-s01 | V022 | 00031-b5g / 00032-mrq | 00018-s8g / 00019-r6v | 97bef5ca-0a37-4318-b82f-0bfc687329db, 15 per pack |
+| 2 | dev-s03 | V027 | 00032-mrq / 00033-d87 | 00019-r6v / 00020-vvs | 2cf36fd7-b849-47ec-af64-b99956c72b23, 2 per pack |
+| 3 | dev-s04 | V015 | 00033-d87 / 00034-xpq | 00020-vvs / 00021-7vm | 8f519831-8647-4f32-8680-b5795ef0f46b, 51 per pack |
+
+The vendor of each sequence is the one entry of the `vendors` key of
+`evals/sequences/dev/dev-s01.json`, `dev-s03.json` and `dev-s04.json`: both
+sessions of a trial are cases of that vendor, and in each trial the recall of
+session 2 returns the fact that session 1 wrote
+(`session_2.rows.recalls[0].payload.result.facts[0].fact_id` equals
+`session_1.rows.facts[0].fact_id`).
 
 In each trial:
 
@@ -55,6 +62,8 @@ the reader desk's own question; the measured effect is in
 `../m8-reader-replay-20261203/`. In this round every session 1 needed one
 vendor round only, so no later round, whose question lists the lines the
 vendor's data named as unanswered, was exercised on Cloud Run. ADR 0068 says
-the question "holds no vendor text"; for a later round that is exact only in
-that those lines are closed ledger codes (LedgerCode) taken from the vendor's
-data part, not from its words.
+the question "holds no vendor text". That is exact in this sense: the
+question's only variable parts are closed ledger codes (LedgerCode), never the
+vendor agent's words. They are the invoice number, which desk took from the
+vendor's invoice, the topic and the lines; in a later round the lines are the
+ones the vendor's data part listed as unanswered.
