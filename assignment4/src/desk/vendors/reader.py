@@ -6,10 +6,12 @@ purchase-order identifiers it names and the pack factors it states. Its output n
 or a message to a vendor; code compares it with the vendor's record facts (desk.vendors.facts.accept_facts).
 Its trace node is `vendor_reply_reader`, apart from the node that composes outbound messages.
 
-Before the reply the reader is given desk's own question (ADR 0068): the text of the round's opening message,
-built by code from the case's invoice number, the topic and the lines asked (desk.vendors.answers.opening),
-inside its own wrapper. It holds no vendor text. Without it the reader could not tell a curt reply that gives
-the records asked for from one that gives none, and read some such replies as unclear.
+Before the reply the reader is given desk's own question (ADR 0068): the text of the round's opening message
+as desk stored and sent it, written by desk.vendors.answers.opening from the case's invoice number, the topic
+and the lines asked, inside its own wrapper. Its only variable parts are those closed codes (LedgerCode: no
+spaces or angle brackets); in a later round the lines are the ones the vendor's data listed as unanswered,
+still closed codes. Without the question the reader could not tell a curt reply that gives the records asked
+for from one that gives none, and read some such replies as unclear.
 """
 
 from __future__ import annotations
@@ -53,13 +55,16 @@ class ReplyUnreadableError(Exception):
 
 @dataclass(frozen=True)
 class DeskQuestion:
-    """What desk asked in the round: its own values, never the vendor's."""
+    """What desk asked in the round: the opening text it sent, or the values that text is written from."""
 
     invoice_number: str
     topic: DisputeTopic
     lines: Sequence[tuple[str, str]] = ()
+    sent_text: str | None = None
 
     def text(self) -> str:
+        if self.sent_text is not None:
+            return self.sent_text
         return opening(self.invoice_number, self.topic, self.lines)[1]
 
 

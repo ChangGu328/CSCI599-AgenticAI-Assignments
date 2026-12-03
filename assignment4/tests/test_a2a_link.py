@@ -513,6 +513,11 @@ class ReaderQuestionLinkTests(LinkTestCase):
             self.assertEqual((question.invoice_number, question.topic), (invoice, DisputeTopic.UNIT_CONVERSION))
             self.assertTrue(set(question.lines) <= set(lines))
         self.assertEqual(list(reader.questions[0].lines), lines, "the first round asks every line")
+        texts = [question.sent_text for question in reader.questions]
+        self.assertTrue(all(isinstance(text, str) and invoice in text for text in texts), texts)
+        self.assertIn(f"item {item} billed in {uom}", texts[0])
+        if len(texts) > 1:
+            self.assertNotIn(f"item {item} billed", texts[1], "a later round's question is that round's opening")
 
 
 class ReplyHookTests(LinkTestCase):

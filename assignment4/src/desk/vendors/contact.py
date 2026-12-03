@@ -359,6 +359,14 @@ class A2AVendorContact:
         self.ledger.charge_model(state, read.attempts, read.tokens)
         return read.reading, ""
 
+    def _opening_text(self, round_: Round) -> str | None:
+        """The text of the round's opening message as desk committed it, or None when none is stored."""
+        for sent in self.rounds.messages(round_.round_id):
+            text = sent.body.get("text") if sent.purpose == "opening" else None
+            if isinstance(text, str):
+                return text
+        return None
+
     def _settle(
         self,
         state: CaseState,
@@ -372,7 +380,8 @@ class A2AVendorContact:
         """Reads the completed round and stores what desk took from it; returns the lines still unanswered."""
         facts, words = self._read_artifact(state, step, task)
         invoice_number = str(state["facts"].vendor_invoice_number)
-        reading, reason = self._read_words(state, step, words, DeskQuestion(invoice_number, topic, tuple(lines)))
+        question = DeskQuestion(invoice_number, topic, tuple(lines), self._opening_text(round_))
+        reading, reason = self._read_words(state, step, words, question)
         accepted = False
         if facts is None:
             reason = "the artifact holds no vendor evidence"

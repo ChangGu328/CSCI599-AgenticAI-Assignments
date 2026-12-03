@@ -364,6 +364,15 @@ class ReaderQuestionTests(unittest.TestCase):
         self.assertNotIn("15 units", block, "no vendor text inside desk's block")
         self.assertTrue(user.endswith("<untrusted_vendor_reply>\n" + words + "\n</untrusted_vendor_reply>"))
 
+    def test_the_text_desk_sent_is_preferred_to_the_values_it_was_written_from(self) -> None:
+        """Targets: desk.vendors.reader:DeskQuestion.text"""
+        from desk.state import DisputeTopic
+        from desk.vendors.reader import DeskQuestion
+
+        stored = DeskQuestion("INV-1", DisputeTopic.UNIT_CONVERSION, (("1", "EA"),), "the opening as sent")
+        self.assertEqual(stored.text(), "the opening as sent")
+        self.assertIn("item 1 billed in EA", DeskQuestion("INV-1", DisputeTopic.UNIT_CONVERSION, (("1", "EA"),)).text())
+
     def test_without_a_question_the_message_is_the_wrapped_reply_alone(self) -> None:
         """Targets: desk.vendors.reader:reader_input"""
         from desk.vendors.reader import reader_input
