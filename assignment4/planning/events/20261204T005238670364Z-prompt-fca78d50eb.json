@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-04T005210Z-owner-approves-the-m8-push-and-pull-request.md",
+      "sha256": "58aba5d4935a2faced1a0ce88fc1a7b7a9f10cf5bf1e0a21306696f28c638d3e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "4208827ec5ef531c3126c0f9d677bb57345eeadb"
+  },
+  "id": "20261204T005238670364Z-prompt-fca78d50eb",
+  "kind": "prompt",
+  "previous": [
+    "20261203T095936304976Z-milestone-2d7e1c5f33"
+  ],
+  "recorded_at_utc": "2026-12-04T00:52:38.670364Z",
+  "schema": "a4-ledger/1",
+  "seal": "56afa1002b2dc19ec9172821da42fae5abeaf057462c7c1160430dbcb16c62ba",
+  "summary": "The owner approves one push of a4/m8-vendor-wiring and one M8 pull request; no merge, no tag push"
+}
