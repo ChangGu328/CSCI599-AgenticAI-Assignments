@@ -675,6 +675,86 @@ class RecoveryTests(LinkTestCase):
         self.assertIsNotNone(note)
 
 
+UNASKED = {"item_number": "8888888", "uom": "CS"}
+
+
+def _lists_an_unasked_line() -> Any:
+    """TEST DOUBLE of a vendor that lists a line desk never asked about as unanswered in its real data part;
+    the rest of the facts are the counterparty's own; never live evidence."""
+    from counterparty.evidence import build_facts as original
+
+    async def build(records: Any, request: Any, persona: str) -> dict[str, Any]:
+        facts = await original(records, request, persona)
+        if facts.get("topic") == "unit_conversion":
+            facts = {**facts, "unanswered": [*facts.get("unanswered", []), UNASKED]}
+        return facts
+
+    return mock.patch("counterparty.agent.build_facts", build)
+
+
+class UnansweredLineTests(LinkTestCase):
+    """A vendor's data part that lists a line desk did not ask about as unanswered does not put it in desk's
+    next round (ADR 0069).
+
+    Checks: T-A2A-01"""
+
+    def _case(self, lines: int) -> tuple[A2AVendorContact, CaseState, PlanStep, list[tuple[str, str]]]:
+        with self.admin() as admin:
+            invoice, note, order, item, uom, _ = _shipment(admin, "V012", with_factor=True)
+        asked = [(item, uom), ("9999999", "EA")][:lines]
+        ledger = LedgerDouble("V012", asked, {"delivery_note": [note], "purchase_order": [order]}, [order])
+        contact, _ = self.contact(ledger)
+        state = self.open_case("V012", invoice, asked)
+        return contact, state, self.step(state, DisputeTopic.UNIT_CONVERSION), asked
+
+    def openings(self, case_id: uuid.UUID) -> list[list[tuple[str, str]]]:
+        """The lines of each round's committed opening, by round."""
+        with self.admin() as conn:
+            rows = conn.execute(
+                "SELECT m.body FROM cases.remote_messages m JOIN cases.remote_tasks t USING (round_id)"
+                " WHERE t.case_id = %s AND m.purpose = 'opening' ORDER BY t.round",
+                (case_id,),
+            ).fetchall()
+        return [[(line["item_number"], line["uom"]) for line in row[0]["data"]["lines"]] for row in rows]
+
+    def test_the_second_round_asks_only_the_asked_line_the_vendor_left(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact._settle, desk.vendors.contact:still_unanswered"""
+        contact, state, step, asked = self._case(2)
+        with _lists_an_unasked_line():
+            contact.contact_and_wait(state, step, 1)
+        stored = contact.rounds.round_facts(contact.rounds.rounds(state["case_id"], "unit_conversion")[0].round_id)
+        assert stored is not None
+        self.assertIn(UNASKED, stored["unanswered"], "the vendor's facts are stored as it sent them")
+        self.assertEqual(self.openings(state["case_id"]), [asked, asked[1:]])
+
+    def test_a_vendor_that_leaves_only_an_unasked_line_opens_no_second_round(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact._settle"""
+        contact, state, step, asked = self._case(1)
+        with _lists_an_unasked_line():
+            held = contact.contact_and_wait(state, step, 1).held
+        self.assertTrue(held, "the one line asked is answered")
+        self.assertEqual([r[0] for r in self.rounds(state["case_id"])], [1])
+        self.assertEqual(self.openings(state["case_id"]), [asked])
+
+    def test_a_resumed_run_asks_only_the_asked_line_left(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact._dispute, desk.vendors.contact:A2AVendorContact._asked_lines
+
+        The run reads the first round's stored facts after desk went away before opening the second round."""
+        contact, state, step, asked = self._case(2)
+        original = PostgresRoundStore.open_round
+
+        def open_round(store: PostgresRoundStore, *arguments: Any) -> Any:
+            if arguments[3] == 2:
+                raise RuntimeError("TEST DOUBLE: desk went away after storing the first round's evidence")
+            return original(store, *arguments)
+
+        with _lists_an_unasked_line(), mock.patch.object(PostgresRoundStore, "open_round", open_round):
+            self.assertFalse(contact.contact_and_wait(state, step, 1).held)
+        self.assertEqual([r[0] for r in self.rounds(state["case_id"])], [1])
+        contact.contact_and_wait(state, step, 1)
+        self.assertEqual(self.openings(state["case_id"]), [asked, asked[1:]])
+
+
 class RoundStoreTests(LinkTestCase):
     """What a crash, a late tick or a second reading may not undo.
 
