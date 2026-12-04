@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": true,
+    "revision": "6b8627f394fb4f9699230cf5f94befeee908277f"
+  },
+  "id": "20261204T185130680792Z-run-de08c72e21",
+  "kind": "run",
+  "previous": [
+    "20261204T184201112499Z-run-a91c327331"
+  ],
+  "recorded_at_utc": "2026-12-04T18:51:30.680792Z",
+  "run": {
+    "duration_seconds": 23.472,
+    "exit_code": 0,
+    "label": "merged-tree-rerun-of-five-modules-after-port-drops"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "8b7f5383215432029a6f1800dff0eb5e21e60b8de35ceb25b188c355e077efac",
+  "summary": "Run 'merged-tree-rerun-of-five-modules-after-port-drops' exited with status 0"
+}

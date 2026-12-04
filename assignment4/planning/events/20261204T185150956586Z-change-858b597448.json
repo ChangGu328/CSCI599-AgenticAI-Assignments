@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": true,
+    "revision": "6b8627f394fb4f9699230cf5f94befeee908277f"
+  },
+  "id": "20261204T185150956586Z-change-858b597448",
+  "kind": "change",
+  "previous": [
+    "20261204T185130680792Z-run-de08c72e21"
+  ],
+  "recorded_at_utc": "2026-12-04T18:51:50.956586Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc0598dce2e318f36942bfebd1e6933a8a096548ac2aa2420f5e8efac63906d9",
+  "summary": "Merged main (pull/86) at 6b8627f3: lint, types, check pass. Full suite run a91c327331 exited 1 only on dropped connections by the local Docker port forwarder in 5 M8 modules (DB log clean, reproduced by a connect burst); their rerun de08c72e21 passed 96 tests; world modules 1052 OK. No code change."
+}
