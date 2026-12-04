@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan comparison - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | signed in as controller.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="eTfQ4WmVwi0GszCPjQiu4RkrLm1fPkVprJw7nTE26M0">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Plans of two cases</h1>
+
+<form method="get" action="/memory/plans" id="plans-form">
+  <label>Case A <input name="a" value="51ea6f91-ea2f-4f49-995c-80116f83cbfc" size="38"></label>
+  <label>Case B <input name="b" value="6c188b7d-6a53-49f5-b026-024545c298a8" size="38"></label>
+  <button type="submit">Compare</button>
+</form>
+
+<p>Case A <span id="case-a">51ea6f91-ea2f-4f49-995c-80116f83cbfc</span>, versions <span id="versions-a">1</span>;
+   case B <span id="case-b">6c188b7d-6a53-49f5-b026-024545c298a8</span>, versions <span id="versions-b">1</span>.
+   A marked step differs in kind, in an argument other than the case's own invoice, order or vendor, or in the memory
+   facts it names, or exists in one case only.</p>
+
+<h2>Version 1 (2 marked)</h2>
+<table class="plan-version" data-version="1">
+  <tbody><tr><th>Step</th><th>A kind</th><th>A arguments</th><th>A memory facts</th>
+      <th>B kind</th><th>B arguments</th><th>B memory facts</th><th>Differs</th></tr>
+  
+  <tr data-step="0" data-differs="false">
+    <td>0</td>
+    <td data-field="a-kind">load_purchase_order</td>
+    <td data-field="a-arguments">po_number=PO-100001</td>
+    <td data-field="a-memory"></td>
+    <td data-field="b-kind">load_purchase_order</td>
+    <td data-field="b-arguments">po_number=PO-100002</td>
+    <td data-field="b-memory"></td>
+    <td></td>
+  </tr>
+  
+  <tr data-step="1" class="differs" data-differs="true">
+    <td>1</td>
+    <td data-field="a-kind">load_receipts</td>
+    <td data-field="a-arguments">po_number=PO-100001</td>
+    <td data-field="a-memory"></td>
+    <td data-field="b-kind">fetch_terms</td>
+    <td data-field="b-arguments">needs=["volume_tier", "price_above_contract", "early_payment_discount", "unit_of_measure"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158</td>
+    <td data-field="b-memory"></td>
+    <td>differs</td>
+  </tr>
+  
+  <tr data-step="2" class="differs" data-differs="true">
+    <td>2</td>
+    <td data-field="a-kind">fetch_terms</td>
+    <td data-field="a-arguments">needs=["volume_tier", "price_above_contract", "early_payment_discount"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158</td>
+    <td data-field="a-memory"></td>
+    <td data-field="b-kind">load_receipts</td>
+    <td data-field="b-arguments">po_number=PO-100002</td>
+    <td data-field="b-memory"></td>
+    <td>differs</td>
+  </tr>
+  
+  <tr data-step="3" data-differs="false">
+    <td>3</td>
+    <td data-field="a-kind">compute_payable</td>
+    <td data-field="a-arguments">invoice_id=51ea6f91-ea2f-4f49-995c-80116f83cbfc</td>
+    <td data-field="a-memory"></td>
+    <td data-field="b-kind">compute_payable</td>
+    <td data-field="b-arguments">invoice_id=6c188b7d-6a53-49f5-b026-024545c298a8</td>
+    <td data-field="b-memory"></td>
+    <td></td>
+  </tr>
+  
+</tbody></table>
+
+
+
+</main>
+<footer>
+  Build <span id="build-id">build-a4327eb4930e</span>, commit <span id="commit">b848f289dbab4f4b69c60c4c84b4d278f15bc793</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-12-03T08:12:05.060941Z</span>,
+  image <span id="image-digest-prefix">unknown</span>
+</footer>
+
+</body></html>

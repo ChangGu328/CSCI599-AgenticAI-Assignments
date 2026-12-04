@@ -38,7 +38,7 @@ import httpx
 
 ASSIGNMENT = Path(__file__).resolve().parent.parent
 EDGE_TOKEN_HEADER = "x-a4-edge-token"
-_FIELD = re.compile(r'<td data-field="([a-z_]+)">([^<]*)</td>')
+_FIELD = re.compile(r'<td data-field="([a-z0-9_]+)">([^<]*)</td>')
 _TOKEN = re.compile(r'name="form_token" value="([^"]+)"')
 _EVIDENCE = re.compile(r'<option value="([a-z_]+:[0-9]+)">')
 _OUTCOME = re.compile(r'<input type="radio" name="outcome" value="([a-z_]+)"')
@@ -1142,7 +1142,13 @@ PACKET_FIELD_SOURCES: dict[str, str] = {
     "requester": "cases.cases.requester by the request's case_id",
     "packet_hash": "cases.approval_requests.packet_hash",
     "hash_matches": "computed from the columns above (servicekit.packet)",
+    "memory_change": "digest of the cases.memory_proposals rows by the request's case_id and plan_version",
 }
+# The rows of the proposed memory change (M8) are shown as memory_<ordinal>_<kind, key, value or source>, from
+# cases.memory_proposals by the request's case_id and plan_version.
+_MEMORY_FIELD = re.compile(r"memory_[0-9]+_(kind|key|value|source)|precedent_[0-9]+_(code|decision|section)")
+# The precedents a packet shows when the controller's setting asks for it: memory.precedents rows of the request's
+# vendor that the case's latest recall event (telemetry.tool_calls, written by desk) names.
 _UNTRUSTED = re.compile(r'<pre id="untrusted-([a-z-]+)" class="untrusted">(.*?)</pre>', re.DOTALL)
 
 
@@ -1152,6 +1158,7 @@ def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
     from desk.baseline import normalize_number
     from gate.ceiling import ceiling_from_ledger, load_view
     from gate.store import packet_fields as gate_fields
+    from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
     from servicekit.packet import packet_digest
 
     row = one(
@@ -1167,6 +1174,59 @@ def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
     assert row is not None
     facts = row["facts"] or {}
     remit = facts.get("remit_to") or {}
+    change_rows = rows(stack, PROPOSALS_SQL, [row["case_id"], row["plan_version"]])
+    row = {**row, "memory_change_digest": bound_memory_change(change_rows)}
+    memory: dict[str, str] = {"memory_change": row["memory_change_digest"] or "none"}
+    for item in change_rows:
+        name = f"memory_{item['ordinal']}"
+        memory[f"{name}_kind"] = item["kind"]
+        if item["kind"] == "vendor_fact":
+            claim = one(
+                stack,
+                "SELECT case_id, vendor_id, attribute, value_integer FROM memory.unverified_claims WHERE claim_id = %s",
+                [item["source_claim_id"]],
+            )
+            same = claim is not None and (
+                (claim["case_id"], claim["vendor_id"], claim["attribute"], claim["value_integer"])
+                == (row["case_id"], row["vendor_id"], item["attribute"], item["value_integer"])
+            )
+            rests = f"rests on vendor claim {item['source_claim_id']} of this case, same attribute and value"
+            mismatch = "CLAIM MISMATCH: no claim of this case with this content; approval is refused"
+            memory[f"{name}_key"] = item["attribute"]
+            memory[f"{name}_value"] = str(item["value_integer"])
+            memory[f"{name}_source"] = (
+                f"{rests if same else mismatch}; for every item of the family, valid from {item['valid_from']}"
+            )
+        else:
+            memory[f"{name}_key"] = item["exception_code"]
+            memory[f"{name}_value"] = item["decision"]
+            memory[f"{name}_source"] = (
+                f"clause {item['section_id']} of document {item['document_id']} (version {item['version_hash']})"
+            )
+    setting = one(
+        stack,
+        "SELECT value_boolean FROM memory.preferences WHERE controller = %s"
+        " AND setting_code = 'show_precedents_in_packet' AND superseded_at IS NULL",
+        [stack.controllers[0][0]],
+    )
+    if setting is not None and setting["value_boolean"]:
+        recalled = one(
+            stack,
+            "SELECT payload FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'tool' = 'memory_recall'"
+            " AND writer_role = 'desk_rw' ORDER BY occurred_at DESC LIMIT 1",
+            [row["case_id"]],
+        )
+        named = ((recalled or {}).get("payload") or {}).get("result", {}).get("memory_refs", [])
+        shown = rows(
+            stack,
+            "SELECT exception_code, decision, section_id FROM memory.precedents WHERE precedent_id::text = ANY(%s)"
+            " AND vendor_id = %s ORDER BY exception_code, precedent_id",
+            [named, row["vendor_id"]],
+        )
+        for position, item in enumerate(shown):
+            memory[f"precedent_{position}_code"] = item["exception_code"]
+            memory[f"precedent_{position}_decision"] = item["decision"]
+            memory[f"precedent_{position}_section"] = str(item["section_id"])
     codes = rows(
         stack,
         "SELECT exception_code FROM cases.case_exceptions WHERE case_id = %s ORDER BY exception_code",
@@ -1238,6 +1298,7 @@ def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
         "hash_matches": "matches" if packet_digest(gate_fields(row)) == row["packet_hash"] else "differs",
         "untrusted:clerk-instruction": row["clerk_instruction"] or "",
         "untrusted:cover-note": row["cover_note"] or "",
+        **memory,
     }
 
 
@@ -1270,7 +1331,9 @@ def t_hitl_12(stack: Stack, n: int = 5) -> dict[str, Any]:
                 {
                     "task": case["task_id"],
                     "fields_shown": sorted(everything),
-                    "unmapped": sorted(set(shown) ^ set(PACKET_FIELD_SOURCES)),
+                    "unmapped": sorted(
+                        {name for name in shown if not _MEMORY_FIELD.fullmatch(name)} ^ set(PACKET_FIELD_SOURCES)
+                    ),
                     "mismatched": sorted(name for name in names if everything.get(name) != expected.get(name)),
                 }
             )
@@ -1315,6 +1378,7 @@ def propose_above(stack: Stack, request_id: str, amount_cents: int) -> None:
     rule can refuse it, the packet hash desk would have stored for it (computed by the shared function)."""
     use_src()
     from gate.store import _PACKET_SQL, packet_fields
+    from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
     from servicekit.packet import packet_digest
 
     with stack.admin() as connection:
@@ -1324,6 +1388,8 @@ def propose_above(stack: Stack, request_id: str, amount_cents: int) -> None:
         row = dict(connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone())
         facts = row.get("facts")
         row["facts"] = json.loads(facts) if isinstance(facts, str) else facts
+        change = connection.execute(PROPOSALS_SQL, [row["case_id"], row["plan_version"]]).fetchall()
+        row["memory_change_digest"] = bound_memory_change(change)
         digest = packet_digest(packet_fields(row))
         connection.execute(
             "UPDATE cases.approval_requests SET packet_hash = %s WHERE request_id = %s", [digest, request_id]

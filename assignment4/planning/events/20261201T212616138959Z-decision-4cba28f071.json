@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0105-m8-on-the-merged-m4-and-m6-build.md",
+      "sha256": "08faea71e1f636fd9bddee82c001bf58c075ea7996321caff36961fb3c90ad72"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "bfb742f8d4f8dbc2ee617913f7fce463a734d869"
+  },
+  "id": "20261201T212616138959Z-decision-4cba28f071",
+  "kind": "decision",
+  "previous": [
+    "20261201T210716190902Z-decision-1c2366347e"
+  ],
+  "recorded_at_utc": "2026-12-01T21:26:16.138959Z",
+  "schema": "a4-ledger/1",
+  "seal": "266ce51faf7c3d816495cc6d7c43598290472557362c139c83ffd5fcb908105d",
+  "summary": "ADR 0105: M8 on the merged M4 and M6 build"
+}

@@ -13,11 +13,11 @@ the services and the run of the migration job always run.
 Owner-only actions (AGENTS.md): the model key values and the sign-in users (the JSON list of
 deploy/seed_users.py, with hashes of the owner's passwords) are entered by the owner, never by a
 script; the deploy stops before anything with a cost until the users secret and both model key
-secrets hold a version (or runs desk without the model keys under --no-model-keys). The deploy
-generates the database passwords and the session secrets in memory; the exception of ADR 0035
-covered only the M1 spike's three passwords, so a live run is the owner's, or an agent's only after
-a new owner decision extends it. Before any live run the cost rule applies: report, then the owner's
-go-ahead.
+secrets hold a version (or runs desk and counterparty without the model keys under --no-model-keys).
+The deploy generates the database passwords, the session secrets and the vendor tokens in memory; the
+exception of ADR 0035 covered only the M1 spike's three passwords, so a live run is the owner's, or an
+agent's only after a new owner decision extends it. Before any live run the cost rule applies: report,
+then the owner's go-ahead.
 
 With --record a live run writes its journal whatever happens. The record holds the deploy's start
 time as billing_window_start_utc (the first live deploy's record holds the start of the billing
@@ -40,6 +40,7 @@ from .records import project_redactor, utc_now
 from .runner import Runner, SubprocessRunner, shown
 from .sqladmin import SetDatabaseLogin
 from .steps import (
+    VENDOR_TOKENS_CONTENT,
     Command,
     Context,
     EnsureSecret,
@@ -50,6 +51,7 @@ from .steps import (
     journal_record,
     read_project_number,
     stop_reason,
+    vendor_token_file,
     write_journal,
 )
 
@@ -68,8 +70,9 @@ COST_NOTE = (
 SECRETS_NOTE = (
     "The model key secrets and the sign-in users secret are created empty; the owner adds each value: "
     "{commands}. The users secret holds the JSON list of deploy/seed_users.py (python3 -m deploy.seed_users "
-    "hash writes one entry), never the fixture accounts of the compose stack. The database passwords and "
-    "session secrets are generated in memory and passed on standard input, never shown."
+    "hash writes one entry), never the fixture accounts of the compose stack. The database passwords, the "
+    "session secrets and the vendor tokens (one secret, mounted as a file on desk and counterparty) are generated "
+    "in memory and passed on standard input, never shown."
 )
 HEALTH_NOTE = (
     f"The services answer GET {names.HEALTH_PATH} (never /healthz, which Cloud Run's front end answers itself). "
@@ -84,6 +87,25 @@ USERS_MISSING = (
     "deploy/seed_users.py) with `gcloud secrets versions add {secret} --data-file=- --project=<project>` "
     "and runs the deploy again"
 )
+
+
+def generated_secret(project: str, secret: str) -> EnsureSecret:
+    """The step that creates a generated secret: one random value, or for the vendor tokens one random token per
+    vendor of the world in the format of the Compose token file (ADR 0067)."""
+    if secret == names.SECRET_VENDOR_TOKENS:
+        return EnsureSecret(
+            f"Create the secret {secret} with generated vendor tokens",
+            project,
+            secret,
+            build=vendor_token_file,
+            content=VENDOR_TOKENS_CONTENT,
+        )
+    return EnsureSecret(
+        f"Create the secret {secret} with a generated value",
+        project,
+        secret,
+        keep_as=names.ROLE_ADMIN if secret == names.SECRET_DB[names.ROLE_ADMIN] else None,
+    )
 
 
 def build_plan(
@@ -154,15 +176,7 @@ def build_plan(
         )
         for image in names.IMAGES
     ]
-    steps += [
-        EnsureSecret(
-            f"Create the secret {secret} with a generated value",
-            p,
-            secret,
-            keep_as=names.ROLE_ADMIN if secret == names.SECRET_DB[names.ROLE_ADMIN] else None,
-        )
-        for secret in names.GENERATED_SECRETS
-    ]
+    steps += [generated_secret(p, secret) for secret in names.GENERATED_SECRETS]
     steps += [
         Command(f"Let {account} read the secret {secret}", commands.grant_secret_access(p, secret, account))
         for secret, account in commands.SECRET_READERS
@@ -211,7 +225,10 @@ def build_plan(
         for service in names.SERVICES
     ]
     steps += [
-        Command(f"Give {service} its own URL and its peer's (a new revision)", commands.set_service_urls(p, service))
+        Command(
+            f"Give {service} the service URLs it reads, its own and its peers' (a new revision)",
+            commands.set_service_urls(p, service),
+        )
         for service in names.SERVICES
         if commands.SERVICE_SPECS[service].peer_url_env
     ]

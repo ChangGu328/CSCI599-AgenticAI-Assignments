@@ -34,6 +34,7 @@ model-token and tool-call budgets count the case's telemetry rows, so they hold 
 
 from __future__ import annotations
 
+import datetime
 import uuid
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -48,6 +49,7 @@ from ..baseline import POLICY_TOPICS, Citations
 from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
 from ..model_factory import ModelFactory
+from ..planning.fact_refs import PlanningPrecedent
 from ..planning.planner import CasePlanner, DraftOutcome, RevisionOutcome
 from ..planning.revision import ORDER_PREDICATES, Diagnosis, asked_by_controller
 from ..planning.vocabulary import PlanInput, build_plan_input
@@ -127,6 +129,8 @@ RULE_GAP = "an evidence gap of the reading blocks a payment; a hold or a rejecti
 RULE_STAND_IN = "the order line's price stands in for an item price that no candidate section states"
 RULE_UNCITED = "a citation that fails the verifier carries no authority"
 RULE_PLAN_REFUSED = "a plan that fails validation is not executed"
+RULE_CITATION = "a first plan names each recalled conversion that fits an invoice line"
+RULE_PRECEDENTS = "recalled precedents are advisory: a failed read leaves them out"
 RULE_REVISION_REFUSED = "a revision that is not one of the offered alternatives is not made"
 
 
@@ -165,6 +169,7 @@ class CaseWork:
     dates: CaseDates | None = None
     history: tuple[HistoryLine, ...] | None = None
     groups: dict[uuid.UUID, str] | None = None
+    remembered: dict[tuple[str, str, str], tuple[int, uuid.UUID]] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
     # M5: each read's candidate sections; the loop's workspace, the sections its own reading added and for which
@@ -233,6 +238,10 @@ def price_stand_ins(facts_items: Sequence[str], terms: GoverningTerms) -> list[s
     return [item for item in facts_items if item not in terms.prices and item not in terms.tiers]
 
 
+class RecalledFactsUnreadableError(RuntimeError):
+    """The trusted facts that recall named cannot be read now (M8)."""
+
+
 class AgentContext:
     """The shared state of one CaseServices instance: the reads, the model calls and each case's work."""
 
@@ -254,6 +263,12 @@ class AgentContext:
         self.reader = ClauseReader(models) if models is not None else None
         self.planner = CasePlanner(models, trace, self)
         self._work: dict[uuid.UUID, CaseWork] = {}
+        # M8: reads the trusted conversions among recalled fact ids (desk.memory.service); None without memory.
+        self.remembered: (
+            Callable[[list[uuid.UUID], datetime.date], dict[tuple[str, str, str], tuple[int, uuid.UUID]]] | None
+        ) = None
+        # M8: the recalled precedents whose cited clause still governs, as typed references for the planner.
+        self.precedents: Callable[[list[uuid.UUID], datetime.date], Sequence[PlanningPrecedent]] | None = None
         # M5: the iterative retrieval that runs after the one-shot screen of the fetch-terms step
         # (desk.retrieval.loop.IterativeRetrieval.after_screen); None keeps the thin agent's one-shot path.
         self.after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None
@@ -360,8 +375,52 @@ class AgentContext:
             groups=self.groups(state),
             bank_change=bool(state.get("bank_change")),
             vendor=self.vendor_facts(state),
+            remembered=self.remembered_conversions(state),
+            prices_read=self.terms_complete(state),
         )
         return ContractRules(inputs)
+
+    def terms_complete(self, state: CaseState) -> bool:
+        """Every need that the plan in force reads was read in this segment, the price terms among them (M8): the
+        retrieval loop (M5), which can find a price the one-shot screen missed, runs at the last of those reads."""
+        read = {need for needs, done in self.work(state).reads.items() if done for need in needs}
+        plans = state.get("plans") or []
+        planned = {
+            need
+            for step in (plans[-1].steps if plans else ())
+            if step.action.kind == "fetch_terms"
+            for need in step.action.needs
+        }
+        return ExceptionCode.PRICE_ABOVE_CONTRACT in read and planned <= read
+
+    def used_vendor_factors(self, state: CaseState) -> frozenset[tuple[str, str, int]] | None:
+        """The vendor-record factors that the case's payable rests on (M8): item number, billed unit and factor; None
+        when this process computed no payable for the case."""
+        assessment = self.work(state).assessment
+        if assessment is None:
+            return None
+        units = {line.line_number: str(line.unit) for line in state["facts"].lines}
+        return frozenset(
+            (line.item_number, units[line.line_number], int(line.factor))
+            for line in assessment.lines
+            if line.factor_source == "vendor_record" and line.item_number is not None and line.factor is not None
+        )
+
+    def remembered_conversions(self, state: CaseState) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
+        """The trusted conversions among the facts recall put in the state (M8), read by id; none without memory."""
+        work = self.work(state)
+        if work.remembered is None:
+            refs = list(state.get("memory_refs") or [])
+            try:
+                on = state.get("case_date") or state["facts"].invoice_date
+                work.remembered = self.remembered(refs, on) if self.remembered is not None and refs else {}
+            except Exception as error:
+                # The facts recall named cannot be read now: like a ledger read that fails, the step stops and the case
+                # parks with the reason, instead of computing a payable without them (owner priority 4).
+                raise RecalledFactsUnreadableError(
+                    f"the recalled facts could not be read: {type(error).__name__}"
+                ) from error
+        return work.remembered
 
     def vendor_facts(self, state: CaseState) -> VendorRecordFacts:
         work = self.work(state)
@@ -421,8 +480,32 @@ class AgentContext:
         read = getattr(self.source, "confirmed_plan_facts", None)
         if not callable(read):  # A labelled M3 source without trusted memory offers no references.
             return work.plan_input
-        facts_for_planning = read(state["vendor_id"], candidates, state["facts"])
-        return replace(work.plan_input, recalled_facts=tuple(facts_for_planning))
+        on = state.get("case_date") or state["facts"].invoice_date
+        facts_for_planning = read(state["vendor_id"], candidates, state["facts"], on)
+        # A remembered conversion never replaces the contract's own pack size: the plan reads the unit terms first.
+        fits = any(fact.base_units_per_billed_unit is not None and fact.line_numbers for fact in facts_for_planning)
+        needs = work.plan_input.needs
+        if fits and ExceptionCode.UNIT_OF_MEASURE not in needs:
+            needs = (*needs, ExceptionCode.UNIT_OF_MEASURE)
+        return replace(work.plan_input, recalled_facts=tuple(facts_for_planning), needs=needs)
+
+    def recalled_precedents(self, state: CaseState) -> tuple[PlanningPrecedent, ...]:
+        """The recalled precedents whose clause still governs; advisory, so a failed read leaves them out."""
+        candidates = state.get("memory_refs") or []
+        if self.precedents is None or not candidates:
+            return ()
+        try:
+            return tuple(self.precedents(candidates, state["facts"].invoice_date))
+        except Exception as error:
+            self.guard(
+                state,
+                "draft",
+                GuardrailLayer.TOOL_POLICY,
+                GuardrailAction.ALLOWED,
+                RULE_PRECEDENTS,
+                f"the recalled precedents could not be read: {type(error).__name__}",
+            )
+            return ()
 
     def plan_input_without_ledger(self, state: CaseState) -> PlanInput:
         """The planner input that needs no ledger read, for a case whose ledger cannot be read."""
@@ -465,12 +548,15 @@ class AgentContext:
         """The terms the plan's fetch-terms steps established; pack sizes only from a unit-of-measure read."""
         return self.work(state).terms or GoverningTerms()
 
-    def line_counts(self, state: CaseState, order: PurchaseOrder | None) -> tuple[int, int]:
-        """The goods lines without a known unit factor and those short of their receipts, against an order."""
+    def line_counts(
+        self, state: CaseState, order: PurchaseOrder | None, *, doubt_memory: bool = False
+    ) -> tuple[int, int]:
+        """The goods lines without a known unit factor and those short of their receipts, against an order. With
+        doubt_memory a line whose factor comes from memory counts as one without: the controller asked about it."""
         if order is None:
             return 0, 0
         lines = self.rules(state, self.plan_terms(state)).compare(order)
-        unresolved = sum(1 for line in lines if line.unresolved)
+        unresolved = sum(1 for line in lines if line.unresolved or (doubt_memory and line.from_memory))
         short = sum(1 for line in lines if not line.unresolved and line.over_receipt)
         return unresolved, short
 
@@ -491,6 +577,10 @@ class AgentContext:
             agree = bool(candidates) and self.orders_agree(state, candidates)
         order = work.order or (self._plan_order(state) if asked else None) or self.printed_order(state)
         unresolved, short = self.line_counts(state, order)
+        # M8: the controller asks about the unit conversion (or a charge; the predicate is the same): a line whose
+        # factor is remembered is one the vendor's record or the unit terms could confirm.
+        doubts = asked and mismatch.predicate is Predicate.TERMS_CITED_AND_VERIFIED
+        doubted = self.line_counts(state, order, doubt_memory=True)[0] - unresolved if doubts else 0
         plans = state.get("plans") or []
         done = state.get("next_step", 0)
         read_before = any(
@@ -504,6 +594,7 @@ class AgentContext:
             ),
             candidates_agree=agree,
             lines_without_unit_factor=unresolved,
+            lines_with_remembered_factor=doubted,
             lines_short_of_receipt=short,
             unit_terms_read=work.unit_terms_read,
             amendment_terms_read=work.amendment_terms_read,
@@ -915,6 +1006,7 @@ class AgentPlanner:
         withheld: str | None = None
         try:
             plan_input = context.plan_input(state)
+            plan_input = replace(plan_input, recalled_precedents=context.recalled_precedents(state))
         except Exception as error:
             context.stop(state, stop_reason(error), f"the ledger could not be read: {type(error).__name__}")
             plan_input = context.plan_input_without_ledger(state)
@@ -935,6 +1027,18 @@ class AgentPlanner:
         for refusal in outcome.refusals:
             context.guard(
                 state, "draft", GuardrailLayer.TOOL_POLICY, GuardrailAction.BLOCKED, RULE_PLAN_REFUSED, refusal
+            )
+        if outcome.citation_reminder is not None or outcome.uncited:
+            left = ", ".join(map(str, outcome.uncited))
+            ending = f"the plan runs without naming {left}" if left else "the plan names them after one repair call"
+            cause = outcome.citation_reminder or "the plan followed a refused one"
+            context.guard(
+                state,
+                "draft",
+                GuardrailLayer.TOOL_POLICY,
+                GuardrailAction.ALLOWED,
+                RULE_CITATION,
+                f"{cause}; {ending}",
             )
         if outcome.written_by != "planner":
             refused = bool(outcome.refusals) and withheld is None and "refused" in (outcome.withheld or "")
@@ -1205,9 +1309,18 @@ def agent_services(
     context (desk.vendors); without them the M3 vendor stub stays."""
     budget = Budget()
     context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts)
+    context.remembered = getattr(services.memory, "remembered_conversions", None)
+    context.precedents = getattr(services.memory, "planning_precedents", None)
+    proposer = getattr(services.memory, "proposer", None)
+    if proposer is not None:
+        proposer.used = context.used_vendor_factors
     context.after_screen = after_screen
     if vendor_contact is not None:
         services.vendors = vendor_contact(context)
+        # M8: memory keeps each completed reply as unverified claims, before its evidence is stored.
+        hook = getattr(services.memory, "on_vendor_reply", None)
+        if hook is not None and hasattr(services.vendors, "on_reply"):
+            services.vendors.on_reply = hook
     services.planner = AgentPlanner(context)
     services.dispatcher = AgentDispatcher(context)
     services.retriever = AgentRetriever(context)

@@ -216,10 +216,12 @@ class IterativeRetrieval:
         except Exception as error:  # a model route, the trace, the database or a budget, in any phase of the loop
             from ..agent.dispatcher import RULE_BUDGET, stop_reason
 
-            reason = stop_reason(error)
+            # A need rule that the invoice does not meet (a line that names no item) is missing evidence, not an outage.
+            reason = ParkReason.EVIDENCE_GAP if isinstance(error, NeedRuleError) else stop_reason(error)
             work.citations_for = None
             work.proposal = None
-            context.stop(state, reason, f"iterative retrieval stopped: {type(error).__name__}")
+            why = f": {error}" if isinstance(error, NeedRuleError) else ""
+            context.stop(state, reason, f"iterative retrieval stopped: {type(error).__name__}{why}")
             if reason is ParkReason.BUDGET_EXHAUSTED:
                 context.guard(
                     state, "retrieval", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)
@@ -674,12 +676,17 @@ def load_embedder() -> Any:
 
 
 def database_iterative_retrieval(
-    database: Any, env: Mapping[str, str], problems: Problems, embedder: Any = None
+    database: Any,
+    env: Mapping[str, str],
+    problems: Problems,
+    embedder: Any = None,
+    loader: Callable[[], Any] | None = None,
 ) -> IterativeRetrieval:
-    """The loop over desk's database: hybrid search, the round rows and the model-call lookup."""
+    """The loop over desk's database: hybrid search, the round rows and the model-call lookup. loader gives the pinned
+    embedder that the process already shares (M8's memory ranks with it too); without one the search loads its own."""
     store = PostgresRoundStore(database)
     return IterativeRetrieval(
-        search=PostgresSectionSearch(database, embedder, loader=load_embedder),
+        search=PostgresSectionSearch(database, embedder, loader=loader or load_embedder),
         store=store,
         items=database_items(database),
         locate_call=lambda case_id: store.latest_model_call(case_id, "retrieval"),

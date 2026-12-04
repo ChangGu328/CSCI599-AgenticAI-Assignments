@@ -37,8 +37,11 @@ NEED_PREDICATES: dict[str, Predicate] = {
 _MISMATCH_NAMESPACE = uuid.UUID("0b4f8a52-6c1e-4f0e-9d3a-7f2b1c5e8a60")
 
 
-def packet_fields(state: CaseState, proposal: DecisionProposal, payee: tuple[str, str] | None) -> PacketFields:
-    """The bound fields as desk knows them: the case's state, the proposal and the payee account's numbers."""
+def packet_fields(
+    state: CaseState, proposal: DecisionProposal, payee: tuple[str, str] | None, memory_change: str | None = None
+) -> PacketFields:
+    """The bound fields as desk knows them: the case's state, the proposal, the payee account's numbers and the
+    digest of the proposed memory change (M8), None when nothing is proposed."""
     facts = state.get("facts")
     plans = state.get("plans") or []
     remit = facts.remit_to if facts is not None else None
@@ -56,12 +59,18 @@ def packet_fields(state: CaseState, proposal: DecisionProposal, payee: tuple[str
         remit_routing_number=str(remit.routing_number) if remit is not None else None,
         remit_account_number=str(remit.account_number) if remit is not None else None,
         amount_cents=proposal.amount_cents,
+        memory_change=memory_change,
     )
 
 
-def packet_hash(state: CaseState, proposal: DecisionProposal, payee: tuple[str, str] | None = None) -> str:
+def packet_hash(
+    state: CaseState,
+    proposal: DecisionProposal,
+    payee: tuple[str, str] | None = None,
+    memory_change: str | None = None,
+) -> str:
     """The hash the controller's decision is bound to (servicekit.packet)."""
-    return packet_digest(packet_fields(state, proposal, payee))
+    return packet_digest(packet_fields(state, proposal, payee, memory_change))
 
 
 def make_approval_request(services: CaseServices) -> Any:
@@ -69,7 +78,8 @@ def make_approval_request(services: CaseServices) -> Any:
         proposal = state["proposal"]
         lookup = getattr(services.approvals, "payee", None)
         payee = lookup(state.get("account_id")) if callable(lookup) else None
-        digest = packet_hash(state, proposal, payee)
+        # M8: the proposed memory change is written before the request, and the hash covers its digest.
+        digest = packet_hash(state, proposal, payee, services.memory.propose(state))
         request_id = services.approvals.insert_if_absent(state, proposal, digest)
         return {"approval_request_id": request_id, "packet_hash": digest, "status": CaseStatus.WAITING_APPROVAL}
 

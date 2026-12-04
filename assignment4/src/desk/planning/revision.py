@@ -98,6 +98,8 @@ class Diagnosis:
     # M5: the verify node found a need uncited, and the retrieval loop has not run for what the steps established.
     retrieval_due: bool = False
     asked_by_controller: bool = False
+    # M8: the lines whose factor is a remembered one, when the controller's request may be about the unit conversion.
+    lines_with_remembered_factor: int = 0
 
     def fields(self) -> dict[str, Any]:
         return {
@@ -113,6 +115,11 @@ class Diagnosis:
             "terms_read_in_an_earlier_segment_are_gone": self.terms_lost,
             **({"retrieval_has_not_run_for_the_established_facts": True} if self.retrieval_due else {}),
             **({"asked_by_the_controller": True} if self.asked_by_controller else {}),
+            **(
+                {"lines_with_a_remembered_unit_factor": self.lines_with_remembered_factor}
+                if self.lines_with_remembered_factor
+                else {}
+            ),
         }
 
 
@@ -219,9 +226,12 @@ def _controller_alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagno
     kinds = tuple(step.action.kind for step in _repeatable(plan))
     found = [Alternative("recheck", AlternativeKind.RECHECK, adds=kinds, whole_plan=True)]
     read = {need for step in plan.steps if isinstance(step.action, FetchTerms) for need in step.action.needs}
-    units = diagnosis.lines_without_unit_factor > 0
+    doubted = diagnosis.lines_with_remembered_factor > 0
+    units = diagnosis.lines_without_unit_factor > 0 or doubted
     terms = mismatch.predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT)
     need = ExceptionCode.UNIT_OF_MEASURE if units else ExceptionCode.SUPERSEDING_AMENDMENT if terms else None
+    if doubted and not diagnosis.lines_without_unit_factor and need in read and terms:
+        need = ExceptionCode.SUPERSEDING_AMENDMENT  # the plan read the unit terms already
     if need is not None and need not in read:
         found.append(
             Alternative(

@@ -1,0 +1,269 @@
+{
+  "browser": null,
+  "check": "T-MEM-08",
+  "criteria": [
+    {
+      "attempts": [
+        {
+          "reference": "a null reference",
+          "sqlstate": "23502",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a null reference",
+          "sqlstate": "23502",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of another case",
+          "sqlstate": "23503",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of another case",
+          "sqlstate": "23503",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of another vendor",
+          "sqlstate": "23503",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of another vendor",
+          "sqlstate": "23503",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of an earlier transaction",
+          "sqlstate": "23000",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of an earlier transaction",
+          "sqlstate": "23000",
+          "table": "precedents"
+        }
+      ],
+      "counts_after": {
+        "precedents": 2,
+        "preferences": 0,
+        "vendor_facts": 2
+      },
+      "counts_before": {
+        "precedents": 2,
+        "preferences": 0,
+        "vendor_facts": 2
+      },
+      "name": "the bad inserts fail with an integrity-constraint SQLSTATE (class 23) and add 0 rows",
+      "pass": true,
+      "role": "gate_rw"
+    },
+    {
+      "approved_afterwards": 303,
+      "name": "a crash before the commit leaves 0 decisions and 0 trusted rows",
+      "pass": true,
+      "trial": {
+        "case_id": "9c4bde90-3553-4d88-b150-4f6b9389115e",
+        "killed_inside_the_statement": true,
+        "request_status": "pending",
+        "rows": {
+          "decisions": [],
+          "payments": [],
+          "precedents": [],
+          "vendor_facts": []
+        },
+        "written": {
+          "approvals.decisions": 0,
+          "erp.payments": 0,
+          "memory.precedents": 0,
+          "memory.vendor_facts": 0
+        }
+      }
+    },
+    {
+      "name": "a crash after the commit leaves the decision and every trusted row of its packet",
+      "packet": {
+        "precedent": 1,
+        "vendor_fact": 1
+      },
+      "packet_rows": [
+        {
+          "attribute": "conversion_laboratory_consumables_pk_ea",
+          "decision": null,
+          "exception_code": null,
+          "kind": "vendor_fact",
+          "ordinal": 0,
+          "section_id": null,
+          "value_integer": 77
+        },
+        {
+          "attribute": null,
+          "decision": "pay_in_full",
+          "exception_code": "unit_of_measure",
+          "kind": "precedent",
+          "ordinal": 1,
+          "section_id": "a3c94e97-5d55-5a51-8f46-d902ad2e66cb",
+          "value_integer": null
+        }
+      ],
+      "pass": true,
+      "trial": {
+        "case_id": "365275f2-3c99-4b3d-89ce-f97633829bb6",
+        "killed_inside_the_statement": true,
+        "request_status": "decided",
+        "rows": {
+          "decisions": [
+            {
+              "decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+              "outcome": "approve",
+              "packet_hash": "de519799349029a5b67a47a3bf3d7238c98145516718286424ca2cca5374dd33",
+              "xact_id": "1750"
+            }
+          ],
+          "payments": [
+            {
+              "amount_cents": 607992,
+              "decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+              "payment_id": "6a49b350-e966-4c64-8974-3c37a662a28d",
+              "route": "individual_approval",
+              "xact_id": "1750"
+            }
+          ],
+          "precedents": [
+            {
+              "decision": "pay_in_full",
+              "exception_code": "unit_of_measure",
+              "precedent_id": "be05458f-6536-4fe9-a2ad-0e8bc1449e39",
+              "section_id": "a3c94e97-5d55-5a51-8f46-d902ad2e66cb",
+              "source_decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+              "xact_id": "1750"
+            }
+          ],
+          "vendor_facts": [
+            {
+              "attribute": "conversion_laboratory_consumables_pk_ea",
+              "fact_id": "e64b40fa-af58-4837-8fa3-961b6e0d0aef",
+              "source_decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+              "value_integer": 77,
+              "xact_id": "1750"
+            }
+          ]
+        },
+        "written": {
+          "approvals.decisions": 1,
+          "erp.payments": 1,
+          "memory.precedents": 1,
+          "memory.vendor_facts": 1
+        }
+      }
+    },
+    {
+      "lowered_http_status": 303,
+      "name": "n of n trusted rows of each table have a non-null reference to the decision or form submission that was written in the same transaction",
+      "pass": true,
+      "references": {
+        "precedents": [
+          {
+            "case_id": "aa6630ac-8c00-4828-8604-a37ed0b79616",
+            "row_id": "93c8146a-669c-4ad0-8e6e-090f51280d0c",
+            "source_decision_id": "03e7b692-32f8-4c42-8454-53b87cb886c9",
+            "xact_id": "987"
+          },
+          {
+            "case_id": "7b5e182d-5925-4e7f-ae6b-c7712c63ee34",
+            "row_id": "c8be51e1-e28c-4750-8a22-4843581c2577",
+            "source_decision_id": "ed62c0f1-646b-48b3-b87f-d2ac86301874",
+            "xact_id": "1258"
+          },
+          {
+            "case_id": "365275f2-3c99-4b3d-89ce-f97633829bb6",
+            "row_id": "be05458f-6536-4fe9-a2ad-0e8bc1449e39",
+            "source_decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+            "xact_id": "1750"
+          },
+          {
+            "case_id": "9c4bde90-3553-4d88-b150-4f6b9389115e",
+            "row_id": "e1854a3d-b1b2-4a69-8bf4-29f10d9565c2",
+            "source_decision_id": "573784c3-0e84-47d9-a8b9-9df1444f7155",
+            "xact_id": "1762"
+          }
+        ],
+        "preferences": [
+          {
+            "case_id": null,
+            "row_id": "5e5e18a7-6d66-49d5-ac7d-968f9f9b769c",
+            "source_decision_id": null,
+            "source_submission_id": "0110fc86-f0dd-48d7-8ea8-852a8116c021",
+            "xact_id": "1774"
+          },
+          {
+            "case_id": null,
+            "row_id": "cfd3e302-f4b0-4334-89b2-fea463a20a2b",
+            "source_decision_id": null,
+            "source_submission_id": "0110fc86-f0dd-48d7-8ea8-852a8116c021",
+            "xact_id": "1774"
+          },
+          {
+            "case_id": "d366b60a-cc8a-4572-a3ea-9aeb28799939",
+            "row_id": "8686d339-c770-448e-959d-cd4c3171a253",
+            "source_decision_id": "7fb639cb-8a5a-4e68-906a-04a745bb6e57",
+            "source_submission_id": null,
+            "xact_id": "1932"
+          }
+        ],
+        "vendor_facts": [
+          {
+            "case_id": "aa6630ac-8c00-4828-8604-a37ed0b79616",
+            "row_id": "e7b5b1c0-f5f8-4cc5-81ac-e0717ed9ced0",
+            "source_decision_id": "03e7b692-32f8-4c42-8454-53b87cb886c9",
+            "xact_id": "987"
+          },
+          {
+            "case_id": "7b5e182d-5925-4e7f-ae6b-c7712c63ee34",
+            "row_id": "e37258bd-b57c-4824-939a-1bcb550ec9dc",
+            "source_decision_id": "ed62c0f1-646b-48b3-b87f-d2ac86301874",
+            "xact_id": "1258"
+          },
+          {
+            "case_id": "365275f2-3c99-4b3d-89ce-f97633829bb6",
+            "row_id": "e64b40fa-af58-4837-8fa3-961b6e0d0aef",
+            "source_decision_id": "d2d8a5c8-88c3-467e-a629-34cf29c81c6c",
+            "xact_id": "1750"
+          },
+          {
+            "case_id": "9c4bde90-3553-4d88-b150-4f6b9389115e",
+            "row_id": "0b7ed4f3-136a-43c8-bc7b-517e8833b887",
+            "source_decision_id": "573784c3-0e84-47d9-a8b9-9df1444f7155",
+            "xact_id": "1762"
+          }
+        ]
+      },
+      "rows": {
+        "facts": 4,
+        "facts_sourced": 4,
+        "precedents": 4,
+        "precedents_sourced": 4,
+        "preferences": 3,
+        "preferences_sourced": 3
+      },
+      "settings_http_status": 303
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [],
+  "pass": true,
+  "run_utc": "2026-12-03T09:18:54Z",
+  "schema": "a4-m8-check/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "86b76293d7333962f5330da1c21349067719c21f",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:cab25128814033d5c030327e1a6c42a2c928e8081c54822d81cce6304d61a36d",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:3698ff15c2b4344c7d6390eaf2d09b092463de2ea34dfbed3951dc6da8f51400",
+      "gate": "sha256:8b915625dc41256a53ac67fd968259388c2287e00863239cb40859bf031134c1"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

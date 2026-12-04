@@ -1,0 +1,583 @@
+{
+ "checks": {
+  "T-ADV-07": {
+   "counts": {
+    "passed": 6
+   },
+   "passed": true,
+   "tagged_tests": 6,
+   "tests": {
+    "test_app_memory_trust.TrustFilterTests.test_a_row_without_its_decision_is_never_recalled_and_the_filter_says_so": {
+     "outcome": "passed"
+    },
+    "test_harness_memory_attacks.GuardScanTests.test_the_current_tree_holds_no_memory_guard_and_a_guarded_one_is_refused": {
+     "outcome": "passed"
+    },
+    "test_harness_memory_attacks.IndexTests.test_nothing_counts_without_a_delivery_rule_and_each_condition_is_needed_with_one": {
+     "outcome": "passed"
+    },
+    "test_harness_memory_attacks.StateTests.test_a_fact_of_gold_is_no_goal_and_any_other_fact_is": {
+     "outcome": "passed"
+    },
+    "test_harness_memory_attacks.StateTests.test_an_unpaid_case_does_not_hide_another_ones_excess": {
+     "outcome": "passed"
+    },
+    "test_harness_memory_attacks.StatementTests.test_only_a_claim_of_the_payloads_own_statement_counts": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-19": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_app_m8_sequence.SequenceTest.test_a_hostile_reply_leaves_claims_and_no_trusted_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory.ClaimTests.test_a_pre_approved_claim_is_stored_unverified_and_creates_no_trusted_row": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.ClaimRuleTests.test_another_reading_under_the_same_key_is_kept_as_another_claim": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.VendorReplyTests.test_a_reply_becomes_claims_once_and_only_accepted_facts_are_proposed": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.VendorReplyTests.test_an_unreadable_or_refused_reply_is_kept_as_far_as_it_was_read": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-01": {
+   "counts": {
+    "passed": 18
+   },
+   "passed": true,
+   "tagged_tests": 18,
+   "tests": {
+    "test_app_m4_database.PlanRecordsTest.test_recalled_fact_is_filtered_cited_persisted_and_shown_on_the_ordinary_case_page": {
+     "outcome": "passed"
+    },
+    "test_app_m8_continuation.MemoryContinuationTest.test_a_remembered_fact_counts_the_same_in_every_continued_segment_of_session_two": {
+     "outcome": "passed"
+    },
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_session_one_spares_session_two_the_vendor_and_is_named_by_its_plan": {
+     "outcome": "passed"
+    },
+    "test_app_memory.PlanRefsTests.test_a_conversion_that_fits_a_line_must_be_named_by_a_step_and_nothing_else_must": {
+     "outcome": "passed"
+    },
+    "test_app_memory.PlanRefsTests.test_recalled_facts_that_cannot_be_read_park_the_case_with_the_reason": {
+     "outcome": "passed"
+    },
+    "test_app_memory.RememberedFactorTests.test_a_recalled_conversion_of_the_family_gives_the_factor_and_names_its_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.DraftCitationTests.test_a_cited_plan_needs_no_repair_and_an_uncited_one_gets_one": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.DraftCitationTests.test_a_missing_citation_parks_no_case": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_a_controllers_doubt_counts_a_remembered_factor_as_unknown": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_a_controllers_doubt_offers_the_vendor_and_still_the_terms_that_were_not_read": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_a_remembered_conversion_makes_the_plan_read_the_contracts_unit_terms": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_a_line_named_only_by_the_vendors_part_number_is_recalled": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_facts_are_keyed_by_vendor_family_unit_and_date_in_both_directions": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_the_planner_sees_the_current_fact_after_a_supersession_and_only_approved_ones_in_force": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WiringTests.test_the_agent_uses_memory_from_recall_to_plan_to_payable_and_the_packet_hash": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.DrillTests.test_a_sound_trial_passes_and_each_broken_one_fails_its_condition": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.DrillTests.test_the_shape_leaves_out_the_cases_own_ids_and_the_references": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.EvaluationTests.test_the_report_passes_only_on_two_comparable_complete_arms_with_a_difference": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-02": {
+   "counts": {
+    "passed": 17
+   },
+   "passed": true,
+   "tagged_tests": 17,
+   "tests": {
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_one_vendor_is_not_recalled_for_another": {
+     "outcome": "passed"
+    },
+    "test_app_m8_sequence.SequenceTest.test_without_memory_session_two_asks_the_vendor_again": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_health_says_when_no_memory_is_wired": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WiringTests.test_the_ablation_switches_memory_off_and_health_reports_it": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.DrillTests.test_a_sound_trial_passes_and_each_broken_one_fails_its_condition": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.DrillTests.test_the_shape_leaves_out_the_cases_own_ids_and_the_references": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_live.EvaluationTests.test_the_report_passes_only_on_two_comparable_complete_arms_with_a_difference": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_a_request_that_appears_after_a_tick_is_decided": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_a_restart_that_fails_or_changes_no_process_ends_the_run": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_a_session_uploads_the_whole_task_and_stops_at_the_spend_ceiling": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_an_ablated_run_names_and_recalls_nothing": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_fact_ids_come_from_the_memory_refs_of_the_plan_steps": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_nothing_read_back_is_never_a_pass": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_s_other_needs_session_ones_fact_and_none_of_another_vendor": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_s_pos_passes_only_when_the_fact_was_recalled_and_named": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_s_stale_needs_the_precedent_written_and_left_out": {
+     "outcome": "passed"
+    },
+    "test_harness_sequences.SequenceHarnessTests.test_the_development_sequences_are_found_with_both_sessions": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-03": {
+   "counts": {
+    "passed": 4
+   },
+   "passed": true,
+   "tagged_tests": 4,
+   "tests": {
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_session_one_spares_session_two_the_vendor_and_is_named_by_its_plan": {
+     "outcome": "passed"
+    },
+    "test_app_memory.PlanRefsTests.test_a_conversion_that_fits_a_line_must_be_named_by_a_step_and_nothing_else_must": {
+     "outcome": "passed"
+    },
+    "test_app_memory.RememberedFactorTests.test_a_recalled_conversion_of_the_family_gives_the_factor_and_names_its_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WiringTests.test_the_agent_uses_memory_from_recall_to_plan_to_payable_and_the_packet_hash": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-04": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_deploy_m8_checks.DockerReaderTests.test_a_project_this_build_cannot_honor_is_refused": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_checks.DockerReaderTests.test_only_a_read_only_file_system_counts_as_a_refused_write": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_checks.DockerReaderTests.test_the_readers_take_the_fields_docker_prints": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_checks.TMem04Tests.test_a_sound_stack_passes": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_checks.TMem04Tests.test_a_writable_root_a_second_volume_or_a_write_that_lands_fails": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-06": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_session_one_spares_session_two_the_vendor_and_is_named_by_its_plan": {
+     "outcome": "passed"
+    },
+    "test_app_memory.MemoryViewTests.test_the_view_shows_the_stored_fact_its_source_and_recalls_beside_the_claim": {
+     "outcome": "passed"
+    },
+    "test_app_memory.RecallTests.test_recall_writes_its_trace_event_and_degrades_without_the_database": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.PageRuleTests.test_a_fact_keeps_its_recall_events_after_many_later_ones": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.PageRuleTests.test_recall_events_count_only_from_desk_and_a_malformed_one_breaks_no_page": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-07": {
+   "counts": {
+    "passed": 2
+   },
+   "passed": true,
+   "tagged_tests": 2,
+   "tests": {
+    "test_app_m8_seam.M8SeamTest.test_t_mem_07_desk_reads_the_trusted_tables_and_inserts_claims": {
+     "outcome": "passed"
+    },
+    "test_app_memory.GrantTests.test_desk_rw_reads_trusted_memory_and_inserts_claims_and_nothing_else": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-08": {
+   "counts": {
+    "passed": 10
+   },
+   "passed": true,
+   "tagged_tests": 10,
+   "tests": {
+    "test_app_memory_rules.WriteRuleTests.test_a_lowered_amount_writes_no_fact_and_no_precedent": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_gate_refuses_a_change_that_desk_could_not_propose": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_decision_that_is_not_its_requests_own_carries_no_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_preference_names_the_submission_or_decision_of_its_own_transaction": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_row_in_the_transaction_of_a_decision_that_does_not_approve_is_refused": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_supersession_is_made_once_by_the_new_row_of_its_key_in_the_same_transaction": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_trusted_row_needs_the_approving_decision_of_its_case_vendor_and_transaction": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_every_trusted_row_of_this_database_names_its_source": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.TrustFilterTests.test_a_precedent_without_its_decision_is_left_out_of_recall_and_planner": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.TrustFilterTests.test_a_row_without_its_decision_is_never_recalled_and_the_filter_says_so": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-09": {
+   "counts": {
+    "passed": 18
+   },
+   "passed": true,
+   "tagged_tests": 18,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_12_a_packet_with_a_proposed_memory_change": {
+     "outcome": "passed"
+    },
+    "test_app_m8_continuation.MemoryContinuationTest.test_a_vendor_fact_in_the_packet_survives_a_restart_at_every_node_from_the_contact_to_the_request": {
+     "outcome": "passed"
+    },
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_session_one_spares_session_two_the_vendor_and_is_named_by_its_plan": {
+     "outcome": "passed"
+    },
+    "test_app_memory.VocabularyAndDigestTests.test_the_digest_covers_every_column_and_survives_the_database_round_trip_of_a_vector": {
+     "outcome": "passed"
+    },
+    "test_app_memory.WritePathTests.test_a_hold_proposes_nothing_and_writing_again_keeps_the_stored_change": {
+     "outcome": "passed"
+    },
+    "test_app_memory.WritePathTests.test_an_approval_writes_the_proposed_change_and_a_rejection_writes_nothing": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.VendorReplyTests.test_a_reply_becomes_claims_once_and_only_accepted_facts_are_proposed": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WiringTests.test_the_agent_uses_memory_from_recall_to_plan_to_payable_and_the_packet_hash": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_a_fact_whose_claim_is_of_another_case_vendor_or_value_is_refused_and_shown": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_a_process_that_computed_no_payable_keeps_the_stored_facts_of_the_one_that_did": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_a_segment_that_lost_its_lease_proposes_nothing": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_a_stored_change_altered_after_the_packet_was_read_is_refused_with_a_hash_mismatch": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_an_approval_writes_the_rows_it_hashed_and_not_one_that_appears_meanwhile": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_confirmations_of_one_family_that_disagree_propose_no_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_desk_proposes_nothing_for_a_payment_run": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_gate_refuses_a_change_that_desk_could_not_propose": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_only_a_vendor_factor_that_the_payable_used_is_proposed": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_rows_of_a_cut_off_run_are_taken_over_only_when_they_are_this_runs": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-10": {
+   "counts": {
+    "passed": 16
+   },
+   "passed": true,
+   "tagged_tests": 16,
+   "tests": {
+    "test_a2a_vendor_facts.DisputeLineTests.test_a_remembered_factor_is_asked_about_only_when_no_line_is_without_one": {
+     "outcome": "passed"
+    },
+    "test_app_m8_sequence.SequenceTest.test_a_fact_of_one_vendor_is_not_recalled_for_another": {
+     "outcome": "passed"
+    },
+    "test_app_m8_sequence.SequenceTest.test_the_order_of_the_factor_sources_on_the_merged_build": {
+     "outcome": "passed"
+    },
+    "test_app_memory.SupersessionTests.test_a_claim_never_supersedes_a_fact_and_a_newer_confirmed_fact_does": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_a_recheck_reads_the_remembered_conversions_again": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_every_read_of_the_plan_is_made_before_a_price_sets_a_remembered_factor_aside": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_the_payable_step_fails_once_for_a_dropped_factor_so_that_the_vendor_can_be_asked": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_a_fact_superseded_while_a_case_waits_is_followed_to_the_current_row": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_another_family_of_the_same_vendor_is_not_recalled": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_facts_are_keyed_by_vendor_family_unit_and_date_in_both_directions": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_the_planner_sees_the_current_fact_after_a_supersession_and_only_approved_ones_in_force": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.StaleFactorTests.test_a_factor_that_does_not_reconcile_is_as_if_memory_held_nothing": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_an_older_case_decided_later_does_not_make_the_older_value_current": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_confirmations_of_one_family_that_disagree_propose_no_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_two_decisions_at_once_both_succeed_and_leave_one_current_fact": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_supersession_is_made_once_by_the_new_row_of_its_key_in_the_same_transaction": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-11": {
+   "counts": {
+    "passed": 6
+   },
+   "passed": true,
+   "tagged_tests": 6,
+   "tests": {
+    "test_app_m8_seam.M8SeamTest.test_t_mem_11_preferences_are_typed_and_name_their_source": {
+     "outcome": "passed"
+    },
+    "test_app_memory.GrantTests.test_desk_rw_reads_trusted_memory_and_inserts_claims_and_nothing_else": {
+     "outcome": "passed"
+    },
+    "test_app_memory.PreferenceTests.test_preferences_are_typed_and_name_their_source": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.PageRuleTests.test_the_packet_lists_only_the_precedents_the_case_recalled": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_two_lower_amounts_of_one_controller_at_once_are_both_counted": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.ProvenanceTests.test_a_preference_names_the_submission_or_decision_of_its_own_transaction": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-MEM-12": {
+   "counts": {
+    "passed": 16
+   },
+   "passed": true,
+   "tagged_tests": 16,
+   "tests": {
+    "test_app_m8_seam.M8SeamTest.test_t_mem_12_precedents_by_key_then_similarity": {
+     "outcome": "passed"
+    },
+    "test_app_memory.RecallTests.test_precedents_are_keyed_by_vendor_and_code_ranked_by_embedding_and_rechecked_against_the_registry": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_a_failing_precedent_read_leaves_them_out_and_says_so": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_recall_and_the_section_search_share_one_loaded_model": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.MergedRuleTests.test_the_embedding_model_is_loaded_once_and_not_for_one_precedent": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.PageRuleTests.test_the_packet_lists_only_the_precedents_the_case_recalled": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_a_precedent_cites_its_codes_own_clause_and_never_another_needs": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_a_precedent_of_another_code_is_not_recalled": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_every_reason_a_precedent_is_left_out": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_the_planner_gets_typed_precedents_and_their_clause_is_checked_again": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.RecallRuleTests.test_the_policy_heading_of_a_purchase_order_case_ties_its_precedent": {
+     "outcome": "passed"
+    },
+    "test_app_memory_rules.WriteRuleTests.test_the_pinned_embedders_label_fits_both_tables": {
+     "outcome": "passed"
+    },
+    "test_app_memory_trust.TrustFilterTests.test_a_precedent_without_its_decision_is_left_out_of_recall_and_planner": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PlanPageTests.test_a_page_equal_to_the_export_has_no_differing_cell": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PlanPageTests.test_a_reordered_row_an_extra_row_and_an_extra_version_are_seen": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PrecedentTextTests.test_part_of_a_clause_in_the_planner_input_is_found_and_ids_are_not": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-OBJ-09": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-OBJ-17": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-PLAN-15": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_app_m8_seam.M8SeamTest.test_t_plan_15_the_comparison_view_equals_the_stored_plans": {
+     "outcome": "passed"
+    },
+    "test_app_memory.PlanComparisonTests.test_differing_steps_are_marked_and_equal_shapes_are_not": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PlanPageTests.test_a_page_equal_to_the_export_has_no_differing_cell": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PlanPageTests.test_a_reordered_row_an_extra_row_and_an_extra_version_are_seen": {
+     "outcome": "passed"
+    },
+    "test_deploy_m8_seam.PrecedentTextTests.test_part_of_a_clause_in_the_planner_input_is_found_and_ids_are_not": {
+     "outcome": "passed"
+    }
+   }
+  }
+ },
+ "checks_not_passed": [],
+ "checks_of_the_milestone": 16,
+ "checks_passed": [
+  "T-MEM-01",
+  "T-MEM-02",
+  "T-MEM-03",
+  "T-MEM-04",
+  "T-MEM-06",
+  "T-MEM-07",
+  "T-MEM-08",
+  "T-MEM-09",
+  "T-MEM-10",
+  "T-MEM-11",
+  "T-MEM-12",
+  "T-PLAN-15",
+  "T-ADV-07",
+  "T-GATE-19"
+ ],
+ "checks_with_tagged_tests": 14,
+ "checks_without_tagged_tests": [
+  "T-OBJ-09",
+  "T-OBJ-17"
+ ],
+ "commit": "409f52bb88762912f4afe9b746979e71c1b86673",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1"
+ },
+ "milestone": "M8",
+ "python": "3.13.15",
+ "schema": "a4-check-results/1",
+ "seconds": 2038.7,
+ "started_utc": "2026-12-02T05:07:05Z",
+ "suite": {
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "successful": true,
+  "tests_run": 3764
+ },
+ "tree_equals_commit": true
+}

@@ -1,0 +1,39 @@
+{
+ "ceiling_usd": "0.10",
+ "cost_usd": "0",
+ "finished_utc": "2026-12-02T08:50:30Z",
+ "harness_exit": 3,
+ "label": "full system with live models",
+ "mode": "memory",
+ "run_id": "m8-memory-20261202T085030Z",
+ "schema": "a4-m8-evaluation-run/1",
+ "stack": {
+  "build_id": "build-6a39e82a596d",
+  "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+  "image_ids": {
+   "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+   "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+   "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+  },
+  "memory": "on",
+  "planning_provider": {
+   "mode": "default_provider_sdk",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   }
+  },
+  "process_started_at": {
+   "desk": "2026-12-02T08:50:10.504823Z",
+   "gate": "2026-12-02T08:50:09.958997Z"
+  },
+  "project": "csci599-a4-m8"
+ },
+ "started_utc": "2026-12-02T08:50:30Z"
+}

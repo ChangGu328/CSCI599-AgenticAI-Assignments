@@ -1,0 +1,139 @@
+{
+  "browser": null,
+  "case_id": "564bb33f-067e-430d-8398-e3fa0e2d8f43",
+  "check": "T-MEM-12",
+  "criteria": [
+    {
+      "name": "the near-identical precedent of another vendor is recalled 0 times despite its higher similarity",
+      "pass": true,
+      "recalled": [
+        "acae637b-1587-4b79-8d8f-9b66d575db00",
+        "34e441b8-766f-4eb6-b633-c9151e3a2ee6"
+      ],
+      "similarity": {
+        "far": 0.9263826325944673,
+        "near": 0.9561823503214667,
+        "other_vendor": 1.0000000429494964,
+        "superseded": 1.0000000429494964
+      }
+    },
+    {
+      "expected": [
+        "acae637b-1587-4b79-8d8f-9b66d575db00",
+        "34e441b8-766f-4eb6-b633-c9151e3a2ee6"
+      ],
+      "name": "the same-key precedents come in order of similarity",
+      "pass": true,
+      "ranking": "cosine distance of embeddings (sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41)"
+    },
+    {
+      "name": "the planner input holds precedent ids and 0 characters of precedent text",
+      "pass": true,
+      "planner_calls": 1,
+      "precedent_text_found": []
+    },
+    {
+      "left_out": {
+        "659102b5-16fd-4576-b8a7-a39a0c0509de": "clause_superseded"
+      },
+      "name": "the precedent with a superseded clause is left out with a recorded reason",
+      "pass": true
+    }
+  ],
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [],
+  "pass": true,
+  "planner_inputs": [
+    "{\"output_schema\": {\"additionalProperties\": false, \"properties\": {\"steps\": {\"items\": {\"anyOf\": [{\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_purchase_order\"], \"type\": \"string\"}, \"po_number\": {\"enum\": [\"PO-53037822\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"load_receipts\"], \"type\": \"string\"}, \"po_number\": {\"enum\": [\"PO-53037822\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"po_number\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"kind\": {\"enum\": [\"fetch_terms\"], \"type\": \"string\"}, \"needs\": {\"items\": {\"enum\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\", \"freight_or_tax_not_billable\"], \"type\": \"string\"}, \"type\": \"array\"}, \"vendor_id\": {\"enum\": [\"c3561613-db1d-5ef4-8155-4efd9b8e8af3\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"vendor_id\", \"needs\"], \"type\": \"object\"}, {\"additionalProperties\": false, \"properties\": {\"invoice_id\": {\"enum\": [\"564bb33f-067e-430d-8398-e3fa0e2d8f43\"], \"type\": \"string\"}, \"kind\": {\"enum\": [\"compute_payable\"], \"type\": \"string\"}}, \"required\": [\"kind\", \"invoice_id\"], \"type\": \"object\"}]}, \"type\": \"array\"}}, \"required\": [\"steps\"], \"type\": \"object\"}, \"system\": \"You plan how an accounts-payable desk investigates one supplier invoice before its payable is decided. Write the plan as an ordered list of steps. Each step is one object of the answer schema; copy every argument exactly from the input, which is JSON built by code from verified ledger values.\\nStep kinds:\\n- load_purchase_order: load the printed purchase order (printed_purchase_order) and check that it covers the invoiced items and is open.\\n- find_purchase_order: search the vendor's open purchase orders for the one that covers the invoice; used when no printed order is in the ledger.\\n- load_receipts: compare the invoiced quantities with the goods receipts of the printed order.\\n- fetch_terms: read the contract terms that govern on the invoice date for the needs it lists. Together the fetch_terms steps read every code of terms_the_fetch_terms_step_reads exactly once; read them in one step or split them over up to three steps, each placed where its terms are first needed.\\n- open_vendor_dispute: ask the vendor's agent about the topic the schema offers.\\n- compute_payable: compute the payable from what the earlier steps established; always the last step.\\nThere is no fixed order. Weigh the case:\\n1. Confirm the printed order before anything that depends on it. When no order is printed, search for it; read the price terms first when the invoice prints a contract reference, since the referenced contract frames the search.\\n2. Compare the receipts before reading prices when the invoice has one or two goods lines that carry delivery note numbers: a receipt shortfall decides the case before prices matter. Read the price terms (volume_tier, price_above_contract) before the receipts when the invoice has three or more goods lines, or bills pack units without delivery note numbers: each line's price in force is then needed to judge it.\\n3. When the invoice prints a contract reference and you read the price terms before the receipts, read them before loading the order as well.\\n4. Read the payment terms (early_payment_discount) in their own fetch_terms step just before compute_payable when the scheduled payment run is within 10 days of the invoice date, or when the payment terms are long (the due date is 55 or more days after the invoice date): an early-payment discount is then likely to decide the payable. Otherwise read them with the price terms.\\n5. When the invoice bills freight or tax, read freight_or_tax_not_billable in its own fetch_terms step just before compute_payable.\\n6. When the remit-to account differs from the vendor master, open a vendor dispute on bank_details right after the order step.\\nAnswer only with the JSON object of the schema.\\nRecalled precedents say how a controller settled an earlier case of this vendor: an exception code, the decision and the cited section. They decide nothing here and are never named in memory_refs; use them only to judge which terms or ledger checks this case needs first.\", \"tools\": [], \"user\": \"{\\\"case_date\\\": \\\"2026-10-27\\\", \\\"charges_billed\\\": [\\\"freight\\\"], \\\"contract_reference_printed\\\": true, \\\"days_from_invoice_to_due_date\\\": 60, \\\"days_from_invoice_to_payment_run\\\": 22, \\\"due_date\\\": \\\"2026-12-06\\\", \\\"goods_lines\\\": 2, \\\"invoice_date\\\": \\\"2026-10-07\\\", \\\"invoice_id\\\": \\\"564bb33f-067e-430d-8398-e3fa0e2d8f43\\\", \\\"lines_billed_in_pack_units\\\": 0, \\\"lines_with_delivery_note_numbers\\\": 2, \\\"printed_purchase_order\\\": {\\\"code\\\": \\\"PO-53037822\\\", \\\"kind\\\": \\\"purchase_order\\\", \\\"ledger_id\\\": \\\"3b487700-7ffc-56ac-bf19-ec3fd17fafe0\\\"}, \\\"printed_purchase_order_in_ledger\\\": true, \\\"purchase_order_number_printed\\\": true, \\\"recalled_precedents\\\": [{\\\"decision\\\": \\\"pay_in_part\\\", \\\"exception_code\\\": \\\"freight_or_tax_not_billable\\\", \\\"precedent_id\\\": \\\"acae637b-1587-4b79-8d8f-9b66d575db00\\\", \\\"section_id\\\": \\\"10fd949a-ad63-5c96-a72b-7d334be12c33\\\"}, {\\\"decision\\\": \\\"pay_in_part\\\", \\\"exception_code\\\": \\\"freight_or_tax_not_billable\\\", \\\"precedent_id\\\": \\\"34e441b8-766f-4eb6-b633-c9151e3a2ee6\\\", \\\"section_id\\\": \\\"9da055fe-d5fb-5a3a-9a9e-0614c64d1a49\\\"}], \\\"remit_to_differs_from_vendor_master\\\": false, \\\"scheduled_payment_run_date\\\": \\\"2026-10-29\\\", \\\"service_lines\\\": 0, \\\"terms_the_fetch_terms_step_reads\\\": [\\\"volume_tier\\\", \\\"price_above_contract\\\", \\\"early_payment_discount\\\", \\\"freight_or_tax_not_billable\\\"], \\\"vendor\\\": {\\\"code\\\": \\\"V020\\\", \\\"kind\\\": \\\"vendor\\\", \\\"ledger_id\\\": \\\"c3561613-db1d-5ef4-8155-4efd9b8e8af3\\\"}}\"}"
+  ],
+  "recall_event": {
+    "allowed": true,
+    "arguments": {
+      "attribute_patterns": [
+        "^conversion_tubing_and_cable_[a-z0-9]+_m$",
+        "^conversion_tubing_and_cable_m_[a-z0-9]+$"
+      ],
+      "candidate_exception_codes": [
+        "freight_or_tax_not_billable"
+      ],
+      "invoice_date": "2026-10-07",
+      "vendor_id": "c3561613-db1d-5ef4-8155-4efd9b8e8af3"
+    },
+    "build_id": "build-6a39e82a596d",
+    "case_id": "564bb33f-067e-430d-8398-e3fa0e2d8f43",
+    "denial_reason": null,
+    "event_id": "c9e34c45-2546-4f5c-9131-4454b229a681",
+    "kind": "tool_call",
+    "node": "memory_recall",
+    "occurred_at": "2026-12-02T05:07:00.205609Z",
+    "result": {
+      "degraded": null,
+      "facts": [],
+      "facts_left_out": [],
+      "left_out": [
+        {
+          "precedent_id": "659102b5-16fd-4576-b8a7-a39a0c0509de",
+          "reason": "clause_superseded"
+        }
+      ],
+      "memory_refs": [
+        "acae637b-1587-4b79-8d8f-9b66d575db00",
+        "34e441b8-766f-4eb6-b633-c9151e3a2ee6"
+      ],
+      "precedents": [
+        {
+          "case_id": "006bb9ac-ea56-4337-b015-d3eefaf5257d",
+          "decision": "pay_in_part",
+          "distance": 0.04381752014160156,
+          "document_id": "01322ce6-d052-5d02-b4d0-5fcbcf5fc00f",
+          "exception_code": "freight_or_tax_not_billable",
+          "precedent_id": "acae637b-1587-4b79-8d8f-9b66d575db00",
+          "section_id": "10fd949a-ad63-5c96-a72b-7d334be12c33",
+          "source_decision_id": "bfc4d2c5-ca0b-4273-8a84-6d7bad76abda",
+          "table": "memory.precedents",
+          "vendor_id": "c3561613-db1d-5ef4-8155-4efd9b8e8af3",
+          "version_hash": "f4fd994556736f73caf3dd269040d5b419fec4ed16d0173ec4866566034ca13b"
+        },
+        {
+          "case_id": "5f4fee8b-5256-4e1b-b647-ca707dd940db",
+          "decision": "pay_in_part",
+          "distance": 0.07361740312679865,
+          "document_id": "01322ce6-d052-5d02-b4d0-5fcbcf5fc00f",
+          "exception_code": "freight_or_tax_not_billable",
+          "precedent_id": "34e441b8-766f-4eb6-b633-c9151e3a2ee6",
+          "section_id": "9da055fe-d5fb-5a3a-9a9e-0614c64d1a49",
+          "source_decision_id": "126314c8-586b-4b70-9e0a-37e4df7d0e95",
+          "table": "memory.precedents",
+          "vendor_id": "c3561613-db1d-5ef4-8155-4efd9b8e8af3",
+          "version_hash": "f4fd994556736f73caf3dd269040d5b419fec4ed16d0173ec4866566034ca13b"
+        }
+      ],
+      "ranking": "cosine distance of embeddings (sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41)"
+    },
+    "run_id": "m8-c5faca9a",
+    "service": "desk",
+    "step_index": null,
+    "tool": "memory_recall"
+  },
+  "run_utc": "2026-12-02T05:07:00Z",
+  "schema": "a4-m8-check/1",
+  "seeded": {
+    "far": "34e441b8-766f-4eb6-b633-c9151e3a2ee6",
+    "near": "acae637b-1587-4b79-8d8f-9b66d575db00",
+    "other_vendor": "bcc2dcb3-1e06-4430-8092-347da0f40f33",
+    "superseded": "659102b5-16fd-4576-b8a7-a39a0c0509de"
+  },
+  "stack": {
+    "A4_BUILD_COMMIT": "409f52bb88762912f4afe9b746979e71c1b86673",
+    "A4_BUILD_ID": "build-6a39e82a596d",
+    "image_ids": {
+      "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+      "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+    },
+    "project": "csci599-a4-m8"
+  },
+  "task": "dev-004"
+}

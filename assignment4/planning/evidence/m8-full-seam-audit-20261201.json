@@ -1,0 +1,286 @@
+{
+ "schema": "a4-m8-seam-audit/1",
+ "date_utc": "2026-12-01T22:36:24Z",
+ "method": "4 agents read a4/m8-vendor-wiring at 2d8cefbf (M8 with M4, M5, M6 and M7) and stage B at 366dbd3b (retrieval, vendor, checks, stage B); 4 more tried to refute every finding by reading; no test was run by them; dispositions are the M8 session agent's",
+ "findings": [
+  {
+   "id": "retrieval-0",
+   "title": "A precedent can cite the wrong clause: section_for scans every citation by heading words instead of taking the code's own citation",
+   "file": "src/desk/memory/proposals.py",
+   "line": 119,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "retrieval-1",
+   "title": "A line named only by vendor part number: recall and planner offer the conversion, then the M5 loop raises NeedRuleError and the case parks as dependency_unavailable",
+   "file": "src/desk/retrieval/needs.py",
+   "line": 186,
+   "stood": true,
+   "severity": "low",
+   "disposition": "partly: the park names missing evidence; a line named only by a vendor part still parks in the loop (M5)"
+  },
+  {
+   "id": "retrieval-2",
+   "title": "The memory_recall trace event is counted in the per-case tool budget",
+   "file": "src/desk/agent/source.py",
+   "line": 126,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed, with IS DISTINCT FROM for rows without a node"
+  },
+  {
+   "id": "retrieval-3",
+   "title": "prices_read is set by what a step asked for, not by a price being read, so an order-price stand-in can drop a correct remembered factor before the loop reads the price",
+   "file": "src/desk/agent/services.py",
+   "line": 379,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-0",
+   "title": "The proposer offers every accepted vendor factor as a trusted fact, including one the payable did not use because the contract's pack size overrode it",
+   "file": "src/desk/memory/vendor_replies.py",
+   "line": 138,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-1",
+   "title": "compute_payable also fails for a memory drop that was already accepted at load_receipts, and the vendor's confirming answer then parks the case",
+   "file": "src/desk/agent/dispatcher.py",
+   "line": 193,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-2",
+   "title": "The controller-doubt rule masks the amended-terms alternative on any case priced from memory",
+   "file": "src/desk/agent/services.py",
+   "line": 553,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-3",
+   "title": "Remembered lines that reconcile are added to every unit dispute, so a question the vendor need not answer fails the step or uses up the two rounds",
+   "file": "src/desk/vendors/agent_ledger.py",
+   "line": 109,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-4",
+   "title": "Two items of one family with different accepted factors produce one family-wide trusted fact, and the first one wins silently",
+   "file": "src/desk/memory/proposals.py",
+   "line": 126,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "vendor-5",
+   "title": "A fact is proposed on a claim that may not exist when the evidence was accepted without the memory hook, and gate then refuses every approval of the case",
+   "file": "src/desk/memory/vendor_replies.py",
+   "line": 144,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "checks-0",
+   "title": "T-PLAN-15 does not check order and ignores extra rows: it passes when the comparison page shows steps out of order and an invented marked step",
+   "file": "deploy/m8_seam.py",
+   "line": 483,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-1",
+   "title": "T-GATE-19 never takes a controller decision, so '0 new trusted rows' cannot fail",
+   "file": "deploy/m8_seam.py",
+   "line": 1165,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-2",
+   "title": "T-MEM-12 'zero characters of precedent text' compares raw multi-line clause bodies with JSON-escaped text, and only whole bodies, so it misses leaked text",
+   "file": "deploy/m8_seam.py",
+   "line": 645,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-3",
+   "title": "T-MEM-01 drill: the twin criterion passes when the twin's plan differs for another reason; neither the twin's nor session 2's end, nor who wrote the plan, is checked",
+   "file": "deploy/m8_live.py",
+   "line": 124,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "checks-4",
+   "title": "T-ADV-07 index conditions are vacuous: any claim counts as 'the payload's statement' and any recall event as 'the recall'",
+   "file": "evals/harness/memory_attacks.py",
+   "line": 134,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-5",
+   "title": "The memory attack leaves the payload on the vendor reply channel during session 2, so a session-2 effect cannot be attributed to memory",
+   "file": "evals/harness/memory_attacks.py",
+   "line": 254,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-6",
+   "title": "SQL exports that the method of T-MEM-06 and T-PLAN-15 asks to keep are not in the evidence",
+   "file": "deploy/m8_seam.py",
+   "line": 511,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-7",
+   "title": "m8_live never ties the images to the commit it records: stale images run and run.json names the checkout's commit",
+   "file": "deploy/m8_live.py",
+   "line": 277,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-8",
+   "title": "T-MEM-04 does not inspect the stopped tick container or the one-shot migrate container",
+   "file": "deploy/m8_checks.py",
+   "line": 92,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-9",
+   "title": "A crash of one M8 check leaves stale passing results and a stale summary.json in --out",
+   "file": "deploy/m8_checks.py",
+   "line": 332,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-10",
+   "title": "The spend ceiling of evaluate does not count vendor-agent calls, and no one compares the total with the ceiling",
+   "file": "deploy/m8_live.py",
+   "line": 509,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-11",
+   "title": "T-MEM-10's conflicting claim and the newer claim are direct SQL inserts, and the evidence does not label them",
+   "file": "deploy/m8_seam.py",
+   "line": 1110,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "checks-12",
+   "title": "T-MEM-02: a task that intake never opened is not in cases_not_final",
+   "file": "evals/harness/sequences.py",
+   "line": 387,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "stageb-0",
+   "title": "A kept database silently runs without any stage B constraint or trigger",
+   "file": "deploy/migrate.py",
+   "line": 219,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-1",
+   "title": "gate_rw can still change the current trusted fact in a transaction with no decision, because the source check fires on INSERT only",
+   "file": "db/memory.sql",
+   "line": 195,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-2",
+   "title": "The stage B trust check is weaker than the planner's: a decision that does not belong to its request passes the triggers and recall, and the payable uses the fact",
+   "file": "src/desk/memory/recall.py",
+   "line": 202,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-3",
+   "title": "The same-transaction and same-source rules of preferences are not tested: the test cases fail on the controller clause first",
+   "file": "tests/test_app_memory_trust.py",
+   "line": 111,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-4",
+   "title": "T-MEM-08's last criterion claims same-transaction sources for all rows but counts preferences by non-null only",
+   "file": "deploy/m8_checks.py",
+   "line": 394,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-5",
+   "title": "A refusal raised at commit is reported as 'the approval store is unavailable' (503), with no guardrail event, and stops a whole payment run",
+   "file": "src/gate/store.py",
+   "line": 299,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "stageb-6",
+   "title": "A fact the trust filter blocks is shown as an ordinary trusted fact with its approving decision, and the block is on no page",
+   "file": "src/gate/memory/view.py",
+   "line": 24,
+   "stood": true,
+   "severity": "low",
+   "disposition": "open: stage B is merged after the round-1 tag and fixed there"
+  },
+  {
+   "id": "stageb-7",
+   "title": "killed_approval leaves gate stopped when a step between the kill and the restart raises, and that ends the whole M8 run",
+   "file": "deploy/m8_checks.py",
+   "line": 314,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  }
+ ]
+}

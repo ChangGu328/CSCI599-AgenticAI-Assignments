@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0103-memory-write-rules-after-the-independent-review.md",
+      "sha256": "6dbccb001fcc1d049fdbeaf3271c407cca1a3b566e2e65a9b1e45ee3014ef65e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "a03e57d11cfeed43014217202ccf7b2a2d577a8d"
+  },
+  "id": "20261130T220019445358Z-decision-7934253a1a",
+  "kind": "decision",
+  "previous": [
+    "20261130T211104697995Z-prompt-c0d5339f51"
+  ],
+  "recorded_at_utc": "2026-11-30T22:00:19.445358Z",
+  "schema": "a4-ledger/1",
+  "seal": "8532d6f4968c469d97a2da46cb1d6159e39bf5b875d94d130aaa6a9882a74c20",
+  "summary": "ADR 0103: memory write and recall rules after the independent review"
+}

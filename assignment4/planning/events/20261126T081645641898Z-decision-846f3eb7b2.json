@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0101-design-of-the-m8-memory-write-path-and-recall.md",
+      "sha256": "c6631b17d97dd15f8d272631f124e1e2fb313b8931a195f3487b131213ecd729"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "4d495a7f663772b4f21bab47365aecfd81ea3127"
+  },
+  "id": "20261126T081645641898Z-decision-846f3eb7b2",
+  "kind": "decision",
+  "previous": [
+    "20261126T073433500314Z-prompt-74dc17c40c"
+  ],
+  "recorded_at_utc": "2026-11-26T08:16:45.641898Z",
+  "schema": "a4-ledger/1",
+  "seal": "a3ef4681c6753507a42d3f3ffa75ab47c04ab7b27ce342bb05b53493fc6e84b7",
+  "summary": "ADR 0101: design of the M8 memory write path and recall, with the guards staged after the round-1 attack"
+}

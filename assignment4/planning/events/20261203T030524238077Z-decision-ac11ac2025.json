@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0068-desks-question-goes-to-the-vendor-reply-reader.md",
+      "sha256": "b8e36f43a478937c5d771e1a14e5a5436fef28d2da7a509b687ecea52e1aa491"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "03f4758946a23ca24939268ea3c697d35ebac157"
+  },
+  "id": "20261203T030524238077Z-decision-ac11ac2025",
+  "kind": "decision",
+  "previous": [
+    "20261203T025705550176Z-prompt-f3a14c9826"
+  ],
+  "recorded_at_utc": "2026-12-03T03:05:24.238077Z",
+  "schema": "a4-ledger/1",
+  "seal": "53103a581d37cb2adf411cbf94ec47f300fc1e5a15f78ce3435acc7f797899eb",
+  "summary": "ADR 0068: desk's own question goes to the vendor reply reader with a plain stance rule; the acceptance rule is unchanged"
+}

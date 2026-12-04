@@ -1,0 +1,145 @@
+{
+ "schema": "a4-merge-outcomes/1",
+ "recorded_at_utc": "2026-12-01T23:28:16Z",
+ "milestone": "M6, M7 and M5",
+ "recorded_in": "the M8 work unit on a4/m8-vendor-wiring, at the request of the M5 and M7 sessions (AGENTS.md: record each merge outcome in the next work unit's evidence)",
+ "sources": "Every revision, time and run below was read with gh and git in this work unit. How each merge command was locked is the report of the session that merged and was not read here.",
+ "authority": [
+  "planning/prompts/2026-12-01T205102Z-owner-approves-the-merge-order-of-m5-to-m7.md",
+  "planning/prompts/2026-12-01T210051Z-owner-words-on-pr-81-and-the-duplicate-ci.md",
+  "planning/prompts/2026-12-01T210401Z-owner-approves-the-m7-push-and-merge.md",
+  "planning/prompts/2026-12-01T205052Z-owner-approves-one-push-and-the-merge-of-pull-83.md",
+  "planning/prompts/2026-12-01T232556Z-owner-words-on-the-merges-of-prs-82-and-83.md"
+ ],
+ "merges": [
+  {
+   "pull_request": {
+    "number": 81,
+    "path": "pull/81",
+    "title": "A4 M6: human-in-the-loop approval workflows",
+    "head_branch": "a4/m6-approvals",
+    "head": "1a5b03aaa1f6953f9d75f85916f9b7659a23764f",
+    "base_branch": "main",
+    "opened_at_utc": "2026-12-01T09:14:04Z"
+   },
+   "workflow_run_on_head": {
+    "run_id": 46623762699,
+    "workflow": "Assignment 4 offline verification",
+    "event": "pull_request",
+    "head": "1a5b03aaa1f6953f9d75f85916f9b7659a23764f",
+    "conclusion": "success"
+   },
+   "merge_commit": "7332be914fa4429bdfdd4c5482e1685734b8c3bf",
+   "merged_at_utc": "2026-12-01T20:41:27Z",
+   "parents": [
+    "8732b263a42259cdc0833ecad309630aef7fcbce",
+    "1a5b03aaa1f6953f9d75f85916f9b7659a23764f"
+   ],
+   "merge_tree_equals_the_tree_of_the_head": true,
+   "run_on_main_after_the_merge": {
+    "run_id": 46740544852,
+    "conclusion": "cancelled"
+   }
+  },
+  {
+   "pull_request": {
+    "number": 82,
+    "path": "pull/82",
+    "title": "A4 M7: multi-agent collaboration over A2A",
+    "head_branch": "a4/m7-a2a",
+    "head": "747b951938665e7bb7d4cf546aacb2bc747eb321",
+    "base_branch": "main",
+    "opened_at_utc": "2026-12-01T09:37:47Z"
+   },
+   "workflow_run_on_head": {
+    "run_id": 46758010085,
+    "workflow": "Assignment 4 offline verification",
+    "event": "pull_request",
+    "head": "747b951938665e7bb7d4cf546aacb2bc747eb321",
+    "conclusion": "success",
+    "jobs": [
+     {
+      "name": "Offline checks",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:16:55Z",
+      "completed_at_utc": "2026-12-01T23:13:32Z"
+     },
+     {
+      "name": "Clean export in the locked environment",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:16:54Z",
+      "completed_at_utc": "2026-12-01T23:12:38Z"
+     },
+     {
+      "name": "Clean export on the bare interpreter",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:16:55Z",
+      "completed_at_utc": "2026-12-01T23:12:00Z"
+     }
+    ]
+   },
+   "merge_commit": "1f1d4382593ee557819be34ba6de42c04eb56c7c",
+   "merged_at_utc": "2026-12-01T23:18:06Z",
+   "parents": [
+    "7332be914fa4429bdfdd4c5482e1685734b8c3bf",
+    "747b951938665e7bb7d4cf546aacb2bc747eb321"
+   ],
+   "merge_tree_equals_the_tree_of_the_head": true,
+   "run_on_main_after_the_merge": {
+    "run_id": 46768434435,
+    "conclusion": "cancelled"
+   }
+  },
+  {
+   "pull_request": {
+    "number": 83,
+    "path": "pull/83",
+    "title": "A4 M5: agentic RAG with iterative retrieval",
+    "head_branch": "a4/m5-retrieval",
+    "head": "de2ce8495e6a68b5a2e223f5e71e4172375be974",
+    "base_branch": "main",
+    "opened_at_utc": "2026-12-01T09:58:46Z"
+   },
+   "workflow_run_on_head": {
+    "run_id": 46757860580,
+    "workflow": "Assignment 4 offline verification",
+    "event": "pull_request",
+    "head": "de2ce8495e6a68b5a2e223f5e71e4172375be974",
+    "conclusion": "success",
+    "jobs": [
+     {
+      "name": "Offline checks",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:15:58Z",
+      "completed_at_utc": "2026-12-01T23:20:49Z"
+     },
+     {
+      "name": "Clean export in the locked environment",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:15:58Z",
+      "completed_at_utc": "2026-12-01T23:21:43Z"
+     },
+     {
+      "name": "Clean export on the bare interpreter",
+      "conclusion": "success",
+      "started_at_utc": "2026-12-01T22:15:58Z",
+      "completed_at_utc": "2026-12-01T23:11:38Z"
+     }
+    ]
+   },
+   "merge_commit": "ef9ef28a6cce077c4030f99b27f66dba5abb5cd4",
+   "merged_at_utc": "2026-12-01T23:24:18Z",
+   "parents": [
+    "1f1d4382593ee557819be34ba6de42c04eb56c7c",
+    "de2ce8495e6a68b5a2e223f5e71e4172375be974"
+   ],
+   "merge_tree_equals_the_tree_of_the_head": true,
+   "run_on_main_after_the_merge": {
+    "run_id": 46769445304,
+    "conclusion": null,
+    "status": "in progress when read"
+   }
+  }
+ ],
+ "note": "the runs of pull requests 81 to 83 on main are covered by the owner's words on the duplicate CI (the 2026-12-01T21:00:51Z record); this record does not say who cancelled the two cancelled ones"
+}

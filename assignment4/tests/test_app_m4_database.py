@@ -227,22 +227,31 @@ class PlanRecordsTest(M4DatabaseTest):
         other_vendor = self.rows(
             "SELECT vendor_id FROM erp.vendors WHERE vendor_id<>%s ORDER BY vendor_id LIMIT 1", [vendor]
         )[0][0]
-        family, base = self.rows(
-            "SELECT product_group,base_uom FROM erp.items WHERE item_number=%s", [pack.item_number]
-        )[0]
-        attribute = re.sub(r"[^a-z0-9]+", "_", f"conversion_{family}_{pack.unit}_{base}".lower())
-        f = m4_fact_fixture.seed(self.url, vendor, other_vendor, attribute)
+
+        def key(line: Any) -> str:
+            family, base = self.rows(
+                "SELECT product_group,base_uom FROM erp.items WHERE item_number=%s", [line.item_number]
+            )[0]
+            return re.sub(r"[^a-z0-9]+", "_", f"conversion_{family}_{line.unit}_{base}".lower())
+
+        others = {key(line): line for line in facts.lines if key(line) != key(pack)}
+        recalled_line, unrecalled_line = list(others)[:2]
+        attribute = key(pack)
+        f = m4_fact_fixture.seed(self.url, vendor, other_vendor, attribute, recalled_line, unrecalled_line)
         missing = uuid4()
 
         class RecallDouble:
             def recall(self, state: CaseState) -> list[UUID]:
-                return [f.claim, f.stale, f.foreign, f.different_family, f.other_current, f.current, f.current, missing]
+                return [f.claim, f.stale, f.foreign, f.different_family, f.other_current, f.current, missing]
+
+            def propose(self, state: CaseState) -> str | None:
+                return None
 
         def cite_receipts(request: ModelRequest) -> dict[str, Any]:
             answer = model_double.planner_plan(request.output_schema)
             for step in answer["steps"]:
                 if step["kind"] == "load_receipts":
-                    step["memory_refs"] = [str(f.current)]
+                    step["memory_refs"] = [str(f.other_current), str(f.current)]
             return answer
 
         original = desk_app.case_services
@@ -260,10 +269,11 @@ class PlanRecordsTest(M4DatabaseTest):
         drafts = [r for r in provider.received if r.node == "draft"]
         self.assertEqual(len(drafts), 1)
         offered = json.loads(drafts[0].user)["recalled_trusted_facts"]
-        self.assertEqual([fact["fact_id"] for fact in offered], [str(f.other_current), str(f.current)])
-        self.assertEqual(offered[1]["source_decision_id"], str(f.decision))
-        self.assertEqual(offered[1]["line_numbers"], [pack.line_number])
-        self.assertEqual(offered[1]["base_units_per_billed_unit"], 6)
+        # In recall order; the stale fact was recalled first and is followed to the current one of its key.
+        self.assertEqual([fact["fact_id"] for fact in offered], [str(f.current), str(f.other_current)])
+        self.assertEqual(offered[0]["source_decision_id"], str(f.decision))
+        self.assertEqual(offered[0]["line_numbers"], [pack.line_number])
+        self.assertEqual(offered[0]["base_units_per_billed_unit"], 6)
         for ref in (f.stale, f.foreign, f.claim, f.different_family, f.not_recalled, missing):
             self.assertNotIn(str(ref), drafts[0].user)
         self.assertNotIn(attribute, drafts[0].user)
@@ -274,7 +284,7 @@ class PlanRecordsTest(M4DatabaseTest):
         for plan, _ in versions:
             self.assertEqual(
                 [(s["action"]["kind"], s["memory_refs"]) for s in plan["steps"] if s.get("memory_refs")],
-                [("load_receipts", [str(f.current)])],
+                [("load_receipts", [str(f.other_current), str(f.current)])],
             )
         self.assertIn(str(f.current), json.dumps(versions[1][1]))
         self.assertIn("Trusted fact references</th>", page)

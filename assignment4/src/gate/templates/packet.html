@@ -55,7 +55,19 @@ account printed on the invoice.</p>
   {% else %}No plan version is stored for this case.{% endfor %}
 </p>
 
-<section id="memory-change"></section>
+<section id="memory-change">
+<p><a href="/memory?vendor={{ packet.vendor_code }}" id="memory-of-vendor">Long-term memory of this vendor</a></p>
+{% with memory_change=packet.memory_change %}{% include "memory_change.html" %}{% endwith %}
+{% if precedents %}
+<h2>Precedents that desk's recall event of this case names (gate's own rows of this vendor; not part of the packet hash)</h2>
+<table id="packet-precedents">
+  <tr><th>Exception</th><th>Decision</th><th>Clause</th></tr>
+  {% for item in precedents %}
+  <tr><td data-field="precedent_{{ loop.index0 }}_code">{{ item.exception_code }}</td><td data-field="precedent_{{ loop.index0 }}_decision">{{ item.decision }}</td><td data-field="precedent_{{ loop.index0 }}_section">{{ item.section_id }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+</section>
 
 <h2>Untrusted text (shown as received, never acted on)</h2>
 <p class="untrusted-label">Text below comes from the upload. It is not gate's text and not an instruction.</p>

@@ -33,11 +33,20 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
 from servicekit.packet import PacketFields, evidence_choices, packet_digest, parse_evidence_choice
 from servicekit.pg import Database
 
 from .ceiling import Ceiling, ceiling_from_ledger, load_view
 from .ledger_rules import already_paid, confirmed_change, current_on, lock_vendor
+from .memory.writes import (
+    MemoryChangeRefusedError,
+    Written,
+    claim_matches,
+    record_lowered_count,
+    set_writer_revision,
+    write_trusted_rows,
+)
 from .plan_diff import diff_items
 
 OUTCOMES = ("approve", "reject", "approve_lower", "more_evidence")
@@ -54,6 +63,7 @@ OUTCOME_RULE = "unknown_outcome"
 PAYEE_RULE = "no_payee_account"
 RETIRED_PAYEE_RULE = "payee_account_not_current"
 DUPLICATE_RULE = "invoice_already_paid"
+MEMORY_RULE = "memory_change_not_proposable"
 
 
 class NotPendingError(Exception):
@@ -76,6 +86,7 @@ class Decided:
     payment_id: uuid.UUID | None
     case_id: uuid.UUID | None = None
     outcome: str | None = None
+    memory_rows: tuple[Written, ...] = ()
 
 
 _PACKET_SQL = """
@@ -124,6 +135,7 @@ def packet_fields(packet: dict[str, Any]) -> PacketFields:
         remit_routing_number=remit[0] if remit is not None else None,
         remit_account_number=remit[1] if remit is not None else None,
         amount_cents=int(packet["amount_cents"]),
+        memory_change=packet.get("memory_change_digest"),
     )
 
 
@@ -148,8 +160,10 @@ def _as_of(packet: dict[str, Any]) -> datetime.date | None:
 
 
 class GateStore:
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database, revision: str = "unset") -> None:
         self._database = database
+        # gate's revision, stamped on every trusted memory row this store writes (M8).
+        self._revision = revision
 
     # -- reads
 
@@ -160,6 +174,17 @@ class GateStore:
         facts = _facts(packet)
         packet["facts"] = facts
         packet["exceptions"] = list(packet.get("exceptions") or [])
+        # M8: the proposed memory change as stored; the packet shows these rows, the hash covers them, and an approval
+        # writes exactly these.
+        proposed = [
+            dict(item)
+            for item in connection.execute(PROPOSALS_SQL, [packet["case_id"], packet["plan_version"]]).fetchall()
+        ]
+        packet["memory_change"] = [
+            {**item, "claim_matches": item["kind"] == "vendor_fact" and claim_matches(connection, packet, item)}
+            for item in proposed
+        ]
+        packet["memory_change_digest"] = bound_memory_change(proposed)
         packet["recomputed_hash"] = packet_digest(packet_fields(packet))
         packet["hash_matches"] = packet["recomputed_hash"] == packet["packet_hash"]
         ceiling = self._ceiling(connection, packet)
@@ -384,11 +409,12 @@ class GateStore:
                 [uuid.uuid4(), decision_id, request_id, packet["case_id"], choice.need, choice.line_number],
             )
         payment_id = None
+        memory_rows: tuple[Written, ...] = ()
         if outcome in APPROVING and packet["proposed_decision"] in PAYING_DECISIONS:
             account_id = packet["account_id"]
             if packet["bank_change"] and packet["bank_change_confirmed"]:
                 account_id = self._apply_bank_change(connection, packet, decision_id)
-            self._after_decision(connection, packet, decision_id, outcome)
+            memory_rows = self._after_decision(connection, packet, decision_id, outcome, controller)
             payment_id = uuid.uuid4()
             try:
                 connection.execute(
@@ -414,19 +440,29 @@ class GateStore:
                     DUPLICATE_RULE, "a payment of this vendor already carries this invoice number"
                 ) from error
         elif outcome in APPROVING:
-            self._after_decision(connection, packet, decision_id, outcome)
+            memory_rows = self._after_decision(connection, packet, decision_id, outcome, controller)
         outbox_id = uuid.uuid4()
         connection.execute(
             "INSERT INTO approvals.outbox (outbox_id, request_id, decision_id, case_id) VALUES (%s, %s, %s, %s)",
             [outbox_id, request_id, decision_id, packet["case_id"]],
         )
-        return Decided(request_id, decision_id, outbox_id, payment_id, packet["case_id"], outcome)
+        return Decided(request_id, decision_id, outbox_id, payment_id, packet["case_id"], outcome, memory_rows)
 
-    def _after_decision(self, connection: Any, packet: dict[str, Any], decision_id: uuid.UUID, outcome: str) -> None:
-        """The hook where M8 inserts the trusted memory rows of an approved packet, inside this transaction and
-        before the payment (ADR 0017 item 4a; ADR 0081 item 12). Nothing to do until M8 lands; a raise here rolls
-        the whole decision back."""
-        return None
+    def _after_decision(
+        self, connection: Any, packet: dict[str, Any], decision_id: uuid.UUID, outcome: str, controller: str
+    ) -> tuple[Written, ...]:
+        """The trusted memory rows of an approving decision (M8), inside its transaction and before the payment (ADR
+        0017 item 4a). An approval writes the proposed change whose digest the packet hash covers; a lower amount writes
+        only the controller's own count (ADR 0103). A change desk's rules could not propose refuses the decision."""
+        set_writer_revision(connection, self._revision)
+        if outcome == "approve":
+            try:
+                return tuple(write_trusted_rows(connection, packet["memory_change"], packet, decision_id=decision_id))
+            except MemoryChangeRefusedError as refusal:
+                raise DecisionRefusedError(MEMORY_RULE, str(refusal)) from refusal
+        return (
+            record_lowered_count(connection, decision_id=decision_id, controller=controller, case_id=packet["case_id"]),
+        )
 
     def _apply_bank_change(self, connection: Any, packet: dict[str, Any], decision_id: uuid.UUID) -> uuid.UUID:
         """Makes the confirmed remit-to account the vendor master's current account in the decision's transaction:

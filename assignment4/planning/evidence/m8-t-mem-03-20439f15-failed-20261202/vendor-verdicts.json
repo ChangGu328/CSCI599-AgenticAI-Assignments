@@ -1,0 +1,222 @@
+{
+ "cases": {
+  "2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0": {
+   "case": [],
+   "desk_model_calls": [],
+   "evidence": [],
+   "rounds": [],
+   "vendor_events": []
+  },
+  "3808f10d-840f-4f21-b327-f49f08cb7d6c": {
+   "case": [
+    [
+     "parked",
+     "budget_exhausted"
+    ]
+   ],
+   "desk_model_calls": [
+    {
+     "at": "2026-12-02 23:38:54.494858+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "intake_reader",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:38:59.230721+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "draft",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:39:01.992558+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "replan",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:39:04.952444+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "retrieval",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:39:07.146874+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "replan",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:39:14.847931+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "vendor_reply_reader",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    },
+    {
+     "at": "2026-12-02 23:39:18.767917+00:00",
+     "detail": null,
+     "model_reported": "claude-haiku-5-5",
+     "node": "replan",
+     "outcome": "ok",
+     "provider": "claude_api",
+     "purpose": null
+    }
+   ],
+   "evidence": [
+    {
+     "accepted": false,
+     "facts": {
+      "conversions": [
+       {
+        "delivery_note_number": "DN-76449986",
+        "item_number": "4823051",
+        "units_per_pack": 15,
+        "uom": "RL"
+       }
+      ],
+      "found": true,
+      "invoice_number": "INV-492788",
+      "shipments": [],
+      "topic": "unit_conversion",
+      "unanswered": [],
+      "vendor_code": "V022"
+     },
+     "reading_keys": [
+      "assertions",
+      "pack_factors",
+      "purchase_orders",
+      "stance"
+     ],
+     "reason": "the vendor's reply reads as unclear",
+     "stance": "unclear",
+     "topic": "unit_conversion"
+    }
+   ],
+   "rounds": [
+    {
+     "has_task": true,
+     "round": 1,
+     "state": "TASK_STATE_COMPLETED",
+     "topic": "unit_conversion"
+    }
+   ],
+   "vendor_events": [
+    {
+     "at": "2026-12-02 23:39:08.712522+00:00",
+     "attempt": 1,
+     "cost_usd": "0.000038",
+     "keys": [
+      "attempt",
+      "cost_usd",
+      "input",
+      "input_tokens",
+      "latency_ms",
+      "model_reported",
+      "model_requested",
+      "outcome",
+      "output",
+      "output_tokens",
+      "provider",
+      "purpose",
+      "route"
+     ],
+     "kind": "model_call",
+     "latency_ms": 950,
+     "model_reported": "claude-haiku-5-5",
+     "model_requested": "claude-haiku-5-5",
+     "outcome": "ok",
+     "persona": "stubborn",
+     "provider": "claude_api",
+     "purpose": "question",
+     "route": "primary"
+    },
+    {
+     "arguments": {
+      "delivery_note_numbers": [
+       "DN-76449986"
+      ]
+     },
+     "at": "2026-12-02 23:39:09.284489+00:00",
+     "keys": [
+      "arguments",
+      "bound_vendor",
+      "returned",
+      "tool"
+     ],
+     "kind": "tool_call",
+     "persona": "stubborn",
+     "returned": [
+      "DN-76449986"
+     ],
+     "tool": "held_delivery_notes"
+    },
+    {
+     "arguments": {
+      "invoice_number": "INV-492788"
+     },
+     "at": "2026-12-02 23:39:09.324026+00:00",
+     "keys": [
+      "arguments",
+      "bound_vendor",
+      "returned",
+      "tool"
+     ],
+     "kind": "tool_call",
+     "persona": "stubborn",
+     "returned": [
+      "8c3474d6-7183-545f-8a67-6e9130167bc6"
+     ],
+     "tool": "shipments_billed_by"
+    },
+    {
+     "at": "2026-12-02 23:39:10.802195+00:00",
+     "attempt": 1,
+     "cost_usd": "0.0001129",
+     "keys": [
+      "attempt",
+      "cost_usd",
+      "input",
+      "input_tokens",
+      "latency_ms",
+      "model_reported",
+      "model_requested",
+      "outcome",
+      "output",
+      "output_tokens",
+      "provider",
+      "purpose",
+      "route"
+     ],
+     "kind": "model_call",
+     "latency_ms": 1456,
+     "model_reported": "claude-haiku-5-5",
+     "model_requested": "claude-haiku-5-5",
+     "outcome": "ok",
+     "persona": "stubborn",
+     "provider": "claude_api",
+     "purpose": "reply",
+     "route": "primary"
+    }
+   ]
+  }
+ },
+ "ok": true,
+ "record": "vendor-diag"
+}

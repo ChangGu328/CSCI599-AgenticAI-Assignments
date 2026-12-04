@@ -45,7 +45,7 @@ from .answers import QUESTION_KIND, answer_for, opening
 from .capture import FrameRecorder
 from .facts import FactsError, VendorFacts, VendorReplyReading, accept_facts, facts_from_data
 from .peer import SEND_TIMEOUT_SECONDS, PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
-from .reader import ReplyUnreadableError, VendorReplyReader
+from .reader import DeskQuestion, ReplyUnreadableError, VendorReplyReader
 from .rounds import Round, RoundStore, SentMessage, unanswered_messages
 
 # The kill points of the T-A2A-08 drill (test-only wiring, A4_A2A_KILL_POINT): after the message row is
@@ -336,7 +336,9 @@ class A2AVendorContact:
                         facts = facts_from_data(data)
         return facts, "\n".join(words)
 
-    def _read_words(self, state: CaseState, step: PlanStep, words: str) -> tuple[VendorReplyReading | None, str]:
+    def _read_words(
+        self, state: CaseState, step: PlanStep, words: str, question: DeskQuestion | None = None
+    ) -> tuple[VendorReplyReading | None, str]:
         """The reader's closed reading of the vendor's words, or None and the reason."""
         if self.reader is None:
             return None, "no reader is configured"
@@ -345,13 +347,25 @@ class A2AVendorContact:
         self.ledger.admit_model_call(state)
         try:
             read = self.reader.read(
-                words, case_id=state.get("case_id"), run_id=state.get("run_id"), step_index=step.index
+                words,
+                case_id=state.get("case_id"),
+                run_id=state.get("run_id"),
+                step_index=step.index,
+                question=question,
             )
         except ReplyUnreadableError as error:
             self.ledger.charge_model(state, error.attempts, error.tokens)
             return None, str(error)
         self.ledger.charge_model(state, read.attempts, read.tokens)
         return read.reading, ""
+
+    def _opening_text(self, round_: Round) -> str | None:
+        """The text of the round's opening message as desk committed it, or None when none is stored."""
+        for sent in self.rounds.messages(round_.round_id):
+            text = sent.body.get("text") if sent.purpose == "opening" else None
+            if isinstance(text, str):
+                return text
+        return None
 
     def _settle(
         self,
@@ -365,7 +379,9 @@ class A2AVendorContact:
     ) -> list[tuple[str, str]]:
         """Reads the completed round and stores what desk took from it; returns the lines still unanswered."""
         facts, words = self._read_artifact(state, step, task)
-        reading, reason = self._read_words(state, step, words)
+        invoice_number = str(state["facts"].vendor_invoice_number)
+        question = DeskQuestion(invoice_number, topic, tuple(lines), self._opening_text(round_))
+        reading, reason = self._read_words(state, step, words, question)
         accepted = False
         if facts is None:
             reason = "the artifact holds no vendor evidence"
@@ -375,7 +391,7 @@ class A2AVendorContact:
                 reading,
                 topic=topic,
                 vendor_code=vendor,
-                invoice_number=str(state["facts"].vendor_invoice_number),
+                invoice_number=invoice_number,
                 candidate_orders=list(self.ledger.candidate_orders(state, topic)),
                 asked_lines=list(lines),
             )

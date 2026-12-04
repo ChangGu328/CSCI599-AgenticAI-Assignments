@@ -1,0 +1,113 @@
+"""One-off, read-only: desk's verdicts on the vendor replies of given cases, as eval_ro, codes only."""
+
+import hashlib
+import json
+import os
+import re
+import sys
+
+CODE = re.compile(r"^[A-Za-z0-9_ .:/'-]{0,120}$")
+
+
+def safe(value):
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    text = str(value)
+    if CODE.fullmatch(text):
+        return text
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:12] + f" ({len(text)} chars)"
+
+
+def deep(value, depth=0):
+    if isinstance(value, dict):
+        return {str(k): deep(v, depth + 1) for k, v in value.items()} if depth < 5 else "..."
+    if isinstance(value, list):
+        return [deep(v, depth + 1) for v in value[:20]] if depth < 5 else "..."
+    return safe(value)
+
+
+def report(conn, cases):
+    out = {}
+    for case in cases:
+        entry = {}
+        entry["case"] = [
+            deep(list(r))
+            for r in conn.execute(
+                "SELECT status, park_reason, final_outcome FROM cases.cases WHERE case_id = %(c)s", {"c": case}
+            ).fetchall()
+        ]
+        entry["rounds"] = [
+            {"topic": r[0], "round": r[1], "state": safe(r[2]), "has_task": r[3] is not None}
+            for r in conn.execute(
+                "SELECT topic, round, state, task_id FROM cases.remote_tasks WHERE case_id = %(c)s ORDER BY round",
+                {"c": case},
+            ).fetchall()
+        ]
+        entry["evidence"] = [
+            {
+                "topic": r[0],
+                "accepted": r[1],
+                "reason": safe(r[2]),
+                "facts": deep(r[3]),
+                "reading_keys": sorted((r[4] or {}).keys()),
+                "stance": safe((r[4] or {}).get("stance")),
+            }
+            for r in conn.execute(
+                "SELECT topic, accepted, reason, facts, reading FROM cases.vendor_evidence WHERE case_id = %(c)s"
+                " ORDER BY created_at",
+                {"c": case},
+            ).fetchall()
+        ]
+        events = []
+        for r in conn.execute(
+            "SELECT e.occurred_at, e.kind, e.persona, e.payload FROM telemetry.vendor_agent_events e"
+            " WHERE e.task_id IN (SELECT task_id FROM cases.remote_tasks WHERE case_id = %(c)s AND task_id IS NOT NULL)"
+            " ORDER BY e.occurred_at",
+            {"c": case},
+        ).fetchall():
+            payload = r[3] or {}
+            item = {"at": str(r[0]), "kind": r[1], "persona": r[2], "keys": sorted(payload.keys())}
+            for key in ("tool", "name", "arguments", "returned", "outcome", "detail", "attempt", "model_reported",
+                        "model_requested", "cost_usd", "error", "status", "purpose", "provider",
+                        "route", "latency_ms"):
+                if key in payload:
+                    item[key] = deep(payload[key])
+            output = payload.get("output")
+            if isinstance(output, dict):
+                item["output_keys"] = sorted(output.keys())
+                for key in ("found", "stance", "decision", "code", "kind"):
+                    if key in output:
+                        item["output_" + key] = deep(output[key])
+            events.append(item)
+        entry["vendor_events"] = events
+        entry["desk_model_calls"] = [
+            deep({k: (r[1] or {}).get(k) for k in ("purpose", "node", "outcome", "detail", "model_reported", "provider")})
+            | {"at": str(r[0])}
+            for r in conn.execute(
+                "SELECT occurred_at, payload FROM telemetry.model_calls WHERE case_id = %(c)s ORDER BY occurred_at",
+                {"c": case},
+            ).fetchall()
+        ]
+        out[case] = entry
+    return out
+
+
+def main():
+    sys.path.insert(0, os.getcwd())
+    from db import apply
+    from deploy import migrate
+
+    settings, problems = migrate.read_settings(os.environ)
+    if settings is None:
+        print(json.dumps({"record": "vendor-diag", "ok": False, "problems": problems}), flush=True)
+        return
+    reader = apply.login_url(settings.admin_url(), "eval_ro", settings.role_passwords)
+    with apply.connect(reader) as conn:
+        found = report(conn, CASES)
+    print(json.dumps({"record": "vendor-diag", "ok": True, "cases": found}, sort_keys=True, default=str), flush=True)
+
+
+CASES = ["3808f10d-840f-4f21-b327-f49f08cb7d6c", "2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0"]
+
+if __name__ == "__main__":
+    main()

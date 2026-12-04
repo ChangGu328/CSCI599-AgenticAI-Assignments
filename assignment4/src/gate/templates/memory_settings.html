@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Controller settings{% endblock %}
+{% block content %}
+<h1>Controller settings</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<p>Each submission is recorded and becomes the source of the settings it sets (memory.preferences).</p>
+<form method="post" action="/memory/settings" id="settings-form">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <p>Inbox order:
+    <label><input type="radio" name="inbox_order" value="oldest_first" {% if current.inbox_order != "largest_amount_first" %}checked{% endif %}> Oldest first</label>
+    <label><input type="radio" name="inbox_order" value="largest_amount_first" {% if current.inbox_order == "largest_amount_first" %}checked{% endif %}> Largest amount first</label></p>
+  <p><label><input type="checkbox" name="show_precedents_in_packet" value="true" {% if current.show_precedents_in_packet %}checked{% endif %}> Show recalled precedents in the packet</label></p>
+  <p><button type="submit">Save the settings</button></p>
+</form>
+{% endblock %}

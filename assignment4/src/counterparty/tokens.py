@@ -2,10 +2,10 @@
 
 ADR 0014 puts one bearer token per vendor on the desk-to-counterparty edge, checked by middleware in
 counterparty; ADR 0091, item 2, binds the token to the user of the A2A call context. Each vendor's token
-reaches the process as the environment variable A4_VENDOR_TOKEN_<vendor code> (Secret Manager on Cloud Run,
-one secret per vendor) or, under Docker Compose, as a line of the file that A4_VENDOR_TOKEN_FILE names (a
-mounted secret, the local .env form of ADR 0014). Only the SHA-256 digest of each token stays in memory; no
-token is logged, stored or put into an Agent Card.
+reaches the process as the environment variable A4_VENDOR_TOKEN_<vendor code> or as a line of the file that
+A4_VENDOR_TOKEN_FILE names: a mounted secret, the Compose secret vendor_tokens (the local .env form of ADR 0014)
+or, on Cloud Run, the one Secret Manager secret of all vendors' tokens (ADR 0067). Only the SHA-256 digest of
+each token stays in memory; no token is logged, stored or put into an Agent Card.
 
 VendorBinding is plain ASGI middleware in front of the vendor endpoints `/vendors/<code>/a2a`:
 

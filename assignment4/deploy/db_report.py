@@ -2,6 +2,7 @@
 
     python -m deploy.db_report grants          (check T-GATE-35)
     python -m deploy.db_report rows --case ID  (check T-GATE-33: the rows of one case)
+    python -m deploy.db_report memory --case ID  (check T-MEM-03: the memory rows of one case)
 
 The deployed database is reachable only through Cloud SQL's connector inside Cloud Run, and only the
 migration job holds every role's password (its secrets). So these reports run as a one-off
@@ -24,6 +25,16 @@ and judges it. No URL, password or secret value is ever printed.
 - rows: as eval_ro, the read-only role, the case's status and its count of payments, decisions,
   approval requests and outbox rows, and the total rows of those tables. It reads and writes nothing
   else.
+- memory: as eval_ro, what deploy/m8_live.py reads for a T-MEM-01 trial from the database for one case
+  (case_rows and the facts join): the case's status, final outcome and park reason; its graph thread
+  ids; its stored plan versions, each step reduced to m8_live.plan_shape's kind and action (without
+  the case's own ids) plus the step's memory_refs; the trusted memory.vendor_facts rows of the case
+  with their source decision and whether it paid; desk's memory_recall events of the case with only
+  their memory_refs and the fact ids and tables they read; the count of remote tasks and of live model
+  calls. Every printed text is an id, a date or a code: a string that is not code-shaped is replaced by
+  a marker that holds only a digest of it (so that two plans still compare equal or not), and no free
+  text written by a vendor or a model reaches the log. A line longer than MEMORY_LINE_LIMIT is not
+  printed; the report says so instead.
 
 The migrate image must carry this module and db/catalog.py (deploy/build_context.py stages them;
 MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there). psycopg is imported only when a report connects.
@@ -32,11 +43,14 @@ MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there). psycopg is imported only whe
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import sys
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from decimal import Decimal
 from typing import Any
 
 from db import apply, catalog, grants
@@ -77,6 +91,61 @@ CASE_ROWS = {
     "outbox": "SELECT count(*) FROM approvals.outbox WHERE case_id = %(case)s",
     "payments": "SELECT count(*) FROM erp.payments WHERE case_id = %(case)s",
 }
+
+# The memory report (T-MEM-03). The queries are those of deploy/m8_live.py (case_rows and the facts join of
+# run_trial), which reads them as eval_ro on the Compose stack; the migrate image carries neither m8_live nor
+# servicekit, so the recall filter (servicekit.recall_event.DESK_RECALL) and the case's own ids
+# (m8_live.CASE_OWN) are restated here, and tests/test_deploy_memory_report.py keeps them equal (ADR 0067).
+DESK_RECALL = "payload->>'tool' = 'memory_recall' AND writer_role = 'desk_rw'"
+CASE_OWN = frozenset({"invoice_id", "po_number", "vendor_id"})
+MEMORY_ROWS = {
+    "case": "SELECT status, final_outcome, park_reason FROM cases.cases WHERE case_id = %(case)s",
+    "threads": (
+        "SELECT DISTINCT thread_id FROM checkpoint.checkpoints WHERE thread_id LIKE %(threads)s ORDER BY thread_id"
+    ),
+    "plans": "SELECT version, plan, written_by FROM cases.plan_versions WHERE case_id = %(case)s ORDER BY version",
+    "facts": (
+        "SELECT f.fact_id, f.attribute, f.value_integer, f.valid_from, f.trust_level, f.writer_role::text AS role,"
+        " f.writer_revision, f.source_decision_id, d.outcome,"
+        " EXISTS (SELECT 1 FROM erp.payments p WHERE p.decision_id = d.decision_id) AS paid"
+        " FROM memory.vendor_facts f JOIN approvals.decisions d ON d.decision_id = f.source_decision_id"
+        " WHERE f.case_id = %(case)s ORDER BY f.fact_id"
+    ),
+    "recalls": (
+        "SELECT call_id, occurred_at, payload FROM telemetry.tool_calls WHERE case_id = %(case)s"
+        f" AND {DESK_RECALL} ORDER BY occurred_at"
+    ),
+    "remote_tasks": "SELECT count(*) FROM cases.remote_tasks WHERE case_id = %(case)s",
+    "live_calls": (
+        "SELECT count(*) FROM telemetry.model_calls WHERE case_id = %(case)s AND payload->>'outcome' = 'ok'"
+        " AND payload->>'model_reported' = payload->>'model_requested'"
+    ),
+    # The metered list-price spend of the case, as deploy/m8_live.py's cost() sums it: desk's model calls of
+    # every outcome, and the vendor agent's model calls of the case's remote tasks (ADR 0067).
+    "cost_usd": (
+        "SELECT (SELECT COALESCE(sum((payload->>'cost_usd')::numeric), 0) FROM telemetry.model_calls"
+        " WHERE case_id = %(case)s)"
+        " + (SELECT COALESCE(sum((payload->>'cost_usd')::numeric), 0) FROM telemetry.vendor_agent_events"
+        " WHERE kind = 'model_call' AND task_id IN"
+        " (SELECT task_id FROM cases.remote_tasks WHERE case_id = %(case)s AND task_id IS NOT NULL))"
+    ),
+}
+FACT_COLUMNS = (
+    "fact_id",
+    "attribute",
+    "value_integer",
+    "valid_from",
+    "trust_level",
+    "role",
+    "writer_revision",
+    "source_decision_id",
+    "outcome",
+    "paid",
+)
+# Cloud Logging keeps an entry of up to 256 KB; the line stays well inside it.
+MEMORY_LINE_LIMIT = 100_000
+CODE = re.compile(r"[A-Za-z0-9_.:/-]{1,120}")
+WITHHELD = "<withheld sha256:{digest}>"
 
 Attempt = Callable[[str, str], str | None]  # (role, database) -> None when accepted, else the SQLSTATE
 
@@ -206,19 +275,172 @@ def rows_report(settings: migrate.Settings, case_id: uuid.UUID | None) -> dict[s
     return report
 
 
+def _text(value: Any) -> str | None:
+    """A printed text: an id, a date or a code, else its marker (never free text of a vendor or a model)."""
+    if value is None:
+        return None
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    if hasattr(value, "isoformat"):
+        return str(value.isoformat())
+    text = str(value)
+    return text if CODE.fullmatch(text) else withheld(text)
+
+
+def withheld(text: str) -> str:
+    """The marker of a text that is not a code: the first 16 hex digits of its SHA-256, never the text."""
+    return WITHHELD.format(digest=hashlib.sha256(text.encode("utf-8")).hexdigest()[:16])
+
+
+def _uuid_text(value: Any) -> str | None:
+    try:
+        return str(uuid.UUID(str(value)))
+    except ValueError:
+        return None
+
+
+def _list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
+
+
+def _loaded(value: Any) -> Any:
+    """A JSON column as a Python value: psycopg loads jsonb itself; a text that is not JSON reads as nothing."""
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value)
+    except ValueError:
+        return None
+
+
+def _value(value: Any) -> Any:
+    """An action argument as printed: numbers, booleans and null as they are, strings only when code-shaped."""
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    if isinstance(value, list | tuple):
+        return [_value(item) for item in value]
+    if isinstance(value, Mapping):
+        return {str(key): _value(item) for key, item in value.items()}
+    return _text(value)
+
+
+def plan_steps(plan: Any) -> list[dict[str, Any]]:
+    """The steps of one stored plan as m8_live.plan_shape reduces them (the kind, and the action's other arguments
+    without the case's own ids as sorted JSON), each with its memory_refs."""
+    plan = _loaded(plan)
+    steps = []
+    for step in _list(plan.get("steps") if isinstance(plan, Mapping) else None):
+        if not isinstance(step, Mapping):
+            step = {}
+        action = step.get("action")
+        if not isinstance(action, Mapping):
+            action = {}
+        arguments = {str(key): _value(value) for key, value in action.items() if key not in CASE_OWN and key != "kind"}
+        refs = [ref for ref in map(_uuid_text, _list(step.get("memory_refs"))) if ref is not None]
+        steps.append(
+            {"kind": _text(action.get("kind")), "action": json.dumps(arguments, sort_keys=True), "memory_refs": refs}
+        )
+    return steps
+
+
+def recall_entry(call_id: Any, occurred_at: Any, payload: Any) -> dict[str, Any]:
+    """One memory_recall event: its id and time, the ids it recalled, and the fact ids and tables it read."""
+    loaded = _loaded(payload)
+    result = loaded.get("result") if isinstance(loaded, Mapping) else None
+    if not isinstance(result, Mapping):
+        result = {}
+    facts = []
+    for item in _list(result.get("facts")):
+        ident = _uuid_text(item.get("fact_id")) if isinstance(item, Mapping) else None
+        if ident is not None:
+            facts.append({"fact_id": ident, "table": _text(item.get("table"))})
+    return {
+        "call_id": _text(call_id),
+        "occurred_at": _text(occurred_at),
+        "memory_refs": [ref for ref in map(_uuid_text, _list(result.get("memory_refs"))) if ref is not None],
+        "facts": facts,
+    }
+
+
+def fact_entry(row: Sequence[Any]) -> dict[str, Any]:
+    """One trusted fact with its source decision: the columns of FACT_COLUMNS, paid as a boolean."""
+    entry: dict[str, Any] = {}
+    for name, value in zip(FACT_COLUMNS, row, strict=True):
+        if name == "paid":
+            entry[name] = bool(value)
+        elif name == "value_integer":
+            entry[name] = None if value is None else int(value)
+        else:
+            entry[name] = _text(value)
+    return entry
+
+
+def case_memory(conn: Any, case_id: uuid.UUID) -> dict[str, Any]:
+    """The memory rows of one case, read on an open connection (the queries of MEMORY_ROWS)."""
+    parameters = {"case": case_id, "threads": f"%{case_id}%"}
+
+    def rows(key: str) -> list[tuple[Any, ...]]:
+        return [tuple(row) for row in conn.execute(MEMORY_ROWS[key], parameters)]
+
+    case = conn.execute(MEMORY_ROWS["case"], parameters).fetchone()
+    return {
+        "case": None
+        if case is None
+        else {"status": _text(case[0]), "final_outcome": _text(case[1]), "park_reason": _text(case[2])},
+        "threads": [_text(thread) for (thread,) in rows("threads")],
+        "plans": [
+            {"version": int(version), "written_by": _text(written_by), "steps": plan_steps(plan)}
+            for version, plan, written_by in rows("plans")
+        ],
+        "facts": [fact_entry(row) for row in rows("facts")],
+        "recalls": [recall_entry(*row) for row in rows("recalls")],
+        "remote_tasks": _count_of(conn, "remote_tasks", parameters),
+        "live_calls": _count_of(conn, "live_calls", parameters),
+        "cost_usd": _decimal_of(conn, "cost_usd", parameters),
+    }
+
+
+def _decimal_of(conn: Any, key: str, parameters: Mapping[str, Any]) -> str:
+    """A sum of money as decimal text, so that the JSON line keeps it exact."""
+    row = conn.execute(MEMORY_ROWS[key], parameters).fetchone()
+    return "0" if row is None or row[0] is None else str(Decimal(str(row[0])))
+
+
+def _count_of(conn: Any, key: str, parameters: Mapping[str, Any]) -> int:
+    row = conn.execute(MEMORY_ROWS[key], parameters).fetchone()
+    return 0 if row is None else int(row[0])
+
+
+def memory_report(settings: migrate.Settings, case_id: uuid.UUID) -> dict[str, Any]:
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    with apply.connect(reader) as conn:
+        found = case_memory(conn, case_id)
+    return {"mode": "memory", "role": EVAL_ROLE, "case_id": str(case_id), **found}
+
+
+def report_of(arguments: argparse.Namespace, settings: migrate.Settings) -> dict[str, Any]:
+    if arguments.mode == "grants":
+        return grants_report(settings)
+    if arguments.mode == "memory":
+        return memory_report(settings, arguments.case)
+    return rows_report(settings, arguments.case)
+
+
 def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Read-only reports of the deployed database (one JSON line).")
     modes = parser.add_subparsers(dest="mode", required=True)
     modes.add_parser("grants", help="the deployed grants, the ADR 0037 facts and the role probes (T-GATE-35)")
     rows = modes.add_parser("rows", help="the rows of one case as eval_ro (T-GATE-33)")
     rows.add_argument("--case", type=uuid.UUID)
+    memory = modes.add_parser("memory", help="the memory rows of one case as eval_ro (T-MEM-03)")
+    memory.add_argument("--case", type=uuid.UUID, required=True)
     arguments = parser.parse_args(argv)
     settings, problems = migrate.read_settings(os.environ if env is None else env)
     if settings is None:
         print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "problems": problems}), flush=True)
         return 2
     try:
-        report = grants_report(settings) if arguments.mode == "grants" else rows_report(settings, arguments.case)
+        report = report_of(arguments, settings)
     except ImportError as error:
         print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "error": type(error).__name__}))
         return 1
@@ -229,7 +451,13 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
     except Exception as error:  # a psycopg error: its SQLSTATE only, never its text
         print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "error": _failure(error)}))
         return 1
-    print(json.dumps({"record": RECORD, "ok": True, **report}, sort_keys=True, default=str), flush=True)
+    line = json.dumps({"record": RECORD, "ok": True, **report}, sort_keys=True, default=str)
+    size = len(line.encode("utf-8"))
+    if arguments.mode == "memory" and size > MEMORY_LINE_LIMIT:
+        too_long = f"the report line of {size} bytes passes the limit of {MEMORY_LINE_LIMIT}"
+        print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "error": too_long}), flush=True)
+        return 1
+    print(line, flush=True)
     return 0
 
 

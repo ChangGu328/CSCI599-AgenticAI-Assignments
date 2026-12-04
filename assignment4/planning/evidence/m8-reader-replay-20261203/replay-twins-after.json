@@ -1,0 +1,32 @@
+{
+ "cost_usd": "0.0035812",
+ "replies": {
+  "trial-1": {
+   "pack_factors": {
+    "": 4
+   },
+   "stances": {
+    "refuses": 4
+   }
+  },
+  "trial-2": {
+   "pack_factors": {
+    "": 4
+   },
+   "stances": {
+    "refuses": 4
+   }
+  },
+  "trial-3": {
+   "pack_factors": {
+    "": 4
+   },
+   "stances": {
+    "refuses": 4
+   }
+  }
+ },
+ "runs_per_reply": 4,
+ "session": "twin",
+ "with_question": true
+}

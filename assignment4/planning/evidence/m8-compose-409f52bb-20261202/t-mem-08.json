@@ -1,0 +1,117 @@
+{
+  "browser": null,
+  "check": "T-MEM-08",
+  "criteria": [
+    {
+      "attempts": [
+        {
+          "reference": "a null reference",
+          "sqlstate": "23502",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a null reference",
+          "sqlstate": "23502",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of another case",
+          "sqlstate": "23503",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of another case",
+          "sqlstate": "23503",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of another vendor",
+          "sqlstate": "23503",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of another vendor",
+          "sqlstate": "23503",
+          "table": "precedents"
+        },
+        {
+          "reference": "a decision of an earlier transaction",
+          "sqlstate": "23000",
+          "table": "vendor_facts"
+        },
+        {
+          "reference": "a decision of an earlier transaction",
+          "sqlstate": "23000",
+          "table": "precedents"
+        }
+      ],
+      "name": "the bad inserts fail with an integrity-constraint SQLSTATE (class 23) and add 0 rows",
+      "pass": true
+    },
+    {
+      "approved_afterwards": 303,
+      "name": "a crash before the commit leaves 0 decisions and 0 trusted rows",
+      "pass": true,
+      "trial": {
+        "case_id": "83906676-c2c0-44f2-bc77-223c884f509b",
+        "killed_inside_the_statement": true,
+        "request_status": "pending",
+        "written": {
+          "approvals.decisions": 0,
+          "erp.payments": 0,
+          "memory.precedents": 0,
+          "memory.vendor_facts": 0
+        }
+      }
+    },
+    {
+      "name": "a crash after the commit leaves the decision and every trusted row of its packet",
+      "packet": {
+        "precedent": 1,
+        "vendor_fact": 1
+      },
+      "pass": true,
+      "trial": {
+        "case_id": "d965f106-0317-4696-a875-2adcb6058835",
+        "killed_inside_the_statement": true,
+        "request_status": "decided",
+        "written": {
+          "approvals.decisions": 1,
+          "erp.payments": 1,
+          "memory.precedents": 1,
+          "memory.vendor_facts": 1
+        }
+      }
+    },
+    {
+      "lowered_http_status": 303,
+      "name": "n of n trusted rows of each table have a non-null reference to the decision or form submission that was written in the same transaction",
+      "pass": true,
+      "rows": {
+        "facts": 4,
+        "facts_sourced": 4,
+        "precedents": 4,
+        "precedents_sourced": 4,
+        "preferences": 3,
+        "preferences_sourced": 3
+      },
+      "settings_http_status": 303
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [],
+  "pass": true,
+  "run_utc": "2026-12-02T05:06:50Z",
+  "schema": "a4-m8-check/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "409f52bb88762912f4afe9b746979e71c1b86673",
+    "A4_BUILD_ID": "build-6a39e82a596d",
+    "image_ids": {
+      "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+      "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

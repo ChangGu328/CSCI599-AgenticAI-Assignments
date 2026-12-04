@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-memory-corpus-20261201.json",
+      "sha256": "025a3c381f6a966609a16b0a1eb3a47e6927275cc16a86796fd74880ed464668"
+    },
+    {
+      "path": "planning/evidence/m8-memory-corpus-derive-20261201.py.txt",
+      "sha256": "7c5dc63d546759cf3424fc107b2d4d01907032943c3254cab8242d7fb78ee902"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "c045da4555eddc4c150ed1b52d050603fd293fb7"
+  },
+  "id": "20261201T231403869749Z-change-8c10b22afe",
+  "kind": "change",
+  "previous": [
+    "20261201T231100335398Z-prompt-9941755343"
+  ],
+  "recorded_at_utc": "2026-12-01T23:14:03.869749Z",
+  "schema": "a4-ledger/1",
+  "seal": "e1f530d2c3b2d73c648df34f34a61fa044eb12c498ba462e3cf69ea16e85b2ba",
+  "summary": "The M8 memory sample corpus for T-OBJ-09: 91 templates pinned by digest, with the script that derived them"
+}

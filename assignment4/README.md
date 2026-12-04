@@ -43,7 +43,17 @@ Agentic RAG with iterative retrieval (M5) is complete as of 2026-12-01: a model
 chooses among search, opening a section, listing amendments and stopping, code
 verifies every citation and derives which needs are still open; the 14 exit
 checks pass (decision records 0071 to 0074; its place inside the plans of M4
-and the seams with M6 and M7 are in 0075 and 0076, further samples in 0077). Setup, run
+and the seams with M6 and M7 are in 0075 and 0076, further samples in 0077).
+Long-term memory with cross-session persistence (M8) is complete as of
+2026-12-03 (UTC): gate writes a trusted vendor fact or precedent only in the
+transaction of the controller's approving decision it comes from, and a
+controller preference either in the transaction of a lower-amount decision
+(computed from decisions) or in the transaction of its own settings form; desk
+reads those rows and keeps what a vendor says only as an unverified claim,
+and a later case of the same vendor plans with the fact after a restart of the
+Compose stack and after new Cloud Run revisions; the 16 exit checks pass
+(decision records 0101 to 0110; the vendor channel on Cloud Run is in 0067, the
+question given to the vendor reply reader in 0068). Setup, run
 and deployment instructions come with the release candidate (M10). The
 Capability-to-Code Map below lists what is implemented and verified; an
 advanced feature gets its row only after its milestone's exit checks pass.
@@ -73,6 +83,7 @@ complete (`planning/STATUS.md`).
 | Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L277-L424), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-merge-20261201/ |
 | Advanced Feature 3 | Multi-agent collaboration via A2A protocol | src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128) | A2AVendorContact | A separate agent per vendor (protocol 1.0, a token per vendor, a task store scoped to its owner); a dispute step opens a task, answers the agent's questions from the ledger and survives a crash without a second task; a vendor's fact counts only when the record part answers what desk asked and the words, as a reader without tools reads them, say the same; `deploy/m7_checks.py`, `deploy/m7_live.py`, records in planning/evidence/m7-final-index-20261201.md |
 | Advanced Feature 4 | Agentic RAG with iterative retrieval | src/desk/retrieval/loop.py (L168-L565), src/desk/retrieval/subgraph.py (L615-L734), src/desk/retrieval/needs.py (L168-L269), src/desk/retrieval/verify.py (L103-L209) | IterativeRetrieval | Code derives the evidence needs, a model chooser picks one action per round (search, open section, list amendments, stop) within a round budget, the one verifier checks every citation against the governing section, and a need left uncited parks the case; `deploy/m5_checks.py`, records planning/evidence/m5-*.json |
+| Advanced Feature 5 | Long-term memory with cross-session persistence | src/desk/memory/service.py (L55-L127), src/desk/memory/recall.py (L247-L454), src/gate/memory/writes.py (L101-L281), src/gate/memory/view.py (L87-L117) | PostgresMemory | Trusted vendor facts, precedents and controller preferences live in the `memory` schema of PostgreSQL; only gate_rw writes them: a fact or precedent in the transaction of the approve decision, a computed preference in the transaction of an approve_lower decision, a typed setting in the transaction of gate's settings form; desk_rw can only read them and insert unverified claims; recall selects precedents by vendor and exception, ranks them by embedding and leaves out any whose cited contract version no longer governs, and the approval packet hashes the proposed change; gate serves the memory view; `deploy/m8_checks.py`, `deploy/m8_live.py`, `deploy/cloud/live.py memory`, records in planning/evidence/m8-final-index-20261203.md |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role inserts a payment | db/grants.sql, src/desk/probe.py (L50-L63) | run_boundary_probe() | The grant refuses desk_rw (SQLSTATE 42501); the probe shows the refusal inside a rolled-back transaction |
 | Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L81-L113) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet |
 | Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L165-L220) | ToolPolicy | No tool pays or changes bank details; step, token and call budgets per case |

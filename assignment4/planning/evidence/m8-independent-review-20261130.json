@@ -1,0 +1,404 @@
+{
+ "counts": {
+  "confirmed": 37,
+  "refuted": 1,
+  "uncertain": 1
+ },
+ "findings": [
+  {
+   "disposition": "fixed",
+   "file": "db/cases.sql",
+   "finder_severity": "high",
+   "id": "correctness-0",
+   "reproduced": true,
+   "severity": "high",
+   "title": "The real embedder's label contains '@', which both embedding_model CHECKs refuse, so the approval-request node fails for paying cases that propose a precedent",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/service.py",
+   "finder_severity": "high",
+   "id": "correctness-1",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "An item-specific fact is applied to every item of the family, and the older fact wins over the family fact",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/writes.py",
+   "finder_severity": "medium",
+   "id": "correctness-2",
+   "reproduced": true,
+   "severity": "low",
+   "title": "Two concurrent approvals for the same vendor and attribute: the second decision aborts with UniqueViolation",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/service.py",
+   "finder_severity": "medium",
+   "id": "correctness-3",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "propose() writes outside the case lease and in its own transaction, so a superseded or cut-off segment's rows seal the plan version",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/recall.py",
+   "finder_severity": "medium",
+   "id": "correctness-4",
+   "reproduced": true,
+   "severity": "low",
+   "title": "A fact superseded while a case waits is lost to that case, even by a repeat with the same value",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/proposals.py",
+   "finder_severity": "medium",
+   "id": "correctness-5",
+   "reproduced": true,
+   "severity": "low",
+   "title": "po_reference precedents are never proposed: the heading words miss the policy section's hyphen",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/view.py",
+   "finder_severity": "medium",
+   "id": "correctness-6",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "The memory view drops a fact's recall events once 200 newer recalls exist, even when filtered by vendor",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/recall.py",
+   "finder_severity": "medium",
+   "id": "correctness-7",
+   "reproduced": true,
+   "severity": "low",
+   "title": "The reverse direction of a recalled conversion can never apply, because recall keys only on the billed unit",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/plans.py",
+   "finder_severity": "medium",
+   "id": "correctness-8",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "The plan comparison does not mark steps that differ in a substantive argument",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/pages.py",
+   "finder_severity": "low",
+   "id": "correctness-9",
+   "reproduced": true,
+   "severity": "low",
+   "title": "The packet lists 'Recalled precedents' that were not recalled and whose clause may be superseded",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/store.py",
+   "finder_severity": "high",
+   "id": "security-0",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Payment-run approval writes trusted facts that no page showed to the controller",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/service.py",
+   "finder_severity": "high",
+   "id": "security-1",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "A fact scoped to one item is applied to every item of the family and beats a newer family-wide fact; the packet hides the scope",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/view.py",
+   "finder_severity": "medium",
+   "id": "security-2",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "vendor_rw can forge recall events shown on gate's memory view and desk's case page, and one malformed row takes the view down",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/recall.py",
+   "finder_severity": "medium",
+   "id": "security-3",
+   "reproduced": true,
+   "severity": "low",
+   "title": "A recalled fact is used whatever the invoice date, and an older-valid row supersedes a newer one",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/templates/memory_change.html",
+   "finder_severity": "medium",
+   "id": "security-4",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "gate presents a proposal as resting on a vendor claim 'confirmed in this case' without checking the claim",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/writes.py",
+   "finder_severity": "medium",
+   "id": "security-5",
+   "reproduced": true,
+   "severity": "low",
+   "title": "gate writes trusted rows for an approved hold or reject request",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/writes.py",
+   "finder_severity": "medium",
+   "id": "security-6",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "approve_lower stores a trusted precedent 'pay_in_full' although the controller paid less",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/pages.py",
+   "finder_severity": "medium",
+   "id": "security-7",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "The packet lists superseded precedents as 'Recalled precedents', without the registry re-check",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "open: named at the merge with M4, whose planner cites facts",
+   "file": "src/desk/agent/services.py",
+   "finder_severity": "low",
+   "id": "security-8",
+   "reproduced": true,
+   "severity": "low",
+   "title": "The payable step names every recalled conversion, also the ones the payable did not use",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "tests/test_app_memory.py",
+   "finder_severity": "high",
+   "id": "tests-0",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "The whole M8 wiring in desk can be removed and every offline test still passes (T-MEM-01, T-MEM-03, T-MEM-09 and T-GATE-19 tags rest on helper functions only)",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "evals/harness/sequences.py",
+   "finder_severity": "high",
+   "id": "tests-1",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Sequence harness stops at the first round with no decision, so a case that only becomes pending after a tick is never decided",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "evals/harness/sequences.py",
+   "finder_severity": "high",
+   "id": "tests-2",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "recall_checks passes S-OTHER, S-STALE and ablated sequences when nothing happened at all; the S-STALE condition can never fail",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "evals/harness/sequences.py",
+   "finder_severity": "medium",
+   "id": "tests-3",
+   "reproduced": true,
+   "severity": "low",
+   "title": "named_facts' plan-event fallback can never return an id: the plan events carry no plan",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "evals/harness/sequences.py",
+   "finder_severity": "medium",
+   "id": "tests-4",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "The restart boundary is not enforced: a failed command or unchanged processes still produce a normal result and exit 0",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "deploy/m8_checks.py",
+   "finder_severity": "medium",
+   "id": "tests-5",
+   "reproduced": true,
+   "severity": "low",
+   "title": "m8_checks ignores A4_COMPOSE_PROJECT on this branch and targets the default stack csci599-a4",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "tests/test_deploy_m8_checks.py",
+   "finder_severity": "medium",
+   "id": "tests-6",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "T-MEM-04 runner tests mock every function that reads Docker, and the write probe also counts an ordinary permission error as a refused root write",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "tests/test_app_memory.py",
+   "finder_severity": "medium",
+   "id": "tests-7",
+   "reproduced": true,
+   "severity": "low",
+   "title": "The digest test says it covers every column but checks 3 of 16; a digest that ignores the fact's attribute and factor passes",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "tests/test_app_memory.py",
+   "finder_severity": "medium",
+   "id": "tests-8",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Structured-key and re-check claims of recall have no negative cases (T-MEM-12): exception code, fact vendor, fact attribute, version hash, in force, unregistered",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed in part: plan arguments, settings effects, counts and over-tagging; pages driven through a browser stay for the Compose checks",
+   "file": "tests/test_app_memory.py",
+   "finder_severity": "medium",
+   "id": "tests-9",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "T-PLAN-15, T-MEM-06, T-MEM-11 and T-GATE-19 tags: the pages, settings effects and plans the checks name are never exercised, and compare() ignores all arguments",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "open: M4 planner input; asked of the M4 session",
+   "file": "src/desk/agent/services.py",
+   "finder_severity": "high",
+   "id": "spec-0",
+   "reproduced": true,
+   "severity": "high",
+   "title": "T-MEM-12: no precedent id reaches the planner input, on M8 alone or after M4's planner takes over",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/plans.py",
+   "finder_severity": "high",
+   "id": "spec-1",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "T-PLAN-15: the plan comparison never marks steps that differ only in arguments",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/recall.py",
+   "finder_severity": "medium",
+   "id": "spec-2",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Recall treats an uncountersigned amendment as superseding, unlike the registry rule used everywhere else",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/desk/memory/proposals.py",
+   "finder_severity": "medium",
+   "id": "spec-3",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Heading filter writes no precedent for any paying po_reference case, nor for clauses cited from an amendment",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "open: merge term with M4 (ADR 0103)",
+   "file": "src/desk/agent/services.py",
+   "finder_severity": "medium",
+   "id": "spec-4",
+   "reproduced": false,
+   "severity": "medium",
+   "title": "M4 takeover makes the fact reference optional while the payable still uses the fact, so T-MEM-01 and T-MEM-03 depend on model choice",
+   "verdict": "uncertain"
+  },
+  {
+   "disposition": "open: merge term with M7 (ADR 0103)",
+   "file": "src/desk/agent/assess.py",
+   "finder_severity": "medium",
+   "id": "spec-5",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "With a remembered factor, M7 can no longer ask the vendor, so a stale fact cannot be superseded through the real channel",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/view.py",
+   "finder_severity": "medium",
+   "id": "spec-6",
+   "reproduced": true,
+   "severity": "medium",
+   "title": "Memory view drops recall events beyond the newest 200 of all vendors, so a fact shows an incomplete list",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed",
+   "file": "src/gate/memory/writes.py",
+   "finder_severity": "medium",
+   "id": "spec-7",
+   "reproduced": true,
+   "severity": "low",
+   "title": "approve_lower stores the precedent with desk's proposed decision instead of what the controller decided",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "fixed: the harness refuses a failed boundary; container ids and the twin case belong to the drill runner, not written",
+   "file": "evals/harness/sequences.py",
+   "finder_severity": "low",
+   "id": "spec-8",
+   "reproduced": true,
+   "severity": "low",
+   "title": "Sequence harness (named for T-MEM-01) runs session 2 and passes even when the restart failed, and records no container ids",
+   "verdict": "confirmed"
+  },
+  {
+   "disposition": "refuted, no change",
+   "file": "src/desk/memory/recall.py",
+   "finder_severity": "low",
+   "id": "spec-9",
+   "reproduced": false,
+   "severity": "low",
+   "title": "Precedent recall has no contract-version key (ADR 0017 item 4d, T-MEM-12 method)",
+   "verdict": "refuted"
+  }
+ ],
+ "limits": "model agents, not the owner; offline probes only; merged builds of M4, M6 and M7 were read, not run; a disposition fixed means changed and tested by the same session that wrote the code, not reviewed again",
+ "method": "workflow of 8 model agents: 4 finders by lens, 4 skeptics that tried to refute each finding on their own; read-only, no paid call",
+ "reviewed_commit": "a03e57d1",
+ "schema": "a4-m8-review/1",
+ "written_at_utc": "2026-11-30T21:56:52Z"
+}

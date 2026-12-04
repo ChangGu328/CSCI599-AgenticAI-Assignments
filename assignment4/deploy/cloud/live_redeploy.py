@@ -60,13 +60,15 @@ def serving_revision(project: str, service: str) -> Argv:
     )
 
 
-def new_revision(project: str, service: str, marker: str) -> Argv:
-    """A new revision of the service with the same image and configuration plus the marker; traffic follows it."""
-    return ("gcloud", "run", "services", "update", service, f"--update-env-vars={MARKER}={marker}", *_where(project))
+def new_revision(project: str, service: str, marker: str, variable: str = MARKER) -> Argv:
+    """A new revision of the service with the same image and configuration plus the marker; traffic follows it.
+
+    The marker variable is A4_M6_REDEPLOY for this check; another drill (T-MEM-03) names its own."""
+    return ("gcloud", "run", "services", "update", service, f"--update-env-vars={variable}={marker}", *_where(project))
 
 
-def remove_marker(project: str, service: str) -> Argv:
-    return ("gcloud", "run", "services", "update", service, f"--remove-env-vars={MARKER}", *_where(project))
+def remove_marker(project: str, service: str, variable: str = MARKER) -> Argv:
+    return ("gcloud", "run", "services", "update", service, f"--remove-env-vars={variable}", *_where(project))
 
 
 def fields(page: str) -> dict[str, str]:

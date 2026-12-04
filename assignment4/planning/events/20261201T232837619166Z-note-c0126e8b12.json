@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "28bc9dfe59795ec4b4f697d8cc553be727ffe1a4"
+  },
+  "id": "20261201T232837619166Z-note-c0126e8b12",
+  "kind": "note",
+  "previous": [
+    "20261201T232829886976Z-change-cc5bcc9d39"
+  ],
+  "recorded_at_utc": "2026-12-01T23:28:37.619166Z",
+  "schema": "a4-ledger/1",
+  "seal": "b004cbfdcd5675560dc4f70f0b92b7a8ce65a1465e5fba9ef27f849d615742af",
+  "summary": "Correction to the note field of m8-pr81-to-pr83-merges-20261201.json: that the owner's words on the duplicate CI also cover the main runs of pull requests 82 and 83 is the coordinating session's reading, not the owner's words"
+}

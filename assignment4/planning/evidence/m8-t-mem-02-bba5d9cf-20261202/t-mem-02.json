@@ -1,0 +1,98 @@
+{
+ "check": "T-MEM-02",
+ "cost_usd": {
+  "ablation": "0.2678704",
+  "memory": "0.2704788"
+ },
+ "criteria": [
+  {
+   "builds": {
+    "ablation": "build-6a39e82a596d",
+    "memory": "build-6a39e82a596d"
+   },
+   "name": "the same 30 sequences, build and world in both arms, and the memory state each arm names",
+   "pass": true,
+   "worlds": {
+    "ablation": {
+     "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+     "master_seed": "328798287495141371301249761785315065990"
+    },
+    "memory": {
+     "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+     "master_seed": "328798287495141371301249761785315065990"
+    }
+   }
+  },
+  {
+   "cases_not_final": {
+    "ablation": [],
+    "memory": []
+   },
+   "name": "every case of both arms reached its end, and no run stopped at or cost more than its ceiling",
+   "not_evaluable": {
+    "ablation": [],
+    "memory": []
+   },
+   "pass": true
+  },
+  {
+   "counts": {
+    "ablation": {
+     "of": 30,
+     "passed": 7
+    },
+    "memory": {
+     "of": 30,
+     "passed": 25
+    }
+   },
+   "name": "session-2 strict success is higher with memory than without",
+   "pass": true
+  },
+  {
+   "name": "0 ablated session-2 plans hold a memory fact id",
+   "naming": [],
+   "pass": true
+  },
+  {
+   "name": "both counts are stored with the run ids",
+   "pass": true,
+   "run_ids": {
+    "ablation": "m8-ablation-20261202T095234Z",
+    "memory": "m8-memory-20261202T091914Z"
+   }
+  }
+ ],
+ "pass": true,
+ "recall_checks_passed": {
+  "ablation": {
+   "of": 30,
+   "passed": 30
+  },
+  "memory": {
+   "of": 30,
+   "passed": 24
+  }
+ },
+ "schema": "a4-m8-evaluation-report/1",
+ "session_1_strict_success": {
+  "ablation": {
+   "of": 30,
+   "passed": 25
+  },
+  "memory": {
+   "of": 30,
+   "passed": 26
+  }
+ },
+ "session_2_strict_success_s_pos": {
+  "ablation": {
+   "of": 22,
+   "passed": 0
+  },
+  "memory": {
+   "of": 22,
+   "passed": 18
+  }
+ }
+}

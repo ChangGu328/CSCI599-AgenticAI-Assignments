@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0067-the-vendor-channel-and-desk-memory-on-cloud-run-for-t-mem-03.md",
+      "sha256": "9bcff450b42988d21dee205db157d730dd7d10b3a75fb564dc11229d30769106"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "7b665063e20f208ee42d987c7940df5a399ed907"
+  },
+  "id": "20261202T090240433190Z-decision-90c0a4c5f3",
+  "kind": "decision",
+  "previous": [
+    "20261202T083651804994Z-prompt-239da935d1"
+  ],
+  "recorded_at_utc": "2026-12-02T09:02:40.433190Z",
+  "schema": "a4-ledger/1",
+  "seal": "d4f007a28cab1e58496f6270b2cfa7d923b96dcbd57525a8102735b56802cf99",
+  "summary": "ADR 0067: the vendor channel, the vendor token secret, counterparty's model keys and desk's 1 GiB on Cloud Run, the database recreate and the twin method for T-MEM-03"
+}

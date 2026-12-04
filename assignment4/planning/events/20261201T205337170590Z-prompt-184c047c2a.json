@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T205321Z-owner-starts-m8-acceptance-work.md",
+      "sha256": "52fd0872bb22fbc56f5e2b657bb5bf12560712cbcdaac27737e4cd34c9374360"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "43b6b6ed93bdd16fc46ad01b64e2c97af1b43668"
+  },
+  "id": "20261201T205337170590Z-prompt-184c047c2a",
+  "kind": "prompt",
+  "previous": [
+    "20261130T225744749431Z-decision-a13fdf6b26"
+  ],
+  "recorded_at_utc": "2026-12-01T20:53:37.170590Z",
+  "schema": "a4-ledger/1",
+  "seal": "f936477687dba5ee31cbcf8058c1a2cff702bd0b2f953b7e64e0408086151ff4",
+  "summary": "The owner starts the M8 acceptance work after M4 and M6 were accepted"
+}

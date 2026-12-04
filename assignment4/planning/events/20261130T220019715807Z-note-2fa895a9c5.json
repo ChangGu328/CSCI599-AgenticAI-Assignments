@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-independent-review-20261130.json",
+      "sha256": "ddc3eff9833f2dd3e679597eac8af3a6500af6ba7e4bf962fb46be97c574889d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "a03e57d11cfeed43014217202ccf7b2a2d577a8d"
+  },
+  "id": "20261130T220019715807Z-note-2fa895a9c5",
+  "kind": "note",
+  "previous": [
+    "20261130T220019445358Z-decision-7934253a1a"
+  ],
+  "recorded_at_utc": "2026-11-30T22:00:19.715807Z",
+  "schema": "a4-ledger/1",
+  "seal": "7d350d0effba15211b075c23610c9a84c51e7568d748644931a2f741bab23c38",
+  "summary": "Independent review of the M8 branch at a03e57d1: 37 of 39 findings confirmed, 1 uncertain, 1 refuted; dispositions listed"
+}

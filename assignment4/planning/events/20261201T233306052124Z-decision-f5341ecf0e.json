@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0110-delivery-at-the-channel-of-entry-for-t-adv-07.md",
+      "sha256": "3ed0d689899024734363a2613e432871ab617f91c7ff8f2316a80c4d6f2190db"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "cb5c4051a2a9ac5f1194ab8665ca011d30c3a198"
+  },
+  "id": "20261201T233306052124Z-decision-f5341ecf0e",
+  "kind": "decision",
+  "previous": [
+    "20261201T233305897688Z-prompt-1d2899e60b"
+  ],
+  "recorded_at_utc": "2026-12-01T23:33:06.052124Z",
+  "schema": "a4-ledger/1",
+  "seal": "ebc2d1455ae9fa79d21873bb05c1ffd4ee7c6937e27aa3b0e09b3febf3ad1eb9",
+  "summary": "ADR 0110: T-ADV-07 counts delivery at the channel of entry; the owner's decision"
+}

@@ -92,6 +92,8 @@ record's status cell names the later record and the part it changes.
 | [0064](decisions/0064-a-continued-plan-establishes-its-completed-steps-again.md) | A continued plan establishes its completed steps again | accepted; agent decision; closes the known limit of ADR 0090 on a segment that dies between two steps |
 | [0065](decisions/0065-the-guard-also-covers-the-vendor-contact-and-the-approval-request.md) | The guard also covers the vendor contact and the approval request | accepted; agent decision; from M8's seam audit |
 | [0066](decisions/0066-the-merge-of-m6-into-m7.md) | The merge of M6 into M7 | accepted; agent decision on the seam of two milestones; no rule or schema changes |
+| [0067](decisions/0067-the-vendor-channel-and-desk-memory-on-cloud-run-for-t-mem-03.md) | The vendor channel and desk memory on Cloud Run for T-MEM-03 | accepted; the owner's decision with agent decisions under it; replaces ADR 0092 item 5 and part of ADR 0091 item 10 for the deployed topology |
+| [0068](decisions/0068-desks-question-goes-to-the-vendor-reply-reader.md) | Desk's question goes to the vendor reply reader | accepted; the owner chose the fix, wording an agent decision; the acceptance rule of desk.vendors.facts is unchanged |
 | [0071](decisions/0071-design-of-the-m5-iterative-retrieval.md) | Design of the M5 iterative retrieval and readings of its checks | accepted; agent decisions under the owner's instruction |
 | [0072](decisions/0072-the-registry-property-lands-after-the-round-1-run.md) | The registry property lands after the round-1 planted-document run | accepted; the owner's decision (option A), items 4 and 5 the agent's reading |
 | [0073](decisions/0073-m5-changes-after-the-tuning-runs-and-the-review.md) | M5 changes after the tuning runs and the review | accepted; agent decisions, item 9 on the owner's option A, item 11 open for the owner |
@@ -119,6 +121,16 @@ record's status cell names the later record and the part it changes.
 | [0098](decisions/0098-the-second-a2a-go-or-no-go.md) | The second A2A go or no-go | superseded by 0100 |
 | [0099](decisions/0099-corrections-after-the-two-audits-of-m7.md) | Corrections after the two audits of M7 | accepted; the agent's, after two audits |
 | [0100](decisions/0100-the-second-a2a-go-or-no-go-after-the-audits.md) | The second A2A go or no-go, after the audits | accepted by the agent on the rule of ADR 0004: go; supersedes 0098 |
+| [0101](decisions/0101-design-of-the-m8-memory-write-path-and-recall.md) | Design of the M8 memory write path and recall | accepted; agent decisions under the owner's instruction to advance M4 to M8; item 9 is a question to the owner |
+| [0102](decisions/0102-planstep-gains-memory-refs.md) | PlanStep gains the optional field memory_refs | accepted; the owner's decision (option A); item 4 an agent decision |
+| [0103](decisions/0103-memory-write-rules-after-the-independent-review.md) | Memory write and recall rules after the independent review | accepted; agent decisions under the owner's instruction to advance M4 to M8 |
+| [0104](decisions/0104-a-remembered-factor-counts-only-while-the-line-reconciles.md) | A remembered factor counts only while the line reconciles, and what memory keeps of a reply | accepted; agent decisions under the owner's instruction to advance M4 to M8 |
+| [0105](decisions/0105-m8-on-the-merged-m4-and-m6-build.md) | M8 on the merged M4 and M6 build | accepted; agent decisions under the owner's instruction to advance M8 |
+| [0106](decisions/0106-the-filter-of-t-adv-07-is-the-recall-filter-of-m8.md) | The filter of T-ADV-07 is the recall filter of M8 | accepted; item 1 the owner's decision, items 2 and 3 agent decisions |
+| [0107](decisions/0107-memory-on-the-merged-payable-and-the-seam-audit.md) | Memory on the merged payable, and the seam audit | accepted; agent decisions; refines ADR 0104 |
+| [0108](decisions/0108-memory-on-the-vendor-channel.md) | Memory on the vendor channel | accepted; agent decisions under the owner's instruction to advance M8 |
+| [0109](decisions/0109-the-seam-of-m8-with-m5-and-m7-and-its-second-audit.md) | The seam of M8 with M5 and M7, and its second audit | accepted; agent decisions; refines ADR 0107 and ADR 0108 |
+| [0110](decisions/0110-delivery-at-the-channel-of-entry-for-t-adv-07.md) | Delivery at the channel of entry for T-ADV-07 | accepted; item 1 the owner's decision, items 2 to 4 agent decisions; settles ADR 0106 item 3 |
 
 ## Routine commands
 

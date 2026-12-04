@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from servicekit.trace import TraceWriter
@@ -42,7 +42,7 @@ from ..state import (
     StepAction,
     UntrustedText,
 )
-from .fact_refs import FactReferenceError, parse_refs, refs_schema
+from .fact_refs import FactReferenceError, parse_refs, refs_schema, uncited_conversions
 from .revision import Alternative, AlternativeKind, Diagnosis, alternatives, build_revision
 from .vocabulary import DraftRefusedError, PlanInput, make_step, plan_schema, validated_steps
 
@@ -89,6 +89,14 @@ MEMORY_GUIDANCE = (
     "\nRecalled trusted facts are planning evidence, not approval or a substitute for a ledger check."
     " Use a matching unit convention to decide when to check its invoice lines. Mark only steps whose choice"
     " or ordering relies on a listed fact with its fact_id in memory_refs; use [] on all other steps."
+    " Every listed fact with base_units_per_billed_unit and line_numbers is a conversion the payable of those lines"
+    " may rest on: name it on the step that relies on it, at the latest on compute_payable."
+)
+
+PRECEDENT_GUIDANCE = (
+    "\nRecalled precedents say how a controller settled an earlier case of this vendor: an exception code, the"
+    " decision and the cited section. They decide nothing here and are never named in memory_refs; use them only to"
+    " judge which terms or ledger checks this case needs first."
 )
 
 REVISER_SYSTEM = (
@@ -147,6 +155,9 @@ class DraftOutcome:
     model_calls: int = 0
     model_tokens: int = 0
     answer: Mapping[str, Any] | None = None
+    # M8: the reminder that a draft left a recalled conversion out, and the conversions the plan still does not name.
+    citation_reminder: str | None = None
+    uncited: tuple[uuid.UUID, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -247,17 +258,22 @@ class CasePlanner:
         the reason, which parks the case."""
         refusals: list[str] = []
         calls = tokens = 0
+        # M8: a sound first plan that leaves a citation out; it runs when the one repair call gives no better plan.
+        kept: DraftOutcome | None = None
+        reminder: str | None = None
         if withheld is None and self._models is None:
             withheld = "no model factory is configured"
         if withheld is None:
             schema = plan_schema(plan_input)
-            for _attempt in range(2):
-                prompt = self.draft_prompt(state, plan_input, refusals[-1] if refusals else None)
+            for attempt in range(2):
+                prompt = self.draft_prompt(state, plan_input, reminder or (refusals[-1] if refusals else None))
                 try:
                     assert self._models is not None
                     reply = self._models.call(
                         ModelRequest(
-                            system=PLANNER_SYSTEM + (MEMORY_GUIDANCE if plan_input.recalled_facts else ""),
+                            system=PLANNER_SYSTEM
+                            + (MEMORY_GUIDANCE if plan_input.recalled_facts else "")
+                            + (PRECEDENT_GUIDANCE if plan_input.recalled_precedents else ""),
                             user=prompt,
                             node=DRAFT_NODE,
                             output_schema=schema,
@@ -266,6 +282,8 @@ class CasePlanner:
                         run_id=state.get("run_id"),
                     )
                 except Exception as error:  # an outage, a budget or the trace: the case parks with the reason
+                    if kept is not None:
+                        return replace(kept, refusals=tuple(refusals), model_calls=calls, model_tokens=tokens)
                     withheld = f"the planner did not answer: {type(error).__name__}"
                     break
                 calls += reply.attempts
@@ -274,13 +292,34 @@ class CasePlanner:
                     steps = validated_steps(reply.structured, plan_input)
                 except DraftRefusedError as error:
                     refusals.append(str(error))
+                    if kept is not None:
+                        break
                     continue
+                uncited = uncited_conversions(plan_input.recalled_facts, steps)
                 plan = PlanVersion(version=plan_input.earlier_versions + 1, steps=tuple(steps))
-                return DraftOutcome(
-                    plan, "planner", reply.call_event_id, tuple(refusals), None, calls, tokens, reply.structured
+                drafted = DraftOutcome(
+                    plan,
+                    "planner",
+                    reply.call_event_id,
+                    tuple(refusals),
+                    None,
+                    calls,
+                    tokens,
+                    reply.structured,
+                    reminder,
+                    uncited,
                 )
+                if uncited and attempt == 0:
+                    # One repair call. A plan that leaves the citation out is sound and runs all the same: a citation is
+                    # provenance, never permission, so its absence parks no case (ADR 0105).
+                    reminder = f"no step names the recalled conversions {', '.join(map(str, uncited))}"
+                    kept = replace(drafted, citation_reminder=reminder)
+                    continue
+                return drafted
             else:
                 withheld = f"the planner's plan was refused twice: {refusals[-1]}"
+        if kept is not None:
+            return replace(kept, refusals=tuple(refusals), model_calls=calls, model_tokens=tokens)
         plan = self._version(plan_input, carrier_steps(plan_input))
         return DraftOutcome(plan, "code", None, tuple(refusals), withheld, calls, tokens)
 
