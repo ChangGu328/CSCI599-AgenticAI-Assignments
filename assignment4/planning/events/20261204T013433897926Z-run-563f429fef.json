@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": false,
+    "revision": "3ec908e54390c8a1f040a633330bdb029a0cb842"
+  },
+  "id": "20261204T013433897926Z-run-563f429fef",
+  "kind": "run",
+  "previous": [
+    "20261204T005904865364Z-decision-52275896d5"
+  ],
+  "recorded_at_utc": "2026-12-04T01:34:33.897926Z",
+  "run": {
+    "duration_seconds": 27.136,
+    "exit_code": 0,
+    "label": "a2a-unanswered-lines-tests"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2a66f0335241ed6eb5795480398952656eee0a298dc500ad7a797b89e6d194dc",
+  "summary": "Run 'a2a-unanswered-lines-tests' exited with status 0"
+}
