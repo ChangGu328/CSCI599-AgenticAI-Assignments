@@ -71,7 +71,8 @@ def ensure(directory: Path = DIRECTORY, names: Sequence[str] = SECRET_NAMES) -> 
 
 # M7: the bearer token of each vendor agent (ADR 0014), one A4_VENDOR_TOKEN_<vendor code>=<value> line per
 # vendor of the dev world, in one dotenv-format file that desk and counterparty read through
-# A4_VENDOR_TOKEN_FILE (the local .env form of ADR 0014; one Secret Manager secret per vendor on Cloud Run).
+# A4_VENDOR_TOKEN_FILE (the local .env form of ADR 0014; on Cloud Run one Secret Manager secret of the same
+# format, made by the deploy with tokens of its own, ADR 0067).
 VENDOR_TOKENS = "vendor_tokens"
 VENDORS_TABLE = ASSIGNMENT_DIR / "evals" / "worlds" / "dev" / "tables" / "erp.vendors.jsonl"
 

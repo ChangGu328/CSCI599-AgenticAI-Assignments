@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T211045Z-relayed-owner-approved-m7-lock-and-dispute-type-changes.md",
+      "sha256": "62ae34284c3f00c8ed3a400450c57caf34ba26ed635a332e7ce2a335248b4ba3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "95128a1b17f463656c2ef7941d175fa0d91048f7"
+  },
+  "id": "20261130T211104697995Z-prompt-c0d5339f51",
+  "kind": "prompt",
+  "previous": [
+    "20261126T091255441814Z-decision-61c1cca64c"
+  ],
+  "recorded_at_utc": "2026-11-30T21:11:04.697995Z",
+  "schema": "a4-ledger/1",
+  "seal": "1d7a65f6672ba0b77cde82617f1d599e565c88d6e3bafa84e4774f26d381ce7a",
+  "summary": "Relayed owner-approved M7 lock change and OpenVendorDispute change; terms for the M8 merge"
+}

@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T210632Z-owner-names-m8-filter-for-t-adv-07.md",
+      "sha256": "08173af3e225fc4dd1a67b1cc5973d09f6af681e479ad0dcedf31af345efae8a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "bfb742f8d4f8dbc2ee617913f7fce463a734d869"
+  },
+  "id": "20261201T210715730210Z-prompt-3d259b2ca1",
+  "kind": "prompt",
+  "previous": [
+    "20261201T100829804592Z-prompt-407080e2ed",
+    "20261201T205337170590Z-prompt-184c047c2a"
+  ],
+  "recorded_at_utc": "2026-12-01T21:07:15.730210Z",
+  "schema": "a4-ledger/1",
+  "seal": "8d7cb3adc50f06c0e62e5f70f9ab888d646afb5bba69a8dc2b83abd14c949183",
+  "summary": "The owner names M8's own recall filter as the filter of T-ADV-07"
+}

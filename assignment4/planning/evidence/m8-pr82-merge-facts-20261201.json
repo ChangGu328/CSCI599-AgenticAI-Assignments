@@ -1,0 +1,20 @@
+{
+ "schema": "a4-merge-outcomes/1",
+ "recorded_at_utc": "2026-12-01T23:30:17Z",
+ "milestone": "M7",
+ "recorded_in": "the M8 work unit on a4/m8-vendor-wiring, by the owner's hand-over of 2026-12-01T23:26:19Z",
+ "completes": "planning/evidence/m8-pr81-to-pr83-merges-20261201.json (the commits, times, parents, trees and jobs, read with gh and git)",
+ "authority": [
+  "planning/prompts/2026-12-01T233017Z-owner-repeats-the-merge-approval-of-pr-82.md",
+  "planning/prompts/2026-12-01T233017Z-owner-hands-the-m7-records-to-m8.md"
+ ],
+ "pull_request": 82,
+ "reported_by_the_m7_session_not_checked_here": [
+  "the merge was made as a merge commit locked to the checked head; main was at 7332be91 and the pull request was clean just before",
+  "the owner's prompt of 23:17:51Z was acted on without being captured first, which departs from the capture rule; that a commit would have changed the checked head is the reason given afterwards",
+  "M7 made no commit after 747b9519",
+  "no full suite, Compose or live check ran locally in the M7 session on its merge with M6 (ADR 0066 says the same)",
+  "the merge step made no paid call and no cloud action",
+  "the M7 session did not stop the Compose stack csci599-a4-m7 and the container csci599-a4-m7-pg in the merge turn or the turn after, and did not check their state"
+ ]
+}

@@ -29,11 +29,13 @@ def _service(project: str, service: str, model_keys: bool) -> dict[str, Any]:
         "labels": dict(names.LABELS),
         "serves_browsers": spec.serves_browsers,
         "access": list(commands.access_flags(service)),
-        "cost_settings": list(commands.SERVICE_COST_FLAGS),
+        "memory": spec.memory,
+        "cost_settings": list(commands.service_cost_flags(service)),
         "cloudsql_instance": names.instance_connection_name(project),
         "environment": commands.service_environment(project, service),
         "environment_after_urls_are_known": commands.url_environment(service),
         "secret_environment": commands.service_secret_env(service, model_keys=model_keys),
+        "secret_files": commands.service_secret_files(service),
         "invokers": sorted(
             names.service_account_email(caller, project) for callee, caller in commands.INVOKERS if callee == service
         ),

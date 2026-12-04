@@ -160,6 +160,7 @@ services:
       A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
       A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
       A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
+      A4_MEMORY_ABLATION: "${A4_MEMORY_ABLATION:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD

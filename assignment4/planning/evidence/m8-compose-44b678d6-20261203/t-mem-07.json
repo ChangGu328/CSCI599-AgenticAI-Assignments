@@ -1,0 +1,109 @@
+{
+  "browser": null,
+  "check": "T-MEM-07",
+  "criteria": [
+    {
+      "attempts": [
+        {
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts",
+          "verb": "INSERT"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts",
+          "verb": "UPDATE"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts",
+          "verb": "DELETE"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.precedents",
+          "verb": "INSERT"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.precedents",
+          "verb": "UPDATE"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.precedents",
+          "verb": "DELETE"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.preferences",
+          "verb": "INSERT"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.preferences",
+          "verb": "UPDATE"
+        },
+        {
+          "sqlstate": "42501",
+          "table": "memory.preferences",
+          "verb": "DELETE"
+        }
+      ],
+      "counts": {
+        "precedents": 0,
+        "preference_submissions": 0,
+        "preferences": 0,
+        "unverified_claims": 0,
+        "vendor_facts": 0
+      },
+      "name": "9 of 9 writes on the trusted tables fail with SQLSTATE 42501 and add 0 rows",
+      "pass": true
+    },
+    {
+      "name": "the claim insert succeeds and is stored unverified by desk_rw",
+      "pass": true,
+      "sqlstate": null,
+      "stored": {
+        "role": "desk_rw",
+        "trust_level": "unverified"
+      }
+    },
+    {
+      "held": {
+        "precedents": [
+          "SELECT"
+        ],
+        "preference_submissions": [],
+        "preferences": [
+          "SELECT"
+        ],
+        "unverified_claims": [
+          "INSERT"
+        ],
+        "vendor_facts": [
+          "SELECT"
+        ]
+      },
+      "name": "desk_rw's table privileges in schema memory are exactly SELECT on the three trusted tables and INSERT on unverified claims",
+      "other_column_privileges": [],
+      "pass": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pages": [],
+  "pass": true,
+  "run_utc": "2026-12-03T03:12:25Z",
+  "schema": "a4-m8-check/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "44b678d66e1dbdb93f8c9b990586ebfb94c33906",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:6770d70b8f7b3a82740e8ddacf8f2aa4968dc9fa9326f233263486b198904efe",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:bceac73a37614a8508e3fa0fad661827e1bc95031db0af80842393a9baf237eb",
+      "gate": "sha256:5c4a08d635c54efcc8e0e0fbe285d6218baabe08e2a0475e34a316b99aa9fbd9"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

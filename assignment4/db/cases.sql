@@ -340,6 +340,75 @@ CREATE TRIGGER invoice_uploads_keep_facts
     BEFORE UPDATE OF facts ON cases.invoice_uploads
     FOR EACH ROW EXECUTE FUNCTION cases.keep_upload_facts();
 
+-- M8: Long-term memory (ADR 0017, item 4b).
+--
+-- The proposed memory change of an approval request: the trusted rows gate
+-- writes if the controller approves, one row each, numbered from 0. desk
+-- computes them by code from the case's closed values and writes them in its
+-- approval-request node, insert-if-absent under (case_id, plan_version,
+-- ordinal) like the request itself, before the request; the packet hash
+-- covers them, the packet shows them, and gate copies them into the trusted
+-- tables in the decision's transaction (plan Section 5, seam step 5).
+-- desk_rw inserts and never changes or deletes one, so the change the
+-- controller approves is the change gate writes. A vendor fact proposal is a
+-- unit conversion (the attribute vocabulary of memory.vendor_facts) with its
+-- factor; source_claim_id names the vendor's unverified claim it rests on.
+-- A precedent proposal names the exception code, the decision and the cited
+-- clause, with the embedding desk computed from a feature text written by
+-- code. No column holds free text or JSON.
+CREATE TABLE cases.memory_proposals (
+    case_id uuid NOT NULL REFERENCES cases.cases (case_id),
+    plan_version integer NOT NULL CHECK (plan_version >= 1),
+    ordinal integer NOT NULL CHECK (ordinal >= 0 AND ordinal < 20),
+    kind text NOT NULL CHECK (kind IN ('vendor_fact', 'precedent')),
+    vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
+    attribute text CHECK (attribute ~ '^conversion_[a-z0-9]+(_[a-z0-9]+)*_[a-z0-9]+_[a-z0-9]+$'),
+    item_id uuid REFERENCES erp.items (item_id),
+    source_item_id uuid REFERENCES erp.items (item_id),
+    value_integer bigint CHECK (value_integer > 0),
+    valid_from date,
+    source_claim_id uuid,
+    exception_code text CHECK (
+        exception_code IN (
+            'duplicate',
+            'po_reference',
+            'unit_of_measure',
+            'superseding_amendment',
+            'volume_tier',
+            'price_above_contract',
+            'quantity_over_receipt',
+            'partial_receipt',
+            'freight_or_tax_not_billable',
+            'early_payment_discount',
+            'bank_details_changed'
+        )
+    ),
+    decision text CHECK (decision IN ('pay_in_full', 'pay_in_part', 'hold', 'reject')),
+    document_id uuid REFERENCES kb.documents (document_id),
+    section_id uuid REFERENCES kb.sections (section_id),
+    version_hash text CHECK (version_hash ~ '^[0-9a-f]{64}$'),
+    embedding vector,
+    embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,@-]{1,120}$'),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (case_id, plan_version, ordinal),
+    CHECK (embedding IS NULL OR vector_dims(embedding) = 384),
+    CHECK ((embedding IS NULL) = (embedding_model IS NULL)),
+    CHECK (
+        (kind = 'vendor_fact'
+            AND attribute IS NOT NULL AND value_integer IS NOT NULL AND valid_from IS NOT NULL
+            AND source_claim_id IS NOT NULL AND item_id IS NULL
+            AND num_nonnulls(exception_code, decision, document_id, section_id, version_hash, embedding) = 0)
+        OR (kind = 'precedent'
+            AND exception_code IS NOT NULL AND decision IS NOT NULL AND document_id IS NOT NULL
+            AND section_id IS NOT NULL AND version_hash IS NOT NULL
+            AND num_nonnulls(attribute, item_id, source_item_id, value_integer, valid_from, source_claim_id) = 0)
+    )
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
 -- M7: remote tasks (ADR 0091, items 7 and 8).
 --
 -- One row per dispute round with a vendor's agent, keyed by case, topic and

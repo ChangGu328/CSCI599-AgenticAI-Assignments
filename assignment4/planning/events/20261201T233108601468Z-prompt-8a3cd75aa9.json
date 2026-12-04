@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T233017Z-owner-repeats-the-merge-approval-of-pr-82.md",
+      "sha256": "2bff3c38c4692d5fdcb85d591eb8601b4edcbf6de7fde1410a55060628fa600f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "62187185bf69b25fe9bd50308223caa2a8efc8ed"
+  },
+  "id": "20261201T233108601468Z-prompt-8a3cd75aa9",
+  "kind": "prompt",
+  "previous": [
+    "20261201T233023615369Z-withdrawal-434ea0bf83"
+  ],
+  "recorded_at_utc": "2026-12-01T23:31:08.601468Z",
+  "schema": "a4-ledger/1",
+  "seal": "44c9f9a78a5f980bc9d3b7dd91c54333b857dfee56e17a026724d82011b375de",
+  "summary": "The owner repeats the merge approval of pull request 82 in the M7 session (reported time 2026-12-01T23:17:51Z, a late capture)"
+}

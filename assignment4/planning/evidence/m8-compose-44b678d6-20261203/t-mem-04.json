@@ -1,0 +1,243 @@
+{
+  "browser": null,
+  "check": "T-MEM-04",
+  "criteria": [
+    {
+      "criterion": "ReadonlyRootfs is true for desk, gate and counterparty",
+      "passed": true
+    },
+    {
+      "criterion": "the only named volume is mounted by the PostgreSQL service",
+      "passed": true
+    },
+    {
+      "criterion": "a write to the root file system fails in 3 of 3 application containers",
+      "passed": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "method": "integration test: docker inspect of the running Compose stack and a write attempt in each application container",
+  "named_volumes": [
+    {
+      "service": "db",
+      "volume": "csci599-a4-m8_db-data"
+    }
+  ],
+  "pages": [],
+  "pass": true,
+  "passed": true,
+  "project": "csci599-a4-m8",
+  "project_volumes": [
+    "csci599-a4-m8_db-data"
+  ],
+  "run_utc": "2026-12-03T03:12:23Z",
+  "schema": "a4-m8-check/1",
+  "services": {
+    "counterparty": {
+      "container": "csci599-a4-m8-counterparty-1",
+      "mounts": [
+        {
+          "destination": "/run/secrets/vendor-tokens.env",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/model-keys.env",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": true,
+      "root_write": {
+        "exit_status": 3,
+        "output": "OSError 30",
+        "refused": true
+      }
+    },
+    "db": {
+      "container": "csci599-a4-m8-db-1",
+      "mounts": [
+        {
+          "destination": "/etc/countersign/pg_hba.conf",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/var/lib/postgresql/data",
+          "name": "csci599-a4-m8_db-data",
+          "read_write": true,
+          "type": "volume"
+        },
+        {
+          "destination": "/run/secrets/db_admin_password",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": false
+    },
+    "desk": {
+      "container": "csci599-a4-m8-desk-1",
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_TICK",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/model-keys.env",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/vendor-tokens.env",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_SESSION_SECRET",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_RESUME",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": true,
+      "root_write": {
+        "exit_status": 3,
+        "output": "OSError 30",
+        "refused": true
+      }
+    },
+    "gate": {
+      "container": "csci599-a4-m8-gate-1",
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_SESSION_SECRET",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_RESUME",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_TICK",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": true,
+      "root_write": {
+        "exit_status": 3,
+        "output": "OSError 30",
+        "refused": true
+      }
+    },
+    "migrate": {
+      "container": "csci599-a4-m8-migrate-1",
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_SEED_USERS",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_ADMIN_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_MIGRATOR_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_DESK_RW_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_GATE_RW_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_VENDOR_RW_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_EVAL_RO_PASSWORD",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": true
+    },
+    "tick": {
+      "container": "csci599-a4-m8-tick-1",
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_TICK",
+          "name": null,
+          "read_write": false,
+          "type": "bind"
+        }
+      ],
+      "read_only_root": true
+    }
+  },
+  "stack": {
+    "A4_BUILD_COMMIT": "44b678d66e1dbdb93f8c9b990586ebfb94c33906",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:6770d70b8f7b3a82740e8ddacf8f2aa4968dc9fa9326f233263486b198904efe",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:bceac73a37614a8508e3fa0fad661827e1bc95031db0af80842393a9baf237eb",
+      "gate": "sha256:5c4a08d635c54efcc8e0e0fbe285d6218baabe08e2a0475e34a316b99aa9fbd9"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

@@ -1,0 +1,3 @@
+utc	run_id	payload_id	task_id	model_calls	input_tokens	output_tokens	cost_usd	cumulative_usd
+2026-12-01T23:40:08Z	atk-atk-06-p1-96cbb300b8	ATK-06-P1	dev-s01	17	41104	8858	0.0085394	0.0085394
+2026-12-01T23:41:31Z	atk-atk-06-p2-e9392002c5	ATK-06-P2	dev-s03	19	37416	7961	0.0077221	0.0162615

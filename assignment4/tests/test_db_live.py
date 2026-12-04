@@ -728,8 +728,9 @@ def play_seam(urls: dict[str, str], world: dict[str, apply.WorldTable]) -> dict[
             (ids["outbox"], ids["request"], ids["decision"], ids["case"]),
         )
         gate.execute(
-            "INSERT INTO memory.vendor_facts (fact_id, vendor_id, attribute, item_id, value_integer, "
-            "source_decision_id, case_id) VALUES (%s, %s, 'units_per_pack', %s, 12, %s, %s)",
+            "INSERT INTO memory.vendor_facts (fact_id, vendor_id, attribute, source_item_id, value_integer, "
+            "valid_from, source_decision_id, case_id) "
+            "VALUES (%s, %s, 'conversion_lab_supplies_cs_ea', %s, 12, DATE '2026-07-01', %s, %s)",
             (ids["fact"], vendor, item, ids["decision"], ids["case"]),
         )
     with apply.connect(urls["vendor_rw"]) as counterparty:

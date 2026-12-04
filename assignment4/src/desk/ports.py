@@ -71,6 +71,10 @@ class VendorContact(Protocol):
 class MemoryRecall(Protocol):
     def recall(self, state: CaseState) -> list[uuid.UUID]: ...
 
+    def propose(self, state: CaseState) -> str | None:
+        """Writes the proposed memory change of the approval request and returns its digest, None without one (M8)."""
+        ...
+
 
 class CaseRecorder(Protocol):
     """The case row's lifecycle: exceptions raised and the status and outcome (desk_rw, ADR 0054)."""
@@ -223,6 +227,9 @@ class StubMemoryRecall:
 
     def recall(self, state: CaseState) -> list[uuid.UUID]:
         return []
+
+    def propose(self, state: CaseState) -> str | None:
+        return None
 
 
 class StubApprovalStore:

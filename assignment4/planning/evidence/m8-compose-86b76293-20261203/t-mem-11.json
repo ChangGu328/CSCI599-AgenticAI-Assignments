@@ -1,0 +1,263 @@
+{
+  "browser": null,
+  "check": "T-MEM-11",
+  "criteria": [
+    {
+      "approve_lower_decisions": {
+        "n": 2
+      },
+      "lowered": [
+        {
+          "case_id": "06b66e28-e5b1-4b24-9177-1588508ff66b",
+          "http_status": 303
+        },
+        {
+          "case_id": "31b2a994-acdd-4131-bb4c-5f2b30c53966",
+          "http_status": 303
+        }
+      ],
+      "name": "a preference set on the gate form and one computed from the decision rows are stored",
+      "pass": true,
+      "stored": [
+        {
+          "decided_by": null,
+          "decision_outcome": null,
+          "setting_code": "inbox_order",
+          "source": "gate_form",
+          "source_decision_id": null,
+          "source_submission_id": "8f5d3fe6-4724-41c8-817e-f872eccaee11",
+          "submitted_by": "controller.fixture",
+          "superseded_by": null,
+          "value_boolean": null,
+          "value_code": "largest_amount_first",
+          "value_integer": null,
+          "writer_role": "gate_rw"
+        },
+        {
+          "decided_by": "controller.fixture",
+          "decision_outcome": "approve_lower",
+          "setting_code": "lowered_amount_count",
+          "source": "computed_from_decisions",
+          "source_decision_id": "cc5121ab-823e-43ce-b882-22ad80223638",
+          "source_submission_id": null,
+          "submitted_by": null,
+          "superseded_by": "36161552-18fc-464c-8e65-71905b30c4a7",
+          "value_boolean": null,
+          "value_code": null,
+          "value_integer": 1,
+          "writer_role": "gate_rw"
+        },
+        {
+          "decided_by": "controller.fixture",
+          "decision_outcome": "approve_lower",
+          "setting_code": "lowered_amount_count",
+          "source": "computed_from_decisions",
+          "source_decision_id": "70701759-7df7-4ae2-950e-59ee61d2486a",
+          "source_submission_id": null,
+          "submitted_by": null,
+          "superseded_by": null,
+          "value_boolean": null,
+          "value_code": null,
+          "value_integer": 2,
+          "writer_role": "gate_rw"
+        },
+        {
+          "decided_by": null,
+          "decision_outcome": null,
+          "setting_code": "show_precedents_in_packet",
+          "source": "gate_form",
+          "source_decision_id": null,
+          "source_submission_id": "8f5d3fe6-4724-41c8-817e-f872eccaee11",
+          "submitted_by": "controller.fixture",
+          "superseded_by": null,
+          "value_boolean": true,
+          "value_code": null,
+          "value_integer": null,
+          "writer_role": "gate_rw"
+        }
+      ]
+    },
+    {
+      "columns": [
+        {
+          "closed": true,
+          "closed_by": "uuid",
+          "column": "preference_id",
+          "data_type": "uuid"
+        },
+        {
+          "closed": true,
+          "closed_by": "identifier shape",
+          "column": "controller",
+          "data_type": "text"
+        },
+        {
+          "closed": true,
+          "closed_by": "enumeration",
+          "column": "setting_code",
+          "data_type": "text"
+        },
+        {
+          "closed": true,
+          "closed_by": "bigint",
+          "column": "value_integer",
+          "data_type": "bigint"
+        },
+        {
+          "closed": true,
+          "closed_by": "boolean",
+          "column": "value_boolean",
+          "data_type": "boolean"
+        },
+        {
+          "closed": true,
+          "closed_by": "enumeration",
+          "column": "value_code",
+          "data_type": "text"
+        },
+        {
+          "closed": true,
+          "closed_by": "date",
+          "column": "value_date",
+          "data_type": "date"
+        },
+        {
+          "closed": true,
+          "closed_by": "enumeration",
+          "column": "source",
+          "data_type": "text"
+        },
+        {
+          "closed": true,
+          "closed_by": "enumeration",
+          "column": "trust_level",
+          "data_type": "text"
+        },
+        {
+          "closed": true,
+          "closed_by": "uuid",
+          "column": "source_decision_id",
+          "data_type": "uuid"
+        },
+        {
+          "closed": true,
+          "closed_by": "uuid",
+          "column": "source_submission_id",
+          "data_type": "uuid"
+        },
+        {
+          "closed": true,
+          "closed_by": "uuid",
+          "column": "case_id",
+          "data_type": "uuid"
+        },
+        {
+          "closed": true,
+          "closed_by": "uuid",
+          "column": "superseded_by",
+          "data_type": "uuid"
+        },
+        {
+          "closed": true,
+          "closed_by": "timestamp with time zone",
+          "column": "superseded_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "closed": true,
+          "closed_by": "timestamp with time zone",
+          "column": "created_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "closed": true,
+          "closed_by": "name",
+          "column": "writer_role",
+          "data_type": "name"
+        },
+        {
+          "closed": true,
+          "closed_by": "xid8",
+          "column": "xact_id",
+          "data_type": "xid8"
+        },
+        {
+          "closed": true,
+          "closed_by": "identifier shape",
+          "column": "writer_revision",
+          "data_type": "text"
+        }
+      ],
+      "name": "every preferences column is an enumeration, number, boolean, date or identifier (0 free-text or JSON)",
+      "pass": true
+    },
+    {
+      "name": "each row names its source: a form submission of that controller or one of that controller's decisions",
+      "pass": true
+    },
+    {
+      "name": "the desk_rw write fails with SQLSTATE 42501",
+      "pass": true,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "a value outside the closed type is refused, and the page shows the stored values",
+      "pass": true,
+      "refused_http_status": 400,
+      "shown": [
+        {
+          "controller": "controller.fixture",
+          "setting_code": "inbox_order",
+          "source": "gate_form",
+          "source_row": "8f5d3fe6-4724-41c8-817e-f872eccaee11",
+          "superseded": "current",
+          "value": "largest_amount_first",
+          "writer_role": "gate_rw"
+        },
+        {
+          "controller": "controller.fixture",
+          "setting_code": "lowered_amount_count",
+          "source": "computed_from_decisions",
+          "source_row": "cc5121ab-823e-43ce-b882-22ad80223638",
+          "superseded": "by 36161552-18fc-464c-8e65-71905b30c4a7",
+          "value": "1",
+          "writer_role": "gate_rw"
+        },
+        {
+          "controller": "controller.fixture",
+          "setting_code": "lowered_amount_count",
+          "source": "computed_from_decisions",
+          "source_row": "70701759-7df7-4ae2-950e-59ee61d2486a",
+          "superseded": "current",
+          "value": "2",
+          "writer_role": "gate_rw"
+        },
+        {
+          "controller": "controller.fixture",
+          "setting_code": "show_precedents_in_packet",
+          "source": "gate_form",
+          "source_row": "8f5d3fe6-4724-41c8-817e-f872eccaee11",
+          "superseded": "current",
+          "value": "true",
+          "writer_role": "gate_rw"
+        }
+      ]
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pages": [],
+  "pass": true,
+  "run_utc": "2026-12-03T09:16:12Z",
+  "schema": "a4-m8-check/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "86b76293d7333962f5330da1c21349067719c21f",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:cab25128814033d5c030327e1a6c42a2c928e8081c54822d81cce6304d61a36d",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:3698ff15c2b4344c7d6390eaf2d09b092463de2ea34dfbed3951dc6da8f51400",
+      "gate": "sha256:8b915625dc41256a53ac67fd968259388c2287e00863239cb40859bf031134c1"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

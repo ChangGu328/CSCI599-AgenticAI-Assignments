@@ -73,8 +73,8 @@ ROLE_VENDOR = "vendor_rw"
 ROLE_EVAL = "eval_ro"
 DATABASE_ROLES = (ROLE_MIGRATOR, ROLE_DESK, ROLE_GATE, ROLE_VENDOR, ROLE_EVAL)
 
-# Secret Manager secrets. The deploy generates the database passwords and the session secrets in
-# memory; the model key secrets and the sign-in users are created empty and filled by the owner
+# Secret Manager secrets. The deploy generates the database passwords, the session secrets and the
+# vendor tokens in memory; the model key secrets and the sign-in users are created empty and filled by the owner
 # (never by a script): the users secret holds the JSON list that deploy/seed_users.py reads, with
 # hashes of passwords of the owner's choice, so the deployed services never hold a fixture hash
 # (ADR 0017, item 10).
@@ -90,7 +90,14 @@ SECRET_SESSION: dict[str, str] = {DESK: f"{PREFIX}-session-desk", GATE: f"{PREFI
 SECRET_ANTHROPIC = f"{PREFIX}-anthropic-key"
 SECRET_GEMINI = f"{PREFIX}-gemini-key"
 SECRET_SIGN_IN_USERS = f"{PREFIX}-sign-in-users"
-GENERATED_SECRETS = (*SECRET_DB.values(), *SECRET_SESSION.values())
+# The bearer tokens of the vendor agents (ADR 0067): one secret whose value has the format of the Compose vendor
+# token file (deploy/local_secrets.py), one A4_VENDOR_TOKEN_<vendor code>=<token> line per vendor of WORLD, with
+# values of its own. desk and counterparty read it as a mounted file that A4_VENDOR_TOKEN_FILE names.
+SECRET_VENDOR_TOKENS = f"{PREFIX}-vendor-tokens"
+# Where a secret mounted as a file appears in a service's container. Each secret has a directory of its own,
+# because Cloud Run mounts a secret volume over the whole directory of its path.
+SECRET_FILE_PATH: dict[str, str] = {SECRET_VENDOR_TOKENS: "/secrets/vendor-tokens/vendor_tokens"}
+GENERATED_SECRETS = (*SECRET_DB.values(), *SECRET_SESSION.values(), SECRET_VENDOR_TOKENS)
 MODEL_KEY_SECRETS = (SECRET_ANTHROPIC, SECRET_GEMINI)
 OWNER_SECRETS = (*MODEL_KEY_SECRETS, SECRET_SIGN_IN_USERS)
 ALL_SECRETS = (*GENERATED_SECRETS, *OWNER_SECRETS)

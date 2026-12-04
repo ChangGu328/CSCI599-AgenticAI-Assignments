@@ -12,7 +12,7 @@ and refuses to run without: {image:<name>} (the digest reference of a built imag
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from deploy import build_context
 
@@ -78,11 +78,15 @@ SERVICE_COST_FLAGS: Argv = (
     f"--min-instances={MIN_INSTANCES}",
     f"--max-instances={MAX_INSTANCES}",
     "--cpu=1",
-    "--memory=512Mi",
     "--concurrency=10",
     "--timeout=300",
     "--cpu-boost",
 )
+# The memory limit is set per service (ServiceSpec.memory, emitted after SERVICE_COST_FLAGS). desk loads the pinned
+# ONNX embedder in process for the M8 recall and the M5 search, which peaked at 468 MiB under Docker Compose, so it
+# runs with 1 GiB; gate and counterparty keep 512 MiB (ADR 0067).
+SERVICE_MEMORY = "512Mi"
+DESK_MEMORY = "1Gi"
 # The migration job embeds the corpus with the pinned ONNX model (ADR 0056, item 7): the model's bytes, the
 # runtime session and a batch need more than 512 MiB (the first run with 512 MiB was stopped by the
 # out-of-memory killer). It runs for minutes, billed per second of execution.
@@ -90,8 +94,8 @@ JOB_COST_FLAGS: Argv = ("--tasks=1", "--max-retries=0", "--cpu=1", "--memory=2Gi
 # desk and gate serve the browsers of the clerk and the controller, so the platform admits every
 # request and each internal endpoint verifies the caller's identity token itself (ADR 0052, item 6).
 SERVICE_ACCESS_FLAGS: Argv = ("--allow-unauthenticated", "--ingress=all")
-# counterparty serves no browser: the platform admits only callers with the invoker role, which no
-# service account of the deploy holds before desk's A2A link of M7 (ADR 0054, item 8).
+# counterparty serves no browser: the platform admits only callers with the invoker role, which desk's
+# service account alone holds, for desk's A2A link to the vendor agents (ADR 0054, item 8; ADR 0067).
 PRIVATE_SERVICE_ACCESS_FLAGS: Argv = ("--no-allow-unauthenticated", "--ingress=all")
 
 CLOUDSQL_CLIENT = "roles/cloudsql.client"
@@ -114,7 +118,18 @@ class ServiceSpec:
     edge_callers: Mapping[str, tuple[str, ...]]  # internal edge -> the service accounts accepted on it
     peer_url_env: Mapping[str, str]  # variable -> the service whose URL it holds
     serves_browsers: bool = True  # False: the platform refuses callers without the invoker role
+    memory: str = SERVICE_MEMORY  # the memory limit of one instance
+    # variable -> secret mounted as a file at names.SECRET_FILE_PATH[secret], at its latest version; the variable
+    # holds the path of the file
+    secret_files: Mapping[str, str] = field(default_factory=dict)
 
+
+# The owner's model keys, read by desk and by the vendor agents on counterparty; both are left out under
+# --no-model-keys.
+MODEL_SECRET_ENV: dict[str, str] = {"ANTHROPIC_API_KEY": names.SECRET_ANTHROPIC, "GEMINI_API_KEY": names.SECRET_GEMINI}
+# The vendor tokens: one generated secret in the format of the Compose token file, mounted as a file on desk and on
+# counterparty, which both read it through A4_VENDOR_TOKEN_FILE (ADR 0067).
+VENDOR_TOKEN_FILE_ENV: dict[str, str] = {"A4_VENDOR_TOKEN_FILE": names.SECRET_VENDOR_TOKENS}
 
 SERVICE_SPECS: dict[str, ServiceSpec] = {
     names.DESK: ServiceSpec(
@@ -125,9 +140,13 @@ SERVICE_SPECS: dict[str, ServiceSpec] = {
             "A4_DB_PASSWORD": names.SECRET_DB[names.ROLE_DESK],
             "A4_SESSION_SECRET": names.SECRET_SESSION[names.DESK],
         },
-        model_secret_env={"ANTHROPIC_API_KEY": names.SECRET_ANTHROPIC, "GEMINI_API_KEY": names.SECRET_GEMINI},
+        model_secret_env=MODEL_SECRET_ENV,
         edge_callers={"resume": (names.GATE,), "tick": (names.SCHED,)},
-        peer_url_env={"A4_SELF_URL": names.DESK, "A4_GATE_URL": names.GATE},
+        # A4_VENDOR_BASE_URL: the base of the vendor agents' endpoints; desk accepts a vendor card only when its
+        # interface URL is exactly {A4_VENDOR_BASE_URL}/vendors/<code>/a2a (src/desk/vendors/peer.py).
+        peer_url_env={"A4_SELF_URL": names.DESK, "A4_GATE_URL": names.GATE, "A4_VENDOR_BASE_URL": names.COUNTERPARTY},
+        memory=DESK_MEMORY,
+        secret_files=VENDOR_TOKEN_FILE_ENV,
     ),
     names.GATE: ServiceSpec(
         name=names.GATE,
@@ -146,10 +165,14 @@ SERVICE_SPECS: dict[str, ServiceSpec] = {
         image="counterparty",
         db_role=names.ROLE_VENDOR,
         secret_env={"A4_DB_PASSWORD": names.SECRET_DB[names.ROLE_VENDOR]},
-        model_secret_env={},
+        model_secret_env=MODEL_SECRET_ENV,  # the voice of the vendor agents (src/counterparty/voice.py)
         edge_callers={},
-        peer_url_env={},
+        # A4_PUBLIC_BASE_URL: the base of the interface URL in the vendor cards (src/counterparty/link.py), set to
+        # the same service URL that desk holds as A4_VENDOR_BASE_URL; without it the card would be built from the
+        # request's own base URL, whose scheme behind Cloud Run's front end may be http.
+        peer_url_env={"A4_PUBLIC_BASE_URL": names.COUNTERPARTY},
         serves_browsers=False,
+        secret_files=VENDOR_TOKEN_FILE_ENV,
     ),
 }
 
@@ -161,20 +184,23 @@ MIGRATE_SECRET_ENV: dict[str, str] = {
     "A4_SEED_USERS": names.SECRET_SIGN_IN_USERS,
 }
 
-# Who reads which secret: each service reads its own only; the migration job reads the database
-# passwords and the sign-in users.
+# Who reads which secret: each service reads its own only (desk and counterparty share the owner's model keys
+# and the vendor tokens); the migration job reads the database passwords and the sign-in users.
 SECRET_READERS: tuple[tuple[str, str], ...] = (
     *((secret, names.MIGRATE) for secret in MIGRATE_SECRET_ENV.values()),
     *((secret, spec.name) for spec in SERVICE_SPECS.values() for secret in spec.secret_env.values()),
     *((secret, spec.name) for spec in SERVICE_SPECS.values() for secret in spec.model_secret_env.values()),
+    *((secret, spec.name) for spec in SERVICE_SPECS.values() for secret in spec.secret_files.values()),
 )
 # Who may call which service (callee, caller): gate to desk (resume), the scheduler to both (tick),
-# and desk to gate (the peer health probe).
+# desk to gate (the peer health probe) and desk, alone, to counterparty (the A2A link to the vendor agents,
+# ADR 0067).
 INVOKERS: tuple[tuple[str, str], ...] = (
     (names.DESK, names.GATE),
     (names.DESK, names.SCHED),
     (names.GATE, names.SCHED),
     (names.GATE, names.DESK),
+    (names.COUNTERPARTY, names.DESK),
 )
 
 
@@ -236,6 +262,8 @@ def service_environment(
     }
     if commit:
         environment["A4_BUILD_COMMIT"] = commit
+    for variable, secret in spec.secret_files.items():
+        environment[variable] = names.SECRET_FILE_PATH[secret]
     if service == names.DESK:
         environment["A4_CASE_WIRING"] = case_wiring
         environment["A4_READER"] = "model"
@@ -259,6 +287,18 @@ def service_secret_env(service: str, *, model_keys: bool = True) -> dict[str, st
     spec = SERVICE_SPECS[service]
     secrets = {**spec.secret_env, **(spec.model_secret_env if model_keys else {})}
     return {variable: f"{secret}:latest" for variable, secret in secrets.items()}
+
+
+def service_secret_files(service: str) -> dict[str, str]:
+    """The secrets a service reads as files: mount path -> secret at its latest version."""
+    return {
+        names.SECRET_FILE_PATH[secret]: f"{secret}:latest" for secret in SERVICE_SPECS[service].secret_files.values()
+    }
+
+
+def service_cost_flags(service: str) -> Argv:
+    """The cost flags of a service: the shared ones and its own memory limit."""
+    return (*SERVICE_COST_FLAGS, f"--memory={SERVICE_SPECS[service].memory}")
 
 
 def url_environment(service: str) -> dict[str, str]:
@@ -556,6 +596,8 @@ def deploy_service(
     project: str, service: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = ""
 ) -> Argv:
     spec = SERVICE_SPECS[service]
+    # One flag sets both kinds: KEY=secret:latest for a variable, /path=secret:latest for a mounted file.
+    secrets = {**service_secret_env(service, model_keys=model_keys), **service_secret_files(service)}
     return (
         "gcloud",
         "run",
@@ -564,9 +606,9 @@ def deploy_service(
         f"--image={image_ref(spec.image)}",
         f"--service-account={names.service_account_email(service, project)}",
         *access_flags(service),
-        *SERVICE_COST_FLAGS,
+        *service_cost_flags(service),
         f"--set-cloudsql-instances={names.instance_connection_name(project)}",
-        f"--set-secrets={pairs(service_secret_env(service, model_keys=model_keys))}",
+        f"--set-secrets={pairs(secrets)}",
         f"--set-env-vars={pairs(service_environment(project, service, case_wiring=case_wiring, commit=commit))}",
         _labels(),
         _region(),
@@ -575,8 +617,8 @@ def deploy_service(
 
 
 def set_service_urls(project: str, service: str) -> Argv:
-    """Adds the service's own URL and its peer's URL, known only once both services exist; the
-    update makes a new revision."""
+    """Adds the service URLs the service reads (its own and its peers'), known only once the services
+    exist; the update makes a new revision."""
     return (
         "gcloud",
         "run",

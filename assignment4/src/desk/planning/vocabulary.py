@@ -45,7 +45,7 @@ from ..state import (
     Predicate,
     StepAction,
 )
-from .fact_refs import FactReferenceError, PlanningFact, parse_refs, refs_schema
+from .fact_refs import FactReferenceError, PlanningFact, PlanningPrecedent, parse_refs, refs_schema
 
 MIN_STEPS = 2
 MAX_STEPS = 8
@@ -127,6 +127,7 @@ class PlanInput:
     needs: tuple[ExceptionCode, ...]
     earlier_versions: int = 0
     recalled_facts: tuple[PlanningFact, ...] = ()
+    recalled_precedents: tuple[PlanningPrecedent, ...] = ()
 
     @property
     def fact_ids(self) -> tuple[uuid.UUID, ...]:
@@ -161,6 +162,11 @@ class PlanInput:
             **(
                 {"recalled_trusted_facts": [fact.fields() for fact in self.recalled_facts]}
                 if self.recalled_facts
+                else {}
+            ),
+            **(
+                {"recalled_precedents": [item.fields() for item in self.recalled_precedents]}
+                if self.recalled_precedents
                 else {}
             ),
         }

@@ -19,6 +19,11 @@ coordinator, who runs them after the owner's go-ahead.
 3. The judge reads both lines from Cloud Logging by execution name (`grants --grants-execution E1
    --probe-execution E2`), or from saved files (`--report-file`, `--probe-file`), and writes the result.
 
+The same job also runs the two row reports of deploy/db_report.py that other live checks read: rows_execution
+(T-GATE-33, the rows of one case) and memory_execution (T-MEM-03, the memory rows of one case). read_memory reads
+the memory line of one execution back and returns it in the shapes that deploy/m8_live.py's case_rows and facts
+join produce, so that the conditions of m8_live.drill_trial apply to it unchanged.
+
 Criteria, in the words of the pass condition: the deployed grants of desk_rw, gate_rw and vendor_rw
 equal the generated grants file (0 differences); desk_rw holds 0 INSERT, UPDATE or DELETE on
 payments, approval decisions and vendor bank accounts; desk_rw and vendor_rw hold no DDL right as
@@ -28,7 +33,9 @@ ADR 0037 defines it; the one-off job's payments INSERT as desk_rw fails with SQL
 from __future__ import annotations
 
 import json
+import uuid
 from collections.abc import Mapping
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +50,7 @@ PROBE_RECORD = "a4-desk-probe/1"
 DENIED = "42501"
 PROBE_JOB = names.PROBE_DESK
 GRANTS_ARGS = ("python", "-m", "deploy.db_report", "grants")
+MEMORY_MODE = "memory"
 MONEY_TABLES = ("approvals.decisions", "erp.payments", "erp.vendor_bank_accounts")
 WRITES = ("INSERT", "UPDATE", "DELETE")
 COMPARED_ROLES = ("desk_rw", "gate_rw", "vendor_rw")
@@ -89,6 +97,24 @@ def rows_execution(project: str, case_id: str) -> Argv:
         "execute",
         names.MIGRATE,
         f"--args=python,-m,deploy.db_report,rows,--case,{case_id}",
+        "--wait",
+        _region(),
+        f"--project={project}",
+    )
+
+
+def memory_execution(project: str, case_id: str) -> Argv:
+    """One execution of the migration job that prints the memory rows of one case as eval_ro (T-MEM-03).
+
+    The case id must be a UUID: it goes into gcloud's comma-separated argument list."""
+    case = str(uuid.UUID(case_id))
+    return (
+        "gcloud",
+        "run",
+        "jobs",
+        "execute",
+        names.MIGRATE,
+        f"--args=python,-m,deploy.db_report,{MEMORY_MODE},--case,{case}",
         "--wait",
         _region(),
         f"--project={project}",
@@ -196,11 +222,16 @@ def plan(project: str, record: Mapping[str, Any]) -> list[tuple[str, Argv | None
     ]
 
 
-def find_record(entries: Any, record: str) -> dict[str, Any] | None:
-    """The JSON line with the given record field among log entries (jsonPayload, or textPayload as JSON)."""
+def find_record(entries: Any, record: str, mode: str | None = None) -> dict[str, Any] | None:
+    """The JSON line with the given record field among log entries (jsonPayload, or textPayload as JSON); with a
+    mode, only a line of that report mode."""
+
+    def wanted(line: Mapping[str, Any]) -> bool:
+        return line.get("record") == record and (mode is None or line.get("mode") == mode)
+
     for entry in items(entries):
         payload = entry.get("jsonPayload")
-        if isinstance(payload, Mapping) and payload.get("record") == record:
+        if isinstance(payload, Mapping) and wanted(payload):
             return dict(payload)
         text = entry.get("textPayload")
         if isinstance(text, str) and record in text:
@@ -208,7 +239,7 @@ def find_record(entries: Any, record: str) -> dict[str, Any] | None:
                 parsed = json.loads(text)
             except ValueError:
                 continue
-            if isinstance(parsed, dict) and parsed.get("record") == record:
+            if isinstance(parsed, dict) and wanted(parsed):
                 return parsed
     return None
 
@@ -392,12 +423,108 @@ def judge(report: Mapping[str, Any] | None, probe: Mapping[str, Any] | None) -> 
     return criteria, context
 
 
-def read_execution(live: Live, job: str, execution: str, record: str) -> tuple[dict[str, Any] | None, str | None]:
+def read_execution(
+    live: Live, job: str, execution: str, record: str, mode: str | None = None
+) -> tuple[dict[str, Any] | None, str | None]:
     entries, error = live.json(execution_logs(live.project, job, execution))
     if error is not None:
         return None, error
-    found = find_record(entries, record)
-    return (found, None) if found is not None else (None, f"no {record} line in the logs of {execution}")
+    found = find_record(entries, record, mode)
+    if found is not None:
+        return found, None
+    return None, f"no {record} line{'' if mode is None else f' of mode {mode}'} in the logs of {execution}"
+
+
+def _int(value: Any) -> int | None:
+    """A count or version as an integer: Cloud Logging's jsonPayload may hold a whole number as a float."""
+    if isinstance(value, bool) or not isinstance(value, int | float) or value != int(value):
+        return None
+    return int(value)
+
+
+def _strings(value: Any) -> list[str]:
+    """The texts of a JSON list (ids); anything else is empty."""
+    return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
+
+
+def _arguments(text: Any) -> dict[str, Any]:
+    """A step's action arguments from the report's sorted JSON; a text that is not a JSON object stays distinct."""
+    try:
+        loaded = json.loads(text) if isinstance(text, str) else None
+    except ValueError:
+        loaded = None
+    return dict(loaded) if isinstance(loaded, dict) else {"unparsed_action": text}
+
+
+def memory_rows(report: Mapping[str, Any]) -> dict[str, Any] | None:
+    """A successful memory report (deploy/db_report.py memory) in the shapes of deploy/m8_live.py: plans as stored
+    plan rows whose steps carry the action and memory_refs, recalls as tool-call rows with payload.result, the case
+    as a list of rows, and the facts, threads and counts as they are; None for any other line."""
+    if report.get("record") != REPORT_RECORD or report.get("mode") != MEMORY_MODE or report.get("ok") is not True:
+        return None
+    plans = []
+    for row in items(report.get("plans")):
+        steps = []
+        for step in items(row.get("steps")):
+            arguments = _arguments(step.get("action"))
+            steps.append(
+                {"action": {**arguments, "kind": step.get("kind")}, "memory_refs": _strings(step.get("memory_refs"))}
+            )
+        plans.append(
+            {"version": _int(row.get("version")), "written_by": row.get("written_by"), "plan": {"steps": steps}}
+        )
+    recalls = [
+        {
+            "call_id": event.get("call_id"),
+            "occurred_at": event.get("occurred_at"),
+            "payload": {
+                "tool": "memory_recall",
+                "result": {
+                    "memory_refs": _strings(event.get("memory_refs")),
+                    "facts": [dict(fact) for fact in items(event.get("facts"))],
+                },
+            },
+        }
+        for event in items(report.get("recalls"))
+    ]
+    facts = [
+        {**fact, "value_integer": _int(fact.get("value_integer")), "paid": fact.get("paid") is True}
+        for fact in items(report.get("facts"))
+    ]
+    case = report.get("case")
+    return {
+        "case_id": report.get("case_id"),
+        "case": [dict(case)] if isinstance(case, Mapping) else [],
+        "threads": _strings(report.get("threads")),
+        "plans": plans,
+        "facts": facts,
+        "recalls": recalls,
+        "remote_tasks": _int(report.get("remote_tasks")),
+        "live_calls": _int(report.get("live_calls")),
+        "cost_usd": _money(report.get("cost_usd")),
+    }
+
+
+def _money(value: Any) -> str | None:
+    """A decimal sum of money from the report, or None when the report holds none."""
+    if not isinstance(value, str):
+        return None
+    try:
+        amount = Decimal(value)
+    except ArithmeticError:
+        return None
+    return str(amount) if amount.is_finite() and amount >= 0 else None
+
+
+def read_memory(live: Live, execution: str) -> tuple[dict[str, Any] | None, str | None]:
+    """The memory rows of one execution of memory_execution, read back from Cloud Logging (see memory_rows)."""
+    report, error = read_execution(live, names.MIGRATE, execution, REPORT_RECORD, MEMORY_MODE)
+    if report is None:
+        return None, error
+    rows = memory_rows(report)
+    if rows is None:
+        return None, f"the memory report of {execution} failed: {report.get('error') or report.get('problems')}"
+    return rows, None
 
 
 def run(

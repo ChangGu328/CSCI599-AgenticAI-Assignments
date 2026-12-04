@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-02T083614Z-owner-approves-t-mem-03-as-recommended.md",
+      "sha256": "cf93dba5472f2e5413fcd0d13eee4f7636d6076edb032ec0de8859859a2003e4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "4b66e7ce435fdd379bff048635946d6011287789"
+  },
+  "id": "20261202T083651804994Z-prompt-239da935d1",
+  "kind": "prompt",
+  "previous": [
+    "20261202T082329321626Z-prompt-aa0930f1d5"
+  ],
+  "recorded_at_utc": "2026-12-02T08:36:51.804994Z",
+  "schema": "a4-ledger/1",
+  "seal": "2864cd93762f19b0554207047ff63b90bc05c402abf29c1f23ac86a4c6a9a843",
+  "summary": "The owner approves T-MEM-03 at M8 as recommended: the M8 deploy with a database recreate, the cloud A2A wiring, desk at 1 GiB and the owner-run drill"
+}

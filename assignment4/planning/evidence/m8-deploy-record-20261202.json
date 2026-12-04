@@ -1,0 +1,58 @@
+{
+  "billing_window_note": "the start of this live deploy; the first live deploy's record holds the start of the billing window",
+  "billing_window_start_utc": "2026-12-02T09:31:51Z",
+  "build_buckets": [
+    "<project>_cloudbuild",
+    "<project-number>-us-central1-cloudbuild-logs"
+  ],
+  "build_id": null,
+  "complete": false,
+  "exit_status": 1,
+  "failures": [
+    {
+      "error": "Stop unless billing is enabled on the project (reads only): expected the output 'True', got 'False'",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    }
+  ],
+  "image_references": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "images": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-deploy-record/1",
+  "source_commit": "83692590ba1b59b0f3ff5485dbb98150928bf511",
+  "source_commit_note": "the working tree equals its commit",
+  "steps": [
+    {
+      "at_utc": "2026-12-02T09:31:52Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-12-02T09:31:52Z",
+      "command": "gcloud billing projects describe <project> '--format=value(billingEnabled)'",
+      "seconds": 0.5,
+      "status": "unexpected output",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    },
+    {
+      "at_utc": "2026-12-02T09:31:52Z",
+      "error": "Stop unless billing is enabled on the project (reads only): expected the output 'True', got 'False'",
+      "status": "stopped",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    }
+  ],
+  "steps_attempted": 1,
+  "steps_total": 74,
+  "written_at_utc": "2026-12-02T09:31:52Z"
+}

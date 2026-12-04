@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-pr82-merge-facts-20261201.json",
+      "sha256": "1d82b9bad83d7e065793987e3260624986a0df0dadb543251c7807f1edd2cf4b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "62187185bf69b25fe9bd50308223caa2a8efc8ed"
+  },
+  "id": "20261201T233108909764Z-change-cb7f7dfc26",
+  "kind": "change",
+  "previous": [
+    "20261201T233108759900Z-prompt-aeb1f3e1a8"
+  ],
+  "recorded_at_utc": "2026-12-01T23:31:08.909764Z",
+  "schema": "a4-ledger/1",
+  "seal": "ba42caeb3d93889600e8f6904fcd93601c77b37d7d174d6a5026591166a9cc93",
+  "summary": "The facts of the merge of pull request 82 that the M7 session reports, as corrected"
+}

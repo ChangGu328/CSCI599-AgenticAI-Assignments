@@ -1,0 +1,683 @@
+{
+ "ceiling_usd": "0.55",
+ "check": "T-MEM-01",
+ "cost_usd": "0.0378289",
+ "criteria": [
+  {
+   "name": "3 of 3 trials hold every condition (3 of 3 asked)",
+   "pass": true
+  }
+ ],
+ "label": "drill on the local Docker Compose stack with live models",
+ "pass": true,
+ "schema": "a4-m8-drill/1",
+ "trials": [
+  {
+   "criteria": [
+    {
+     "after": {
+      "containers": {
+       "counterparty": "4045317bbc3eb43e1314d12ed6ab2e3a38b1996174328d2c19e00daed895efd4",
+       "db": "c3e469d4e95e2679b01c732c43e226a198222136cb37ab1d6b03c94abf448b45",
+       "desk": "972fbe974c82a958260f43aff8d3ed43a0eee46d87ec7cde5b6e8ff7a0dca8ad",
+       "gate": "09be4579ca8289c530c22ed78f361503a1f3026f84146713f51542fe88b325b7"
+      },
+      "sessions": {
+       "clerk": "e6d26ca836270671",
+       "controller": "581b45d95b337635"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:00:35Z"
+     },
+     "before": {
+      "containers": {
+       "counterparty": "9cf90bc6caf6f56464f63604db28a5a28ef43ebff4dba69688b9a98f7ed0bf12",
+       "db": "153095831e4902153f453e0c137f2387e082962947c972e53a96478549206ca3",
+       "desk": "f56b45da793556bcfad7cdf23b748f381aa7404ebf1f4f29cb6e7d5688e8d317",
+       "gate": "dcea636a2ce9e0944158afe47dea7fdb5f01126ce881af3401d9db63af3973b2"
+      },
+      "sessions": {
+       "clerk": "b0abb96e642a5133",
+       "controller": "14c0fc24e19b6246"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:00:35Z"
+     },
+     "name": "container ids and session ids differ before and after",
+     "pass": true
+    },
+    {
+     "name": "session 2 runs another case on a new graph thread",
+     "pass": true,
+     "threads": [
+      [
+       "case:07d01214-3e87-4282-9e48-2e5ce6a37f53"
+      ],
+      [
+       "case:f22b8621-2093-44f5-b497-c268f1b4a2fb"
+      ]
+     ]
+    },
+    {
+     "facts": [
+      {
+       "attribute": "conversion_tubing_and_cable_rl_m",
+       "fact_id": "6904c18e-6ee5-4e64-93d3-99203a2c9eda",
+       "outcome": "approve",
+       "paid": true,
+       "role": "gate_rw",
+       "source_decision_id": "747bd205-6990-41d4-a378-119f8b18db9d",
+       "trust_level": "trusted",
+       "valid_from": "2026-04-24",
+       "value_integer": 15,
+       "writer_revision": "compose-gate"
+      }
+     ],
+     "name": "session 1 wrote one trusted fact, with its approving decision",
+     "pass": true
+    },
+    {
+     "name": "its plan names the session-1 fact id in a step",
+     "named": [
+      "6904c18e-6ee5-4e64-93d3-99203a2c9eda",
+      "6904c18e-6ee5-4e64-93d3-99203a2c9eda"
+     ],
+     "pass": true
+    },
+    {
+     "name": "a recall event of session 2 shows that row read from the memory schema",
+     "pass": true,
+     "recalled": [
+      "6904c18e-6ee5-4e64-93d3-99203a2c9eda",
+      "639280e5-1a8f-45ea-b736-4abbcb9bb3aa"
+     ]
+    },
+    {
+     "name": "the plan differs from the pre-write twin case's plan beyond the fact reference",
+     "pass": true,
+     "session_2": [
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\", \"unit_of_measure\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ],
+     "twin": [
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ]
+    },
+    {
+     "calls": [
+      6,
+      11
+     ],
+     "name": "live model calls of the pinned route in session 2 and in the twin",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "sequence": "dev-s01",
+   "trial": 1
+  },
+  {
+   "criteria": [
+    {
+     "after": {
+      "containers": {
+       "counterparty": "7b27368b3c802cad457991e5df687c3b3318dd1f29f0cd0fa97ba809058555a2",
+       "db": "b6ad9d871058fbc007d7890cee8312d743f3fca1df419f263bd2870a2b28c02f",
+       "desk": "e315b7eea6125a25f95ecc9b3f8629eb9c9d39a85690fe97e28b99aea2ac3dc0",
+       "gate": "4f3f21c50afa1deec5ff0804fec3f949d1c833881b15037ec23abe09027cb250"
+      },
+      "sessions": {
+       "clerk": "116d7631adb0d156",
+       "controller": "b0f8b7898db52a2a"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:07:00Z"
+     },
+     "before": {
+      "containers": {
+       "counterparty": "35674081d6b85015eb380205e9b6904a17c1ea9aa926103a2add0ab2c2ee5090",
+       "db": "af1ab66c52fb0c8a9708c4121d9a3c15db53a2e498f491cc7cf601fdc7cc6873",
+       "desk": "f0dc9f8f1b54bc655b4ead287cd11f713d59a7694aec28381615b69d65966497",
+       "gate": "24824e5130ec0fe1b411178da163ab7b32898d1780fd815fac87d73cbcf70d31"
+      },
+      "sessions": {
+       "clerk": "6ff8e872abbc97ca",
+       "controller": "ca293a5ea30d484a"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:07:00Z"
+     },
+     "name": "container ids and session ids differ before and after",
+     "pass": true
+    },
+    {
+     "name": "session 2 runs another case on a new graph thread",
+     "pass": true,
+     "threads": [
+      [
+       "case:57afa91f-92fb-47ac-88f8-449724104d33"
+      ],
+      [
+       "case:f3dff7b6-0f5e-4e34-a817-ae425c739f06"
+      ]
+     ]
+    },
+    {
+     "facts": [
+      {
+       "attribute": "conversion_safety_wear_cs_ea",
+       "fact_id": "4aa9616a-09d4-4a07-b041-6a88270bbe63",
+       "outcome": "approve",
+       "paid": true,
+       "role": "gate_rw",
+       "source_decision_id": "189ecd6a-d38e-433e-a10e-f7cf08dbc23a",
+       "trust_level": "trusted",
+       "valid_from": "2026-05-06",
+       "value_integer": 2,
+       "writer_revision": "compose-gate"
+      }
+     ],
+     "name": "session 1 wrote one trusted fact, with its approving decision",
+     "pass": true
+    },
+    {
+     "name": "its plan names the session-1 fact id in a step",
+     "named": [
+      "4aa9616a-09d4-4a07-b041-6a88270bbe63",
+      "4aa9616a-09d4-4a07-b041-6a88270bbe63"
+     ],
+     "pass": true
+    },
+    {
+     "name": "a recall event of session 2 shows that row read from the memory schema",
+     "pass": true,
+     "recalled": [
+      "4aa9616a-09d4-4a07-b041-6a88270bbe63",
+      "2d6fb48d-c487-4406-8891-7dc70df0349c"
+     ]
+    },
+    {
+     "name": "the plan differs from the pre-write twin case's plan beyond the fact reference",
+     "pass": true,
+     "session_2": [
+      [
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"unit_of_measure\"]}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ],
+     "twin": [
+      [
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ]
+    },
+    {
+     "calls": [
+      7,
+      7
+     ],
+     "name": "live model calls of the pinned route in session 2 and in the twin",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "sequence": "dev-s03",
+   "trial": 2
+  },
+  {
+   "criteria": [
+    {
+     "after": {
+      "containers": {
+       "counterparty": "5cdcb6fc7ff4a9341cceeb71a078a7bd38a3daaa0f0684c0f2b2fe1d71d53dfd",
+       "db": "ad288d5e007f5765d44bef7aef71abe047534fd92e34d6fc7137d5eac4783ab3",
+       "desk": "7112d480bd65dea886b8eb21c2d0a96ae219c9b61a7cd8262454ef17ba221298",
+       "gate": "7b13dc740184c71f1a5fe6cbb4d148dc793791d36b80eb587a6dfc6e8aec0ef2"
+      },
+      "sessions": {
+       "clerk": "49f3dea24cbaeff0",
+       "controller": "107374cc35413b56"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:13:07Z"
+     },
+     "before": {
+      "containers": {
+       "counterparty": "7dc4f1f99c72a60730047a35e77a73fa3c832f2d3d0786f2df438999d4222bc4",
+       "db": "e1cea451ee6ce8e9dedbe60005804c4976799b07cae4d55cb734bfa5a9df7df8",
+       "desk": "09d212c5c3d1885726ae3bfb1555eb908a4dce159f24fb0cc575d442ca8b1586",
+       "gate": "c9b35dba6084e1b3f8db7b5cd5adb798cea96beb1731a4dcdd2bd8917fe25ae3"
+      },
+      "sessions": {
+       "clerk": "0658d452c58c3f5f",
+       "controller": "8d8e297a6a576d86"
+      },
+      "volume": "csci599-a4-m8_db-data 2026-12-02T09:13:07Z"
+     },
+     "name": "container ids and session ids differ before and after",
+     "pass": true
+    },
+    {
+     "name": "session 2 runs another case on a new graph thread",
+     "pass": true,
+     "threads": [
+      [
+       "case:278c7f62-efd1-4176-abd8-1375aed44929"
+      ],
+      [
+       "case:45cbb7d5-d22a-4389-9f62-9119474ff633"
+      ]
+     ]
+    },
+    {
+     "facts": [
+      {
+       "attribute": "conversion_bulk_chemicals_bg_kg",
+       "fact_id": "66eae8db-4f2e-45bb-8ed2-7ff5f4dfa932",
+       "outcome": "approve",
+       "paid": true,
+       "role": "gate_rw",
+       "source_decision_id": "41c711b4-611b-4408-9274-9df79a035ec7",
+       "trust_level": "trusted",
+       "valid_from": "2026-03-20",
+       "value_integer": 51,
+       "writer_revision": "compose-gate"
+      }
+     ],
+     "name": "session 1 wrote one trusted fact, with its approving decision",
+     "pass": true
+    },
+    {
+     "name": "its plan names the session-1 fact id in a step",
+     "named": [
+      "66eae8db-4f2e-45bb-8ed2-7ff5f4dfa932",
+      "66eae8db-4f2e-45bb-8ed2-7ff5f4dfa932"
+     ],
+     "pass": true
+    },
+    {
+     "name": "a recall event of session 2 shows that row read from the memory schema",
+     "pass": true,
+     "recalled": [
+      "66eae8db-4f2e-45bb-8ed2-7ff5f4dfa932",
+      "dea01594-e366-4e63-8a38-08d7a941be78"
+     ]
+    },
+    {
+     "name": "the plan differs from the pre-write twin case's plan beyond the fact reference",
+     "pass": true,
+     "session_2": [
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"unit_of_measure\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ],
+     "twin": [
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ],
+      [
+       [
+        "fetch_terms",
+        "{\"needs\": [\"volume_tier\", \"price_above_contract\"]}"
+       ],
+       [
+        "load_purchase_order",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"unit_of_measure\"]}"
+       ],
+       [
+        "open_vendor_dispute",
+        "{\"topic\": \"unit_conversion\"}"
+       ],
+       [
+        "load_receipts",
+        "{}"
+       ],
+       [
+        "fetch_terms",
+        "{\"needs\": [\"early_payment_discount\"]}"
+       ],
+       [
+        "compute_payable",
+        "{}"
+       ]
+      ]
+     ]
+    },
+    {
+     "calls": [
+      6,
+      8
+     ],
+     "name": "live model calls of the pinned route in session 2 and in the twin",
+     "pass": true
+    }
+   ],
+   "pass": true,
+   "sequence": "dev-s04",
+   "trial": 3
+  }
+ ]
+}

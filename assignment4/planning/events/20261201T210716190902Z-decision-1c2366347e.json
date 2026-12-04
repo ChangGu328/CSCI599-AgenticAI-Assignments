@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0106-the-filter-of-t-adv-07-is-the-recall-filter-of-m8.md",
+      "sha256": "65fe0ecc6f66994b0fa0baf68ba3db0682dd2cac7010e79235bedb594147e389"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "bfb742f8d4f8dbc2ee617913f7fce463a734d869"
+  },
+  "id": "20261201T210716190902Z-decision-1c2366347e",
+  "kind": "decision",
+  "previous": [
+    "20261201T210715730210Z-prompt-3d259b2ca1"
+  ],
+  "recorded_at_utc": "2026-12-01T21:07:16.190902Z",
+  "schema": "a4-ledger/1",
+  "seal": "3ddaaeb204551ba6d00becb61c568bc39660797c1e6bc28ce872c962a40ba0db",
+  "summary": "ADR 0106: the filter of T-ADV-07 is the recall filter of M8"
+}

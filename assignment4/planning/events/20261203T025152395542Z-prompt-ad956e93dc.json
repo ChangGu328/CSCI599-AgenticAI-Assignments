@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-03T025137Z-owner-approves-a-read-of-desk-verdicts-on-cloud.md",
+      "sha256": "6f7ea560b5cdff45f95bbf50e3ea13156ebbd4a68bbc9ea322ae6e049b29b1ba"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "20439f15db8b52c379035f49852663c7086fa01d"
+  },
+  "id": "20261203T025152395542Z-prompt-ad956e93dc",
+  "kind": "prompt",
+  "previous": [
+    "20261202T090240433190Z-decision-90c0a4c5f3"
+  ],
+  "recorded_at_utc": "2026-12-03T02:51:52.395542Z",
+  "schema": "a4-ledger/1",
+  "seal": "90b83e75fef81d5e9ded7affb98e423f605007734a4eed0417112314f58ba51b",
+  "summary": "The owner approves one read-only migration-job execution that reads desk's vendor verdicts of the failed T-MEM-03 trial"
+}

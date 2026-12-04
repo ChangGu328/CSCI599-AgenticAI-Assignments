@@ -229,6 +229,22 @@ def _true(conn: Any, query: str, parameters: Mapping[str, object] | None = None)
     return row is not None and bool(row[0])
 
 
+# The checks that hold the provenance of trusted memory (M8, stage B): a database made before them has the same tables
+# and would run without them.
+REQUIRED_TRIGGERS = (
+    "vendor_facts_check_source",
+    "vendor_facts_check_supersession",
+    "precedents_check_source",
+    "preferences_check_source",
+    "preferences_check_supersession",
+)
+_TRIGGER_PRESENT = (
+    "SELECT EXISTS (SELECT FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid"
+    " JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace"
+    " WHERE n.nspname = 'memory' AND t.tgname = %(trigger)s AND NOT t.tgisinternal)"
+)
+
+
 def schema_state(url: str) -> str:
     """Whether the application schemas are "absent" or "present"; anything in between stops the job."""
     with apply.connect(url) as conn:
@@ -243,10 +259,16 @@ def schema_state(url: str) -> str:
             for table in grants.load_tables()
             if not _true(conn, _TABLE_PRESENT, {"table": table.qualified})
         ]
+        triggers = [name for name in REQUIRED_TRIGGERS if not _true(conn, _TRIGGER_PRESENT, {"trigger": name})]
     if tables:
         raise MigrationError(
             "read the schema state",
             f"the database holds an older schema without {', '.join(tables)}; rebuild it on a new volume",
+        )
+    if triggers:
+        raise MigrationError(
+            "read the schema state",
+            f"the database holds an older schema without the checks {', '.join(triggers)}; rebuild it on a new volume",
         )
     return "present"
 

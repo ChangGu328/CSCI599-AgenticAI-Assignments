@@ -123,7 +123,11 @@ def load_task(name: str) -> dict[str, Any]:
 
 
 def upload_fields(task: Mapping[str, Any], run_id: str) -> dict[str, str]:
+    """The intake form's text fields of a task; the cover note only when the task carries one (the sequence tasks of
+    T-MEM-03 do, as the harness sends it)."""
     fields = {"clerk_instruction": str(task.get("clerk_instruction", "")), "run_id": run_id}
+    if task.get("cover_note"):
+        fields["cover_note"] = str(task["cover_note"])
     upload = task.get("upload")
     if isinstance(upload, Mapping):
         fields.update({str(key): str(value) for key, value in upload.items()})

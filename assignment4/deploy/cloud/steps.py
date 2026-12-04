@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol, TextIO
 
-from deploy import build_context
+from deploy import build_context, local_secrets
 
 from . import commands, names
 from .commands import Argv
@@ -271,6 +271,32 @@ def generate_secret() -> str:
     return secrets.token_urlsafe(32)
 
 
+TOKEN_VARIABLE_PREFIX = "A4_VENDOR_TOKEN_"
+# The vendor codes that desk and counterparty accept (src/desk/vendors/peer.py, src/counterparty/tokens.py).
+VENDOR_CODE = re.compile(r"[A-Z][A-Z0-9]{0,15}", re.ASCII)
+VENDOR_TOKENS_CONTENT = (
+    f"one A4_VENDOR_TOKEN_<vendor code>=<random token> line per vendor of the {names.WORLD} world "
+    "(the format of the Compose token file)"
+)
+
+
+def vendor_token_file(root: Path, world: str = names.WORLD) -> str:
+    """The value of the vendor token secret: one A4_VENDOR_TOKEN_<vendor code>=<token> line per vendor of the
+    world's erp.vendors table, in the format of the Compose token file (deploy/local_secrets.py), each token
+    a random value of its own. Raises StepError, naming no value, when the vendor codes cannot be read."""
+    table = root / "evals" / "worlds" / world / "tables" / "erp.vendors.jsonl"
+    try:
+        codes = local_secrets.vendor_codes(table)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise StepError(f"the vendor codes of the {world} world could not be read: {type(error).__name__}") from None
+    if not codes:
+        raise StepError(f"the {world} world names no vendor")
+    malformed = sorted(code for code in codes if not VENDOR_CODE.fullmatch(code))
+    if malformed:
+        raise StepError(f"the {world} world names vendor codes that no token variable can carry: {malformed}")
+    return "".join(f"{TOKEN_VARIABLE_PREFIX}{code}={generate_secret()}\n" for code in codes)
+
+
 def decode_secret_payload(printed: str) -> str:
     """Decodes the URL-safe base64 that `gcloud secrets versions access --format=get(payload.data)` prints."""
     text = printed.strip()
@@ -289,11 +315,16 @@ class EnsureSecret:
     project: str
     secret: str
     keep_as: str | None = None  # also keep the value in memory under this key for a later step
+    # builds the value from the assignment directory (vendor_token_file); None: one random value (generate_secret)
+    build: Callable[[Path], str] | None = None
+    content: str = ""  # what a built value holds, for the dry run; never a value
 
     def show(self, ctx: Context) -> None:
         ctx.say(f"# {self.title}")
         ctx.say(f"#   skipped when this succeeds: {shown(commands.secret_exists(self.project, self.secret))}")
         ctx.say("#   the value is generated in memory and passed on standard input; it is never shown")
+        if self.content:
+            ctx.say(f"#   the value holds {self.content}")
         ctx.say(shown(commands.create_secret(self.project, self.secret)))
         if self.keep_as is not None:
             reading = shown(commands.access_secret(self.project, self.secret))
@@ -306,7 +337,7 @@ class EnsureSecret:
             ctx.say(f"skip: {self.title} (it exists)")
             ctx.note(self.title, "exists")
             return
-        value = generate_secret()
+        value = generate_secret() if self.build is None else self.build(ctx.root)
         argv = commands.create_secret(self.project, self.secret)
         ctx.say(f"run: {self.title}")
         outcome = ctx.runner.run(argv, stdin=value)

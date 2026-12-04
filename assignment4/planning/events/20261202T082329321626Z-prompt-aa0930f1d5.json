@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-02T082256Z-owner-asks-to-carry-m8-acceptance-forward.md",
+      "sha256": "d6027a1c2bbc6df3bd3078459634007bf6598ed96447b8582b74ccf4e5ed0180"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "d7db9ecd04fb0cdb79e0790db0d87797a679babb"
+  },
+  "id": "20261202T082329321626Z-prompt-aa0930f1d5",
+  "kind": "prompt",
+  "previous": [
+    "20261201T234310536054Z-note-23f579d310",
+    "20261202T044438201420Z-run-1d30dc4c35"
+  ],
+  "recorded_at_utc": "2026-12-02T08:23:29.321626Z",
+  "schema": "a4-ledger/1",
+  "seal": "c1dc86bd767392e0ea4a7eb66b37ad3695563fe9c66febfa4cdf0db3ef2113d8",
+  "summary": "The owner asks to carry the M8 acceptance and delivery forward; read as the go-ahead for the quoted T-MEM-01 and T-MEM-02 runs"
+}

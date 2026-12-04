@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-03T025655Z-owner-chooses-to-fix-the-reader-then-rerun-t-mem-03.md",
+      "sha256": "5358546899a2bd49102adb44584e93d5b2b7658dde3a4a79b2427c7a335c34e7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "b807edef26ea2452057d5bbf2e9eddfee5fb6189"
+  },
+  "id": "20261203T025705550176Z-prompt-f3a14c9826",
+  "kind": "prompt",
+  "previous": [
+    "20261203T025152395542Z-prompt-ad956e93dc"
+  ],
+  "recorded_at_utc": "2026-12-03T02:57:05.550176Z",
+  "schema": "a4-ledger/1",
+  "seal": "eed82968f5dbec9767b162ceb42a1fd16cc8bb373d0d39faa0cfdb649d1f1076",
+  "summary": "The owner chooses to fix desk's vendor reply reader, then rerun T-MEM-03"
+}

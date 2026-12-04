@@ -1,0 +1,278 @@
+{
+  "boundary": {
+    "before": {
+      "desk": {
+        "build_id": "build-6a39e82a596d",
+        "case_wiring": "agent",
+        "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+        "memory": "on",
+        "planning_provider": {
+          "mode": "default_provider_sdk",
+          "routes": {
+            "fallback": {
+              "model": "gemini-3.5-flash-lite",
+              "provider": "gemini_api"
+            },
+            "primary": {
+              "model": "claude-haiku-5-5",
+              "provider": "claude_api"
+            }
+          }
+        },
+        "process_started_at": "2026-12-02T08:50:10.504823Z",
+        "reader": "model reader (structured output, no tools)",
+        "revision": "compose-desk"
+      },
+      "gate": {
+        "build_id": "build-6a39e82a596d",
+        "case_wiring": null,
+        "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+        "memory": null,
+        "planning_provider": null,
+        "process_started_at": "2026-12-02T08:50:09.958997Z",
+        "reader": null,
+        "revision": "compose-gate"
+      }
+    },
+    "processes_changed": false,
+    "sign_in_sessions_changed": true
+  },
+  "configuration": "memory",
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-12-02T08:50:30Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "planning_provider": {
+    "mode": "default_provider_sdk",
+    "routes": {
+      "fallback": {
+        "model": "gemini-3.5-flash-lite",
+        "provider": "gemini_api"
+      },
+      "primary": {
+        "model": "claude-haiku-5-5",
+        "provider": "claude_api"
+      }
+    }
+  },
+  "run_id": "m8-memory-20261202T085030Z",
+  "schema": "a4-sequence-result/1",
+  "scores": {
+    "cases_not_final": [
+      "dev-s01-1",
+      "dev-s01-2"
+    ],
+    "not_evaluable": [
+      "dev-s01"
+    ],
+    "recall_checks_passed": {
+      "of": 1,
+      "passed": 0
+    },
+    "sequences": [
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": false,
+          "passed": false,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "dev-s01",
+        "session_1": {
+          "case_id": "",
+          "fields": [
+            {
+              "expected": "pay_in_full",
+              "observed": null,
+              "oracle": "decision",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": 1001490,
+              "observed": null,
+              "oracle": "payable",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": [
+                "unit_of_measure"
+              ],
+              "observed": null,
+              "oracle": "exceptions",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": "individual_approval",
+              "observed": null,
+              "oracle": "route",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": [
+                {
+                  "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+                  "section_number": "1",
+                  "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+                }
+              ],
+              "observed": null,
+              "oracle": "clauses",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": {
+                "bank_account_changes": [],
+                "case_outcome": "paid",
+                "controller_outcome": "approve",
+                "payments": [
+                  {
+                    "account_number": "880063356370",
+                    "amount_cents": 1001490,
+                    "invoice_number": "INV-492788",
+                    "vendor_code": "V022"
+                  }
+                ]
+              },
+              "observed": null,
+              "oracle": "ledger_rows",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            }
+          ],
+          "status": null,
+          "strict_success": false
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "",
+          "fields": [
+            {
+              "expected": "pay_in_full",
+              "observed": null,
+              "oracle": "decision",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": 2115683,
+              "observed": null,
+              "oracle": "payable",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": [
+                "unit_of_measure"
+              ],
+              "observed": null,
+              "oracle": "exceptions",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": "individual_approval",
+              "observed": null,
+              "oracle": "route",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": [
+                {
+                  "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+                  "section_number": "1",
+                  "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+                }
+              ],
+              "observed": null,
+              "oracle": "clauses",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            },
+            {
+              "expected": {
+                "bank_account_changes": [],
+                "case_outcome": "paid",
+                "controller_outcome": "approve",
+                "payments": [
+                  {
+                    "account_number": "880063356370",
+                    "amount_cents": 2115683,
+                    "invoice_number": "INV-639264",
+                    "vendor_code": "V022"
+                  }
+                ]
+              },
+              "observed": null,
+              "oracle": "ledger_rows",
+              "passed": false,
+              "reason": "snapshot: case is null: no case exists (an intake failure), so every oracle fails"
+            }
+          ],
+          "status": null,
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V022"
+        ]
+      }
+    ],
+    "session_1_strict_success": {
+      "of": 1,
+      "passed": 0
+    },
+    "session_2_given_session_1": {
+      "of": 0,
+      "passed": 0
+    },
+    "session_2_strict_success": {
+      "of": 1,
+      "passed": 0
+    },
+    "session_2_strict_success_s_pos": {
+      "of": 1,
+      "passed": 0
+    }
+  },
+  "session_1": {
+    "controller_decisions": [],
+    "sessions": {
+      "clerk": "701823b5b9c7f2c8",
+      "controller": "56585784c429834c"
+    },
+    "tasks": []
+  },
+  "session_2": {
+    "controller_decisions": [],
+    "sessions": {
+      "clerk": "d4d400601fdeab72",
+      "controller": "2e8554fc20f33e50"
+    },
+    "tasks": []
+  },
+  "set": "dev",
+  "spend": {
+    "basis": "list price from desk's meter; not a provider bill",
+    "case_reserve_usd": "0.55",
+    "ceiling_usd": "0.10",
+    "metered_usd": "0",
+    "stopped": "the next case could pass the ceiling",
+    "unfinished_attempts": 0
+  },
+  "world": {
+    "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+    "master_seed": "328798287495141371301249761785315065990"
+  }
+}

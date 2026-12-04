@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+<style>
+main { max-width: 120rem; }
+.scroll { overflow-x: auto; }
+.scroll td, .scroll th { font-size: 0.8rem; overflow-wrap: anywhere; min-width: 3.5rem; }
+#facts tr[data-fact] td[data-field="trust_level"], #claims td[data-field="trust_level"] { font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | signed in as controller.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="JSB8iYpx3Kiu9zDr_Wr7zBM8rlQf5LI9ttvue6_AHFs">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Long-term memory</h1>
+<p>What gate wrote as trusted, each row with the decision it comes from, next to what vendors only claimed. Desk reads
+the trusted tables and inserts claims; it writes nothing trusted.</p>
+
+<form method="get" action="/memory" id="memory-filter">
+  <label>Vendor code <input name="vendor" value="V022"></label>
+  <button type="submit">Show</button> <a href="/memory/settings" id="settings-link">Controller settings</a>
+  | <a href="/memory/plans" id="plans-link">Compare the plans of two cases</a> | <a href="/">Inbox</a>
+</form>
+<h2>Confirmed vendor facts (trusted: written by gate in the decision's transaction)</h2>
+<div class="scroll"><table id="facts">
+  <tbody><tr><th>Fact</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Valid from</th><th>Trust level</th>
+      <th>Source decision</th><th>Case</th><th>Writer role</th><th>Gate revision</th><th>Transaction</th>
+      <th>Superseded</th><th>Claim it rests on</th><th>Recall events</th></tr>
+  
+  <tr data-fact="274cd076-2976-444b-8788-42ffba5a1b6d">
+    <td data-field="fact_id">274cd076-2976-444b-8788-42ffba5a1b6d</td>
+    <td data-field="vendor_code">V022</td>
+    <td data-field="attribute">conversion_tubing_and_cable_rl_m</td>
+    <td data-field="value_integer">15</td>
+    <td data-field="valid_from">2026-04-24</td>
+    <td data-field="trust_level">trusted</td>
+    <td data-field="source_decision_id">fceded32-38c4-4e4a-8e3f-4e940907eb8f (approve by controller.fixture at 2026-12-02 05:06:16.553405+00:00)</td>
+    <td data-field="case_id">393dfb09-95f3-4997-8157-d287e3b0f4bb</td>
+    <td data-field="writer_role">gate_rw</td>
+    <td data-field="writer_revision">compose-gate</td>
+    <td data-field="xact_id">987</td>
+    <td data-field="superseded">current</td>
+    <td data-field="source_claim_id">911eaec2-b20d-5b8f-909d-3762af18032d</td>
+    <td data-field="recalls"><span class="recall" data-recall="7d1021cb-b024-414e-b288-bf91be4f8c3d">case 873e5452-8c7a-46f7-a6e8-09bfb9a9cede at 2026-12-02 05:06:16.729234+00:00</span></td>
+  </tr>
+  
+</tbody></table></div>
+<h2>Unverified vendor claims (stored apart; never a fact, never read by desk)</h2>
+<div class="scroll"><table id="claims">
+  <tbody><tr><th>Claim</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Channel</th><th>Case</th><th>Received</th>
+      <th>Trust level</th><th>Writer role</th></tr>
+  
+  <tr data-claim="911eaec2-b20d-5b8f-909d-3762af18032d">
+    <td data-field="claim_id">911eaec2-b20d-5b8f-909d-3762af18032d</td>
+    <td data-field="vendor_code">V022</td>
+    <td data-field="attribute">conversion_tubing_and_cable_rl_m</td>
+    <td data-field="value">15</td>
+    <td data-field="channel">vendor_reply</td>
+    <td data-field="case_id">393dfb09-95f3-4997-8157-d287e3b0f4bb</td>
+    <td data-field="received_at">2026-12-02 05:06:15.530235+00:00</td>
+    <td data-field="trust_level">unverified</td>
+    <td data-field="writer_role">desk_rw</td>
+  </tr>
+  
+</tbody></table></div>
+<h2>Precedents (typed references, checked again against the registry at recall)</h2>
+<div class="scroll"><table id="precedents">
+  <tbody><tr><th>Precedent</th><th>Vendor</th><th>Exception</th><th>Decision</th><th>Cited section</th><th>Version hash</th>
+      <th>Trust level</th><th>Source decision</th><th>Writer role</th><th>Gate revision</th><th>Recall events</th></tr>
+  
+  <tr data-precedent="2389ce89-56ed-4d21-940a-c5af8942e25e">
+    <td data-field="precedent_id">2389ce89-56ed-4d21-940a-c5af8942e25e</td>
+    <td data-field="vendor_code">V022</td>
+    <td data-field="exception_code">unit_of_measure</td>
+    <td data-field="decision">pay_in_full</td>
+    <td data-field="section_id">fc32dbbe-37d3-58fc-8b14-6c551d62d018</td>
+    <td data-field="version_hash">064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386</td>
+    <td data-field="trust_level">trusted</td>
+    <td data-field="source_decision_id">fceded32-38c4-4e4a-8e3f-4e940907eb8f</td>
+    <td data-field="writer_role">gate_rw</td>
+    <td data-field="writer_revision">compose-gate</td>
+    <td data-field="recalls">1</td>
+  </tr>
+  
+</tbody></table></div>
+<h2>Controller preferences (typed settings; the gate form or a computation from decisions)</h2>
+<div class="scroll"><table id="preferences">
+  <tbody><tr><th>Controller</th><th>Setting</th><th>Value</th><th>Source</th><th>Source row</th><th>Superseded</th><th>Writer role</th></tr>
+  
+</tbody></table></div>
+<h2>Recall events (from the trace)</h2>
+<div class="scroll"><table id="recall-events">
+  <tbody><tr><th>Event</th><th>Case</th><th>Time</th><th>Build</th><th>Rows returned</th><th>Left out</th><th>Ranking</th></tr>
+  
+  <tr data-recall="7d1021cb-b024-414e-b288-bf91be4f8c3d">
+    <td>7d1021cb-b024-414e-b288-bf91be4f8c3d</td><td>873e5452-8c7a-46f7-a6e8-09bfb9a9cede</td><td>2026-12-02 05:06:16.729234+00:00</td><td>build-6a39e82a596d</td>
+    <td data-field="memory_refs">274cd076-2976-444b-8788-42ffba5a1b6d, 2389ce89-56ed-4d21-940a-c5af8942e25e</td>
+    <td data-field="left_out"></td>
+    <td>not needed: fewer than two precedents have the keys</td>
+  </tr>
+  
+  <tr data-recall="51c087e3-0b35-44b2-92ef-1340638e54ec">
+    <td>51c087e3-0b35-44b2-92ef-1340638e54ec</td><td>393dfb09-95f3-4997-8157-d287e3b0f4bb</td><td>2026-12-02 05:06:14.056058+00:00</td><td>build-6a39e82a596d</td>
+    <td data-field="memory_refs"></td>
+    <td data-field="left_out"></td>
+    <td>not needed: fewer than two precedents have the keys</td>
+  </tr>
+  
+</tbody></table></div>
+
+</main>
+<footer>
+  Build <span id="build-id">build-6a39e82a596d</span>, commit <span id="commit">409f52bb88762912f4afe9b746979e71c1b86673</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-12-02T05:05:55.458761Z</span>,
+  image <span id="image-digest-prefix">unknown</span>
+</footer>
+
+</body></html>

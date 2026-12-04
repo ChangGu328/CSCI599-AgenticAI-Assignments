@@ -102,17 +102,19 @@ class AgentDisputeLedger:
         rules = self._context.rules(state, self._context.work(state).terms)
         units = {line.line_number: str(line.unit) for line in state["facts"].lines}
         lines: list[tuple[str, str]] = []
+        remembered_lines: list[tuple[str, str]] = []
         compared = [line for order in self._candidates(state, topic) for line in rules.compare(order)]
         for assessed in compared:
-            # A factor remembered from an earlier case (M8) does not settle the line for the vendor: without this a
-            # stale remembered factor could never be replaced by the vendor's own record.
-            remembered = (assessed.factor_source or "").startswith("memory:")
-            unsettled = assessed.factor is None or remembered
-            if assessed.unit_differs and unsettled and assessed.item_number is not None:
-                pair = (assessed.item_number, units[assessed.line_number])
-                if pair not in lines:
-                    lines.append(pair)
-        return lines
+            # A factor remembered from an earlier case (M8) that reconciles is asked about only when it is the reason of
+            # the dispute (the controller's doubt): then the vendor's own record can replace it. Beside lines without
+            # any factor it would be one more question the vendor may not be able to answer.
+            if not assessed.unit_differs or assessed.item_number is None:
+                continue
+            wanted = lines if assessed.factor is None else remembered_lines if assessed.from_memory else None
+            pair = (assessed.item_number, units[assessed.line_number])
+            if wanted is not None and pair not in wanted:
+                wanted.append(pair)
+        return lines or remembered_lines
 
     def ledger_answers(self, state: CaseState, topic: DisputeTopic) -> Mapping[str, Sequence[str]]:
         book = self._context.book(state)

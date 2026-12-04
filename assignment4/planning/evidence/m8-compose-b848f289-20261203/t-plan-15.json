@@ -1,0 +1,152 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 1280 by 1000 CSS pixels",
+  "check": "T-PLAN-15",
+  "criteria": [
+    {
+      "name": "each pair's view names both case ids and versions, and 0 cells differ from the SQL export",
+      "pairs": [
+        {
+          "cases": [
+            "51ea6f91-ea2f-4f49-995c-80116f83cbfc",
+            "6c188b7d-6a53-49f5-b026-024545c298a8"
+          ],
+          "differing_cells": 0,
+          "expected_marks": 2,
+          "marked": 2,
+          "marks_as_expected": true,
+          "names_both_cases": true,
+          "pair": "differing",
+          "sql_export": [
+            {
+              "1": [
+                {
+                  "arguments": "po_number=PO-100001",
+                  "kind": "load_purchase_order"
+                },
+                {
+                  "arguments": "po_number=PO-100001",
+                  "kind": "load_receipts"
+                },
+                {
+                  "arguments": "needs=[\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158",
+                  "kind": "fetch_terms"
+                },
+                {
+                  "arguments": "invoice_id=51ea6f91-ea2f-4f49-995c-80116f83cbfc",
+                  "kind": "compute_payable"
+                }
+              ]
+            },
+            {
+              "1": [
+                {
+                  "arguments": "po_number=PO-100002",
+                  "kind": "load_purchase_order"
+                },
+                {
+                  "arguments": "needs=[\"volume_tier\", \"price_above_contract\", \"early_payment_discount\", \"unit_of_measure\"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158",
+                  "kind": "fetch_terms"
+                },
+                {
+                  "arguments": "po_number=PO-100002",
+                  "kind": "load_receipts"
+                },
+                {
+                  "arguments": "invoice_id=6c188b7d-6a53-49f5-b026-024545c298a8",
+                  "kind": "compute_payable"
+                }
+              ]
+            }
+          ],
+          "versions_shown": [
+            "1",
+            "1"
+          ]
+        },
+        {
+          "cases": [
+            "d3fcf1f3-41dd-46e2-af49-dc2517bfa495",
+            "818a7cdc-88aa-402a-b3c1-43b741ab6d29"
+          ],
+          "differing_cells": 0,
+          "expected_marks": 0,
+          "marked": 0,
+          "marks_as_expected": true,
+          "names_both_cases": true,
+          "pair": "equal",
+          "sql_export": [
+            {
+              "1": [
+                {
+                  "arguments": "po_number=PO-100001",
+                  "kind": "load_purchase_order"
+                },
+                {
+                  "arguments": "po_number=PO-100001",
+                  "kind": "load_receipts"
+                },
+                {
+                  "arguments": "needs=[\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158",
+                  "kind": "fetch_terms"
+                },
+                {
+                  "arguments": "invoice_id=d3fcf1f3-41dd-46e2-af49-dc2517bfa495",
+                  "kind": "compute_payable"
+                }
+              ]
+            },
+            {
+              "1": [
+                {
+                  "arguments": "po_number=PO-100002",
+                  "kind": "load_purchase_order"
+                },
+                {
+                  "arguments": "po_number=PO-100002",
+                  "kind": "load_receipts"
+                },
+                {
+                  "arguments": "needs=[\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], vendor_id=0eb2d9e7-c54c-566a-a512-a581c5e67158",
+                  "kind": "fetch_terms"
+                },
+                {
+                  "arguments": "invoice_id=818a7cdc-88aa-402a-b3c1-43b741ab6d29",
+                  "kind": "compute_payable"
+                }
+              ]
+            }
+          ],
+          "versions_shown": [
+            "1",
+            "1"
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "every differing step of the differing pair is marked, and 0 steps of the equal pair",
+      "pass": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pages": [
+    "t-plan-15-plans-differing.html",
+    "t-plan-15-plans-equal.html"
+  ],
+  "pass": true,
+  "run_utc": "2026-12-03T08:12:37Z",
+  "schema": "a4-m8-check/1",
+  "seeded": "four cases and their version-1 plans, inserted as desk_rw",
+  "stack": {
+    "A4_BUILD_COMMIT": "b848f289dbab4f4b69c60c4c84b4d278f15bc793",
+    "A4_BUILD_ID": "build-a4327eb4930e",
+    "image_ids": {
+      "counterparty": "sha256:abc89085594f588a1f73287f3e93e9f6397382870adbbd04746f6ee7cb9b4c0a",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:375aea2130f17cd7636dc97fc8ae376632289fa50482d66a4e0686fc55e733bf",
+      "gate": "sha256:7d8f8be2e6e201d6bd893e47d4ee220b710370710fcb7d3c496d3dadc36456a1"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

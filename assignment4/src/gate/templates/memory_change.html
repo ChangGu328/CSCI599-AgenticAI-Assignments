@@ -1,0 +1,24 @@
+<h2>Proposed memory change (written as trusted only if you approve the proposal as it is; a lower amount writes none of it)</h2>
+<table class="facts">
+  <tr><th>Digest bound into the packet hash</th><td data-field="memory_change">{{ packet.memory_change_digest or "none" }}</td></tr>
+</table>
+<table id="memory-change-rows">
+  <tr><th>#</th><th>Kind</th><th>Attribute or exception</th><th>Value or decision</th><th>Source</th></tr>
+  {% for row in memory_change %}
+  <tr data-proposal="{{ row.ordinal }}">
+    <td>{{ row.ordinal }}</td>
+    <td data-field="memory_{{ row.ordinal }}_kind">{{ row.kind }}</td>
+    {% if row.kind == "vendor_fact" %}
+    <td data-field="memory_{{ row.ordinal }}_key">{{ row.attribute }}</td>
+    <td data-field="memory_{{ row.ordinal }}_value">{{ row.value_integer }}</td>
+    <td data-field="memory_{{ row.ordinal }}_source">{% if row.claim_matches %}rests on vendor claim {{ row.source_claim_id }} of this case, same attribute and value{% else %}CLAIM MISMATCH: no claim of this case with this content; approval is refused{% endif %}; for every item of the family, valid from {{ row.valid_from }}</td>
+    {% else %}
+    <td data-field="memory_{{ row.ordinal }}_key">{{ row.exception_code }}</td>
+    <td data-field="memory_{{ row.ordinal }}_value">{{ row.decision }}</td>
+    <td data-field="memory_{{ row.ordinal }}_source">clause {{ row.section_id }} of document {{ row.document_id }} (version {{ row.version_hash }})</td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="5" id="memory-change-none">No memory change is proposed.</td></tr>
+  {% endfor %}
+</table>

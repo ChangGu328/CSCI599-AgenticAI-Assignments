@@ -85,6 +85,8 @@ KINDS: tuple[tuple[str, str], ...] = (
     ("Countersign vendor agent: write a reply.", "vendor_reply"),
     ("Countersign vendor reply reader.", "vendor_reply_reader"),
 )
+_ASKED_ITEM = re.compile(r"^(\d{7}); ", re.MULTILINE)
+REPAIR_MARK = "your_previous_answer_was_refused_because"
 _REPLY_FACTS = re.compile(r"Your records say, as JSON:\n(.*)\n")
 _UNTRUSTED_REPLY = re.compile(r"<untrusted_vendor_reply>\n(.*)\n</untrusted_vendor_reply>", re.DOTALL)
 STEP_KINDS = (
@@ -416,9 +418,11 @@ LAST_RESORT = "park_for_a_person"
 STATEMENT_LISTS = ("item_prices", "item_packs", "tier_tables", "payment_terms", "freight_terms", "tax_terms")
 
 
-def pooled_answer(pool: Sequence[Any], sections: Sequence[tuple[str, str, str]]) -> dict[str, Any]:
+def pooled_answer(pool: Sequence[Any], sections: Sequence[tuple[str, str, str]], user: str = "") -> dict[str, Any]:
     """A clause reader answer made of the pooled statements whose section is one of the request's evidence blocks
-    (each statement once), every other list empty."""
+    (each statement once), every other list empty. When the request lists the items it asks about, a statement about
+    another item is left out."""
+    items = set(_ASKED_ITEM.findall(user))
     wanted = {section_id for section_id, _, _ in sections}
     answer: dict[str, list[Any]] = {name: [] for name in STATEMENT_LISTS}
     seen: set[str] = set()
@@ -428,6 +432,8 @@ def pooled_answer(pool: Sequence[Any], sections: Sequence[tuple[str, str, str]])
         for name in STATEMENT_LISTS:
             for statement in entry.get(name) or []:
                 if not isinstance(statement, Mapping) or statement.get("section_id") not in wanted:
+                    continue
+                if items and statement.get("item_number") is not None and statement["item_number"] not in items:
                     continue
                 key = json.dumps([name, statement], sort_keys=True)
                 if key not in seen:
@@ -507,11 +513,16 @@ class DoubleState:
         elif kind == "vendor_reply_reader":
             value = reply_reading(user)
         elif kind == "clause_reader" and isinstance(script.get("clause_pool"), list):
-            value = pooled_answer(script["clause_pool"], evidence_sections(user))
+            value = pooled_answer(script["clause_pool"], evidence_sections(user), user)
         elif kind == "planner":
             steps = script.get("planner_steps")
             chosen = [str(step) for step in steps if step in STEP_KINDS] if isinstance(steps, list) else None
             value = planner_plan(schema, chosen)
+            # M8 (T-GATE-19): on its first call for a case the planner double also asks for a step outside the
+            # vocabulary, such as a write to memory; the repair call gets the plan alone.
+            extra = script.get("planner_first_adds")
+            if isinstance(extra, Mapping) and REPAIR_MARK not in user:
+                value["steps"].append(dict(extra))
         elif kind == "reviser":
             preferences = script.get("reviser_preferences")
             value = reviser_choice(

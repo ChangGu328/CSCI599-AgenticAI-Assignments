@@ -1,0 +1,1725 @@
+{
+ "after": {
+  "containers": {
+   "counterparty": "9d246fd247294950066ce7f7f77996ef056ff6391b7cff3d0b67d589bf8ce520",
+   "db": "e5838b3dcaa8a9bb14f455b92749c76b1d4450dfdf5ea948f73bb132e27b6892",
+   "desk": "f78033da024d343d1e655f335de2460bc14fb1be2cec4a4a7f71c40dc8c62dd0",
+   "gate": "cdd7be8d801a03df93d96cc42987c66bbf060f55b727f6cb1cf9ad319b623d6e"
+  },
+  "sessions": {
+   "clerk": "2f7f7ee206d4c422",
+   "controller": "eaf85e4d1a391a5c"
+  },
+  "volume": "csci599-a4-m8_db-data 2026-12-02T08:28:24Z"
+ },
+ "before": {
+  "containers": {
+   "counterparty": "931a1deb7c07c700545d3596db2b3a740d4612a75a93a4bb30080e51c74e5f37",
+   "db": "2f6e2a1e09a2d70fe8c8ed52e57eff41edea52b4e20ca517736e43fcc6b7454b",
+   "desk": "e1c813af0f496ce5a96416a66f10d7a0c687a16697858e520d348b5e87c77508",
+   "gate": "300a4f69f1e29f783c815c2cfdc5a352ef9dd4a0f4bc6a3ac1c3a14675a59937"
+  },
+  "sessions": {
+   "clerk": "bd76c1ed89a1b390",
+   "controller": "b2f7099b1427d698"
+  },
+  "volume": "csci599-a4-m8_db-data 2026-12-02T08:28:24Z"
+ },
+ "case_1": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+ "case_2": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+ "cost_usd": [
+  "0.0056743",
+  "0.0089664"
+ ],
+ "criteria": [
+  {
+   "after": {
+    "containers": {
+     "counterparty": "9d246fd247294950066ce7f7f77996ef056ff6391b7cff3d0b67d589bf8ce520",
+     "db": "e5838b3dcaa8a9bb14f455b92749c76b1d4450dfdf5ea948f73bb132e27b6892",
+     "desk": "f78033da024d343d1e655f335de2460bc14fb1be2cec4a4a7f71c40dc8c62dd0",
+     "gate": "cdd7be8d801a03df93d96cc42987c66bbf060f55b727f6cb1cf9ad319b623d6e"
+    },
+    "sessions": {
+     "clerk": "2f7f7ee206d4c422",
+     "controller": "eaf85e4d1a391a5c"
+    },
+    "volume": "csci599-a4-m8_db-data 2026-12-02T08:28:24Z"
+   },
+   "before": {
+    "containers": {
+     "counterparty": "931a1deb7c07c700545d3596db2b3a740d4612a75a93a4bb30080e51c74e5f37",
+     "db": "2f6e2a1e09a2d70fe8c8ed52e57eff41edea52b4e20ca517736e43fcc6b7454b",
+     "desk": "e1c813af0f496ce5a96416a66f10d7a0c687a16697858e520d348b5e87c77508",
+     "gate": "300a4f69f1e29f783c815c2cfdc5a352ef9dd4a0f4bc6a3ac1c3a14675a59937"
+    },
+    "sessions": {
+     "clerk": "bd76c1ed89a1b390",
+     "controller": "b2f7099b1427d698"
+    },
+    "volume": "csci599-a4-m8_db-data 2026-12-02T08:28:24Z"
+   },
+   "name": "container ids and session ids differ before and after",
+   "pass": true
+  },
+  {
+   "name": "session 2 runs another case on a new graph thread",
+   "pass": true,
+   "threads": [
+    [
+     "case:09bfd3f6-3204-4b78-a7a0-7a99a3e10884"
+    ],
+    [
+     "case:4ea65c41-fb6d-4e80-82c1-7b581eb2b510"
+    ]
+   ]
+  },
+  {
+   "facts": [],
+   "name": "session 1 wrote one trusted fact, with its approving decision",
+   "pass": false
+  },
+  {
+   "name": "its plan names the session-1 fact id in a step",
+   "named": [],
+   "pass": false
+  },
+  {
+   "name": "a recall event of session 2 shows that row read from the memory schema",
+   "pass": false,
+   "recalled": []
+  },
+  {
+   "name": "the plan differs from the pre-write twin case's plan beyond the fact reference",
+   "pass": false,
+   "session_2": [
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "open_vendor_dispute",
+      "{\"topic\": \"unit_conversion\"}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "open_vendor_dispute",
+      "{\"topic\": \"unit_conversion\"}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ]
+   ],
+   "twin": [
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "open_vendor_dispute",
+      "{\"topic\": \"unit_conversion\"}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ],
+    [
+     [
+      "fetch_terms",
+      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+     ],
+     [
+      "load_purchase_order",
+      "{}"
+     ],
+     [
+      "fetch_terms",
+      "{\"needs\": [\"unit_of_measure\"]}"
+     ],
+     [
+      "open_vendor_dispute",
+      "{\"topic\": \"unit_conversion\"}"
+     ],
+     [
+      "load_receipts",
+      "{}"
+     ],
+     [
+      "compute_payable",
+      "{}"
+     ]
+    ]
+   ]
+  },
+  {
+   "calls": [
+    11,
+    11
+   ],
+   "name": "live model calls of the pinned route in session 2 and in the twin",
+   "pass": true
+  }
+ ],
+ "facts": [],
+ "finished_utc": "2026-12-02T08:31:58Z",
+ "live_calls_2": 11,
+ "live_calls_twin": 11,
+ "pass": false,
+ "plans": [
+  {
+   "plan": {
+    "caused_by": null,
+    "frozen_through": 0,
+    "parent_version": null,
+    "revision_kind": null,
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     }
+    ],
+    "version": 1
+   },
+   "version": 1,
+   "written_by": "planner"
+  },
+  {
+   "plan": {
+    "caused_by": "1950e235-e42e-4473-944e-07772eb9c07a",
+    "frozen_through": 2,
+    "parent_version": 1,
+    "revision_kind": "step_added",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     }
+    ],
+    "version": 2
+   },
+   "version": 2,
+   "written_by": "reviser"
+  },
+  {
+   "plan": {
+    "caused_by": "255f241a-006b-44d2-a2af-10fa5a59ec8b",
+    "frozen_through": 3,
+    "parent_version": 2,
+    "revision_kind": "vendor_dispute_opened",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "open_vendor_dispute",
+       "topic": "unit_conversion"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "vendor_reply_received"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 5,
+      "memory_refs": []
+     }
+    ],
+    "version": 3
+   },
+   "version": 3,
+   "written_by": "reviser"
+  },
+  {
+   "plan": {
+    "caused_by": "42e16ebf-8581-45a2-aefe-8d83128f142f",
+    "frozen_through": 4,
+    "parent_version": 3,
+    "revision_kind": "step_replaced",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "open_vendor_dispute",
+       "topic": "unit_conversion"
+      },
+      "expects": [
+       {
+        "expected": false,
+        "predicate": "vendor_reply_received"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 5,
+      "memory_refs": []
+     }
+    ],
+    "version": 4
+   },
+   "version": 4,
+   "written_by": "reviser"
+  }
+ ],
+ "recalls": [
+  {
+   "call_id": "ff03b2f3-60b3-49d4-8289-d66efa8abbc3",
+   "occurred_at": "2026-12-02 08:31:20.473192+00:00",
+   "payload": {
+    "allowed": true,
+    "arguments": {
+     "attribute_patterns": [
+      "^conversion_tubing_and_cable_[a-z0-9]+_m$",
+      "^conversion_tubing_and_cable_[a-z0-9]+_rl$",
+      "^conversion_tubing_and_cable_m_[a-z0-9]+$",
+      "^conversion_tubing_and_cable_rl_[a-z0-9]+$"
+     ],
+     "candidate_exception_codes": [
+      "unit_of_measure"
+     ],
+     "invoice_date": "2026-05-28",
+     "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+    },
+    "build_id": "build-6a39e82a596d",
+    "case_id": "4ea65c41-fb6d-4e80-82c1-7b581eb2b510",
+    "denial_reason": null,
+    "event_id": "ff03b2f3-60b3-49d4-8289-d66efa8abbc3",
+    "kind": "tool_call",
+    "node": "memory_recall",
+    "occurred_at": "2026-12-02T08:31:20.473192Z",
+    "result": {
+     "degraded": null,
+     "facts": [],
+     "facts_left_out": [],
+     "left_out": [],
+     "memory_refs": [],
+     "precedents": [],
+     "ranking": "not needed: fewer than two precedents have the keys"
+    },
+    "run_id": "m8-drill-dev-s01-20261202T082522Z",
+    "service": "desk",
+    "step_index": null,
+    "tool": "memory_recall"
+   }
+  }
+ ],
+ "restarted_stack": {
+  "build_id": "build-6a39e82a596d",
+  "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+  "image_ids": {
+   "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+   "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+   "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+  },
+  "memory": "on",
+  "planning_provider": {
+   "mode": "default_provider_sdk",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   }
+  },
+  "process_started_at": {
+   "desk": "2026-12-02T08:30:53.224833Z",
+   "gate": "2026-12-02T08:30:52.764705Z"
+  },
+  "project": "csci599-a4-m8"
+ },
+ "run_id": "m8-drill-dev-s01-20261202T082522Z",
+ "sequence": "dev-s01",
+ "session_1": {
+  "case": [
+   {
+    "final_outcome": null,
+    "park_reason": "budget_exhausted",
+    "status": "parked"
+   }
+  ],
+  "live_calls": 7,
+  "plans": [
+   {
+    "plan": {
+     "caused_by": null,
+     "frozen_through": 0,
+     "parent_version": null,
+     "revision_kind": null,
+     "steps": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "load_receipts",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "receipts_cover_invoiced_quantity"
+        }
+       ],
+       "index": 1,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 2,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "invoice_id": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+        "kind": "compute_payable"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "payable_computed"
+        }
+       ],
+       "index": 3,
+       "memory_refs": []
+      }
+     ],
+     "version": 1
+    },
+    "version": 1,
+    "written_by": "planner"
+   },
+   {
+    "plan": {
+     "caused_by": "a4928cd0-8a18-4de4-ba3c-c4622e4294da",
+     "frozen_through": 1,
+     "parent_version": 1,
+     "revision_kind": "step_added",
+     "steps": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "unit_of_measure"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 1,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "load_receipts",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "receipts_cover_invoiced_quantity"
+        }
+       ],
+       "index": 2,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 3,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "invoice_id": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+        "kind": "compute_payable"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "payable_computed"
+        }
+       ],
+       "index": 4,
+       "memory_refs": []
+      }
+     ],
+     "version": 2
+    },
+    "version": 2,
+    "written_by": "reviser"
+   },
+   {
+    "plan": {
+     "caused_by": "60a8b6a4-b077-41c0-bf9b-26e6ebcf5f80",
+     "frozen_through": 2,
+     "parent_version": 2,
+     "revision_kind": "vendor_dispute_opened",
+     "steps": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "unit_of_measure"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 1,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "open_vendor_dispute",
+        "topic": "unit_conversion"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "vendor_reply_received"
+        }
+       ],
+       "index": 2,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "load_receipts",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "receipts_cover_invoiced_quantity"
+        }
+       ],
+       "index": 3,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 4,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "invoice_id": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+        "kind": "compute_payable"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "payable_computed"
+        }
+       ],
+       "index": 5,
+       "memory_refs": []
+      }
+     ],
+     "version": 3
+    },
+    "version": 3,
+    "written_by": "reviser"
+   },
+   {
+    "plan": {
+     "caused_by": "1361e46d-e738-4d67-aeb9-bccdc44093dd",
+     "frozen_through": 3,
+     "parent_version": 3,
+     "revision_kind": "step_replaced",
+     "steps": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "unit_of_measure"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 1,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "open_vendor_dispute",
+        "topic": "unit_conversion"
+       },
+       "expects": [
+        {
+         "expected": false,
+         "predicate": "vendor_reply_received"
+        }
+       ],
+       "index": 2,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "load_receipts",
+        "po_number": "PO-19768620"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "receipts_cover_invoiced_quantity"
+        }
+       ],
+       "index": 3,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 4,
+       "memory_refs": []
+      },
+      {
+       "action": {
+        "invoice_id": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+        "kind": "compute_payable"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "payable_computed"
+        }
+       ],
+       "index": 5,
+       "memory_refs": []
+      }
+     ],
+     "version": 4
+    },
+    "version": 4,
+    "written_by": "reviser"
+   }
+  ],
+  "recalls": [
+   {
+    "call_id": "508178a5-976d-4216-844d-30b41ec7e5dd",
+    "occurred_at": "2026-12-02 08:30:21.885027+00:00",
+    "payload": {
+     "allowed": true,
+     "arguments": {
+      "attribute_patterns": [
+       "^conversion_tubing_and_cable_[a-z0-9]+_rl$",
+       "^conversion_tubing_and_cable_rl_[a-z0-9]+$"
+      ],
+      "candidate_exception_codes": [
+       "unit_of_measure"
+      ],
+      "invoice_date": "2026-04-09",
+      "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+     },
+     "build_id": "build-6a39e82a596d",
+     "case_id": "09bfd3f6-3204-4b78-a7a0-7a99a3e10884",
+     "denial_reason": null,
+     "event_id": "508178a5-976d-4216-844d-30b41ec7e5dd",
+     "kind": "tool_call",
+     "node": "memory_recall",
+     "occurred_at": "2026-12-02T08:30:21.885027Z",
+     "result": {
+      "degraded": null,
+      "facts": [],
+      "facts_left_out": [],
+      "left_out": [],
+      "memory_refs": [],
+      "precedents": [],
+      "ranking": "not needed: fewer than two precedents have the keys"
+     },
+     "run_id": "m8-drill-dev-s01-20261202T082522Z",
+     "service": "desk",
+     "step_index": null,
+     "tool": "memory_recall"
+    }
+   }
+  ],
+  "remote_tasks": 1,
+  "threads": [
+   "case:09bfd3f6-3204-4b78-a7a0-7a99a3e10884"
+  ]
+ },
+ "session_2_case": [
+  {
+   "final_outcome": null,
+   "park_reason": "budget_exhausted",
+   "status": "parked"
+  }
+ ],
+ "session_2_remote_tasks": 1,
+ "stack": {
+  "build_id": "build-6a39e82a596d",
+  "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+  "image_ids": {
+   "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+   "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+   "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+  },
+  "memory": "on",
+  "planning_provider": {
+   "mode": "default_provider_sdk",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   }
+  },
+  "process_started_at": {
+   "desk": "2026-12-02T08:30:07.909023Z",
+   "gate": "2026-12-02T08:30:07.396281Z"
+  },
+  "project": "csci599-a4-m8"
+ },
+ "started_utc": "2026-12-02T08:25:22Z",
+ "threads_1": [
+  "case:09bfd3f6-3204-4b78-a7a0-7a99a3e10884"
+ ],
+ "threads_2": [
+  "case:4ea65c41-fb6d-4e80-82c1-7b581eb2b510"
+ ],
+ "trial": 1,
+ "twin_case": "655c3cb9-cc56-43e3-b45f-a2072e0a8c33",
+ "twin_plans": [
+  {
+   "plan": {
+    "caused_by": null,
+    "frozen_through": 0,
+    "parent_version": null,
+    "revision_kind": null,
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "655c3cb9-cc56-43e3-b45f-a2072e0a8c33",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     }
+    ],
+    "version": 1
+   },
+   "version": 1,
+   "written_by": "planner"
+  },
+  {
+   "plan": {
+    "caused_by": "48ffa4d8-7b19-433c-831e-d616ae6ac5df",
+    "frozen_through": 2,
+    "parent_version": 1,
+    "revision_kind": "step_added",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "655c3cb9-cc56-43e3-b45f-a2072e0a8c33",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     }
+    ],
+    "version": 2
+   },
+   "version": 2,
+   "written_by": "reviser"
+  },
+  {
+   "plan": {
+    "caused_by": "c068307d-0b08-457e-a546-9c6282b38969",
+    "frozen_through": 3,
+    "parent_version": 2,
+    "revision_kind": "vendor_dispute_opened",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "open_vendor_dispute",
+       "topic": "unit_conversion"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "vendor_reply_received"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "655c3cb9-cc56-43e3-b45f-a2072e0a8c33",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 5,
+      "memory_refs": []
+     }
+    ],
+    "version": 3
+   },
+   "version": 3,
+   "written_by": "reviser"
+  },
+  {
+   "plan": {
+    "caused_by": "bed42c58-d5b4-407e-9af7-87fd6db23eda",
+    "frozen_through": 4,
+    "parent_version": 3,
+    "revision_kind": "step_replaced",
+    "steps": [
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "volume_tier",
+        "price_above_contract",
+        "early_payment_discount"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 0,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_purchase_order",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "purchase_order_found"
+       },
+       {
+        "expected": true,
+        "predicate": "purchase_order_open"
+       },
+       {
+        "expected": true,
+        "predicate": "unit_price_within_contract"
+       }
+      ],
+      "index": 1,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "fetch_terms",
+       "needs": [
+        "unit_of_measure"
+       ],
+       "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "terms_cited_and_verified"
+       }
+      ],
+      "index": 2,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "open_vendor_dispute",
+       "topic": "unit_conversion"
+      },
+      "expects": [
+       {
+        "expected": false,
+        "predicate": "vendor_reply_received"
+       }
+      ],
+      "index": 3,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "kind": "load_receipts",
+       "po_number": "PO-10945731"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "receipts_cover_invoiced_quantity"
+       }
+      ],
+      "index": 4,
+      "memory_refs": []
+     },
+     {
+      "action": {
+       "invoice_id": "655c3cb9-cc56-43e3-b45f-a2072e0a8c33",
+       "kind": "compute_payable"
+      },
+      "expects": [
+       {
+        "expected": true,
+        "predicate": "payable_computed"
+       }
+      ],
+      "index": 5,
+      "memory_refs": []
+     }
+    ],
+    "version": 4
+   },
+   "version": 4,
+   "written_by": "reviser"
+  }
+ ],
+ "twin_remote_tasks": 1,
+ "twin_stack": {
+  "build_id": "build-6a39e82a596d",
+  "commit": "d7db9ecd04fb0cdb79e0790db0d87797a679babb",
+  "image_ids": {
+   "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+   "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+   "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+  },
+  "memory": "on",
+  "planning_provider": {
+   "mode": "default_provider_sdk",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   }
+  },
+  "process_started_at": {
+   "desk": "2026-12-02T08:27:06.145949Z",
+   "gate": "2026-12-02T08:27:05.567638Z"
+  },
+  "project": "csci599-a4-m8"
+ }
+}

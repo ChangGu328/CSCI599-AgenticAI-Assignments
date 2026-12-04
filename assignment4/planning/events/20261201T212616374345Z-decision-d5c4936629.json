@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0107-memory-on-the-merged-payable-and-the-seam-audit.md",
+      "sha256": "358f75b8525d5ff5eb458eb4db180ef257c942d3fc84d5b8661eb4c584dd6317"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "bfb742f8d4f8dbc2ee617913f7fce463a734d869"
+  },
+  "id": "20261201T212616374345Z-decision-d5c4936629",
+  "kind": "decision",
+  "previous": [
+    "20261201T212616138959Z-decision-4cba28f071"
+  ],
+  "recorded_at_utc": "2026-12-01T21:26:16.374345Z",
+  "schema": "a4-ledger/1",
+  "seal": "765fa8e53b7798779665d4b93dac1026fba1cd3cb6c217d754a38bdd0aee77cc",
+  "summary": "ADR 0107: memory on the merged payable, and the seam audit"
+}

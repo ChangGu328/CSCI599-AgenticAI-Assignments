@@ -24,6 +24,7 @@ from ..baseline_ledger import PurchaseOrder
 from ..safety.tool_policy import BudgetExhaustedError, ToolDeniedError, ToolPolicy, ToolRegistry, ToolSpec
 from ..state import (
     CaseState,
+    DisputeTopic,
     MismatchRecord,
     OpenVendorDispute,
     ParkReason,
@@ -188,6 +189,12 @@ class AgentDispatcher:
             assessment = context.assessment(state)
             if assessment is None:
                 return PayableComputed(computed=False)
+            if any(
+                line.memory_dropped_by_price for line in assessment.lines
+            ) and DisputeTopic.UNIT_CONVERSION not in context._asked_topics(state):
+                # M8: a remembered factor stopped reconciling once the prices were read. The step fails, so that the
+                # reviser is offered the contract's unit terms and the vendor's record, as it is without memory.
+                return PayableComputed(computed=False)
             return PayableComputed(
                 computed=True,
                 decision=assessment.decision,
@@ -213,6 +220,8 @@ class AgentDispatcher:
         work.order_step_ran = work.order_reference_failed = False
         work.unit_terms_read = work.amendment_terms_read = False
         work.reads.clear()
+        # M8: a fact may be confirmed or superseded while the case waits.
+        work.remembered = None
         work.rounds.clear()
         work.loop_sections.clear()
         work.workspace = work.loop_reading = work.loop_record = None

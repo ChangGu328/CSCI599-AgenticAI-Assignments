@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T231046Z-owner-approves-the-memory-sample-corpus.md",
+      "sha256": "09ab0cbd7506d83b6a78e7abbe7c14ae299ebacc940b20d360253a744aeee949"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "c045da4555eddc4c150ed1b52d050603fd293fb7"
+  },
+  "id": "20261201T231100335398Z-prompt-9941755343",
+  "kind": "prompt",
+  "previous": [
+    "20261201T223634204850Z-note-6ed0de5b47"
+  ],
+  "recorded_at_utc": "2026-12-01T23:11:00.335398Z",
+  "schema": "a4-ledger/1",
+  "seal": "065b23485a3f2d3be2da9294d93b71044060c4a023ee62fa33e845142f2f66fe",
+  "summary": "The owner approves the download of the memory samples for T-OBJ-09 (button answer)"
+}

@@ -1,0 +1,1728 @@
+{
+ "authority": "planning/prompts/2026-12-01T231046Z-owner-approves-the-memory-sample-corpus.md",
+ "check": "T-OBJ-09",
+ "corpus_root": "build/memory-corpus under the assignment directory (git-ignored build/); only this manifest is committed",
+ "downloaded_bytes": 7828272,
+ "fetch_method": "every file fetched without credentials by curl with a generic client name; repository files from raw.githubusercontent.com by commit, each matching its git blob id in the tree of that commit; the docs.langchain.com pages as that site's own Markdown form of the page; a web page holds no revision identifier, so the SHA-256 of the page as fetched is its pin",
+ "fetched_at_utc": "2026-12-01T23:11:49Z",
+ "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+ "label": "the memory samples and tutorials of the design-gate record's long-term memory table and of the pages its text sets aside: modules, notebooks and guides of eight repositories at fixed commits and the code blocks of web pages",
+ "not_included": [
+  {
+   "reason": "fetched, and the page or file holds no code block; listed under provenance only",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/reference/memory.md"
+  },
+  {
+   "reason": "fetched, and the page or file holds no code block; listed under provenance only",
+   "source": "https://dev.to/koushik744/ledgermind-5f6e"
+  },
+  {
+   "reason": "fetched, and the page or file holds no code block; listed under provenance only",
+   "source": "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/"
+  },
+  {
+   "reason": "fetched, and the page or file holds no code block; listed under provenance only",
+   "source": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html"
+  },
+  {
+   "reason": "fetched, and the page or file holds no code block; listed under provenance only",
+   "source": "https://dev.to/ayraix/agent-memory-without-contamination-1i6a"
+  },
+  {
+   "reason": "not kept: the page as served is larger than what was left of the 8 MB in all that the owner approved; a vendor article",
+   "source": "https://ramp.com/blog/agentic-ai/best-practices-for-ap-agents"
+  },
+  {
+   "reason": "the post names a repository whose link could not be read at the design gate; the post was fetched, and holds no code block",
+   "source": "https://dev.to/koushik744/ledgermind-5f6e (its repository)"
+  },
+  {
+   "reason": "the notebooks on the course platform were not on the list of files the owner approved; the public LangChain Academy module 5 that the entry names beside it is compared in full",
+   "source": "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/ (its notebooks)"
+  },
+  {
+   "reason": "already in the M3 corpus (m3-template-corpus-20261125.json), which is compared beside this one",
+   "source": "langchain-ai/agents-from-scratch, src/email_assistant/email_assistant_hitl_memory.py"
+  },
+  {
+   "reason": "repeated copies and tests, not a sample or the memory core that the entry names",
+   "source": "the repeated plugin copies in mem0ai/mem0 and the repository's tests"
+  },
+  {
+   "reason": "compared by the milestones of their own features; the M3 to M7 corpora are passed beside this one",
+   "source": "the neighbours of the other five tables of the record"
+  }
+ ],
+ "provenance": [
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "e3d4be3793c12eed5cbdec544666cd331c6062a5",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/docs/docs/guides/extract_episodic_memories.md",
+   "sha256": "9292d882dff33298d27b46083efcb814b01d56be8029a18d22f876f7e2298532",
+   "size": 9610,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/extract_episodic_memories.md"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "57c44e088d601853c4e09e699e087c18f5b36a25",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/docs/docs/guides/extract_semantic_memories.md",
+   "sha256": "607ffeb14d2a5c9bb34204ea740ac7da9faf3dd9e5a88af38350b701d3d39132",
+   "size": 15272,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/extract_semantic_memories.md"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "8d227b7d7fe5b5f35638136a9b0383ff1b625f13",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/docs/docs/guides/memory_tools.md",
+   "sha256": "5ef7598954dc7850d717a80ad8bbf6b15f603db2fde612cba70d54f70b021b7c",
+   "size": 4724,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/memory_tools.md"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "8b87a7572953cc6bc991ae948aafba8eef9969ff",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/docs/docs/guides/optimize_memory_prompt.md",
+   "sha256": "f0610a7052100e1746af554a1464949ed88d5d13a06279ebcdd03e076c251939",
+   "size": 5450,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/optimize_memory_prompt.md"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "cc2a1a7cb6017c5964c928e8c4eeacf69bbaa5c9",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/docs/docs/reference/memory.md",
+   "sha256": "c41ede64918190c16bcf0f1b2f57c7ba887ee3aa9872c7ff103d61d34d00b3cb",
+   "size": 220,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/reference/memory.md"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "dbb2f2a3d8bef4ed654d343eaa97c4e66e151847",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/examples/intro_videos/procedural_memory.ipynb",
+   "sha256": "b689c248344ad820905f26193a50bbe7d413ce6fa0aba1a07a7eaff5b7906061",
+   "size": 20719,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/examples/intro_videos/procedural_memory.ipynb"
+  },
+  {
+   "commit": "4beb9c36a40953f09357e5b2dd62ecc726f22d13",
+   "git_blob_sha1": "b3bd9b180a40ca0ef066fac9dbf59aed303c45f3",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langmem/examples/intro_videos/semantic_memory.ipynb",
+   "sha256": "035aef93facbb894838c4c3d4e9e9567421de0309db47d09d0f08210a19dceb0",
+   "size": 24943,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/examples/intro_videos/semantic_memory.ipynb"
+  },
+  {
+   "commit": "603fc7a4ac6119004f43894395e504a1fefcc6c0",
+   "git_blob_sha1": "7b3735d712171f8bc83c89953b1165e1f5cbe184",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/agents-from-scratch/notebooks/memory.ipynb",
+   "sha256": "c6f2570b9068aeaed0d6e3bbf0d41c400d4b4f661b8515c193d3fe9696567b0b",
+   "size": 107980,
+   "url": "https://raw.githubusercontent.com/langchain-ai/agents-from-scratch/603fc7a4ac6119004f43894395e504a1fefcc6c0/notebooks/memory.ipynb"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "c6d33e5076db1c6eaada7c99aade711b783a4072",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langchain-academy/module-5/memory_agent.ipynb",
+   "sha256": "e4be4b0378ca5b3fc2081449d9b3deb77954bb0d658490357ff0259348fa142f",
+   "size": 79828,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memory_agent.ipynb"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "5f7df8c41b1e3863fc37618c0902c0a4931b2c5a",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langchain-academy/module-5/memory_store.ipynb",
+   "sha256": "0c0914a2b4d80f52a305bd8c022d8662d389b5ea20de1f0bf30060fc3640327b",
+   "size": 1273939,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memory_store.ipynb"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "261b168c3952fbbd2fa266d638f3fdf4cb6e58b2",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langchain-academy/module-5/memoryschema_collection.ipynb",
+   "sha256": "7e2f5bccb28a33f2421f048176fb91385e0f7b2121db72d8bbb5f860e6e14f4b",
+   "size": 39979,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memoryschema_collection.ipynb"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "268e47c1f0cfe4967662f896b8480475dbd8dbc3",
+   "kind": "as fetched (not compared)",
+   "path": "github/langchain-ai/langchain-academy/module-5/memoryschema_profile.ipynb",
+   "sha256": "a5c2d733a62bebffb7940b4bb5ffba1684b71965266a416585621c3bfee1181e",
+   "size": 71027,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memoryschema_profile.ipynb"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "f52b7298e5a3853265c88e6a38e73dbb810cc43b",
+   "kind": "as fetched (not compared)",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory_profiles/README.md",
+   "sha256": "5ac485ba51757f3f5697811e0ce6f42b87b6a760e405345912b16a29212da4f8",
+   "size": 3821,
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory_profiles/README.md"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "74d11424b0bbb0cdb15c2e1a9e572541d9f62803",
+   "kind": "as fetched (not compared)",
+   "path": "github/google/adk-python/contributing/samples/memory/README.md",
+   "sha256": "ae5376eb4af9b035641b940949ff6850a66cea14feb8aebd839cbeff9990b114",
+   "size": 822,
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/memory/README.md"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "a5d3fc58b7d59d1153e2d1f255876620514b5d45",
+   "kind": "as fetched (not compared)",
+   "path": "github/google/adk-python/docs/guides/integrations/mongodb/memory_service/index.md",
+   "sha256": "f57db0879ffb9d259f778fd780690c1dbf9da4ea170a4fd51ca8594b26fb87ea",
+   "size": 10230,
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/docs/guides/integrations/mongodb/memory_service/index.md"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "17a86db604293f1552d1688d44f5e21598fcca66",
+   "kind": "as fetched (not compared)",
+   "path": "github/google/adk-python/docs/guides/memory/memory_service/index.md",
+   "sha256": "05b59348f4bfbb50bff4834c0b850379e95b11578974dcadc8fb9041135ed893",
+   "size": 10475,
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/docs/guides/memory/memory_service/index.md"
+  },
+  {
+   "commit": "dfd760b4de0bd175b51ad05b9b5260c36dfea09c",
+   "git_blob_sha1": "0c2e00f660b21c4aa0ccac7c26832fee4f56b641",
+   "kind": "as fetched (not compared)",
+   "path": "github/openai/openai-cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb",
+   "sha256": "9f63b4b1d50deec42fa9ddaa12c923b592f22722e381832a60cb9851a34de4d6",
+   "size": 46090,
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb"
+  },
+  {
+   "commit": "dfd760b4de0bd175b51ad05b9b5260c36dfea09c",
+   "git_blob_sha1": "7da53f271b37fd7a0fce0c791602d63cf2805cad",
+   "kind": "as fetched (not compared)",
+   "path": "github/openai/openai-cookbook/examples/agents_sdk/context_personalization.ipynb",
+   "sha256": "ea391c17d2eeaab0272694de47862565c1b7aa025bcd84efbcc65d823c86aa36",
+   "size": 77773,
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/context_personalization.ipynb"
+  },
+  {
+   "commit": "dfd760b4de0bd175b51ad05b9b5260c36dfea09c",
+   "git_blob_sha1": "a67c435eac66b999f5d1c65d242772b95bf74920",
+   "kind": "as fetched (not compared)",
+   "path": "github/openai/openai-cookbook/examples/agents_sdk/session_memory.ipynb",
+   "sha256": "e1f8e1f160005e7f219600dcd2666b885dfc1c4e230939eef3b3a52b5ac0c184",
+   "size": 63048,
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/session_memory.ipynb"
+  },
+  {
+   "kind": "empty file (not compared)",
+   "path": "github/mem0ai/mem0/mem0/memory/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/__init__.py"
+  },
+  {
+   "fetched_url": "https://docs.langchain.com/oss/python/langgraph/add-memory.md",
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph-add-memory.md",
+   "sha256": "d20cc255491bf5ae3fcca6c18172b13dc8416da526fcf0595b300e1529d7b828",
+   "size": 80738,
+   "url": "https://docs.langchain.com/oss/python/langgraph/add-memory"
+  },
+  {
+   "fetched_url": "https://dev.to/koushik744/ledgermind-5f6e",
+   "kind": "as fetched (not compared)",
+   "path": "raw/ledgermind.html",
+   "sha256": "7d7da2dea31d664272620804d7c41232fb4cdc974e99582751784c1ee5012a20",
+   "size": 150186,
+   "url": "https://dev.to/koushik744/ledgermind-5f6e"
+  },
+  {
+   "fetched_url": "https://www.getzep.com/blog/defending-agent-memory-poisoning/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/zep-poisoning.html",
+   "sha256": "2ccd85b6c8a057cfd0af286d8a160b963045b32c7d488b6f08ace5ec8e1aea10",
+   "size": 157353,
+   "url": "https://www.getzep.com/blog/defending-agent-memory-poisoning/"
+  },
+  {
+   "fetched_url": "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/deeplearning-course.html",
+   "sha256": "c096203c5938e741e2a4f11424ef242d4c9e61de68d356d4fcc1d5fb075f6084",
+   "size": 179664,
+   "url": "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/"
+  },
+  {
+   "fetched_url": "https://langchain-ai.github.io/langmem/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/langmem-home.html",
+   "sha256": "c715c56a3d802b478c2b4afc707dac6092d9ba4d6c102cdf065935b7c05a31bb",
+   "size": 49610,
+   "url": "https://langchain-ai.github.io/langmem/"
+  },
+  {
+   "fetched_url": "https://adk.dev/sessions/memory/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/adk-memory.html",
+   "sha256": "327a4e272fbc8a79eb0e6faa0d7605bade8bb7dbdc2478e8a908204cfcd20718",
+   "size": 421547,
+   "url": "https://adk.dev/sessions/memory/"
+  },
+  {
+   "fetched_url": "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization",
+   "kind": "as fetched (not compared)",
+   "path": "raw/openai-context-personalization.html",
+   "sha256": "9df85157ad4db3f12e5f7618fcf3812b5a6923f20d8ea7d3e355be3c669d5747",
+   "size": 628964,
+   "url": "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization"
+  },
+  {
+   "fetched_url": "https://openai.github.io/openai-agents-python/sessions/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/openai-sessions.html",
+   "sha256": "a5ffe9f44743b5e061b38189ea822ba912e04ba4403e02110d5de70487f4e83e",
+   "size": 206957,
+   "url": "https://openai.github.io/openai-agents-python/sessions/"
+  },
+  {
+   "fetched_url": "https://docs.mem0.ai/core-concepts/memory-operations/add",
+   "kind": "as fetched (not compared)",
+   "path": "raw/mem0-add.html",
+   "sha256": "e3d3d848d3458e3549f8670c4aabc27ec1adb16894027b0fa748a6022ae1fe93",
+   "size": 259040,
+   "url": "https://docs.mem0.ai/core-concepts/memory-operations/add"
+  },
+  {
+   "fetched_url": "https://docs.langchain.com/oss/python/langgraph/stores.md",
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph-stores.md",
+   "sha256": "9c2261dad1d2d3f1949add4e7eede7eb679a315be1718a5e12f7218fb19819b4",
+   "size": 17763,
+   "url": "https://docs.langchain.com/oss/python/langgraph/stores"
+  },
+  {
+   "fetched_url": "https://docs.langchain.com/oss/python/langchain/long-term-memory.md",
+   "kind": "as fetched (not compared)",
+   "path": "raw/langchain-long-term-memory.md",
+   "sha256": "8c1d88f7a047cdd9cdab7c031c29cdd8d84e190185755eeb81e36a94cb86d095",
+   "size": 34324,
+   "url": "https://docs.langchain.com/oss/python/langchain/long-term-memory"
+  },
+  {
+   "fetched_url": "https://docs.langchain.com/oss/python/concepts/memory.md",
+   "kind": "as fetched (not compared)",
+   "path": "raw/memory-concepts.md",
+   "sha256": "7cba0710f88942a51b1b5024a27825270afb951db98727035a1a10cdd6583922",
+   "size": 20191,
+   "url": "https://docs.langchain.com/oss/python/concepts/memory"
+  },
+  {
+   "fetched_url": "https://docs.langchain.com/oss/python/deepagents/long-term-memory.md",
+   "kind": "as fetched (not compared)",
+   "path": "raw/deepagents-long-term-memory.md",
+   "sha256": "6466c6d7d1b6abaa873333f491ffa130838b94f8689f18446dcd349a8274d744",
+   "size": 34091,
+   "url": "https://docs.langchain.com/oss/python/deepagents/long-term-memory"
+  },
+  {
+   "fetched_url": "https://docs.letta.com/guides/agents/archival-memory",
+   "kind": "as fetched (not compared)",
+   "path": "raw/letta-archival.html",
+   "sha256": "4263c19ba56df7764eeb1029826b0857b37c72c97b8dd4e63b8a6643449a3c30",
+   "size": 143142,
+   "url": "https://docs.letta.com/guides/agents/archival-memory"
+  },
+  {
+   "fetched_url": "https://docs.letta.com/guides/agents/memory-blocks",
+   "kind": "as fetched (not compared)",
+   "path": "raw/letta-blocks.html",
+   "sha256": "fb431ff1ec73a12621fc170177916cfd5c8d24caebff8584371a845d49c64a34",
+   "size": 235385,
+   "url": "https://docs.letta.com/guides/agents/memory-blocks"
+  },
+  {
+   "fetched_url": "https://developers.llamaindex.ai/python/framework/module_guides/deploying/agents/memory/",
+   "kind": "as fetched (not compared)",
+   "path": "raw/llamaindex-memory.html",
+   "sha256": "3a21c001f11743fe68b83eea16310fcc4657769252b87b9b9460fdd1cfae15f0",
+   "size": 348308,
+   "url": "https://developers.llamaindex.ai/python/framework/module_guides/deploying/agents/memory/"
+  },
+  {
+   "fetched_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+   "kind": "as fetched (not compared)",
+   "path": "raw/anthropic-memory-tool.html",
+   "sha256": "76913404f2e04c50d7faa50e92d7a985403214569c605935c197519663c987ff",
+   "size": 921180,
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  {
+   "fetched_url": "https://github.com/vectorize-io/hindsight",
+   "kind": "as fetched (not compared)",
+   "path": "raw/hindsight.html",
+   "sha256": "a827e05a8b8865713da60358a17d857dfa7aff4c4cc80373242956c19aa5c239",
+   "size": 516073,
+   "url": "https://github.com/vectorize-io/hindsight"
+  },
+  {
+   "fetched_url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html",
+   "kind": "as fetched (not compared)",
+   "path": "raw/aws-agentsec01.html",
+   "sha256": "6edcf3ba43999c9590998d29c3aa259008484adc16d66c3b12370efbcde469bc",
+   "size": 26820,
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html"
+  },
+  {
+   "fetched_url": "https://dev.to/ayraix/agent-memory-without-contamination-1i6a",
+   "kind": "as fetched (not compared)",
+   "path": "raw/contamination.html",
+   "sha256": "20b8f49abb4970140d2a294e9903ec444b611138a1eec1dedd5072e071089ccf",
+   "size": 85172,
+   "url": "https://dev.to/ayraix/agent-memory-without-contamination-1i6a"
+  },
+  {
+   "fetched_url": "https://dev.to/aarushi_ranjan_d78d68052d/i-built-an-8-step-invoice-processing-pipeline-heres-what-memory-actually-changes-ll2",
+   "kind": "as fetched (not compared)",
+   "path": "raw/finley-pipeline.html",
+   "sha256": "9e20f682b7c1e09c045badf1b49c3efc307fa6f7ffbd7983f0914c55114e4942",
+   "size": 97878,
+   "url": "https://dev.to/aarushi_ranjan_d78d68052d/i-built-an-8-step-invoice-processing-pipeline-heres-what-memory-actually-changes-ll2"
+  },
+  {
+   "fetched_url": "https://dev.to/aanya_pant/the-ap-problem-that-ramp-doesnt-solve-and-why-memory-is-the-answer-7ef",
+   "kind": "as fetched (not compared)",
+   "path": "raw/finley-ramp.html",
+   "sha256": "7c2bb88653e8195eb00d4d20da2d388b6e4475cecacd4412b6c572e078df7884",
+   "size": 85054,
+   "url": "https://dev.to/aanya_pant/the-ap-problem-that-ramp-doesnt-solve-and-why-memory-is-the-answer-7ef"
+  },
+  {
+   "fetched_url": "https://codelabs.developers.google.com/persistent-adk-cloudsql",
+   "kind": "as fetched (not compared)",
+   "path": "raw/adk-codelab.html",
+   "sha256": "f13df550b0c70b62e5b76be9878b3625fb7c1b88543934c0650fbe41e8157e17",
+   "size": 166376,
+   "url": "https://codelabs.developers.google.com/persistent-adk-cloudsql"
+  },
+  {
+   "fetched_url": "https://github.com/getzep/graphiti",
+   "kind": "as fetched (not compared)",
+   "path": "raw/graphiti.html",
+   "sha256": "f81e4af4b33281104d97ba58151e3f36f53af2cb7774c387ca9237151de6878e",
+   "size": 561282,
+   "url": "https://github.com/getzep/graphiti"
+  }
+ ],
+ "schema": "a4-template-corpus/1",
+ "templates": [
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "17b501a5c334f132c4b332f6e8be80be872af95c",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/__init__.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/__init__.py",
+   "sha256": "1527b3674b6244ef78a288c94c0d9d044a1e4f79c5a3f0b52261a19bdaaa8074",
+   "size": 102,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/__init__.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "61a82b1ec05fee76b859909bde3972729f4f6f18",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/context.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/context.py",
+   "sha256": "7a67fe56f49908edee83cc865fe513567ddfc9b139fc5e4442746bc95b56d333",
+   "size": 1076,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/context.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "fcf83a0f0c5cb4e73133c855e08858928afb18d8",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/graph.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/graph.py",
+   "sha256": "844de38aa1295f6b3dcd5883cff426951f85d6c150163bdd22b3c1ec45f61e9f",
+   "size": 3758,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/graph.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "66811a9ae9d40ac0256a17ff792fc52d7a103596",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/prompts.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/prompts.py",
+   "sha256": "b1556177b06bb56ed5687516e15608c4a87fe9ece8ec23e8afaf5b35d4900216",
+   "size": 182,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/prompts.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "15a543b9b8bd2754071bb54e76edf250773cb197",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/state.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/state.py",
+   "sha256": "1a2f07b4e0b2c386a9dd2ba486025c2694b4c6e4bccf6022f8658065f95394bb",
+   "size": 430,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/state.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "ed50963a42b770d0c0d0ecac575ad871b9ef55d5",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/tools.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/tools.py",
+   "sha256": "9aa2757f3c11387ae69d50e9e3dcba4a26cfaab9566760a995483ea663378d8d",
+   "size": 1268,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/tools.py"
+  },
+  {
+   "commit": "d825fc518761b53f62faf7605d205df22a380b24",
+   "git_blob_sha1": "820beb6e5541acd50cd847f0af0cb12d53e94a7d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-agent/src/memory_agent/utils.py",
+   "repository": "langchain-ai/memory-agent",
+   "repository_path": "src/memory_agent/utils.py",
+   "sha256": "acdc4ed3df541e3df1e5926f0cc41cc9a9235e6e4cfacf9949cd44a02ae637f2",
+   "size": 491,
+   "source": "langchain-ai/memory-agent at d825fc518761b53f62faf7605d205df22a380b24",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-agent/d825fc518761b53f62faf7605d205df22a380b24/src/memory_agent/utils.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "facdeb94accdc7ddc50b4a08886602f05910345e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/chatbot/__init__.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/chatbot/__init__.py",
+   "sha256": "ddeb5b458a637ccbec4311a0b3e81adaac7b10479c30d845401a99fe3f67784e",
+   "size": 70,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/chatbot/__init__.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "f92e89a6176385f3530185ce4e40a0d1362da1f8",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/chatbot/configuration.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/chatbot/configuration.py",
+   "sha256": "6ed56cfab3e6b3d96e82d30c37b5f66c90fb2fab1e9a85d320d90c879f398efd",
+   "size": 1403,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/chatbot/configuration.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "b0bc843fb0461075a88ee311392ac31c658c8aff",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/chatbot/graph.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/chatbot/graph.py",
+   "sha256": "b62e7481835d34b10d547730287d427733cba3bfb9cafca4b6f90fed27d86d99",
+   "size": 3571,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/chatbot/graph.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "8a9c788f6ccd72fdd94a24bbd8d2c06a916fc862",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/chatbot/prompts.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/chatbot/prompts.py",
+   "sha256": "a764695e92d388b722cb3b6ee0d293f488ec50b92a5f20bf6b15c820aee80d84",
+   "size": 198,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/chatbot/prompts.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "dc02a41866e6e23d95c14cba21050a9aa643f201",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/chatbot/utils.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/chatbot/utils.py",
+   "sha256": "db3412c7dba28f69136564d4e5495ac612e5905048caa9ae27bde7dd717128c6",
+   "size": 557,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/chatbot/utils.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "2c0ac48dddd822273f9f0015156c9cdc98bf4c2e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/memory_graph/__init__.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/memory_graph/__init__.py",
+   "sha256": "fcc1e9bb09420d7420f32f8e1a3cbc9d4486f52b6771c19faba7415b97509059",
+   "size": 102,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/memory_graph/__init__.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "e40a7c4b4d257cda67ea7b2ae9264bea6a573930",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/memory_graph/configuration.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/memory_graph/configuration.py",
+   "sha256": "66adedce0c869a6d85067a036d714b8d1a19d1d864ce0e7ff2dfbb8e6c33a3ed",
+   "size": 5376,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/memory_graph/configuration.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "19dabbaf6272a2a3a044c9f244a3093f8c1daf74",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/memory_graph/graph.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/memory_graph/graph.py",
+   "sha256": "fd3209fc815732187a63d0f0c2dfc6a9e6fcee8319769debd7706757ceb811b3",
+   "size": 2592,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/memory_graph/graph.py"
+  },
+  {
+   "commit": "c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "git_blob_sha1": "813edf2b4cc5026889bb9d24bf6571ebccb9e813",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/memory-template/src/memory_graph/utils.py",
+   "repository": "langchain-ai/memory-template",
+   "repository_path": "src/memory_graph/utils.py",
+   "sha256": "d51e139bd23b565a0bfcce96c51a54380abd0bb556b341e242281412e2de6dee",
+   "size": 925,
+   "source": "langchain-ai/memory-template at c4e05d4c5c519256eb70ab1be763c81df03040ed",
+   "url": "https://raw.githubusercontent.com/langchain-ai/memory-template/c4e05d4c5c519256eb70ab1be763c81df03040ed/src/memory_graph/utils.py"
+  },
+  {
+   "blocks": 3,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/docs/docs/guides/extract_episodic_memories.md",
+    "sha256": "9292d882dff33298d27b46083efcb814b01d56be8029a18d22f876f7e2298532"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 143,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__docs__docs__guides__extract_episodic_memories.md.code.py",
+   "sha256": "509c6a37395839b7e10dded0b4e13ceb8809b01907ee5097050a4b32f30dcea8",
+   "size": 7178,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, docs/docs/guides/extract_episodic_memories.md",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/extract_episodic_memories.md"
+  },
+  {
+   "blocks": 14,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/docs/docs/guides/extract_semantic_memories.md",
+    "sha256": "607ffeb14d2a5c9bb34204ea740ac7da9faf3dd9e5a88af38350b701d3d39132"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 289,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__docs__docs__guides__extract_semantic_memories.md.code.py",
+   "sha256": "33656cb9ef690e284bf3288dc5f7b869262f0884e6b6147a587e5b987258ca1a",
+   "size": 10307,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, docs/docs/guides/extract_semantic_memories.md",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/extract_semantic_memories.md"
+  },
+  {
+   "blocks": 6,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/docs/docs/guides/memory_tools.md",
+    "sha256": "5ef7598954dc7850d717a80ad8bbf6b15f603db2fde612cba70d54f70b021b7c"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 119,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__docs__docs__guides__memory_tools.md.code.py",
+   "sha256": "1fbaddd6e83ceb45ca3c3362a6fa7f433d37935a4811e8f846a528048d1f1953",
+   "size": 3600,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, docs/docs/guides/memory_tools.md",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/memory_tools.md"
+  },
+  {
+   "blocks": 6,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/docs/docs/guides/optimize_memory_prompt.md",
+    "sha256": "f0610a7052100e1746af554a1464949ed88d5d13a06279ebcdd03e076c251939"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 111,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__docs__docs__guides__optimize_memory_prompt.md.code.py",
+   "sha256": "4b20807d5c2605bbd183550aabff4890552ae9806a38f9d34fb77b348aed8054",
+   "size": 4724,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, docs/docs/guides/optimize_memory_prompt.md",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/docs/docs/guides/optimize_memory_prompt.md"
+  },
+  {
+   "blocks": 22,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/examples/intro_videos/procedural_memory.ipynb",
+    "sha256": "b689c248344ad820905f26193a50bbe7d413ce6fa0aba1a07a7eaff5b7906061"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 162,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__examples__intro_videos__procedural_memory.ipynb.code.py",
+   "sha256": "d6a5e15df761cc4f71deb4fcb59892ae1f2b528558a284218bb84bbef25cae82",
+   "size": 5558,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, examples/intro_videos/procedural_memory.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/examples/intro_videos/procedural_memory.ipynb"
+  },
+  {
+   "blocks": 23,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langmem/examples/intro_videos/semantic_memory.ipynb",
+    "sha256": "035aef93facbb894838c4c3d4e9e9567421de0309db47d09d0f08210a19dceb0"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 132,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langmem__examples__intro_videos__semantic_memory.ipynb.code.py",
+   "sha256": "529be93595e74c9926280a73becb75142ec25f644bac8011e5e306aced1ccbfb",
+   "size": 4527,
+   "source": "langchain-ai/langmem at 4beb9c36a40953f09357e5b2dd62ecc726f22d13, examples/intro_videos/semantic_memory.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langmem/4beb9c36a40953f09357e5b2dd62ecc726f22d13/examples/intro_videos/semantic_memory.ipynb"
+  },
+  {
+   "blocks": 35,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/agents-from-scratch/notebooks/memory.ipynb",
+    "sha256": "c6f2570b9068aeaed0d6e3bbf0d41c400d4b4f661b8515c193d3fe9696567b0b"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 838,
+   "origin": "derived",
+   "path": "derived/langchain-ai__agents-from-scratch__notebooks__memory.ipynb.code.py",
+   "sha256": "077f9ba3ba66c3aa8f85edfa63fb26ac47d698524bc981c02b43d145a81a48c6",
+   "size": 37183,
+   "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0, notebooks/memory.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/agents-from-scratch/603fc7a4ac6119004f43894395e504a1fefcc6c0/notebooks/memory.ipynb"
+  },
+  {
+   "commit": "603fc7a4ac6119004f43894395e504a1fefcc6c0",
+   "git_blob_sha1": "96663cad1fb78b8d19142806e096366be2466d13",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/agents-from-scratch/src/email_assistant/email_assistant_hitl_memory_gmail.py",
+   "repository": "langchain-ai/agents-from-scratch",
+   "repository_path": "src/email_assistant/email_assistant_hitl_memory_gmail.py",
+   "sha256": "09fe784038a054154583d434bdf2e68a80cd8ffbb29d33d4fdde84a012ebb485",
+   "size": 22845,
+   "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0",
+   "url": "https://raw.githubusercontent.com/langchain-ai/agents-from-scratch/603fc7a4ac6119004f43894395e504a1fefcc6c0/src/email_assistant/email_assistant_hitl_memory_gmail.py"
+  },
+  {
+   "blocks": 30,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langchain-academy/module-5/memory_agent.ipynb",
+    "sha256": "e4be4b0378ca5b3fc2081449d9b3deb77954bb0d658490357ff0259348fa142f"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 592,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langchain-academy__module-5__memory_agent.ipynb.code.py",
+   "sha256": "2ded4087fbae738b134ae09fcb0959a46212960700ae1e6723b81f273a999d5f",
+   "size": 21942,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d, module-5/memory_agent.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memory_agent.ipynb"
+  },
+  {
+   "blocks": 17,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langchain-academy/module-5/memory_store.ipynb",
+    "sha256": "0c0914a2b4d80f52a305bd8c022d8662d389b5ea20de1f0bf30060fc3640327b"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 211,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langchain-academy__module-5__memory_store.ipynb.code.py",
+   "sha256": "a49db1a11d277617be08c15a54bd198be7e976a3e14d28d5df64a721c4f33f0a",
+   "size": 7129,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d, module-5/memory_store.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memory_store.ipynb"
+  },
+  {
+   "blocks": 25,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langchain-academy/module-5/memoryschema_collection.ipynb",
+    "sha256": "7e2f5bccb28a33f2421f048176fb91385e0f7b2121db72d8bbb5f860e6e14f4b"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 299,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langchain-academy__module-5__memoryschema_collection.ipynb.code.py",
+   "sha256": "12ff68ec6bbf0b0fe4d0795560ff222027c77ae0eca7ee3b705a017fc2886225",
+   "size": 10277,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d, module-5/memoryschema_collection.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memoryschema_collection.ipynb"
+  },
+  {
+   "blocks": 33,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/langchain-ai/langchain-academy/module-5/memoryschema_profile.ipynb",
+    "sha256": "a5c2d733a62bebffb7940b4bb5ffba1684b71965266a416585621c3bfee1181e"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 495,
+   "origin": "derived",
+   "path": "derived/langchain-ai__langchain-academy__module-5__memoryschema_profile.ipynb.code.py",
+   "sha256": "773fb8d60fd6523aac5000e27024b469fd33835973fe40134ad71a93beb52fc0",
+   "size": 17461,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d, module-5/memoryschema_profile.ipynb",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/memoryschema_profile.ipynb"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "d06eb71e2528ba1a5c649a586bfc277043e03f79",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/langchain-academy/module-5/studio/configuration.py",
+   "repository": "langchain-ai/langchain-academy",
+   "repository_path": "module-5/studio/configuration.py",
+   "sha256": "870c43d5bbb509ba6d0698170090ec63bcc9843321dd58eb8cb922d43412ca39",
+   "size": 901,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/studio/configuration.py"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "40b966eed525d598400c75d8e9be59181786abee",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/langchain-academy/module-5/studio/memory_agent.py",
+   "repository": "langchain-ai/langchain-academy",
+   "repository_path": "module-5/studio/memory_agent.py",
+   "sha256": "3b05f4e6c2befbb89f1f5fd2e47bee45bcbf76f4d07199d5a677e449bf70a3ae",
+   "size": 14879,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/studio/memory_agent.py"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "b792b45c2d72d9c17642d2720443b2a4b8a2aa59",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/langchain-academy/module-5/studio/memory_store.py",
+   "repository": "langchain-ai/langchain-academy",
+   "repository_path": "module-5/studio/memory_store.py",
+   "sha256": "3b139aa388d99f916e93493a4842d09b78e97c52ad03458cb5f9c91ba52b27a2",
+   "size": 3887,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/studio/memory_store.py"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "7668fffdbe551088b700beb1ff728ef3c8a0f6cf",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/langchain-academy/module-5/studio/memoryschema_collection.py",
+   "repository": "langchain-ai/langchain-academy",
+   "repository_path": "module-5/studio/memoryschema_collection.py",
+   "sha256": "a88fb99d82813d751879950a34009308cc6626ce894770409d7e680edbd8a964",
+   "size": 4059,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/studio/memoryschema_collection.py"
+  },
+  {
+   "commit": "c91e13b761d58623e331d4019ede9d24157b342d",
+   "git_blob_sha1": "149a5464e93fe503a2ad6959928b785e9721957d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/langchain-ai/langchain-academy/module-5/studio/memoryschema_profile.py",
+   "repository": "langchain-ai/langchain-academy",
+   "repository_path": "module-5/studio/memoryschema_profile.py",
+   "sha256": "021dc74debd7442a1e221270e43f3015089556d0dae88319e2af5e265a37281a",
+   "size": 3885,
+   "source": "langchain-ai/langchain-academy at c91e13b761d58623e331d4019ede9d24157b342d",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain-academy/c91e13b761d58623e331d4019ede9d24157b342d/module-5/studio/memoryschema_profile.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "4015e47d6e478ad2859758d0762ca06802057297",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory/__init__.py",
+   "repository": "google/adk-python",
+   "repository_path": "contributing/samples/context_management/memory/__init__.py",
+   "sha256": "cd18cf7915f4f551b9295b054498b295913766b6de5ac9f841eb9dad006b9b82",
+   "size": 595,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory/__init__.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "96f1d15b45225d51a66b15d8d13b09e3e8e99ff4",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory/agent.py",
+   "repository": "google/adk-python",
+   "repository_path": "contributing/samples/context_management/memory/agent.py",
+   "sha256": "0e4284ebe84a3a8367485c09c45aebc0b778d056df3827029567dd71ded39cf7",
+   "size": 1284,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory/agent.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "4dc6f29dc4dd51ebefdbbb3f220b17916d4d376d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory/main.py",
+   "repository": "google/adk-python",
+   "repository_path": "contributing/samples/context_management/memory/main.py",
+   "sha256": "36f8515a5e1aade4335c37a3d028bc1caddf2418bb61541df9b7b06631b3aa73",
+   "size": 3853,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory/main.py"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/google/adk-python/contributing/samples/context_management/memory_profiles/README.md",
+    "sha256": "5ac485ba51757f3f5697811e0ce6f42b87b6a760e405345912b16a29212da4f8"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 6,
+   "origin": "derived",
+   "path": "derived/google__adk-python__contributing__samples__context_management__memory_profiles__README.md.code.py",
+   "sha256": "b0174611dd09b8ae4c59a965edf16fc9c282ea0d8f4a3d52593d44c2726205ae",
+   "size": 280,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6, contributing/samples/context_management/memory_profiles/README.md",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory_profiles/README.md"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "4015e47d6e478ad2859758d0762ca06802057297",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory_profiles/__init__.py",
+   "repository": "google/adk-python",
+   "repository_path": "contributing/samples/context_management/memory_profiles/__init__.py",
+   "sha256": "cd18cf7915f4f551b9295b054498b295913766b6de5ac9f841eb9dad006b9b82",
+   "size": 595,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory_profiles/__init__.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "35bb003692e56a3fe041d228db68cf40c256817e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/contributing/samples/context_management/memory_profiles/agent.py",
+   "repository": "google/adk-python",
+   "repository_path": "contributing/samples/context_management/memory_profiles/agent.py",
+   "sha256": "56e85d7c5bc205e0c35f2cf05ce7489c1c5c0025bd3769989c52a74cf757c1d8",
+   "size": 3495,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/context_management/memory_profiles/agent.py"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/google/adk-python/contributing/samples/memory/README.md",
+    "sha256": "ae5376eb4af9b035641b940949ff6850a66cea14feb8aebd839cbeff9990b114"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 13,
+   "origin": "derived",
+   "path": "derived/google__adk-python__contributing__samples__memory__README.md.code.py",
+   "sha256": "d53d5ee1b49b8a6b61e9287d77b97f7de0d2e807fa2546c9a0a62d77f4bddecc",
+   "size": 448,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6, contributing/samples/memory/README.md",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/contributing/samples/memory/README.md"
+  },
+  {
+   "blocks": 4,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/google/adk-python/docs/guides/integrations/mongodb/memory_service/index.md",
+    "sha256": "f57db0879ffb9d259f778fd780690c1dbf9da4ea170a4fd51ca8594b26fb87ea"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 49,
+   "origin": "derived",
+   "path": "derived/google__adk-python__docs__guides__integrations__mongodb__memory_service__index.md.code.py",
+   "sha256": "d52f7f623f3f29659e749ea795e77b8bab9b32085eb022aa9b1cf8f998b54863",
+   "size": 1494,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6, docs/guides/integrations/mongodb/memory_service/index.md",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/docs/guides/integrations/mongodb/memory_service/index.md"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "github/google/adk-python/docs/guides/memory/memory_service/index.md",
+    "sha256": "05b59348f4bfbb50bff4834c0b850379e95b11578974dcadc8fb9041135ed893"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 67,
+   "origin": "derived",
+   "path": "derived/google__adk-python__docs__guides__memory__memory_service__index.md.code.py",
+   "sha256": "61305549d0378b3288f7d3366352305305e12ff7684e8bba79b7b9f25f306c17",
+   "size": 1932,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6, docs/guides/memory/memory_service/index.md",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/docs/guides/memory/memory_service/index.md"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "d6f2cde6d807b6dff1ca96aabe8bef3fe0e06940",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/artifacts/in_memory_artifact_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/artifacts/in_memory_artifact_service.py",
+   "sha256": "8bfa269ed4f42fa436817d53a214ccc159138f6b629e9f9f18f106a0868987a8",
+   "size": 10554,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/artifacts/in_memory_artifact_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "ca2165f63f0feaffa9dfca091892d9aa61c3864c",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/auth/credential_service/in_memory_credential_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/auth/credential_service/in_memory_credential_service.py",
+   "sha256": "3801562619efe29d7a91b8c043a6c9c3ccbaa993228dfbc5a47b8054b8585d2b",
+   "size": 2521,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/auth/credential_service/in_memory_credential_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "5714b16273efbfe4e7bf3b38539d998c5f3d441e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/evaluation/in_memory_eval_sets_manager.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/evaluation/in_memory_eval_sets_manager.py",
+   "sha256": "db18a158f29a5f9c61bc01f60f75eb8152f6c622ae248e049cc77571dc4f4137",
+   "size": 5199,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/evaluation/in_memory_eval_sets_manager.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "4ff814b2c104e94c047d1500ac7aa8c186a94976",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/integrations/firestore/firestore_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/integrations/firestore/firestore_memory_service.py",
+   "sha256": "3aac149ed83f4b2c75d9ca2147dd7007ccc2d10bee44e609a65cda13535601c7",
+   "size": 9321,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/integrations/firestore/firestore_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "5fb6a93dab6d39cdd995fa43391a2ded706dc8fc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/integrations/mongodb/_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/integrations/mongodb/_memory_service.py",
+   "sha256": "fd43d9521079e089dd3f66c5a2d19838694b96e903a26cf776afe70aa8175cab",
+   "size": 30031,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/integrations/mongodb/_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "8aec624799f5ee09c1729c2609f162e78b4713e4",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/__init__.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/__init__.py",
+   "sha256": "a2a7b6875526446533a1f9cd1d0a2909ad8c353f1a04f3d5410f0d76dc9e2da3",
+   "size": 1675,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/__init__.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "8214d80866ddc8020d9b7375fcd50bdc50e9b3dc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/_sqlite_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/_sqlite_memory_service.py",
+   "sha256": "2a427fe2e47dbc85fa440bf7933bc612cb6a42f2d62405084dc9c4be7618b426",
+   "size": 20983,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/_sqlite_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "bfdfbbbf31bd56e7cbc5d998e7297e614b114f27",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/_utils.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/_utils.py",
+   "sha256": "b8ee147e97976cad56e20fcc91b7544966da21b2211a726c4214d5e4aaf74d64",
+   "size": 797,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/_utils.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "6f7a656e7900d4d9d627c9f0f6013c8114f12a92",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/base_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/base_memory_service.py",
+   "sha256": "e8d960eac705c44d084719f6fc0f122f333bc81e06a9cf2f39749e462a11b38b",
+   "size": 5011,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/base_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "11c974165bd9a1631e5498d2bc25aee7647031fc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/in_memory_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/in_memory_memory_service.py",
+   "sha256": "eb31037a795b22317917be7408ff9c8d2e0f937523c9edd175bca146f3f48fa7",
+   "size": 9017,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/in_memory_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "1a2d6d3ee50e0bf13c8716e75a5b01ec9fd6435d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/memory_entry.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/memory_entry.py",
+   "sha256": "795901aa0d5983889caa53d9cc1818a895dc04b0052d08cdb0bfc19417db1a87",
+   "size": 1304,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/memory_entry.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "7df0b091e0397c4e145343a6245eb43e74a69129",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/vertex_ai_memory_bank_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/vertex_ai_memory_bank_service.py",
+   "sha256": "c9e31eb8a7fdb1d41c0810db672e332487695a714cf116f9d96b8024a0dbe9f9",
+   "size": 39940,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/vertex_ai_memory_bank_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "312a51e664b9b6570a26a53efd2d8453565ef517",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/memory/vertex_ai_rag_memory_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/memory/vertex_ai_rag_memory_service.py",
+   "sha256": "eeda712fd697e210c54679ae134cccc4955ed907b14a7135fee552e55d751c8f",
+   "size": 14994,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/memory/vertex_ai_rag_memory_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "3f72228a92d7e5e94e6545b6ee0635b60cd0861e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/sessions/in_memory_session_service.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/sessions/in_memory_session_service.py",
+   "sha256": "119c2c5bbc78735b4627a1053cb3b2c5c290bd1a852f3eae81322b62e7e13701",
+   "size": 14403,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/sessions/in_memory_session_service.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "da8039cb6a7a8b6180c2317b4ad7332919d07c5d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/tools/_memory_entry_utils.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/tools/_memory_entry_utils.py",
+   "sha256": "0a4bb75f7c49d5713bb277685cdcdcdd07a5944c49a2bcfc54072f13e96b7118",
+   "size": 1021,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/tools/_memory_entry_utils.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "f0ce83480e1237d7b1333a6ac9b528466f50f1a9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/tools/load_memory_tool.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/tools/load_memory_tool.py",
+   "sha256": "fe199b24e1cb440f48b1926f79217ed01fb3fe4d4191eb623e6b1179118a9744",
+   "size": 3099,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/tools/load_memory_tool.py"
+  },
+  {
+   "commit": "396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "git_blob_sha1": "45506ed75a4adc6e81b1d4049747f02d433c118b",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/google/adk-python/src/google/adk/tools/preload_memory_tool.py",
+   "repository": "google/adk-python",
+   "repository_path": "src/google/adk/tools/preload_memory_tool.py",
+   "sha256": "b5d7b016904d0b8694fffa90ef4a09fd4c1dd7e5899b6d311a1e7d2380b600fa",
+   "size": 2949,
+   "source": "google/adk-python at 396291a7af68f1e6cc97c74c7874b383c1db8da6",
+   "url": "https://raw.githubusercontent.com/google/adk-python/396291a7af68f1e6cc97c74c7874b383c1db8da6/src/google/adk/tools/preload_memory_tool.py"
+  },
+  {
+   "blocks": 12,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/openai/openai-cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb",
+    "sha256": "9f63b4b1d50deec42fa9ddaa12c923b592f22722e381832a60cb9851a34de4d6"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 475,
+   "origin": "derived",
+   "path": "derived/openai__openai-cookbook__examples__agents_sdk__building_reliable_agents_memory_compaction.ipynb.code.py",
+   "sha256": "d5d9f7f3c39ab0d040284642d52c35a5619d3053c4515a8172a9f46db5ed3a8a",
+   "size": 17797,
+   "source": "openai/openai-cookbook at dfd760b4de0bd175b51ad05b9b5260c36dfea09c, examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb",
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb"
+  },
+  {
+   "blocks": 25,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/openai/openai-cookbook/examples/agents_sdk/context_personalization.ipynb",
+    "sha256": "ea391c17d2eeaab0272694de47862565c1b7aa025bcd84efbcc65d823c86aa36"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 615,
+   "origin": "derived",
+   "path": "derived/openai__openai-cookbook__examples__agents_sdk__context_personalization.ipynb.code.py",
+   "sha256": "2b7a7161bd32eb21fa49f93c76bb0b27406fd212584f04de6c36547f03adb1d5",
+   "size": 22583,
+   "source": "openai/openai-cookbook at dfd760b4de0bd175b51ad05b9b5260c36dfea09c, examples/agents_sdk/context_personalization.ipynb",
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/context_personalization.ipynb"
+  },
+  {
+   "blocks": 25,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "github/openai/openai-cookbook/examples/agents_sdk/session_memory.ipynb",
+    "sha256": "e1f8e1f160005e7f219600dcd2666b885dfc1c4e230939eef3b3a52b5ac0c184"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 533,
+   "origin": "derived",
+   "path": "derived/openai__openai-cookbook__examples__agents_sdk__session_memory.ipynb.code.py",
+   "sha256": "a826ad9e4c181e6022161b65449bef3d2170bcc2f8fe0861dd7b2e54717ad498",
+   "size": 20993,
+   "source": "openai/openai-cookbook at dfd760b4de0bd175b51ad05b9b5260c36dfea09c, examples/agents_sdk/session_memory.ipynb",
+   "url": "https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/agents_sdk/session_memory.ipynb"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "a30290c94e95aa8a734ddf7491c44e515a0a724e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/examples/misc/multillm_memory.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "examples/misc/multillm_memory.py",
+   "sha256": "19604df140b079c293555b91554f44a1aaae4d9ac19dccad90b8862d46112167",
+   "size": 6133,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/examples/misc/multillm_memory.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "0c8d0e8901592a6015051467de1b5380a23337f9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/examples/misc/personalized_search.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "examples/misc/personalized_search.py",
+   "sha256": "c699ef39b55f80290937aceecf4a91d54b342b6d966b23b508d2addbae408336",
+   "size": 9140,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/examples/misc/personalized_search.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "054bf7199df4b7c8e719d1a2b29479e031e98b12",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/base.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/base.py",
+   "sha256": "bb093eacbeb409b12b043b7df9b3152b895a00bb5ce30776a1e56c915cf17777",
+   "size": 1315,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/base.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "07326f4546c20bb8dfa6a0762e0bcdd114f6b657",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/main.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/main.py",
+   "sha256": "e37b2775aafbc654113cb643dae2a8a9cf299d2e7eee29904f1ed212f89aa570",
+   "size": 170171,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/main.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "96bea5b1b575e767c035b951d7d588935cd81ac9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/notices.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/notices.py",
+   "sha256": "1b6fb1d780559886d7f7aae485c3516915ec8ac053b6d7bbc36ebe8028680188",
+   "size": 54881,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/notices.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "b85b29c9904658bf5ab40963ad5cc4b2e28736ce",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/setup.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/setup.py",
+   "sha256": "840d3af99b628be4070cd88c30ded45e1c5532279128fcc5fc6f99f3eed829ea",
+   "size": 5320,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/setup.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "5bd5512436cc6f3cbd5ce03d10808d3e6eef067b",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/storage.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/storage.py",
+   "sha256": "5f5ecdadd2b260fd14f36a0f338336eb760275465dd1056a99a47e1ef07702bd",
+   "size": 12886,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/storage.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "a8b8fbae9a87ebd17fa7f924bad779770bcf799a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/telemetry.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/telemetry.py",
+   "sha256": "89f36bd0b87059fa0710adcccfbd9639ab4d5c4a762d875a1caceaf688aca687",
+   "size": 9024,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/telemetry.py"
+  },
+  {
+   "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+   "git_blob_sha1": "566596c31232e1c17bb264ba22e182bcdcacf8a6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "github/mem0ai/mem0/mem0/memory/utils.py",
+   "repository": "mem0ai/mem0",
+   "repository_path": "mem0/memory/utils.py",
+   "sha256": "f1dcbfcb0261de5717755ef41c0b9db35939d42056a4e06cdfca37650c0eb1f9",
+   "size": 11156,
+   "source": "mem0ai/mem0 at cae3d8cda89437863e047a311688d7f44cceef60",
+   "url": "https://raw.githubusercontent.com/mem0ai/mem0/cae3d8cda89437863e047a311688d7f44cceef60/mem0/memory/utils.py"
+  },
+  {
+   "blocks": 51,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langgraph-add-memory.md",
+    "sha256": "d20cc255491bf5ae3fcca6c18172b13dc8416da526fcf0595b300e1529d7b828"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 1578,
+   "origin": "derived",
+   "path": "derived/langgraph-add-memory.md.code.py",
+   "sha256": "64c999dfcc6177baf9bc88079b7bfa97ac499b432d8860b8215b90d977fc94e4",
+   "size": 61563,
+   "source": "LangGraph docs: Add long-term memory, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langgraph/add-memory"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/zep-poisoning.html",
+    "sha256": "2ccd85b6c8a057cfd0af286d8a160b963045b32c7d488b6f08ace5ec8e1aea10"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 10,
+   "origin": "derived",
+   "path": "derived/zep-poisoning.html.code.py",
+   "sha256": "1edddf2b439e2636ea227ec262fd8f89cea1034a5c30d2daec3eb429178f1df2",
+   "size": 208,
+   "source": "Zep: Defending Agent Memory Against Poisoning, page as fetched",
+   "url": "https://www.getzep.com/blog/defending-agent-memory-poisoning/"
+  },
+  {
+   "blocks": 4,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langmem-home.html",
+    "sha256": "c715c56a3d802b478c2b4afc707dac6092d9ba4d6c102cdf065935b7c05a31bb"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 39,
+   "origin": "derived",
+   "path": "derived/langmem-home.html.code.py",
+   "sha256": "356498ec5f6402b83866e8fb449c435f88fbaa125bc47dcec1d893c0860f4730",
+   "size": 1147,
+   "source": "LangMem SDK documentation, page as fetched",
+   "url": "https://langchain-ai.github.io/langmem/"
+  },
+  {
+   "blocks": 37,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/adk-memory.html",
+    "sha256": "327a4e272fbc8a79eb0e6faa0d7605bade8bb7dbdc2478e8a908204cfcd20718"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 1007,
+   "origin": "derived",
+   "path": "derived/adk-memory.html.code.py",
+   "sha256": "dbd3ad0fd3383e1a675038e214cc89def55526bca91ce69363d5c7477dd8de83",
+   "size": 34456,
+   "source": "Google ADK: memory, page as fetched",
+   "url": "https://adk.dev/sessions/memory/"
+  },
+  {
+   "blocks": 36,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/openai-context-personalization.html",
+    "sha256": "9df85157ad4db3f12e5f7618fcf3812b5a6923f20d8ea7d3e355be3c669d5747"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 740,
+   "origin": "derived",
+   "path": "derived/openai-context-personalization.html.code.py",
+   "sha256": "58ddc1209be80aac851fc42bad363f7aa5ddaa2e848c420ea5edb54e67a2e939",
+   "size": 27659,
+   "source": "OpenAI cookbook: Context Engineering for Personalization, page as fetched",
+   "url": "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization"
+  },
+  {
+   "blocks": 27,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/openai-sessions.html",
+    "sha256": "a5ffe9f44743b5e061b38189ea822ba912e04ba4403e02110d5de70487f4e83e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 395,
+   "origin": "derived",
+   "path": "derived/openai-sessions.html.code.py",
+   "sha256": "afb724e9a40d1faab08b83b84be08216fa57636a0977916b5b99aa1ca0936e50",
+   "size": 11944,
+   "source": "OpenAI Agents SDK: sessions, page as fetched",
+   "url": "https://openai.github.io/openai-agents-python/sessions/"
+  },
+  {
+   "blocks": 6,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/mem0-add.html",
+    "sha256": "e3d3d848d3458e3549f8670c4aabc27ec1adb16894027b0fa748a6022ae1fe93"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 97,
+   "origin": "derived",
+   "path": "derived/mem0-add.html.code.py",
+   "sha256": "9270c8b34c6c4ecd5adb8d9bccca0b9d37ac9089a3d8a6662e7213fc2e91c14e",
+   "size": 2879,
+   "source": "Mem0: add memory, page as fetched",
+   "url": "https://docs.mem0.ai/core-concepts/memory-operations/add"
+  },
+  {
+   "blocks": 20,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langgraph-stores.md",
+    "sha256": "9c2261dad1d2d3f1949add4e7eede7eb679a315be1718a5e12f7218fb19819b4"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 225,
+   "origin": "derived",
+   "path": "derived/langgraph-stores.md.code.py",
+   "sha256": "636e13dc0eefe4a9b8e314ffd8ac4e10f9a7e44791a9e36698a8507f3f0ceb4a",
+   "size": 6079,
+   "source": "LangGraph docs: Stores, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langgraph/stores"
+  },
+  {
+   "blocks": 22,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langchain-long-term-memory.md",
+    "sha256": "8c1d88f7a047cdd9cdab7c031c29cdd8d84e190185755eeb81e36a94cb86d095"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 923,
+   "origin": "derived",
+   "path": "derived/langchain-long-term-memory.md.code.py",
+   "sha256": "d97496cc4f353f0301b8f62de5cc117458f1106ec05b473612fdc885c8a33a0d",
+   "size": 26689,
+   "source": "LangChain docs: long-term memory, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langchain/long-term-memory"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/memory-concepts.md",
+    "sha256": "7cba0710f88942a51b1b5024a27825270afb951db98727035a1a10cdd6583922"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 49,
+   "origin": "derived",
+   "path": "derived/memory-concepts.md.code.py",
+   "sha256": "de91ef127d972408017fba41692ee324567c64249dd0827b02294cd557a778ff",
+   "size": 1740,
+   "source": "LangChain docs: memory concepts, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/concepts/memory"
+  },
+  {
+   "blocks": 19,
+   "conversion": "the text of every fenced code block in file order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/deepagents-long-term-memory.md",
+    "sha256": "6466c6d7d1b6abaa873333f491ffa130838b94f8689f18446dcd349a8274d744"
+   },
+   "kind": "tutorial code (fenced code blocks)",
+   "lines": 547,
+   "origin": "derived",
+   "path": "derived/deepagents-long-term-memory.md.code.py",
+   "sha256": "98aa6aca3b0f6d480de6ec7841c76c8184c895002499cfa402cb7e575609d619",
+   "size": 16856,
+   "source": "LangChain Deep Agents: long-term memory, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/deepagents/long-term-memory"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/letta-archival.html",
+    "sha256": "4263c19ba56df7764eeb1029826b0857b37c72c97b8dd4e63b8a6643449a3c30"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 12,
+   "origin": "derived",
+   "path": "derived/letta-archival.html.code.py",
+   "sha256": "9221c6b33e54a623658b756f714e28a33b4aabd679e2628aa707b7e61893b743",
+   "size": 390,
+   "source": "Letta: archival memory, page as fetched",
+   "url": "https://docs.letta.com/guides/agents/archival-memory"
+  },
+  {
+   "blocks": 27,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/letta-blocks.html",
+    "sha256": "fb431ff1ec73a12621fc170177916cfd5c8d24caebff8584371a845d49c64a34"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 273,
+   "origin": "derived",
+   "path": "derived/letta-blocks.html.code.py",
+   "sha256": "5aa3332eb2570c1029e8fd4de9c8af66d4b201db1913f0d76a4a86c7becdbe2d",
+   "size": 7367,
+   "source": "Letta: memory blocks, page as fetched",
+   "url": "https://docs.letta.com/guides/agents/memory-blocks"
+  },
+  {
+   "blocks": 14,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/llamaindex-memory.html",
+    "sha256": "3a21c001f11743fe68b83eea16310fcc4657769252b87b9b9460fdd1cfae15f0"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 184,
+   "origin": "derived",
+   "path": "derived/llamaindex-memory.html.code.py",
+   "sha256": "f11b363a8a0836c20ea03988dba2fc83068c4a9eec338835c08fdaa03e8e91e0",
+   "size": 5126,
+   "source": "LlamaIndex: Memory, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/framework/module_guides/deploying/agents/memory/"
+  },
+  {
+   "blocks": 21,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/anthropic-memory-tool.html",
+    "sha256": "76913404f2e04c50d7faa50e92d7a985403214569c605935c197519663c987ff"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 141,
+   "origin": "derived",
+   "path": "derived/anthropic-memory-tool.html.code.py",
+   "sha256": "00113e2d0ea576c53ee5791a4455ba1751c3b51dbad3c424eaa6910b47256943",
+   "size": 3975,
+   "source": "Anthropic: memory tool, page as fetched",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  },
+  {
+   "blocks": 18,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/hindsight.html",
+    "sha256": "a827e05a8b8865713da60358a17d857dfa7aff4c4cc80373242956c19aa5c239"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 108,
+   "origin": "derived",
+   "path": "derived/hindsight.html.code.py",
+   "sha256": "fe500edc550cdb89ea3cc48ccaa524eaf914542f4b3817b1b46327bed515c926",
+   "size": 3463,
+   "source": "Hindsight README (repository page), page as fetched",
+   "url": "https://github.com/vectorize-io/hindsight"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/finley-pipeline.html",
+    "sha256": "9e20f682b7c1e09c045badf1b49c3efc307fa6f7ffbd7983f0914c55114e4942"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 17,
+   "origin": "derived",
+   "path": "derived/finley-pipeline.html.code.py",
+   "sha256": "8c4eb2c446c0585e467ccd81549adebe2d6ce00d556b923e0681d601af79320a",
+   "size": 588,
+   "source": "Finley post: an 8-step invoice pipeline, page as fetched",
+   "url": "https://dev.to/aarushi_ranjan_d78d68052d/i-built-an-8-step-invoice-processing-pipeline-heres-what-memory-actually-changes-ll2"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/finley-ramp.html",
+    "sha256": "7c2bb88653e8195eb00d4d20da2d388b6e4475cecacd4412b6c572e078df7884"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 12,
+   "origin": "derived",
+   "path": "derived/finley-ramp.html.code.py",
+   "sha256": "678ad4e8a15998de811ecdf4a4b7d86b6521dfa9a3aee3754f2e6e3495833040",
+   "size": 409,
+   "source": "Finley post: the AP problem, page as fetched",
+   "url": "https://dev.to/aanya_pant/the-ap-problem-that-ramp-doesnt-solve-and-why-memory-is-the-answer-7ef"
+  },
+  {
+   "blocks": 44,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/adk-codelab.html",
+    "sha256": "f13df550b0c70b62e5b76be9878b3625fb7c1b88543934c0650fbe41e8157e17"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 332,
+   "origin": "derived",
+   "path": "derived/adk-codelab.html.code.py",
+   "sha256": "b382a9a7be51dd90fdee619e54a246e9381caa6d6fbb7d0bdd4bc7afa1d3b6e5",
+   "size": 9712,
+   "source": "Google codelab: Building Persistent AI Agents with ADK and CloudSQL (named in the record without its address), page as fetched",
+   "url": "https://codelabs.developers.google.com/persistent-adk-cloudsql"
+  },
+  {
+   "blocks": 26,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/graphiti.html",
+    "sha256": "f81e4af4b33281104d97ba58151e3f36f53af2cb7774c387ca9237151de6878e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 342,
+   "origin": "derived",
+   "path": "derived/graphiti.html.code.py",
+   "sha256": "6b7656e9fe8bd3b947671d2b5af296ea700c87ae637ec7256966452069fa7875",
+   "size": 9620,
+   "source": "Graphiti README (repository page), page as fetched",
+   "url": "https://github.com/getzep/graphiti"
+  }
+ ]
+}

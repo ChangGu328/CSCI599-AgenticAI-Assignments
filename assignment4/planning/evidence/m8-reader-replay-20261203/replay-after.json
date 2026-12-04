@@ -1,0 +1,23 @@
+{
+ "cost_usd": "0.0051470",
+ "replies": {
+  "trial-1": {
+   "pack_factors": {
+    "15": 10
+   },
+   "stances": {
+    "confirms": 10
+   }
+  },
+  "trial-2": {
+   "pack_factors": {
+    "2": 10
+   },
+   "stances": {
+    "confirms": 10
+   }
+  }
+ },
+ "runs_per_reply": 10,
+ "with_question": true
+}

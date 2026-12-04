@@ -64,6 +64,8 @@ from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
+from .memory.hits import MemoryHitsReader, PostgresMemoryHits
+from .memory.service import LazyPinnedEmbedder, memory_ablated
 from .model_factory import ModelFactory, load_keys
 from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
@@ -111,6 +113,10 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
+    # M8: the memory ablation is test-only wiring (A4_MEMORY_ABLATION=1); the embedder is loaded on first use.
+    memory_ablated: bool = False
+    embedder: Any = None
+    memory_hits: MemoryHitsReader | None = None
     # M5: the iterative retrieval of the fetch-terms step (desk.retrieval.loop); None keeps the one-shot path.
     retrieval: IterativeRetrieval | None = None
     # M5: the citation viewer's reads (desk.retrieval.viewer).
@@ -120,6 +126,13 @@ class DeskPorts:
     # M7: the service's redactor, for the captured A2A frames; a bare one when absent.
     redactor: Redactor | None = None
     plans: PlanDetailReader | None = None
+
+
+def memory_state(ports: DeskPorts) -> str:
+    """What the health endpoint says of long-term memory (M8): the ablation and a run without memory read as such."""
+    if ports.wiring not in ("agent", "agent-no-replan") or ports.ledger is None:
+        return "not wired"
+    return "ablated (test-only wiring)" if ports.memory_ablated else "on"
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -134,6 +147,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
     if reader_name not in ("model", "layout"):
         problems.add("A4_READER must be model or layout; the model reader is used")
         reader_name = "model"
+    embedder = LazyPinnedEmbedder()  # one embedding model per process: recall (M8) and the section search (M5)
     return DeskPorts(
         trace_sink=PostgresTraceSink(database),
         trace_reader=PostgresTraceReader(database),
@@ -144,7 +158,10 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
-        retrieval=database_iterative_retrieval(database, env, problems),
+        memory_ablated=memory_ablated(env),
+        embedder=embedder,
+        memory_hits=PostgresMemoryHits(database),
+        retrieval=database_iterative_retrieval(database, env, problems, loader=embedder.load),
         citations=PostgresCitationViewReader(database),
         plans=PostgresPlanDetailReader(database),
     )
@@ -228,6 +245,7 @@ def create_app(
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
+            "memory": memory_state(ports),
             **(ports.retrieval.health() if ports.retrieval is not None else {}),
             **(ports.vendor_link.health() if ports.vendor_link is not None else {}),
             "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
@@ -298,6 +316,16 @@ def create_app(
             return None
         return trail
 
+    async def case_memory_hits(case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The case's memory hits (M8), or None when they cannot be read (the page then says so)."""
+        if ports.memory_hits is None:
+            return None
+        try:
+            hits: dict[str, Any] = await asyncio.to_thread(ports.memory_hits.hits_for, case_id)
+        except Exception:
+            return None
+        return hits
+
     async def case_plans(case_id: uuid.UUID) -> list[dict[str, Any]] | None:
         """The case's stored plan versions with their triggers and diffs, or None when they cannot be read."""
         if ports.plans is None:
@@ -315,6 +343,7 @@ def create_app(
         columns = await case_columns(case_id)
         evidence = await case_evidence(case_id)
         plans = await case_plans(case_id)
+        hits = await case_memory_hits(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
@@ -326,10 +355,19 @@ def create_app(
                 reason="The trace store is unavailable.",
                 evidence=evidence,
                 plans=plans,
+                memory_hits=hits,
                 **empty,
             )
         return render(
-            runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, plans=plans, **columns
+            runtime,
+            request,
+            "case.html",
+            case_id=case_id,
+            reason=None,
+            evidence=evidence,
+            plans=plans,
+            memory_hits=hits,
+            **columns,
         )
 
     async def citation_page(request: Request) -> HTMLResponse | JSONResponse:
@@ -565,6 +603,20 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         from .agent import database_agent_services
 
         database = ports.ledger.database
+        if not ports.memory_ablated:
+            from .memory.service import PostgresMemory
+            from .memory.vendor_replies import ReplyConversions, VendorReplyMemory
+            from .vendors import reply_facts
+
+            if ports.embedder is None:
+                ports.embedder = LazyPinnedEmbedder()
+            services.memory = PostgresMemory(
+                database,
+                trace,
+                embedder=ports.embedder,
+                conversions=ReplyConversions(database, reply_facts),
+                on_vendor_reply=VendorReplyMemory(database).on_reply,
+            )
         link = ports.vendor_link
         services = database_agent_services(
             services,

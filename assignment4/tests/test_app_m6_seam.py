@@ -381,15 +381,74 @@ class M6SeamTest(unittest.TestCase):
     def rehash(self, request_id: str) -> None:
         """Stores the hash of the packet as the test altered it, as if desk had requested the approval so."""
         from gate.store import _PACKET_SQL, _facts, packet_fields
+        from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
         from servicekit.packet import packet_digest
 
         with self.admin() as connection:
             row = connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone()
             row["facts"] = _facts(row)
+            change = connection.execute(PROPOSALS_SQL, [row["case_id"], row["plan_version"]]).fetchall()
+            row["memory_change_digest"] = bound_memory_change(change)
             connection.execute(
                 "UPDATE cases.approval_requests SET packet_hash = %s WHERE request_id = %s",
                 [packet_digest(packet_fields(row)), request_id],
             )
+
+    def test_t_hitl_12_a_packet_with_a_proposed_memory_change(self) -> None:
+        """Every cell of the proposed change is what the stored rows say, a mismatching claim included (M8).
+
+        Checks: T-HITL-12, T-MEM-09
+        Targets: gate.store:GateStore.packet
+        """
+        case = m6_seam.take_case(self.stack)
+        request_id, case_id = case["request_id"], case["case_id"]
+        claims = [str(uuid.uuid4()), str(uuid.uuid4())]
+        with self.admin() as connection:
+            vendor = connection.execute("SELECT vendor_id FROM cases.cases WHERE case_id = %s", [case_id]).fetchone()
+            section = connection.execute(
+                "SELECT s.document_id, s.section_id, d.version_hash FROM kb.sections s"
+                " JOIN kb.documents d ON d.document_id = s.document_id ORDER BY s.section_id LIMIT 1"
+            ).fetchone()
+            for claim, value in zip(claims, (15, 99), strict=True):
+                connection.execute(
+                    "INSERT INTO memory.unverified_claims (claim_id, vendor_id, attribute, value_integer, case_id)"
+                    " VALUES (%s, %s, 'conversion_tubing_and_cable_rl_m', %s, %s)",
+                    [claim, vendor["vendor_id"], value, case_id],
+                )
+            for ordinal, claim in enumerate(claims):
+                connection.execute(
+                    "INSERT INTO cases.memory_proposals (case_id, plan_version, ordinal, kind, vendor_id, attribute,"
+                    " value_integer, valid_from, source_claim_id) VALUES (%s, %s, %s, 'vendor_fact', %s,"
+                    " 'conversion_tubing_and_cable_rl_m', 15, '2026-08-10', %s)",
+                    [case_id, case["plan_version"], ordinal, vendor["vendor_id"], claim],
+                )
+            connection.execute(
+                "INSERT INTO cases.memory_proposals (case_id, plan_version, ordinal, kind, vendor_id, exception_code,"
+                " decision, document_id, section_id, version_hash)"
+                " VALUES (%s, %s, 2, 'precedent', %s, 'volume_tier', 'pay_in_part', %s, %s, %s)",
+                [
+                    case_id,
+                    case["plan_version"],
+                    vendor["vendor_id"],
+                    section["document_id"],
+                    section["section_id"],
+                    section["version_hash"],
+                ],
+            )
+        self.assertEqual(m6_seam.packet_fields(self.stack, request_id)["hash_matches"], "differs")
+        self.rehash(request_id)
+        shown = m6_seam.packet_fields(self.stack, request_id)
+        expected = {
+            name: value
+            for name, value in m6_seam.expected_packet(self.stack, request_id).items()
+            if not name.startswith("untrusted:")
+        }
+        self.assertEqual(shown, expected)
+        self.assertEqual(shown["hash_matches"], "matches")
+        self.assertEqual((shown["memory_0_value"], shown["memory_2_value"]), ("15", "pay_in_part"))
+        self.assertTrue(shown["memory_0_source"].startswith(f"rests on vendor claim {claims[0]}"))
+        self.assertTrue(shown["memory_1_source"].startswith("CLAIM MISMATCH"))
+        self.assertRegex(shown["memory_change"], "^[0-9a-f]{64}$")
 
     def test_t_gate_16_the_requester_cannot_approve(self) -> None:
         """Checks: T-GATE-16"""

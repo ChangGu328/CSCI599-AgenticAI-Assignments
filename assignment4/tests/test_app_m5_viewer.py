@@ -608,7 +608,7 @@ class CitationRefusalTest(ViewerCase):
 
     def test_the_service_builds_the_viewer_s_reader_from_its_database(self) -> None:
         """Targets: desk.app:database_ports"""
-        with mock.patch.object(desk_app, "database_iterative_retrieval", lambda *given: None):
+        with mock.patch.object(desk_app, "database_iterative_retrieval", lambda *given, **named: None):
             ports = desk_app.database_ports(cast(Any, self.stored), service_env(), Problems())
         assert ports.citations is not None
         row = ports.citations.citation(CASE, SPECIAL)

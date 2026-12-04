@@ -57,6 +57,7 @@ from servicekit.web import (
     template_environment,
 )
 
+from .memory.pages import MemoryPages, memory_routes
 from .store import LOWER_RULE, Decided, DecisionRefusedError, GateStore, NotPendingError
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -69,6 +70,11 @@ RENDERED_FROM = (
     "cases.invoice_uploads",
     "erp.vendors",
     "erp.bank_account_change_records",
+    "cases.memory_proposals",
+    "memory.unverified_claims",
+    "memory.preferences",
+    "memory.precedents",
+    "telemetry.tool_calls",
 )
 # The free texts a packet shows only under the label of untrusted text, escaped (plan Section 6).
 UNTRUSTED_FIELDS = ("clerk_instruction", "cover_note")
@@ -79,13 +85,15 @@ class GatePorts:
     trace_sink: TraceSink | None = None
     users: UserDirectory | None = None
     store: GateStore | None = None
+    memory: MemoryPages | None = None
 
 
-def database_ports(database: Database) -> GatePorts:
+def database_ports(database: Database, revision: str = "unset") -> GatePorts:
     return GatePorts(
         trace_sink=PostgresTraceSink(database),
         users=PostgresUserDirectory(database, "approvals.controller_users"),
-        store=GateStore(database),
+        store=GateStore(database, revision),
+        memory=MemoryPages(database, revision),
     )
 
 
@@ -174,7 +182,8 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
     )
     database = Database(config.database) if config.database is not None else None
     if ports is None:
-        ports = database_ports(database) if database is not None else GatePorts()
+        revision = config.build.revision or config.build.build_id
+        ports = database_ports(database, revision) if database is not None else GatePorts()
     redactor = Redactor(config.secrets)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
     dependencies = (
@@ -284,6 +293,9 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 payment_run_count=0,
                 reason="The approval store is unavailable.",
             )
+        if ports.memory is not None:
+            # M8: the signed-in controller's inbox_order setting, a typed preference from the settings form.
+            individual = await asyncio.to_thread(ports.memory.ordered, str(signed_in_user(request)), individual)
         return render(
             runtime, request, "inbox.html", requests=individual, payment_run_count=len(payment_run), reason=None
         )
@@ -298,8 +310,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             return render(runtime, request, "packet.html", 503, packet={}, reason="The approval store is unavailable.")
         if packet is None:
             return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        precedents: list[dict[str, Any]] = []
+        if ports.memory is not None:
+            precedents = await asyncio.to_thread(ports.memory.packet_precedents, str(signed_in_user(request)), packet)
         await asyncio.to_thread(trace_render, packet)
-        return render(runtime, request, "packet.html", packet=packet, reason=None)
+        return render(runtime, request, "packet.html", packet=packet, reason=None, precedents=precedents)
 
     async def decide(request: Request) -> HTMLResponse | RedirectResponse:
         request_id = _uuid(request.path_params.get("request_id"))
@@ -463,6 +478,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         Route("/payment-run", require_user(runtime, payment_run_page), methods=["GET"]),
         Route("/payment-run", require_user(runtime, payment_run), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+        *memory_routes(runtime, lambda: ports.memory),
     ]
     middleware = []
     if config.session_secret is not None:

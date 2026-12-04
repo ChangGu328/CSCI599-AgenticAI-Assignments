@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-pr81-to-pr83-merges-20261201.json",
+      "sha256": "ee1c8639785fe41083279798c246a262b5d8a2ab3f00ed95e20bfb90414e23c0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "28bc9dfe59795ec4b4f697d8cc553be727ffe1a4"
+  },
+  "id": "20261201T232829886976Z-change-cc5bcc9d39",
+  "kind": "change",
+  "previous": [
+    "20261201T232829562733Z-prompt-eb046e413a"
+  ],
+  "recorded_at_utc": "2026-12-01T23:28:29.886976Z",
+  "schema": "a4-ledger/1",
+  "seal": "7add785cd87e97260958cbd3a58c1eda579552d8f767ab017de70b493d2c6cc9",
+  "summary": "Pull requests 81 to 83 (M6, M7, M5) are merged to main; main ef9ef28a is merged into the M8 wiring branch"
+}

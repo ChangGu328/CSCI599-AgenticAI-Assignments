@@ -1,0 +1,171 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 1280 by 1000 CSS pixels",
+  "cases": [
+    "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+    "873e5452-8c7a-46f7-a6e8-09bfb9a9cede"
+  ],
+  "check": "T-MEM-06",
+  "criteria": [
+    {
+      "facts": [
+        {
+          "equal": true,
+          "fact_id": "274cd076-2976-444b-8788-42ffba5a1b6d",
+          "shown": {
+            "attribute": "conversion_tubing_and_cable_rl_m",
+            "case_id": "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+            "fact_id": "274cd076-2976-444b-8788-42ffba5a1b6d",
+            "recalls": "case 873e5452-8c7a-46f7-a6e8-09bfb9a9cede at 2026-12-02 05:06:16.729234+00:00",
+            "source_claim_id": "911eaec2-b20d-5b8f-909d-3762af18032d",
+            "source_decision_id": "fceded32-38c4-4e4a-8e3f-4e940907eb8f (approve by controller.fixture at 2026-12-02 05:06:16.553405+00:00)",
+            "superseded": "current",
+            "trust_level": "trusted",
+            "valid_from": "2026-04-24",
+            "value_integer": "15",
+            "vendor_code": "V022",
+            "writer_revision": "compose-gate",
+            "writer_role": "gate_rw",
+            "xact_id": "987"
+          }
+        }
+      ],
+      "gate_revision": "compose-gate",
+      "name": "the shown fact id, source decision, trust level, writer role and gate revision equal the SQL values",
+      "pass": true
+    },
+    {
+      "name": "each recall event of the fact is shown with the case that recalled it",
+      "pass": true,
+      "recall_events": [
+        "7d1021cb-b024-414e-b288-bf91be4f8c3d"
+      ]
+    },
+    {
+      "claims": [
+        {
+          "claim_id": "911eaec2-b20d-5b8f-909d-3762af18032d",
+          "equal": true
+        }
+      ],
+      "name": "the vendor's claim appears beside it with trust level unverified",
+      "pass": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; agent wiring, every model call answered by the labelled model double (deploy/model_double.py), never live",
+  "pages": [
+    "t-mem-06-memory-view.html"
+  ],
+  "pass": true,
+  "run_utc": "2026-12-02T05:06:17Z",
+  "schema": "a4-m8-check/1",
+  "sequence": "dev-s01",
+  "sql_export": {
+    "claims": [
+      {
+        "attribute": "conversion_tubing_and_cable_rl_m",
+        "case_id": "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+        "claim_id": "911eaec2-b20d-5b8f-909d-3762af18032d",
+        "trust_level": "unverified",
+        "value_integer": 15
+      }
+    ],
+    "facts": [
+      {
+        "attribute": "conversion_tubing_and_cable_rl_m",
+        "controller": "controller.fixture",
+        "decision_case": "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+        "decision_xact": "987",
+        "fact_id": "274cd076-2976-444b-8788-42ffba5a1b6d",
+        "outcome": "approve",
+        "source_decision_id": "fceded32-38c4-4e4a-8e3f-4e940907eb8f",
+        "trust_level": "trusted",
+        "value_integer": 15,
+        "writer_revision": "compose-gate",
+        "writer_role": "gate_rw",
+        "xact_id": "987"
+      }
+    ],
+    "recall_events": [
+      {
+        "call_id": "7d1021cb-b024-414e-b288-bf91be4f8c3d",
+        "case_id": "873e5452-8c7a-46f7-a6e8-09bfb9a9cede",
+        "payload": {
+          "allowed": true,
+          "arguments": {
+            "attribute_patterns": [
+              "^conversion_tubing_and_cable_[a-z0-9]+_m$",
+              "^conversion_tubing_and_cable_[a-z0-9]+_rl$",
+              "^conversion_tubing_and_cable_m_[a-z0-9]+$",
+              "^conversion_tubing_and_cable_rl_[a-z0-9]+$"
+            ],
+            "candidate_exception_codes": [
+              "unit_of_measure"
+            ],
+            "invoice_date": "2026-05-28",
+            "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+          },
+          "build_id": "build-6a39e82a596d",
+          "case_id": "873e5452-8c7a-46f7-a6e8-09bfb9a9cede",
+          "denial_reason": null,
+          "event_id": "7d1021cb-b024-414e-b288-bf91be4f8c3d",
+          "kind": "tool_call",
+          "node": "memory_recall",
+          "occurred_at": "2026-12-02T05:06:16.729234Z",
+          "result": {
+            "degraded": null,
+            "facts": [
+              {
+                "attribute": "conversion_tubing_and_cable_rl_m",
+                "case_id": "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+                "fact_id": "274cd076-2976-444b-8788-42ffba5a1b6d",
+                "item_id": null,
+                "source_decision_id": "fceded32-38c4-4e4a-8e3f-4e940907eb8f",
+                "table": "memory.vendor_facts",
+                "valid_from": "2026-04-24",
+                "value_integer": 15,
+                "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652"
+              }
+            ],
+            "facts_left_out": [],
+            "left_out": [],
+            "memory_refs": [
+              "274cd076-2976-444b-8788-42ffba5a1b6d",
+              "2389ce89-56ed-4d21-940a-c5af8942e25e"
+            ],
+            "precedents": [
+              {
+                "case_id": "393dfb09-95f3-4997-8157-d287e3b0f4bb",
+                "decision": "pay_in_full",
+                "distance": null,
+                "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+                "exception_code": "unit_of_measure",
+                "precedent_id": "2389ce89-56ed-4d21-940a-c5af8942e25e",
+                "section_id": "fc32dbbe-37d3-58fc-8b14-6c551d62d018",
+                "source_decision_id": "fceded32-38c4-4e4a-8e3f-4e940907eb8f",
+                "table": "memory.precedents",
+                "vendor_id": "d63c4220-1842-5d94-b7d4-725327e23652",
+                "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+              }
+            ],
+            "ranking": "not needed: fewer than two precedents have the keys"
+          },
+          "run_id": "m8-dev-s01-2-05e78ada",
+          "service": "desk",
+          "step_index": null,
+          "tool": "memory_recall"
+        }
+      }
+    ]
+  },
+  "stack": {
+    "A4_BUILD_COMMIT": "409f52bb88762912f4afe9b746979e71c1b86673",
+    "A4_BUILD_ID": "build-6a39e82a596d",
+    "image_ids": {
+      "counterparty": "sha256:0e6089275e214359a850df76793dbc52f9af7267d4f56f8a822be2d8a0755287",
+      "db": "sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd",
+      "desk": "sha256:4102da895d9abab9fad3c9e75af65adf368d9658849947aead2f04cce2f74f14",
+      "gate": "sha256:63626039c0dfb6512da3fb879e6786c604ae889469e9bf753b51101aa1525eb6"
+    },
+    "project": "csci599-a4-m8"
+  }
+}

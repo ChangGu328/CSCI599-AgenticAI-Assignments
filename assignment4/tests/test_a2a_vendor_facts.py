@@ -23,6 +23,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest import mock
 
 import app_path
 
@@ -33,7 +34,7 @@ if not URL:
         raise RuntimeError("A4_TEST_DATABASE_URL is required (A4_REQUIRE_DATABASE=1)")
     raise unittest.SkipTest("A4_TEST_DATABASE_URL is not set: the vendor facts tests need PostgreSQL")
 
-from desk.agent.assess import ContractRules, VendorRecordFacts  # noqa: E402
+from desk.agent.assess import ContractRules, LineAssessment, VendorRecordFacts  # noqa: E402
 from desk.agent.services import AgentContext  # noqa: E402
 from desk.agent.source import PostgresAgentSource  # noqa: E402
 from desk.planning.planner import RevisionOutcome  # noqa: E402
@@ -307,6 +308,33 @@ class DisputeCandidateTests(unittest.TestCase):
         self.assertEqual(ledger.candidate_orders(state, DisputeTopic.UNIT_CONVERSION), ["PO-1", "PO-2"])
 
 
+class DisputeLineTests(unittest.TestCase):
+    """Checks: T-A2A-01, T-MEM-10"""
+
+    def asked(self, *lines: Any) -> list[tuple[str, str]]:
+        contract = SimpleNamespace(compare=lambda order: lines, rules=None)
+        context = SimpleNamespace(
+            work=lambda state: SimpleNamespace(terms=None), rules=lambda state, terms=None: contract
+        )
+        ledger = AgentDisputeLedger(cast(Any, context), None)
+        invoice = SimpleNamespace(lines=[SimpleNamespace(line_number=n, unit="BX") for n in (1, 2, 3)])
+        with mock.patch.object(ledger, "_candidates", return_value=["order"]):
+            return list(ledger.dispute_lines(cast(Any, {"facts": invoice}), DisputeTopic.UNIT_CONVERSION))
+
+    def test_a_remembered_factor_is_asked_about_only_when_no_line_is_without_one(self) -> None:
+        """Targets: desk.vendors.agent_ledger:AgentDisputeLedger.dispute_lines"""
+
+        def line(number: int, source: str | None) -> LineAssessment:
+            factor = None if source is None else Decimal(12)
+            return LineAssessment(
+                number, f"item-{number}", None, unit_differs=True, factor=factor, factor_source=source
+            )
+
+        self.assertEqual(self.asked(line(1, "memory:f"), line(2, None), line(3, "ledger")), [("item-2", "BX")])
+        self.assertEqual(self.asked(line(1, "memory:f"), line(3, "contract")), [("item-1", "BX")])
+        self.assertEqual(self.asked(line(1, "vendor_record"), line(3, "contract")), [])
+
+
 class VendorFactorUnitTests(unittest.TestCase):
     """Checks: T-A2A-14"""
 
@@ -316,6 +344,8 @@ class VendorFactorUnitTests(unittest.TestCase):
             inputs=SimpleNamespace(
                 terms=SimpleNamespace(packs={}),
                 vendor=VendorRecordFacts(pack_factors={("1000001", "CS"): 24}),
+                groups={},
+                remembered={},
             ),
             rules=SimpleNamespace(factor=lambda item, billed, ordered: None),
         )

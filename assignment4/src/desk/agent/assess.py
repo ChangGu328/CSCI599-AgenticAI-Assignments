@@ -9,7 +9,9 @@ each from a closed term that code picked as governing (desk.agent.terms.governin
 - the price in force of an item: its volume-pricing table where one governs (period, counting rule and
   pricing rule applied by code to the ledger's receipts or invoice history), else its unit price; the
   order line's price stands in only when no candidate section states one;
-- a conversion factor stated in the item's contract text (a pack size), besides the ledger's rows;
+- a conversion factor stated in the item's contract text (a pack size), besides the ledger's rows, and last a
+  unit conversion of the item's family that long-term memory recalled as a trusted vendor fact (M8; the factor
+  source names the fact, memory:<fact id>), and only while the line then reconciles with receipts and price;
 - whether a billed freight or tax charge is billable (billable when no governing text says otherwise);
 - the early-payment discount, its window counted from the stated basis date to the scheduled payment-run
   date, on the stated base, rounded half up.
@@ -78,6 +80,23 @@ class CaseDates:
     payment_run_date: datetime.date | None = None
 
 
+def remembered_factor(
+    remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]], family: str, billed: str, ordered: str
+) -> tuple[Decimal, str] | None:
+    """Order-line units per billed unit from a recalled conversion of the family, either way round."""
+    from ..memory.vocabulary import token
+
+    key = (token(family), token(billed), token(ordered))
+    if key in remembered:
+        factor, fact_id = remembered[key]
+        return Decimal(factor), f"memory:{fact_id}"
+    reverse = (key[0], key[2], key[1])
+    if reverse in remembered:
+        factor, fact_id = remembered[reverse]
+        return Decimal(1) / Decimal(factor), f"memory:{fact_id}"
+    return None
+
+
 @dataclass(frozen=True)
 class VendorRecordFacts:
     """What vendor agents stated from their own records over A2A and desk's code accepted (M7, desk.vendors):
@@ -99,6 +118,11 @@ class CaseInputs:
     history: tuple[HistoryLine, ...] = ()
     groups: Mapping[uuid.UUID, str] = field(default_factory=dict)
     bank_change: bool = False
+    # M8: trusted unit conversions recalled from long-term memory, keyed by (family token, from unit, to unit).
+    remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]] = field(default_factory=dict)
+    # M8: whether every read of the plan in force was made, the price terms among them; before that a remembered
+    # factor is judged on receipts alone.
+    prices_read: bool = True
     vendor: VendorRecordFacts = field(default_factory=VendorRecordFacts)
 
 
@@ -130,6 +154,14 @@ class LineAssessment:
     stale_tier: bool = False
     price_above: bool = False
     price_below_order: bool = False
+    # M8: a remembered factor that did not reconcile was set aside on this line (ADR 0104), and whether only the price
+    # showed it, which the receipts step could not have seen.
+    memory_dropped: bool = False
+    memory_dropped_by_price: bool = False
+
+    @property
+    def from_memory(self) -> bool:
+        return (self.factor_source or "").startswith("memory:")
 
     @property
     def unresolved(self) -> bool:
@@ -331,10 +363,17 @@ class ContractRules:
             return ledger, "ledger"
         # M7: a pack factor that the vendor's own shipment line states, accepted by desk.vendors: the base units in a
         # billed pack, so it converts to an order line in the base unit and to no other pack unit.
-        if ordered in PACK_UNITS or line.item_number is None:
-            return None, None
-        vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed))
-        return (Decimal(vendor), "vendor_record") if vendor is not None else (None, None)
+        if ordered not in PACK_UNITS and line.item_number is not None:
+            vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed))
+            if vendor is not None:
+                return Decimal(vendor), "vendor_record"
+        # M8: last, a trusted conversion that recall returned; this case's own sources come before it.
+        family = self.inputs.groups.get(order_line.item_id)
+        if family is not None:
+            remembered = remembered_factor(self.inputs.remembered, family, billed, ordered)
+            if remembered is not None:
+                return remembered
+        return None, None
 
     def evaluate_line(self, order: PurchaseOrder, line: InvoiceLine) -> LineAssessment:
         item_number = str(line.item_number) if line.item_number is not None else None
@@ -399,7 +438,19 @@ class ContractRules:
             reached = tier_index(table, self.counted_before(table, order_line) + int(quantity))
             if unit_price == unit_price.to_integral_value() and int(unit_price) in prices:
                 stale_tier = prices.index(int(unit_price)) < reached
-        return replace(assessed, entitled_cents=entitled, stale_tier=stale_tier, price_above=excess > tolerance)
+        judged = replace(assessed, entitled_cents=entitled, stale_tier=stale_tier, price_above=excess > tolerance)
+        above = judged.price_above and self.inputs.prices_read
+        if judged.from_memory and (judged.over_receipt or above):
+            # A remembered factor counts only while the line reconciles with it (ADR 0104): one that leaves the line
+            # above its receipts or its price may be stale, so the line is what it is without memory, unresolved.
+            return replace(
+                base,
+                factor=None,
+                factor_source=None,
+                memory_dropped=True,
+                memory_dropped_by_price=not judged.over_receipt,
+            )
+        return judged
 
     # Charges.
     def charges(self, order: PurchaseOrder | None) -> list[ChargeAssessment]:

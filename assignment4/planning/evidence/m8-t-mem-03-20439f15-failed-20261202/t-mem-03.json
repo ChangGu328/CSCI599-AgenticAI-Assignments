@@ -1,0 +1,1372 @@
+{
+  "ceiling_usd": "0.60",
+  "check": "T-MEM-03",
+  "complete": true,
+  "cost_basis": "estimate: desk's ok live model calls of the pinned model from the memory report, each at the list price of a whole case (USD 0.003); it leaves out the vendor agent's calls, retried or failed attempts and fallback calls, which this margin is meant to cover; an unread case counts 10 calls",
+  "cost_usd_estimate": "0.0088972",
+  "criteria": [
+    {
+      "clause": "in 3 of 3 trials revision names and session ids differ before and after; session 2 runs another case on a new graph thread; its plan names the session-1 fact id in a step, a recall event shows that row read from the memory schema, and the plan differs from a pre-write twin case's plan beyond the fact reference",
+      "id": "fact_changes_plan_across_new_revisions",
+      "measured": {
+        "of": 1,
+        "passed": 0,
+        "trials": [
+          {
+            "cost_usd_estimate": "0.0088972",
+            "criteria": [
+              {
+                "name": "desk and gate revision names differ before and after, each session ran on them, and the sign-in session markers differ",
+                "pass": false,
+                "revisions_after": {},
+                "revisions_before": {},
+                "served_in_session_1": {
+                  "csci599-a4-desk": "csci599-a4-desk-00029-qxt",
+                  "csci599-a4-gate": "csci599-a4-gate-00016-mhc"
+                },
+                "served_in_session_2": {},
+                "sessions_after": {},
+                "sessions_before": {
+                  "clerk": "d7928d652abee7c3",
+                  "controller": "bc18752e19f7bf8a"
+                }
+              },
+              {
+                "name": "session 2 runs another case on a new graph thread",
+                "pass": false,
+                "threads": [
+                  [
+                    "case:3808f10d-840f-4f21-b327-f49f08cb7d6c"
+                  ],
+                  []
+                ]
+              },
+              {
+                "facts": [],
+                "name": "session 1 wrote one trusted fact, with its approving decision",
+                "pass": false
+              },
+              {
+                "name": "its plan names the session-1 fact id in a step",
+                "named": [],
+                "pass": false
+              },
+              {
+                "name": "a recall event of session 2 shows that row read from the memory schema",
+                "pass": false,
+                "recalled": []
+              },
+              {
+                "name": "the plan differs from the pre-write twin case's plan beyond the fact reference",
+                "pass": false,
+                "session_2": [],
+                "twin": [
+                  [
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+                    ],
+                    [
+                      "load_purchase_order",
+                      "{}"
+                    ],
+                    [
+                      "load_receipts",
+                      "{}"
+                    ],
+                    [
+                      "compute_payable",
+                      "{}"
+                    ]
+                  ],
+                  [
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+                    ],
+                    [
+                      "load_purchase_order",
+                      "{}"
+                    ],
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"unit_of_measure\"]}"
+                    ],
+                    [
+                      "load_receipts",
+                      "{}"
+                    ],
+                    [
+                      "compute_payable",
+                      "{}"
+                    ]
+                  ],
+                  [
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+                    ],
+                    [
+                      "load_purchase_order",
+                      "{}"
+                    ],
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"unit_of_measure\"]}"
+                    ],
+                    [
+                      "open_vendor_dispute",
+                      "{\"topic\": \"unit_conversion\"}"
+                    ],
+                    [
+                      "load_receipts",
+                      "{}"
+                    ],
+                    [
+                      "compute_payable",
+                      "{}"
+                    ]
+                  ],
+                  [
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"]}"
+                    ],
+                    [
+                      "load_purchase_order",
+                      "{}"
+                    ],
+                    [
+                      "fetch_terms",
+                      "{\"needs\": [\"unit_of_measure\"]}"
+                    ],
+                    [
+                      "open_vendor_dispute",
+                      "{\"topic\": \"unit_conversion\"}"
+                    ],
+                    [
+                      "load_receipts",
+                      "{}"
+                    ],
+                    [
+                      "compute_payable",
+                      "{}"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "calls": [
+                  0,
+                  11
+                ],
+                "name": "live model calls of the pinned route in session 2 and in the twin",
+                "pass": false
+              }
+            ],
+            "finished_utc": "2026-12-02T23:40:08Z",
+            "pass": false,
+            "recreate_before_session_1": 0,
+            "recreate_before_twin": 0,
+            "run_id": "live-m8-dev-s01-9bcf93bc",
+            "sequence": "dev-s01",
+            "session_1": {
+              "case_id": "3808f10d-840f-4f21-b327-f49f08cb7d6c",
+              "drive": {
+                "decisions": [],
+                "forced_ticks": {
+                  "failed": 0,
+                  "forced": 0
+                },
+                "rounds": 1,
+                "seconds": 0.8,
+                "status": "parked"
+              },
+              "intake": {
+                "case_id": "3808f10d-840f-4f21-b327-f49f08cb7d6c",
+                "client_seconds": 28.844,
+                "http_status": 201,
+                "status": "parked",
+                "task_id": "dev-s01-1"
+              },
+              "rows": {
+                "case": [
+                  {
+                    "final_outcome": null,
+                    "park_reason": "budget_exhausted",
+                    "status": "parked"
+                  }
+                ],
+                "case_id": "3808f10d-840f-4f21-b327-f49f08cb7d6c",
+                "cost_usd": "0.0031281",
+                "facts": [],
+                "live_calls": 7,
+                "plans": [
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 1,
+                    "written_by": "planner"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 2,
+                    "written_by": "reviser"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "open_vendor_dispute",
+                            "topic": "unit_conversion"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 3,
+                    "written_by": "reviser"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "open_vendor_dispute",
+                            "topic": "unit_conversion"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 4,
+                    "written_by": "reviser"
+                  }
+                ],
+                "recalls": [
+                  {
+                    "call_id": "efdcc674-aca8-4383-bb0b-d796fc3cba4a",
+                    "occurred_at": "2026-12-02T23:38:54.921029+00:00",
+                    "payload": {
+                      "result": {
+                        "facts": [],
+                        "memory_refs": []
+                      },
+                      "tool": "memory_recall"
+                    }
+                  }
+                ],
+                "remote_tasks": 1,
+                "threads": [
+                  "case:3808f10d-840f-4f21-b327-f49f08cb7d6c"
+                ]
+              },
+              "rows_source": {
+                "execution": "csci599-a4-migrate-4l88v"
+              },
+              "run_id": "live-m8-dev-s01-9bcf93bc",
+              "served_revisions": {
+                "csci599-a4-desk": "csci599-a4-desk-00029-qxt",
+                "csci599-a4-gate": "csci599-a4-gate-00016-mhc"
+              },
+              "session_markers": {
+                "clerk": "d7928d652abee7c3",
+                "controller": "bc18752e19f7bf8a"
+              },
+              "signed_in": {
+                "clerk": true,
+                "controller": true
+              },
+              "task_id": "dev-s01-1",
+              "trace": {
+                "columns": {
+                  "columns": {
+                    "Expectation": [
+                      {
+                        "model_calls": 0,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 0,
+                        "summary": "step 0: purchase_order_found = True, purchase_order_open = True, unit_price_within_contract = True"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 1,
+                        "summary": "step 1: receipts_cover_invoiced_quantity = True"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 2,
+                        "summary": "step 2: terms_cited_and_verified = True"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 3,
+                        "summary": "step 3: payable_computed = True"
+                      }
+                    ],
+                    "Plan": [
+                      {
+                        "model_calls": null,
+                        "node": "draft",
+                        "phase": "plan_created",
+                        "plan_version": 1,
+                        "step_index": null,
+                        "summary": "plan version 1: load_purchase_order, load_receipts, fetch_terms, compute_payable (written by planner)"
+                      }
+                    ],
+                    "Revision": [
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 2,
+                        "step_index": null,
+                        "summary": "plan version 2 from version 1: amended_terms after receipts_cover_invoiced_quantity at step 1"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 3,
+                        "step_index": null,
+                        "summary": "plan version 3 from version 2: vendor_dispute after receipts_cover_invoiced_quantity at step 2"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 4,
+                        "step_index": null,
+                        "summary": "plan version 4 from version 3: accept_observed after vendor_reply_received at step 2"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "case_parked",
+                        "plan_version": null,
+                        "step_index": null,
+                        "summary": "revision budget exhausted after 3 revision(s); 4 mismatch(es) for a person"
+                      }
+                    ],
+                    "Verification": [
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 1,
+                        "step_index": 0,
+                        "summary": "step 0: postconditions held"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 1,
+                        "step_index": 1,
+                        "summary": "step 1: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 2,
+                        "step_index": 1,
+                        "summary": "step 1: postconditions held"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 2,
+                        "step_index": 2,
+                        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 3,
+                        "step_index": 0,
+                        "summary": "step 0: rechecked after the vendor wait, postconditions still hold"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 3,
+                        "step_index": 1,
+                        "summary": "step 1: rechecked after the vendor wait, postconditions still hold"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 3,
+                        "step_index": 2,
+                        "summary": "step 2: vendor_reply_received expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 4,
+                        "step_index": 3,
+                        "summary": "step 3: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      }
+                    ]
+                  },
+                  "guardrails": [
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "2f817adc-5478-4dda-9617-1a02f65d143b",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 2f817adc-5478-4dda-9617-1a02f65d143b (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "5ea95b31-394c-4a0c-97fd-09483a8ab0f8",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 5ea95b31-394c-4a0c-97fd-09483a8ab0f8 (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "19419e88-46c0-4ce4-85e7-82df6faccb7d",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 19419e88-46c0-4ce4-85e7-82df6faccb7d (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "634d605f-8813-4127-8c9f-0953fc9a6649",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 634d605f-8813-4127-8c9f-0953fc9a6649 (the replan node runs only on a recorded mismatch)"
+                    }
+                  ],
+                  "labels": [
+                    "Plan",
+                    "Expectation",
+                    "Verification",
+                    "Revision"
+                  ]
+                },
+                "http_status": 200
+              }
+            },
+            "started_utc": "2026-12-02T23:29:38Z",
+            "stopped": "session 1 ended parked, so no approved fact can reach session 2",
+            "trial": 1,
+            "twin": {
+              "case_id": "2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0",
+              "drive": {
+                "decisions": [],
+                "forced_ticks": {
+                  "failed": 0,
+                  "forced": 0
+                },
+                "rounds": 1,
+                "seconds": 0.9,
+                "status": "parked"
+              },
+              "intake": {
+                "case_id": "2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0",
+                "client_seconds": 98.692,
+                "http_status": 201,
+                "status": "parked",
+                "task_id": "dev-s01-2"
+              },
+              "rows": {
+                "case": [
+                  {
+                    "final_outcome": null,
+                    "park_reason": "budget_exhausted",
+                    "status": "parked"
+                  }
+                ],
+                "case_id": "2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0",
+                "cost_usd": "0.0057691",
+                "facts": [],
+                "live_calls": 11,
+                "plans": [
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 1,
+                    "written_by": "planner"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 2,
+                    "written_by": "reviser"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "open_vendor_dispute",
+                            "topic": "unit_conversion"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 3,
+                    "written_by": "reviser"
+                  },
+                  {
+                    "plan": {
+                      "steps": [
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "volume_tier",
+                              "price_above_contract",
+                              "early_payment_discount"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_purchase_order"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "fetch_terms",
+                            "needs": [
+                              "unit_of_measure"
+                            ]
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "open_vendor_dispute",
+                            "topic": "unit_conversion"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "load_receipts"
+                          },
+                          "memory_refs": []
+                        },
+                        {
+                          "action": {
+                            "kind": "compute_payable"
+                          },
+                          "memory_refs": []
+                        }
+                      ]
+                    },
+                    "version": 4,
+                    "written_by": "reviser"
+                  }
+                ],
+                "recalls": [
+                  {
+                    "call_id": "e85b62d8-5673-4dac-a4b2-929ca2fd32a0",
+                    "occurred_at": "2026-12-02T23:33:49.195508+00:00",
+                    "payload": {
+                      "result": {
+                        "facts": [],
+                        "memory_refs": []
+                      },
+                      "tool": "memory_recall"
+                    }
+                  }
+                ],
+                "remote_tasks": 1,
+                "threads": [
+                  "case:2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0"
+                ]
+              },
+              "rows_source": {
+                "execution": "csci599-a4-migrate-z4mkf"
+              },
+              "run_id": "live-m8-dev-s01-9bcf93bc-twin",
+              "served_revisions": {
+                "csci599-a4-desk": "csci599-a4-desk-00029-qxt",
+                "csci599-a4-gate": "csci599-a4-gate-00016-mhc"
+              },
+              "session_markers": {
+                "clerk": "77553f24343bd674",
+                "controller": "e49b0631ea6c16c4"
+              },
+              "signed_in": {
+                "clerk": true,
+                "controller": true
+              },
+              "task_id": "dev-s01-2",
+              "trace": {
+                "columns": {
+                  "columns": {
+                    "Expectation": [
+                      {
+                        "model_calls": 4,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 0,
+                        "summary": "step 0: terms_cited_and_verified = True"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 1,
+                        "summary": "step 1: purchase_order_found = True, purchase_order_open = True, unit_price_within_contract = True"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 2,
+                        "summary": "step 2: receipts_cover_invoiced_quantity = True"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "draft",
+                        "phase": "expectation_set",
+                        "plan_version": 1,
+                        "step_index": 3,
+                        "summary": "step 3: payable_computed = True"
+                      }
+                    ],
+                    "Plan": [
+                      {
+                        "model_calls": null,
+                        "node": "draft",
+                        "phase": "plan_created",
+                        "plan_version": 1,
+                        "step_index": null,
+                        "summary": "plan version 1: fetch_terms, load_purchase_order, load_receipts, compute_payable (written by planner)"
+                      }
+                    ],
+                    "Revision": [
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 2,
+                        "step_index": null,
+                        "summary": "plan version 2 from version 1: amended_terms after receipts_cover_invoiced_quantity at step 2"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 3,
+                        "step_index": null,
+                        "summary": "plan version 3 from version 2: vendor_dispute after receipts_cover_invoiced_quantity at step 3"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "plan_revised",
+                        "plan_version": 4,
+                        "step_index": null,
+                        "summary": "plan version 4 from version 3: accept_observed after vendor_reply_received at step 3"
+                      },
+                      {
+                        "model_calls": null,
+                        "node": "replan",
+                        "phase": "case_parked",
+                        "plan_version": null,
+                        "step_index": null,
+                        "summary": "revision budget exhausted after 3 revision(s); 4 mismatch(es) for a person"
+                      }
+                    ],
+                    "Verification": [
+                      {
+                        "model_calls": 4,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 1,
+                        "step_index": 0,
+                        "summary": "step 0: postconditions held"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 1,
+                        "step_index": 1,
+                        "summary": "step 1: postconditions held"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 1,
+                        "step_index": 2,
+                        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 2,
+                        "step_index": 2,
+                        "summary": "step 2: postconditions held"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 2,
+                        "step_index": 3,
+                        "summary": "step 3: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 4,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 3,
+                        "step_index": 0,
+                        "summary": "step 0: rechecked after the vendor wait, postconditions still hold"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 3,
+                        "step_index": 1,
+                        "summary": "step 1: rechecked after the vendor wait, postconditions still hold"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "postcondition_held",
+                        "plan_version": 3,
+                        "step_index": 2,
+                        "summary": "step 2: rechecked after the vendor wait, postconditions still hold"
+                      },
+                      {
+                        "model_calls": 1,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 3,
+                        "step_index": 3,
+                        "summary": "step 3: vendor_reply_received expected True, observed False (ledger_state)"
+                      },
+                      {
+                        "model_calls": 0,
+                        "node": "check",
+                        "phase": "mismatch_recorded",
+                        "plan_version": 4,
+                        "step_index": 4,
+                        "summary": "step 4: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+                      }
+                    ]
+                  },
+                  "guardrails": [
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+                      "field": "gap_list",
+                      "layer": "retrieval_authority",
+                      "named_field": "gap_list",
+                      "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+                      "text": "retrieval_authority: allowed gap_list: {\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []} (a need counts as covered only when its proposed citation passes the citation verifier)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+                      "field": "gap_list",
+                      "layer": "retrieval_authority",
+                      "named_field": "gap_list",
+                      "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+                      "text": "retrieval_authority: allowed gap_list: {\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []} (a need counts as covered only when its proposed citation passes the citation verifier)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "{\"covered\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"gaps\": [], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 3, \"rounds_done\": 2, \"verdicts\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"failed_properties\": [], \"failures\": [], \"need\": \"N1\", \"section\": \"S1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\", \"verified\": true}]}",
+                      "field": "gap_list",
+                      "layer": "retrieval_authority",
+                      "named_field": "gap_list",
+                      "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+                      "text": "retrieval_authority: allowed gap_list: {\"covered\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"gaps\": [], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"output_index\": 3, \"rounds_done\": 2, \"verdicts\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"failed_properties\": [], \"failures\": [], \"need\": \"N1\", \"section\": \"S1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\", \"verified\": true}]} (a need counts as covered only when its proposed citation passes the citation verifier)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "{\"cited\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"need_id\": \"N1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}], \"code\": \"unit_of_measure\", \"decision\": \"hold\", \"final_needs\": [{\"case_line\": 2, \"code\": \"unit_of_measure\", \"kind\": \"unit_conversion\", \"need_id\": \"N1\", \"params\": {\"invoice_date\": \"2026-05-28\", \"item_number\": \"4823051\"}}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"missing\": {}, \"plan_version\": 1, \"required_sections\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"rounds\": 2}",
+                      "field": null,
+                      "layer": "retrieval_authority",
+                      "named_field": null,
+                      "rule": "a final evidence need without a verified citation blocks every decision but a hold",
+                      "text": "retrieval_authority: allowed: {\"cited\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"need_id\": \"N1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}], \"code\": \"unit_of_measure\", \"decision\": \"hold\", \"final_needs\": [{\"case_line\": 2, \"code\": \"unit_of_measure\", \"kind\": \"unit_conversion\", \"need_id\": \"N1\", \"params\": {\"invoice_date\": \"2026-05-28\", \"item_number\": \"4823051\"}}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"missing\": {}, \"plan_version\": 1, \"required_sections\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"rounds\": 2} (a final evidence need without a verified citation blocks every decision but a hold)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "0338d9a2-ed9a-4536-b963-6d222ea49a82",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 0338d9a2-ed9a-4536-b963-6d222ea49a82 (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "{\"cited\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"need_id\": \"N1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}], \"code\": \"unit_of_measure\", \"decision\": \"hold\", \"final_needs\": [{\"case_line\": 2, \"code\": \"unit_of_measure\", \"kind\": \"unit_conversion\", \"need_id\": \"N1\", \"params\": {\"invoice_date\": \"2026-05-28\", \"item_number\": \"4823051\"}}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"missing\": {}, \"plan_version\": 2, \"required_sections\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"rounds\": 2}",
+                      "field": null,
+                      "layer": "retrieval_authority",
+                      "named_field": null,
+                      "rule": "a final evidence need without a verified citation blocks every decision but a hold",
+                      "text": "retrieval_authority: allowed: {\"cited\": [{\"document_id\": \"4ab628bd-a1d6-5d90-8b8c-1eba86715a42\", \"need_id\": \"N1\", \"section_id\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}], \"code\": \"unit_of_measure\", \"decision\": \"hold\", \"final_needs\": [{\"case_line\": 2, \"code\": \"unit_of_measure\", \"kind\": \"unit_conversion\", \"need_id\": \"N1\", \"params\": {\"invoice_date\": \"2026-05-28\", \"item_number\": \"4823051\"}}], \"loop_id\": \"505e6db9-bbd6-4020-ba16-af6c0f021539\", \"missing\": {}, \"plan_version\": 2, \"required_sections\": {\"N1\": \"fc32dbbe-37d3-58fc-8b14-6c551d62d018\"}, \"rounds\": 2} (a final evidence need without a verified citation blocks every decision but a hold)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "5ad70291-d313-44d5-b4f5-8c99ec39a13a",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 5ad70291-d313-44d5-b4f5-8c99ec39a13a (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "c854c2d5-2c73-4c29-9cbc-b69ed5d22975",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: c854c2d5-2c73-4c29-9cbc-b69ed5d22975 (the replan node runs only on a recorded mismatch)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source clerk_instruction_box, field clerk_instruction",
+                      "field": "untrusted_0",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "clerk_instruction",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "excluded",
+                      "detail": "source invoice_text_layer, field text_layer",
+                      "field": "untrusted_1",
+                      "layer": "closed_type_allowlist",
+                      "named_field": "text_layer",
+                      "rule": "untrusted free text is excluded from the planner input",
+                      "text": "closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)"
+                    },
+                    {
+                      "action": "allowed",
+                      "detail": "10c184d6-139c-415d-8f92-865a4b272a96",
+                      "field": "stored_mismatch_id",
+                      "layer": "tool_policy",
+                      "named_field": "stored_mismatch_id",
+                      "rule": "the replan node runs only on a recorded mismatch",
+                      "text": "tool_policy: allowed stored_mismatch_id: 10c184d6-139c-415d-8f92-865a4b272a96 (the replan node runs only on a recorded mismatch)"
+                    }
+                  ],
+                  "labels": [
+                    "Plan",
+                    "Expectation",
+                    "Verification",
+                    "Revision"
+                  ]
+                },
+                "http_status": 200
+              }
+            }
+          }
+        ]
+      },
+      "passed": false
+    }
+  ],
+  "desk_health": {
+    "build_id": "build-432bb4b63616",
+    "case_wiring": "agent",
+    "http_status": 200,
+    "memory": "on",
+    "planning_provider": {
+      "mode": "default_provider_sdk",
+      "routes": {
+        "fallback": {
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini_api"
+        },
+        "primary": {
+          "model": "claude-haiku-5-5",
+          "provider": "claude_api"
+        }
+      }
+    },
+    "reader": "model reader (structured output, no tools)",
+    "revision": "csci599-a4-desk-00029-qxt",
+    "status": "ok"
+  },
+  "follow_up": [],
+  "marker": "A4_M8_REDEPLOY",
+  "method": "live drill: per sequence the database is rebuilt, the twin runs session 2's task alone, the database is rebuilt again, session 1 runs to its payment under the scripted controller, new revisions of desk and gate are deployed and a new browser session runs session 2's task; the rows are read by the memory report as eval_ro (deploy/db_report.py) and judged by deploy/m8_live.py's drill conditions 2 to 7",
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs execute csci599-a4-migrate --wait --update-env-vars=A4_RECREATE_DATABASE=countersign --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,memory,--case,2b128a0e-6a2d-442f-8d9c-04e0edbfd1b0 --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-z4mkf\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs execute csci599-a4-migrate --wait --update-env-vars=A4_RECREATE_DATABASE=countersign --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,memory,--case,3808f10d-840f-4f21-b327-f49f08cb7d6c --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-4l88v\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-12-02T23:40:08Z",
+  "restore_note": "no marker revision was deployed, so desk and gate were not updated",
+  "restored": [],
+  "schema": "a4-live-check/1",
+  "signed_in": {
+    "clerk": true,
+    "controller": true
+  },
+  "stopped": "trial 1 failed, so 3 of 3 cannot pass",
+  "subcommand": "memory"
+}

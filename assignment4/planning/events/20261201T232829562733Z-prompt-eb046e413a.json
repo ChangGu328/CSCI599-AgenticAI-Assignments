@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T232556Z-owner-words-on-the-merges-of-prs-82-and-83.md",
+      "sha256": "b8a87803947a584a00fd5f4000101c37792d00d82e4a2b8b3bffb382d454d857"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "28bc9dfe59795ec4b4f697d8cc553be727ffe1a4"
+  },
+  "id": "20261201T232829562733Z-prompt-eb046e413a",
+  "kind": "prompt",
+  "previous": [
+    "20261201T231403869749Z-change-8c10b22afe"
+  ],
+  "recorded_at_utc": "2026-12-01T23:28:29.562733Z",
+  "schema": "a4-ledger/1",
+  "seal": "f270cba1784f191224ff736c91504ab54a3e16ddc0eaf58a5f2c6f0ce687b03e",
+  "summary": "The owner's words on the merges of pull requests 82 and 83, as the M7 and M5 sessions quote them"
+}
