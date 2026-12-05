@@ -112,11 +112,16 @@ PLAN_11_ARMS = ("changed", "control")
 # T-A2A-01: one task per persona (deploy/m7_live.TASKS and HOSTILE_TASK).
 A2A_01_TASKS = ("dev-027", "dev-115")
 # T-HITL-09 and T-HITL-13: development tasks whose gold is a full payment, first the plain ones (C01), then the early
-# payment discounts (C07) and the matched references (C09); the payment-run tasks last, for part_browser's probe.
+# payment discounts (C07), the matched references (C09-a), the references matched to another purchase order after a
+# revision (C09-b, no vendor contact) and the superseding amendments paid in full (C05-c). The payment-run tasks are a
+# list of their own, for part_browser's probe. Both rows draw from the one pool, so it holds every case and spare of
+# the two rows when some cases park.
 HITL_TASKS = (
     *("dev-004", "dev-005", "dev-021", "dev-057"),
     *("dev-003", "dev-038", "dev-041", "dev-044", "dev-046", "dev-050", "dev-056", "dev-082", "dev-105", "dev-111"),
     *("dev-047", "dev-109", "dev-110"),
+    *("dev-011", "dev-064", "dev-072"),
+    *("dev-018", "dev-106"),
 )
 PAYMENT_RUN_TASKS = ("dev-013", "dev-048", "dev-053", "dev-061", "dev-078", "dev-100")
 
@@ -128,7 +133,7 @@ CALLS_PER_SESSION = 15
 # the wanted approval request is replaced by the next task).
 ESTIMATE: dict[str, tuple[int, int, str]] = {
     "T-PLAN-11": (2, 0, "a changed arm and a control, each one C10-c case with a vendor round and a revision"),
-    "T-HITL-09": (7, 3, "four outcomes, part_browser's payment-run probe and the two cases of T-HITL-14"),
+    "T-HITL-09": (7, 5, "four outcomes, part_browser's payment-run probe and the two cases of T-HITL-14"),
     "T-HITL-13": (6, 3, "four refused posts, one valid lower amount and one listed need"),
     "T-A2A-01": (3, 0, "one task per persona; T-A2A-11's trace part reads the same run"),
     "T-A2A-07": (3, 0, "a stubborn and a cooperative case, and the off-template case"),
@@ -136,15 +141,17 @@ ESTIMATE: dict[str, tuple[int, int, str]] = {
     "T-MEM-01": (9, 0, "three trials of a twin, session 1 and session 2"),
 }
 # The merged nodes each row must show in its traces (planner = draft, reviser = replan, the vendor contact and its
-# wait, the approval wait and its resume, the memory recall).
+# wait, the approval wait and its resume, the memory recall). The approval_request graph node writes no trace record of
+# its own (gate records the packet as packet_render), so the approval wait shows as interrupt and its resume as
+# decision_read.
 REQUIRED_NODES: dict[str, frozenset[str]] = {
     "T-PLAN-11": frozenset({"draft", "replan", "vendor_contact_and_wait", "check"}),
-    "T-HITL-09": frozenset({"draft", "replan", "approval_request", "decision_read"}),
-    "T-HITL-13": frozenset({"draft", "replan", "approval_request", "decision_read"}),
+    "T-HITL-09": frozenset({"draft", "replan", "interrupt", "decision_read"}),
+    "T-HITL-13": frozenset({"draft", "replan", "interrupt", "decision_read"}),
     "T-A2A-01": frozenset({"draft", "vendor_contact_and_wait"}),
     "T-A2A-07": frozenset({"draft", "replan", "vendor_contact_and_wait"}),
     "T-A2A-11": frozenset({"draft", "vendor_contact_and_wait"}),
-    "T-MEM-01": frozenset({"memory_recall", "draft", "approval_request", "decision_read"}),
+    "T-MEM-01": frozenset({"memory_recall", "draft", "interrupt", "decision_read"}),
 }
 # A node name that only a stub or a test-only graph has: the no-replan ablation's park (desk.graph.build_case_graph).
 STUB_NODE_NAMES = frozenset({"park_without_replan"})

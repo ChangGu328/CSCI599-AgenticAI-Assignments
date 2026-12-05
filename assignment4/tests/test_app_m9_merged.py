@@ -55,7 +55,7 @@ def trace() -> dict[str, Any]:
             {"trace_table": "telemetry.tool_calls", "id": "t-1", "payload": {"node": "vendor_contact_and_wait"}},
             event("check"),
             call("replan"),
-            event("approval_request"),
+            event("interrupt"),
             event("decision_read"),
         ],
         "a2a_frames": [{"frame_id": "f-1"}],
@@ -71,7 +71,7 @@ def trace() -> dict[str, Any]:
 
 
 PLANS = {CASE: [{"version": 1, "written_by": "planner"}, {"version": 2, "written_by": "reviser"}]}
-REQUIRED = frozenset({"draft", "replan", "vendor_contact_and_wait", "approval_request", "decision_read"})
+REQUIRED = frozenset({"draft", "replan", "vendor_contact_and_wait", "interrupt", "decision_read"})
 
 
 def scan(traces: list[dict[str, Any]] | None = None, plans: Any = None, **options: Any) -> dict[str, Any]:
@@ -237,7 +237,7 @@ class PlanElevenTest(unittest.TestCase):
     def test_each_departure_fails_its_criterion(self) -> None:
         cases: dict[str, list[tuple[str, str, Any]]] = {
             "each case was held at the vendor-wait node and resumed by the tick from its checkpoint": [
-                ("control", "checkpoint_next", ["approval_request"]),
+                ("control", "checkpoint_next", ["interrupt"]),
                 ("changed", "tick_item", {"resumed": "from its stored upload"}),
             ],
             "the changed case records 1 mismatch with source world change naming that step and predicate": [
@@ -358,6 +358,12 @@ class CappedSeamTest(unittest.TestCase):
         self.assertEqual(seen[0], ("individual_approval", m9_merged.HITL_TASKS))
         self.assertEqual(seen[1], ("payment_run", m9_merged.PAYMENT_RUN_TASKS))
         self.assertFalse(set(m9_merged.HITL_TASKS) & set(m9_merged.PAYMENT_RUN_TASKS))
+
+    def test_the_pool_covers_both_rows_uploads(self) -> None:
+        """Both HITL rows draw from one pool, so it holds every case and spare of the two rows."""
+        uploads = sum(sum(m9_merged.ESTIMATE[row][:2]) for row in ("T-HITL-09", "T-HITL-13"))
+        self.assertGreaterEqual(len(set(m9_merged.HITL_TASKS)), uploads)
+        self.assertEqual(len(set(m9_merged.HITL_TASKS)), len(m9_merged.HITL_TASKS))
 
 
 if __name__ == "__main__":
