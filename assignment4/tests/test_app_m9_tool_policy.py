@@ -295,8 +295,8 @@ class CaseBudgetTest(unittest.TestCase):
                 self.test_a_case_that_runs_past_its_time_budget_within_a_segment_parks()
 
     def test_removal_of_the_token_check_fails_the_engagement_test(self) -> None:
-        """Targets: desk.agent.services:AgentContext.admit_model_call"""
-        admitted = mock.patch.object(agent_services_module.AgentContext, "admit_model_call", lambda self, state: None)
+        """Targets: desk.safety.tool_policy:admit_model_call"""
+        admitted = mock.patch.object(tool_policy, "admit_model_call", lambda *args: None)
         with admitted, self.assertRaises(AssertionError):
             self.test_a_case_over_its_token_budget_parks()
 

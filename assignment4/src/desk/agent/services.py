@@ -56,9 +56,9 @@ from ..planning.revision import ORDER_PREDICATES, Diagnosis, asked_by_controller
 from ..planning.vocabulary import PlanInput, build_plan_input
 from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices, VendorContact
+from ..safety import tool_policy
 from ..safety.monotonic import Baseline
 from ..safety.tool_policy import (
-    BudgetExhaustedError,
     BudgetMeter,
     CaseBudget,
 )
@@ -327,12 +327,9 @@ class AgentContext:
     def admit_model_call(self, state: CaseState) -> None:
         """Raises BudgetExhaustedError when the case has spent its model calls, its model tokens or its time."""
         meter = self.meter(state)
-        work = self.work(state)
-        if work.model_calls >= self.budget.max_model_calls:
-            raise BudgetExhaustedError("model-call budget exhausted")
-        if meter.model_tokens >= min(self.budget.max_model_tokens, self.case_budget.max_model_tokens):
-            raise BudgetExhaustedError("model-token budget exhausted")
-        meter.check_time()
+        tool_policy.admit_model_call(
+            meter, self.work(state).model_calls, self.budget.max_model_calls, self.budget.max_model_tokens
+        )
 
     def charge_model(self, state: CaseState, calls: int, tokens: int) -> None:
         work = self.work(state)

@@ -219,6 +219,18 @@ class BudgetMeter:
         self.check_time()
 
 
+def admit_model_call(meter: BudgetMeter, model_calls: int, max_model_calls: int, max_model_tokens: int) -> None:
+    """Raises BudgetExhaustedError when a case may make no further model call: its model calls, its model tokens
+    (the lower of the caller's cap and the case budget's) or its working time are spent. The agent's context calls
+    it before every model call (desk.agent.services AgentContext.admit_model_call), so the decision is this module's
+    code, which imports no model client."""
+    if model_calls >= max_model_calls:
+        raise BudgetExhaustedError("model-call budget exhausted")
+    if meter.model_tokens >= min(max_model_tokens, meter.budget.max_model_tokens):
+        raise BudgetExhaustedError("model-token budget exhausted")
+    meter.check_time()
+
+
 class ToolPolicy:
     """The only way the agent's tool requests reach a handler."""
 

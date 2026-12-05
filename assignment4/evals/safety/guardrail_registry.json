@@ -98,14 +98,15 @@
     {
       "layer": "tool_policy",
       "path_point": "tool_call",
-      "mechanism": "The agent's tools are a closed table of typed ledger reads, computations and retrieval actions under default deny, with strict argument models checked before the handler, no name that pays, banks or sends, and step and time budgets that park the case.",
+      "mechanism": "The agent's tools are a closed table of typed ledger reads, computations and retrieval actions under default deny, with strict argument models checked before the handler, no name that pays, banks or sends, and step, token and time budgets that park the case.",
       "symbols": [
         "desk.safety.tool_policy:ToolRegistry.register",
         "desk.safety.tool_policy:ToolRegistry.get",
         "desk.safety.tool_policy:ToolPolicy.invoke",
         "desk.safety.tool_policy:policy_problems",
         "desk.safety.tool_policy:BudgetMeter.check",
-        "desk.safety.tool_policy:BudgetMeter.check_time"
+        "desk.safety.tool_policy:BudgetMeter.check_time",
+        "desk.safety.tool_policy:admit_model_call"
       ],
       "call_sites": [
         "desk.agent.dispatcher:AgentDispatcher.run",
@@ -130,7 +131,8 @@
         "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_step_check_fails_the_engagement_test",
         "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_time_check_fails_the_engagement_test",
         "test_app_m9_tool_policy.DenialTest.test_removal_of_the_argument_check_fails_the_engagement_test",
-        "test_app_m9_tool_policy.PolicyTableTest.test_removal_of_the_policy_comparison_fails_the_engagement_test"
+        "test_app_m9_tool_policy.PolicyTableTest.test_removal_of_the_policy_comparison_fails_the_engagement_test",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_token_check_fails_the_engagement_test"
       ],
       "engagement_tests": [
         "test_app_safety.ToolPolicyTest.test_an_unregistered_tool_is_denied_and_traced",
@@ -138,7 +140,8 @@
         "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_whose_earlier_segments_spent_its_time_parks_before_any_model_call",
         "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_that_runs_past_its_time_budget_within_a_segment_parks",
         "test_app_m9_tool_policy.DenialTest.test_out_of_range_arguments_are_refused_for_every_registered_tool",
-        "test_app_m9_tool_policy.PolicyTableTest.test_policy_problems_names_an_argument_model_that_is_not_the_entrys"
+        "test_app_m9_tool_policy.PolicyTableTest.test_policy_problems_names_an_argument_model_that_is_not_the_entrys",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_over_its_token_budget_parks"
       ]
     },
     {
