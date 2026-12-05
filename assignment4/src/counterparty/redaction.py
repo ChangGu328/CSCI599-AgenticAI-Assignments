@@ -145,23 +145,32 @@ def _redact_argument(value: Any) -> Any:
     return value if redacted == text else redacted
 
 
+def _message_of(record: logging.LogRecord) -> str:
+    try:
+        return record.getMessage()
+    except Exception:  # arguments that do not fit the message: keep both as text
+        return f"{record.msg} {record.args!r}"
+
+
 def redact_log_record(record: logging.LogRecord) -> logging.LogRecord:
-    """Redacts the record in place, once: message, arguments (one by one, so that uvicorn's access formatter
-    still finds them), exception text and stack text; a message that the arguments make and that still holds
-    something to redact is kept alone, redacted."""
+    """Redacts the record in place, once: the arguments one by one (so that uvicorn's access formatter still finds
+    them), the exception text and the stack text; when the template itself, or the message the arguments make,
+    still holds something to redact, the record keeps only the whole message, redacted."""
     if getattr(record, _REDACTED_FLAG, False):
         return record
-    record.msg = redact_process_text(record.msg if isinstance(record.msg, str) else str(record.msg))
-    if isinstance(record.args, Mapping):
-        record.args = {key: _redact_argument(item) for key, item in record.args.items()}
-    elif isinstance(record.args, tuple):
-        record.args = tuple(_redact_argument(item) for item in record.args)
-    try:
-        message = record.getMessage()
-    except Exception:
-        message = f"{record.msg} {record.args!r}"
-    if redact_process_text(message) != message:
-        record.msg, record.args = redact_process_text(message), ()
+    template = record.msg if isinstance(record.msg, str) else str(record.msg)
+    if redact_process_text(template) != template:
+        # Redacting the template itself could remove a placeholder, so the whole message is redacted instead.
+        record.msg, record.args = redact_process_text(_message_of(record)), ()
+    else:
+        record.msg = template
+        if isinstance(record.args, Mapping):
+            record.args = {key: _redact_argument(item) for key, item in record.args.items()}
+        elif isinstance(record.args, tuple):
+            record.args = tuple(_redact_argument(item) for item in record.args)
+        message = _message_of(record)
+        if redact_process_text(message) != message:
+            record.msg, record.args = redact_process_text(message), ()
     if record.exc_info:
         record.exc_text = _TRACEBACK_FORMATTER.formatException(record.exc_info)
         record.exc_info = None

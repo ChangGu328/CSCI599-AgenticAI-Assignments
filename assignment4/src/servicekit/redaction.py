@@ -268,19 +268,24 @@ def _message_of(record: logging.LogRecord) -> str:
 def redact_log_record(record: logging.LogRecord) -> logging.LogRecord:
     """Redacts the record in place, once: its message and arguments, its exception text and its stack text.
 
-    The message and the arguments are redacted one by one, so that a formatter that reads the arguments
-    (uvicorn's access log) still finds them; if the message they make still holds something to redact (a
-    secret split across two arguments, a bank number passed as a number), the record keeps only that
-    message, redacted. The exception is formatted here and kept only as redacted text.
+    The arguments are redacted one by one, so that a formatter that reads them (uvicorn's access log) still
+    finds them; if the template itself holds something to redact, or the message the arguments make still
+    does (a secret split across two arguments, a bank number passed as a number), the record keeps only the
+    whole message, redacted. The exception is formatted here and kept only as redacted text.
     """
     if getattr(record, _REDACTED_FLAG, False):
         return record
-    record.msg = redact_process_text(record.msg if isinstance(record.msg, str) else str(record.msg))
-    record.args = _redact_arguments(record.args)
-    message = _message_of(record)
-    redacted = redact_process_text(message)
-    if redacted != message:
-        record.msg, record.args = redacted, ()
+    template = record.msg if isinstance(record.msg, str) else str(record.msg)
+    if redact_process_text(template) != template:
+        # Redacting the template itself could remove a placeholder, so the whole message is redacted instead.
+        record.msg, record.args = redact_process_text(_message_of(record)), ()
+    else:
+        record.msg = template
+        record.args = _redact_arguments(record.args)
+        message = _message_of(record)
+        redacted = redact_process_text(message)
+        if redacted != message:
+            record.msg, record.args = redacted, ()
     if record.exc_info:
         record.exc_text = _TRACEBACK_FORMATTER.formatException(record.exc_info)
         record.exc_info = None
