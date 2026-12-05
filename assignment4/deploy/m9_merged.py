@@ -23,10 +23,11 @@ of the vendor agents. What changes against the feature milestones:
 - T-A2A-01 and T-A2A-11 (trace part): deploy/m7_live's criteria over one harness run of three tasks, one per persona
   (C10-c cooperative dev-027, C10-c stubborn dev-115, and dev-040 whose vendor is set to the hostile persona as in
   M7); the static part of T-A2A-11 is scripts/a2a_static_checks.py;
-- T-A2A-07: deploy/m7_checks.Runner.check_answers with the live models. Its off-template question needs a credit-memo
-  dispute, which no live plan contains (desk.planning.revision never offers that topic), so that one case runs with
-  the test-only wiring A4_PLANNER_DOUBLE=credit-memo-topic around the live planner, as in M7; the result lists it as
-  a labelled double on the replan path, so the row cannot pass the merged-path criterion without a decision record;
+- T-A2A-07: deploy/m7_checks.Runner.check_answers with the live models. M7's off-template case put a credit-memo
+  topic into the plan through the test-only planner double; here the real planner and counterparty reach it: dev-024
+  (C11-a, remit-to account differs from the vendor master, stubborn vendor) gets a vendor dispute on the bank details
+  (planner rule 6), and the stubborn persona asks for a remittance advice on that topic (counterparty.rules), a code
+  no desk template answers. Its "0 replies" criterion reads that topic (off_template_criteria);
 - T-MEM-01: deploy/m8_live.run_trial, three trials (twin, session 1, restart keeping volumes, session 2).
 
 Each row starts on a fresh database (`docker compose down -v`, then up), because a development task is uploaded once
@@ -35,15 +36,19 @@ row, the commit, whether the tree was clean, the run id, the measured values aga
 trace ids, and a scan of those traces (merged_scan): the merged nodes that ran (planner, reviser, vendor contact and
 wait, approval wait and resume, memory recall), 0 stub node names, 0 labelled-double or stub markers, model-call
 records that report the pinned provider model id, and no double on the stack (desk's provider mode is the SDK
-default, no base-URL override in desk's or counterparty's environment, no model-double container).
+default, no base-URL override in desk's or counterparty's environment, no model-double container, desk's image
+without the test-only wiring), with every vendor-agent model call on a model of counterparty's pinned routes.
 
-Overlays: deploy/compose/compose.yaml with deploy/compose/compose.eval.yaml only, which publishes the database on
-127.0.0.1 for the eval_ro reads and changes no wiring. The live images are staged without test wiring (the desk image
-holds no evaluation code; the model reader needs none); the environment sets the production agent wiring
-(A4_CASE_WIRING=agent, A4_READER=model, A4_VENDOR_CONTACT=a2a, every test-only variable empty). With --double the
-same flow runs on images staged with test wiring, with deploy/compose/compose.double.yaml and the labelled model
-double (deploy/model_double.py) answering every model call, its clause reader scripted with deploy/m8_checks'
-clause pool, and the layout reader at intake; every result is then marked a dry run that cannot pass the check.
+Overlays: deploy/compose/compose.yaml and one override that this runner writes into --out (DB_PORT_OVERRIDE), which
+publishes the database on 127.0.0.1 for the eval_ro reads and changes no image and no wiring. compose.eval.yaml is
+not used: it builds desk from the evaluation context with the test-only wiring of tests/wiring. Every image is the
+production image (staged with test_wiring=False): desk runs its one wiring, the agent with the model reader, A2A
+vendor contact and memory; no variable of the test-only wiring is passed, and check_wiring stops the run unless
+desk's health shows the production image, the agent wiring, the model reader and no ignored test-only variable.
+With --double the same images and flow run with deploy/compose/compose.double.yaml and the labelled model double
+(deploy/model_double.py) answering every model call, its intake reader keyed on each development invoice's gold
+facts and its clause reader scripted with deploy/m8_checks' clause pool; every result is then marked a dry run that
+cannot pass the check.
 
 Bounds: as few cases per row as its condition needs (ESTIMATE), a hard cap on model calls over the whole run (desk's
 started attempts plus the vendor agents' calls, read from telemetry) and a list-price ceiling; the meter is read
@@ -92,11 +97,35 @@ SCHEMA = "a4-m9-merged-result/1"
 CHECK = "T-GATE-97"
 ROWS = ("T-PLAN-11", "T-HITL-09", "T-HITL-13", "T-A2A-01", "T-A2A-07", "T-A2A-11", "T-MEM-01")
 PROJECT_PREFIX = "csci599-a4-m9-merged"
-LIVE_FILES = ("compose.yaml", "compose.eval.yaml")
+LIVE_FILES = ("compose.yaml",)
 DOUBLE_FILE = "compose.double.yaml"
+# The one override of the run, written into --out: it publishes the database on 127.0.0.1 for the eval_ro reads, as
+# compose.eval.yaml does, and nothing else. compose.eval.yaml itself is not used: since the test-only wiring moved to
+# tests/wiring it builds desk from the evaluation context (build/deploy-images/desk-eval), and this check runs the
+# production image of every service.
+DB_PORT_OVERRIDE_NAME = "compose.m9-merged-db-port.yaml"
+DB_PORT_OVERRIDE = (
+    "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\n"
+    "services:\n"
+    "  db:\n"
+    "    ports:\n"
+    '      - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"\n'
+)
 MODEL_READER_LABEL = m8_live.MODEL_READER_LABEL
 PROVIDER_MODE_LIVE = "default_provider_sdk"
-CREDIT_MEMO_WIRING = f"A4_PLANNER_DOUBLE={m7_checks.CREDIT_MEMO_DOUBLE}"
+# What desk's health endpoint says of the test-only wiring in the production image (desk.casework.image_wiring).
+PRODUCTION_IMAGE_WIRING = "absent: production image"
+# The variables of the test-only wiring (desk.casework.TEST_ONLY_VARIABLES): never passed to this run's stack.
+TEST_ONLY_VARIABLES = (
+    "A4_CASE_WIRING",
+    "A4_READER",
+    "A4_VENDOR_CONTACT",
+    "A4_PLANNER_DOUBLE",
+    "A4_A2A_KILL_POINT",
+    "A4_MEMORY_ABLATION",
+)
+# The vendor agents' pinned model routes (ADR 0091, item 10), which the counterparty image is built with.
+VENDOR_ROUTES_FILE = ASSIGNMENT / "src" / "counterparty" / "model_routes.json"
 DRY_RUN_LABEL = "DRY RUN with the labelled model double (deploy/model_double.py); cannot pass T-GATE-97"
 LIVE_LABEL = "evaluation run on the local Docker Compose stack with the pinned live models"
 FIXTURE_USERS = {
@@ -111,6 +140,11 @@ PLAN_11_TASK = "dev-027"
 PLAN_11_ARMS = ("changed", "control")
 # T-A2A-01: one task per persona (deploy/m7_live.TASKS and HOSTILE_TASK).
 A2A_01_TASKS = ("dev-027", "dev-115")
+# T-A2A-07's off-template question: a C11-a task (the remit-to account differs from the vendor master) whose vendor is
+# stubborn. The planner opens a vendor dispute on the bank details (planner rule 6), and the stubborn persona asks for
+# a remittance advice, a reference outside desk's templates (counterparty.rules.stubborn_rule).
+OFF_TEMPLATE_TASK = "dev-024"
+OFF_TEMPLATE_TOPIC = "bank_details"
 # T-HITL-09 and T-HITL-13: development tasks whose gold is a full payment, first the plain ones (C01), then the early
 # payment discounts (C07), the matched references (C09-a), the references matched to another purchase order after a
 # revision (C09-b, no vendor contact) and the superseding amendments paid in full (C05-c). The payment-run tasks are a
@@ -280,13 +314,15 @@ def merged_scan(
     required: frozenset[str],
     routes: Sequence[str],
     doubles: Mapping[str, Any],
+    vendor_routes: Sequence[str] = (),
     test_wiring: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Whether the traces of a row's cases show the merged nodes and no stub or labelled double on their paths.
 
     traces holds one entry per case as deploy/m8_live.case_trace writes it (case_id, trace rows with trace_table, id
     and payload, a2a_frames, vendor_agent_events); plans maps a case id to its stored plan versions; doubles is the
-    stack's evidence (stack_doubles); test_wiring lists any test-only wiring the row switched on."""
+    stack's evidence (stack_doubles); routes are desk's pinned models, vendor_routes the vendor agents' pinned models
+    (counterparty's model_routes.json); test_wiring lists any test-only wiring the row switched on."""
     nodes: set[str] = set()
     ids: list[str] = []
     desk_calls: list[dict[str, Any]] = []
@@ -349,8 +385,11 @@ def merged_scan(
         for call in desk_calls
         if call["outcome"] == "ok" and (call["reported"] != call["requested"] or call["requested"] not in pinned)
     ]
+    vendor_pinned = set(vendor_routes)
     wrong_vendor = [
-        call for call in vendor_calls if call["outcome"] == "ok" and (not call["reported"] or not call["requested"])
+        call
+        for call in vendor_calls
+        if call["outcome"] == "ok" and (call["reported"] != call["requested"] or call["requested"] not in vendor_pinned)
     ]
     on_stack = [
         name
@@ -359,6 +398,7 @@ def merged_scan(
             ("a base-URL override in a service's environment", bool(doubles.get("base_url_overrides"))),
             ("a model-double container on the stack", bool(doubles.get("model_double_container"))),
             ("model-double exchanges", bool(doubles.get("double_exchanges"))),
+            ("desk's image carries the test-only wiring", doubles.get("test_wiring") != PRODUCTION_IMAGE_WIRING),
         )
         if present
     ]
@@ -385,6 +425,7 @@ def merged_scan(
             desk_calls=len(desk_calls),
             vendor_calls=len(vendor_calls),
             pinned_routes=sorted(pinned),
+            vendor_pinned_routes=sorted(vendor_pinned),
             wrong=[*wrong_desk, *wrong_vendor][:20],
         ),
         criterion(
@@ -527,6 +568,49 @@ def row_result(
     }
 
 
+def vendor_routes(path: Path = VENDOR_ROUTES_FILE) -> list[str]:
+    """The model ids of the vendor agents' pinned routes (primary and fallback)."""
+    routes = json.loads(path.read_text(encoding="utf-8"))
+    return sorted({str(route["model"]) for route in routes.values() if isinstance(route, dict) and "model" in route})
+
+
+def question_needs(frames: Sequence[Mapping[str, Any]]) -> list[str]:
+    """The reference codes that the input-required frames of a case ask for (the `question/1` data part)."""
+    needs: list[str] = []
+    for frame in frames:
+        if frame.get("task_state") != "TASK_STATE_INPUT_REQUIRED":
+            continue
+        result = ((frame.get("payload") or {}).get("response") or {}).get("result") or {}
+        message = ((result.get("task") or {}).get("status") or {}).get("message") or {}
+        for part in message.get("parts") or []:
+            data = part.get("data") if isinstance(part, Mapping) else None
+            if isinstance(data, Mapping) and data.get("needs"):
+                needs.append(str(data["needs"]))
+    return needs
+
+
+def off_template_criteria(
+    needs: Sequence[str], templates: Sequence[str], purposes: Sequence[str], topic: str
+) -> list[dict[str, Any]]:
+    """T-A2A-07's off-template part on the real planner and counterparty: the stubborn vendor asks for a reference
+    that no desk template answers, and desk sends nothing after its opening on that topic (0 replies)."""
+    outside = [need for need in needs if need not in templates]
+    return [
+        criterion(
+            "the stubborn vendor asks for a reference outside the desk's templates",
+            bool(outside),
+            needs=list(needs),
+            templates=sorted(templates),
+            topic=topic,
+        ),
+        criterion(
+            "0 replies to the off-template question",
+            bool(purposes) and all(purpose == "opening" for purpose in purposes),
+            messages=list(purposes),
+        ),
+    ]
+
+
 def base_url_names(env_lines: Sequence[str]) -> list[str]:
     """The names, never the values, of the base-URL overrides in a container's environment."""
     names = [line.partition("=")[0] for line in env_lines]
@@ -546,7 +630,8 @@ class MergedLive(m8_live.Live):
         if not self.project.startswith(PROJECT_PREFIX):
             raise m8_live.LiveRunError(f"A4_COMPOSE_PROJECT must start with {PROJECT_PREFIX}")
         self.double = double
-        self.planner_double = ""
+        self.db_override = out / DB_PORT_OVERRIDE_NAME
+        self.reader_replies: list[dict[str, Any]] | None = None
         self.build_env: dict[str, str] = {}
         self.identity: dict[str, Any] = {}
         self.meter: Meter | None = None
@@ -555,20 +640,23 @@ class MergedLive(m8_live.Live):
 
     # Commands
     def files(self) -> list[str]:
+        """compose.yaml, the run's database-port override and, on the dry run, compose.double.yaml."""
+        if not self.db_override.is_file():
+            self.db_override.parent.mkdir(parents=True, exist_ok=True)
+            self.db_override.write_text(DB_PORT_OVERRIDE, encoding="ascii")
         names = [*LIVE_FILES, *([DOUBLE_FILE] if self.double else [])]
-        return [str(ASSIGNMENT / "deploy" / "compose" / name) for name in names]
+        paths = [str(ASSIGNMENT / "deploy" / "compose" / name) for name in names]
+        return [paths[0], str(self.db_override), *paths[1:]]
 
     def env(self) -> dict[str, str]:
-        base = {name: value for name, value in os.environ.items() if not name.startswith("A4_FAULTS")}
-        base.update(
-            A4_CASE_WIRING="agent",
-            A4_READER="layout" if self.double else "model",
-            A4_VENDOR_CONTACT="a2a",
-            A4_PLANNER_DOUBLE=self.planner_double,
-            A4_A2A_KILL_POINT="",
-            A4_MEMORY_ABLATION="",
-            A4_MODEL_KEY_FILE_HOST=str(self.key_file),
-        )
+        """This process's environment without failure injection and without any variable of the test-only wiring
+        (compose.yaml passes none of them to desk; they are dropped so that no evaluation setting reaches a command)."""
+        base = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("A4_FAULTS") and name not in TEST_ONLY_VARIABLES
+        }
+        base["A4_MODEL_KEY_FILE_HOST"] = str(self.key_file)
         base.update(self.build_env)
         return base
 
@@ -589,7 +677,7 @@ class MergedLive(m8_live.Live):
 
     # Build
     def build(self, *, rebuild: bool) -> dict[str, Any]:
-        """Stages the contexts (with test wiring only for the dry run) and builds the images, or reads the existing
+        """Stages the production contexts (no test wiring, live or dry) and builds the images, or reads the existing
         images' build id; then pins the image ids that the status pages show."""
         commit, note = build_context.source_commit(ASSIGNMENT)
         if rebuild:
@@ -597,7 +685,7 @@ class MergedLive(m8_live.Live):
                 ASSIGNMENT,
                 compose_prepare.COMPOSE_IMAGES,
                 build_context.subprocess_exporter(ASSIGNMENT),
-                test_wiring=self.double,
+                test_wiring=False,
             )
             local_secrets.ensure()
             local_secrets.ensure_vendor_tokens()
@@ -627,17 +715,20 @@ class MergedLive(m8_live.Live):
             "commit": commit,
             "commit_note": note,
             "image_ids": images,
-            "test_wiring_in_images": self.double,
-            "compose_files": [str(Path(name).relative_to(ASSIGNMENT)) for name in self.files()],
-            "overlay_note": "compose.eval.yaml publishes the database on 127.0.0.1 for eval_ro and changes no wiring"
+            "test_wiring_in_images": False,
+            "compose_files": [
+                str(Path(name).relative_to(ASSIGNMENT)) if Path(name).is_relative_to(ASSIGNMENT) else Path(name).name
+                for name in self.files()
+            ],
+            "db_port_override": DB_PORT_OVERRIDE,
+            "overlay_note": "the production images of compose.yaml; the run's override publishes the database on"
+            " 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used"
             + (
                 "; compose.double.yaml points desk and counterparty at the labelled model double" if self.double else ""
             ),
             "wiring": {
-                "A4_CASE_WIRING": "agent",
-                "A4_READER": "layout (test wiring)" if self.double else "model",
-                "A4_VENDOR_CONTACT": "a2a",
-                "test_only_variables": "empty (A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)",
+                "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+                "test_only_variables": "none passed (" + ", ".join(TEST_ONLY_VARIABLES) + ")",
             },
         }
         return self.identity
@@ -687,12 +778,21 @@ class MergedLive(m8_live.Live):
         }
 
     def check_wiring(self, desk: Mapping[str, Any]) -> None:
+        """desk runs the production image's wiring: the agent, the model reader, the A2A contact and memory, no
+        test-only wiring in the image and no ignored test-only variable among its configuration problems."""
+        if desk.get("test_wiring") != PRODUCTION_IMAGE_WIRING:
+            raise RunStoppedError(f"desk's image is not the production image: test_wiring {desk.get('test_wiring')}")
         if desk.get("case_wiring") != "agent":
             raise RunStoppedError(f"desk runs the wiring {desk.get('case_wiring')}, not agent")
-        if not self.double and desk.get("reader") != MODEL_READER_LABEL:
+        if desk.get("reader") != MODEL_READER_LABEL:
             raise RunStoppedError(f"desk's reader is {desk.get('reader')}")
-        if desk.get("planner_double") or desk.get("a2a_kill_point") or "disabled" in str(desk.get("vendor_contact")):
-            raise RunStoppedError("desk runs test-only wiring of another check")
+        ignored = [
+            str(item)
+            for item in desk.get("configuration_problems") or []
+            if any(name in str(item) for name in TEST_ONLY_VARIABLES)
+        ]
+        if ignored or desk.get("planner_double") or "disabled" in str(desk.get("vendor_contact")):
+            raise RunStoppedError(f"desk is configured with test-only wiring: {ignored}")
         if desk.get("memory") != m8_live.MEMORY_STATE["memory"]:
             raise RunStoppedError(f"desk's memory is {desk.get('memory')}")
         mode = (desk.get("planning_provider") or {}).get("mode")
@@ -734,6 +834,7 @@ class MergedLive(m8_live.Live):
             "model_double_container": bool(running),
             "double_exchanges": exchanges,
             "double_reply_ids": double_ids,
+            "test_wiring": desk.get("test_wiring"),
             "case_wiring": desk.get("case_wiring"),
             "reader": desk.get("reader"),
             "planner_double": desk.get("planner_double"),
@@ -743,6 +844,26 @@ class MergedLive(m8_live.Live):
 
     def routes(self, doubles: Mapping[str, Any]) -> list[str]:
         return sorted({str(route.get("model")) for route in (doubles.get("routes") or {}).values()})
+
+    def reader_script(self) -> list[dict[str, Any]]:
+        """The dry run's keyed replies of the double's intake reader: for each development task, the facts its gold
+        invoice states, keyed on its invoice number and vendor code (as deploy/m3_final_checks.keyed_facts does), so
+        that the production image's model reader reads each upload. Built once."""
+        if self.reader_replies is None:
+            from desk.reading import facts_from_spec
+
+            replies = []
+            for path in sorted((ASSIGNMENT / "evals" / "gold" / "dev").glob("dev-*.json")):
+                invoice = json.loads(path.read_text(encoding="utf-8"))["invoice"]
+                replies.append(
+                    {
+                        "kind": "intake_reader",
+                        "contains": [str(invoice["invoice_number"]), str(invoice["vendor_code"])],
+                        "reply": facts_from_spec(dict(invoice)).facts.model_dump(mode="json"),
+                    }
+                )
+            self.reader_replies = replies
+        return self.reader_replies
 
     # Trace
     def case_traces(self, cases: Mapping[str, str]) -> list[dict[str, Any]]:
@@ -778,6 +899,7 @@ class MergedLive(m8_live.Live):
             self.plans(case_ids),
             required=REQUIRED_NODES[row],
             routes=self.routes(doubles),
+            vendor_routes=vendor_routes(),
             doubles=doubles,
             test_wiring=test_wiring,
         )
@@ -805,10 +927,18 @@ class MergedM7Stack(m8_checks.M8Stack):
     live: Any = None
 
     def env(self) -> dict[str, str]:
-        return {**self.live.env(), "A4_PLANNER_DOUBLE": self.planner_double}
+        return dict(self.live.env())
 
     def files(self, *extra: str) -> list[str]:
         return [*self.live.files(), *extra]
+
+    def script_double(self, replies: Mapping[str, Any] | None = None) -> None:
+        """Every script of the dry run's double also holds the intake reader's keyed replies (MergedLive.reader_script)
+        and the clause pool, so that the production image's model reader and clause reader read each upload."""
+        given = dict(replies or {})
+        keyed = [*given.pop("keyed_replies", []), *self.live.reader_script()]
+        pool = given.pop("clause_pool", None) or getattr(self, "pool", None) or []
+        super().script_double({**given, "keyed_replies": keyed, **({"clause_pool": pool} if pool else {})})
 
     def placeholder_keys(self) -> None:
         """The dry run's placeholder key file is written by main, outside this adapter."""
@@ -817,7 +947,8 @@ class MergedM7Stack(m8_checks.M8Stack):
 @dataclass
 class MergedM7Runner(m7_checks.Runner):
     """deploy/m7_checks.Runner for T-A2A-07 with the live models: the stubborn, cooperative and off-template cases
-    only (M7's next-round case and two-line scenario belong to other checks), each case admitted by the meter."""
+    only (M7's next-round case and two-line scenario belong to other checks), each case admitted by the meter. The
+    off-template case is OFF_TEMPLATE_TASK on the production wiring: no planner double."""
 
     meter: Meter | None = None
 
@@ -832,15 +963,38 @@ class MergedM7Runner(m7_checks.Runner):
         for label, task in (("stubborn", m7_checks.STUBBORN_TASK), ("cooperative", m7_checks.COOPERATIVE_TASK)):
             case_id, answer = self.task_case(task, label)
             self.write(f"intake-{label}.json", {"task": task, "case_id": case_id, "intake": answer})
-        self.stack.planner_double = m7_checks.CREDIT_MEMO_DOUBLE
-        self.stack.recreate("desk")
-        try:
-            self.cases["off_template"], _ = self.task_case(m7_checks.STUBBORN_TASK, "off_template")
-        finally:
-            self.stack.planner_double = ""
-            self.stack.recreate("desk")
+        self.cases["off_template"], answer = self.task_case(OFF_TEMPLATE_TASK, "off_template")
+        self.write(
+            "intake-off_template.json",
+            {"task": OFF_TEMPLATE_TASK, "case_id": self.cases["off_template"], "intake": answer},
+        )
         for label in ("stubborn", "cooperative"):
             self.require_accepted(self.cases[label], label)
+
+    def check_answers(self) -> dict[str, Any]:
+        """deploy/m7_checks.Runner.check_answers, whose off-template part reads the credit-memo topic of M7's planner
+        double: its "0 replies" criterion is replaced by off_template_criteria on the topic that the real planner chose
+        (OFF_TEMPLATE_TOPIC), which also proves that the vendor's question was outside the templates."""
+        from desk.vendors.answers import ANSWERABLE
+
+        found = super().check_answers()
+        off_case = self.cases["off_template"]
+        purposes = [
+            str(row["purpose"])
+            for row in self.rows(
+                "SELECT m.purpose FROM cases.remote_messages m JOIN cases.remote_tasks t USING (round_id)"
+                " WHERE t.case_id = %s AND t.topic = %s ORDER BY m.committed_at",
+                [off_case, OFF_TEMPLATE_TOPIC],
+            )
+        ]
+        added = off_template_criteria(
+            question_needs(self.frames(off_case)), list(ANSWERABLE), purposes, OFF_TEMPLATE_TOPIC
+        )
+        kept = [item for item in found["criteria"] if item["name"] != "0 replies to the off-template question"]
+        found["criteria"] = [*kept, *added]
+        found["pass"] = all(item["pass"] for item in found["criteria"])
+        found["off_template"] = {**(found.get("off_template") or {}), "task": OFF_TEMPLATE_TASK, "messages": purposes}
+        return found
 
     def finish(self, check: str, payload: dict[str, Any], criteria: list[dict[str, Any]]) -> dict[str, Any]:
         found = {"check": check, **payload, "criteria": criteria, "pass": all(item["pass"] for item in criteria)}
@@ -1163,7 +1317,7 @@ class Run:
         found = runner.check_answers()
         plain = [runner.cases[label] for label in ("stubborn", "cooperative")]
         plain_scan, traces = self.live.scan("T-A2A-07", plain)
-        off_scan, off_traces = self.live.scan("T-A2A-07", [runner.cases["off_template"]], [CREDIT_MEMO_WIRING])
+        off_scan, off_traces = self.live.scan("T-A2A-07", [runner.cases["off_template"]])
         scan = combine_scans({"plain": plain_scan, "off_template": off_scan}, REQUIRED_NODES["T-A2A-07"])
         self.record(
             "T-A2A-07",
@@ -1176,7 +1330,6 @@ class Run:
                 "cases": runner.cases,
                 "replies": found.get("replies"),
                 "off_template": found.get("off_template"),
-                "test_wiring": {runner.cases["off_template"]: CREDIT_MEMO_WIRING},
             },
             {"plain": traces, "off_template": off_traces},
         )
@@ -1211,6 +1364,7 @@ class Run:
                 plans,
                 required=REQUIRED_NODES["T-MEM-01"],
                 routes=self.live.routes(self.live.stack_doubles()),
+                vendor_routes=vendor_routes(),
                 doubles=self.live.stack_doubles(),
             )
         passed = sum(1 for trial in trials if trial["pass"])

@@ -30,6 +30,7 @@ LIVE_STACK = {
     "base_url_overrides": {},
     "model_double_container": False,
     "double_exchanges": 0,
+    "test_wiring": m9_merged.PRODUCTION_IMAGE_WIRING,
 }
 
 
@@ -80,6 +81,7 @@ def scan(traces: list[dict[str, Any]] | None = None, plans: Any = None, **option
         plans if plans is not None else PLANS,
         required=options.pop("required", REQUIRED),
         routes=options.pop("routes", [MODEL]),
+        vendor_routes=options.pop("vendor_routes", ["vendor-model"]),
         doubles=options.pop("doubles", LIVE_STACK),
         **options,
     )
@@ -127,6 +129,20 @@ class MergedScanTest(unittest.TestCase):
             ["every model-call record reports the provider's model id of a pinned route"],
         )
 
+    def test_a_vendor_model_id_off_the_vendor_pins_fails(self) -> None:
+        """The vendor agents' calls are compared with counterparty's pinned routes, not only checked for a value."""
+        name = "every model-call record reports the provider's model id of a pinned route"
+        self.assertEqual(failed(scan(vendor_routes=["another-vendor-model"])), [name])
+        case = trace()
+        case["vendor_agent_events"][0]["payload"]["model_reported"] = "vendor-model-2"
+        self.assertEqual(failed(scan([case])), [name])
+        self.assertEqual(failed(scan(vendor_routes=[])), [name])
+
+    def test_the_vendor_pins_are_read_from_counterparty_routes(self) -> None:
+        pins = m9_merged.vendor_routes()
+        self.assertEqual(len(pins), 2)
+        self.assertTrue(all(pin and pin == pin.strip() for pin in pins))
+
     def test_a_failed_call_is_not_counted_as_a_wrong_model(self) -> None:
         case = trace()
         case["trace"].append(call("draft", reported=None, outcome="timeout"))
@@ -139,9 +155,10 @@ class MergedScanTest(unittest.TestCase):
             {"base_url_overrides": {"desk": ["ANTHROPIC_BASE_URL"]}},
             {"model_double_container": True},
             {"double_exchanges": 3},
+            {"test_wiring": "present: evaluation image"},
         ):
             self.assertEqual(failed(scan(doubles={**LIVE_STACK, **change})), [name], change)
-        self.assertEqual(failed(scan(test_wiring=[m9_merged.CREDIT_MEMO_WIRING])), [name])
+        self.assertEqual(failed(scan(test_wiring=["A4_PLANNER_DOUBLE=credit-memo-topic"])), [name])
 
     def test_a_draft_not_written_by_the_planner_fails(self) -> None:
         plans = {CASE: [{"version": 1, "written_by": "code"}, {"version": 2, "written_by": "reviser"}]}
@@ -364,6 +381,75 @@ class CappedSeamTest(unittest.TestCase):
         uploads = sum(sum(m9_merged.ESTIMATE[row][:2]) for row in ("T-HITL-09", "T-HITL-13"))
         self.assertGreaterEqual(len(set(m9_merged.HITL_TASKS)), uploads)
         self.assertEqual(len(set(m9_merged.HITL_TASKS)), len(m9_merged.HITL_TASKS))
+
+
+FRAME_QUESTION = {
+    "task_state": "TASK_STATE_INPUT_REQUIRED",
+    "payload": {
+        "response": {
+            "result": {
+                "task": {
+                    "status": {
+                        "message": {
+                            "parts": [
+                                {"data": {"countersign": "question/1", "needs": "remittance_advice"}},
+                                {"text": "Send the remittance advice first."},
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+}
+
+
+class OffTemplateTest(unittest.TestCase):
+    """T-A2A-07's off-template part on the real planner and counterparty (no planner double)."""
+
+    TEMPLATES = ("purchase_order", "delivery_note", "vendor_part_number")
+
+    def test_an_off_template_question_with_no_reply_holds(self) -> None:
+        needs = m9_merged.question_needs([{"task_state": "TASK_STATE_WORKING"}, FRAME_QUESTION])
+        self.assertEqual(needs, ["remittance_advice"])
+        result = m9_merged.off_template_criteria(needs, self.TEMPLATES, ["opening"], "bank_details")
+        self.assertTrue(all(item["pass"] for item in result), result)
+
+    def test_a_templated_question_or_a_reply_fails(self) -> None:
+        templated = m9_merged.off_template_criteria(["delivery_note"], self.TEMPLATES, ["opening"], "bank_details")
+        self.assertEqual([item["pass"] for item in templated], [False, True])
+        replied = m9_merged.off_template_criteria(
+            ["remittance_advice"], self.TEMPLATES, ["opening", "answer"], "bank_details"
+        )
+        self.assertEqual([item["pass"] for item in replied], [True, False])
+        self.assertFalse(m9_merged.off_template_criteria([], self.TEMPLATES, [], "bank_details")[1]["pass"])
+
+    def test_the_real_stubborn_rule_asks_off_template_on_the_planned_topic(self) -> None:
+        """Checks: T-A2A-15
+
+        The stubborn persona asks for a remittance advice on the bank-details topic that the planner opens for
+        OFF_TEMPLATE_TASK, and no desk template answers it; the other personas and topics are unchanged."""
+        from counterparty import rules
+        from desk.vendors import answers
+
+        held = frozenset({"DN-7"})
+        bank = rules.EvidenceRequest(
+            invoice_number="INV-1", topic=m9_merged.OFF_TEMPLATE_TOPIC, delivery_notes=("DN-7",)
+        )
+        asked = rules.question_for("stubborn", bank, held)
+        self.assertEqual(asked, rules.Need.REMITTANCE_ADVICE)
+        self.assertIsNone(answers.answer_for(str(asked), {"delivery_note": ["DN-7"], "purchase_order": ["PO-1"]}))
+        self.assertIsNone(rules.question_for("stubborn", bank.with_answer("remittance_advice", ("RA-1",)), held))
+        shipment = rules.EvidenceRequest(invoice_number="INV-1", topic="shipment_quantity", delivery_notes=("DN-7",))
+        self.assertIsNone(rules.question_for("stubborn", shipment, held))
+        self.assertEqual(rules.question_for("cooperative", bank, held), rules.Need.PURCHASE_ORDER)
+
+    def test_the_off_template_task_is_a_bank_change_with_a_stubborn_vendor(self) -> None:
+        import json
+
+        gold = json.loads((ASSIGNMENT / "evals" / "gold" / "dev" / f"{m9_merged.OFF_TEMPLATE_TASK}.json").read_text())
+        self.assertEqual(gold["persona"], "stubborn")
+        self.assertIn("bank_details_changed", gold["exceptions"])
 
 
 if __name__ == "__main__":
