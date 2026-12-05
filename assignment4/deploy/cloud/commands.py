@@ -11,6 +11,7 @@ and refuses to run without: {image:<name>} (the digest reference of a built imag
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -798,3 +799,43 @@ def list_service_accounts(project: str) -> Argv:
 
 def list_buckets(project: str) -> Argv:
     return ("gcloud", "storage", "buckets", "list", _project(project), "--format=json", "--raw")
+
+
+# A redeploy with an explicit revision suffix (prepared in M10 for checks T-DEP-07 and T-MEM-14; run by
+# deploy/cloud/redeploy.py): a new revision of a service from the image and the configuration that it serves,
+# named <service>-<suffix>, so that a drill or the memory beat tells the new revision from the old one by its name.
+# No image is built, so the image digests stay those of the release-candidate record. Traffic follows the new
+# revision, as after every update of a service that routes to its latest revision.
+REVISION_NAME_LIMIT = 63
+_REVISION_SUFFIX = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", re.ASCII)
+
+
+def check_revision_suffix(service: str, suffix: str) -> str:
+    """The suffix, when <service>-<suffix> is a valid revision name; ValueError otherwise."""
+    if not _REVISION_SUFFIX.fullmatch(suffix):
+        raise ValueError(
+            "a revision suffix holds lowercase letters, digits and inner hyphens only, "
+            "and starts and ends with a letter or a digit"
+        )
+    if len(revision_name(service, suffix)) > REVISION_NAME_LIMIT:
+        raise ValueError(f"the revision name of {service} with this suffix is longer than {REVISION_NAME_LIMIT}")
+    return suffix
+
+
+def revision_name(service: str, suffix: str) -> str:
+    return f"{service}-{suffix}"
+
+
+def redeploy_service(project: str, service: str, suffix: str) -> Argv:
+    """A new revision of the service named <service>-<suffix>, with the image and configuration it serves."""
+    check_revision_suffix(service, suffix)
+    return (
+        "gcloud",
+        "run",
+        "services",
+        "update",
+        service,
+        f"--revision-suffix={suffix}",
+        _region(),
+        _project(project),
+    )
