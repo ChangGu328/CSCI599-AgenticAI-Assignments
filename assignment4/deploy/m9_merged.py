@@ -145,6 +145,16 @@ A2A_01_TASKS = ("dev-027", "dev-115")
 # a remittance advice, a reference outside desk's templates (counterparty.rules.stubborn_rule).
 OFF_TEMPLATE_TASK = "dev-024"
 OFF_TEMPLATE_TOPIC = "bank_details"
+# The dry run only: the labelled double's planner writes its default order, which holds no vendor dispute, so for the
+# off-template case it is scripted to follow planner rule 6 (the dispute right after the order step). The live planner
+# is not scripted.
+OFF_TEMPLATE_DRY_STEPS = (
+    "load_purchase_order",
+    "open_vendor_dispute",
+    "load_receipts",
+    "fetch_terms",
+    "compute_payable",
+)
 # T-HITL-09 and T-HITL-13: development tasks whose gold is a full payment, first the plain ones (C01), then the early
 # payment discounts (C07), the matched references (C09-a), the references matched to another purchase order after a
 # revision (C09-b, no vendor contact) and the superseding amendments paid in full (C05-c). The payment-run tasks are a
@@ -846,15 +856,22 @@ class MergedLive(m8_live.Live):
         return sorted({str(route.get("model")) for route in (doubles.get("routes") or {}).values()})
 
     def reader_script(self) -> list[dict[str, Any]]:
-        """The dry run's keyed replies of the double's intake reader: for each development task, the facts its gold
-        invoice states, keyed on its invoice number and vendor code (as deploy/m3_final_checks.keyed_facts does), so
-        that the production image's model reader reads each upload. Built once."""
+        """The dry run's keyed replies of the double's intake reader: for each development task and each session of a
+        development sequence (T-MEM-01), the facts its gold invoice states, keyed on its invoice number and vendor code
+        (as deploy/m3_final_checks.keyed_facts does), so that the production image's model reader reads each upload.
+        Built once."""
         if self.reader_replies is None:
             from desk.reading import facts_from_spec
 
+            invoices = [
+                json.loads(path.read_text(encoding="utf-8"))["invoice"]
+                for path in sorted((ASSIGNMENT / "evals" / "gold" / "dev").glob("dev-*.json"))
+            ]
+            for path in sorted((ASSIGNMENT / "evals" / "sequences" / "dev").glob("dev-s*.json")):
+                sequence = json.loads(path.read_text(encoding="utf-8"))
+                invoices += [item["gold"]["invoice"] for item in sequence["sessions"]]
             replies = []
-            for path in sorted((ASSIGNMENT / "evals" / "gold" / "dev").glob("dev-*.json")):
-                invoice = json.loads(path.read_text(encoding="utf-8"))["invoice"]
+            for invoice in invoices:
                 replies.append(
                     {
                         "kind": "intake_reader",
@@ -963,7 +980,14 @@ class MergedM7Runner(m7_checks.Runner):
         for label, task in (("stubborn", m7_checks.STUBBORN_TASK), ("cooperative", m7_checks.COOPERATIVE_TASK)):
             case_id, answer = self.task_case(task, label)
             self.write(f"intake-{label}.json", {"task": task, "case_id": case_id, "intake": answer})
-        self.cases["off_template"], answer = self.task_case(OFF_TEMPLATE_TASK, "off_template")
+        dry = bool(getattr(getattr(self.stack, "live", None), "double", False))
+        if dry:
+            self.stack.script_double({"planner_steps": list(OFF_TEMPLATE_DRY_STEPS)})
+        try:
+            self.cases["off_template"], answer = self.task_case(OFF_TEMPLATE_TASK, "off_template")
+        finally:
+            if dry:
+                self.stack.script_double({})
         self.write(
             "intake-off_template.json",
             {"task": OFF_TEMPLATE_TASK, "case_id": self.cases["off_template"], "intake": answer},
