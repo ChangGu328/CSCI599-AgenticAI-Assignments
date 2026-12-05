@@ -20,3 +20,5 @@ services:
       - ../../src/servicekit:/app/src/servicekit:ro
       - ../../deploy/model_double.py:/wait/deploy/model_double.py:ro
       - ./worker.py:/wait/worker.py:ro
+      # The test-only wiring of desk (agent wiring, layout reader), which only an evaluation image carries.
+      - ../wiring:/wait/wiring:ro

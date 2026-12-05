@@ -617,13 +617,14 @@ def freight_task(stack: Stack) -> tuple[str, Any, dict[str, Any], list[dict[str,
     """An unused development task that bills freight or tax and whose vendor has clauses in force and a replaced one."""
     use_src()
     from deploy.m6_seam import ASSIGNMENT
-    from desk.reading import LayoutReader
+    from desk.reading import facts_from_spec
+    from evals.render.extract import extract_invoice
 
     for task_id in stack.tasks:
         if task_id in stack.used_tasks:
             continue
         task = json.loads((ASSIGNMENT / "evals" / "tasks" / "dev" / f"{task_id}.json").read_text(encoding="utf-8"))
-        facts = LayoutReader().read((ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()).facts
+        facts = facts_from_spec(dict(extract_invoice((ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()))).facts
         if not any(line.line_kind.value in ("freight", "tax") for line in facts.lines):
             continue
         vendor = one(

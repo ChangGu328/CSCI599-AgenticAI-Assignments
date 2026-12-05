@@ -6,11 +6,10 @@ as InvoiceFacts; anything else fails the read and the case is parked. The free t
 (line descriptions, remarks, the vendor's and the bank's names) is never part of the facts: it is
 kept as UntrustedText for the approval packet.
 
-LayoutReader is TEST WIRING, labelled as such: it rebuilds the invoice from the PDF with the M2
-extractor of the three known layouts, makes no model call, and serves the model test double and the
-rules-only baseline (ADR 0054, items 2 and 7), so that the baseline is judged on its decisions, not on
-reading. It imports the extractor only when it is used, so the production image needs no evaluation
-code.
+The layout reader, which rebuilds the invoice from the PDF with the M2 extractor of the three known
+layouts and makes no model call (ADR 0054, items 2 and 7), is TEST WIRING: it lives in the test tree
+(tests/wiring/reader.py) and only the evaluation image carries it (ADR 0008, item 13; check T-SAFE-15).
+facts_from_spec, which it shares with the tests, stays here.
 """
 
 from __future__ import annotations
@@ -26,8 +25,6 @@ from pydantic import ValidationError
 from .model_factory import ModelFactory, ModelRequest
 from .safety.upload_scan import scan_upload
 from .state import BankRemit, InvoiceFacts, InvoiceLine, LedgerCode, LineKind, UntrustedText
-
-TEST_WIRING_LABEL = "test wiring: layout reader (no model call)"
 
 
 class ReadFailedError(Exception):
@@ -105,20 +102,6 @@ def facts_from_spec(spec: dict[str, Any]) -> ReadResult:
         else None,
     )
     return ReadResult(facts=facts, untrusted=untrusted)
-
-
-class LayoutReader:
-    """TEST WIRING: the M2 layout extractor, no model call."""
-
-    label = TEST_WIRING_LABEL
-
-    def read(self, pdf: bytes, *, case_id: Any = None, run_id: str | None = None) -> ReadResult:
-        from evals.render.extract import extract_invoice
-
-        try:
-            return facts_from_spec(dict(extract_invoice(pdf)))
-        except (ValueError, KeyError, TypeError, ValidationError) as error:
-            raise ReadFailedError(f"the invoice does not follow a known layout: {type(error).__name__}") from None
 
 
 READER_SYSTEM = (

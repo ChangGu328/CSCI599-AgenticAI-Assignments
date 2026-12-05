@@ -14,7 +14,7 @@ import copy
 import datetime
 import threading
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from servicekit.pg import Database
@@ -126,9 +126,6 @@ class PostgresMemory:
             return MemoryReader(connection).planning_precedents(ids, on)
 
 
-ABLATION_VARIABLE = "A4_MEMORY_ABLATION"
-
-
 class LazyPinnedEmbedder:
     """The one pinned embedder of the process, loaded on first use: recall ranks with it, and the section search of the
     retrieval loop (M5) takes it from load. A load that fails raises, and the next use tries again: recall then ranks
@@ -153,8 +150,3 @@ class LazyPinnedEmbedder:
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return self.load().embed(texts)
-
-
-def memory_ablated(env: Mapping[str, str]) -> bool:
-    """Test-only wiring of the memory ablation (T-MEM-02): recall nothing and propose nothing."""
-    return env.get(ABLATION_VARIABLE, "").strip() == "1"

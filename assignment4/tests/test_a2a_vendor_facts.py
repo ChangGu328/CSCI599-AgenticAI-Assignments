@@ -5,7 +5,8 @@ of desk.agent.assess run on each task's invoice with no vendor facts and with th
 vendor's records (the order of the shipment, the pack factor of the billed unit). A pack factor that only the
 vendor's records hold turns a hold into gold's decision and payable; the evidence of the check is the
 evaluation run its method names, never this test. Also: the labelled topic double changes only the topic
-of a dispute (desk.vendors.testing), and the order search takes the one covering order the vendor named.
+of a dispute (the test-only wiring tests/wiring/vendors.py), and the order search takes the one covering
+order the vendor named.
 
 Skipped without A4_TEST_DATABASE_URL; with A4_REQUIRE_DATABASE=1 a missing URL is an error.
 """
@@ -34,6 +35,8 @@ if not URL:
         raise RuntimeError("A4_TEST_DATABASE_URL is required (A4_REQUIRE_DATABASE=1)")
     raise unittest.SkipTest("A4_TEST_DATABASE_URL is not set: the vendor facts tests need PostgreSQL")
 
+from wiring.vendors import CreditMemoTopicDouble  # noqa: E402
+
 from desk.agent.assess import ContractRules, LineAssessment, VendorRecordFacts  # noqa: E402
 from desk.agent.services import AgentContext  # noqa: E402
 from desk.agent.source import PostgresAgentSource  # noqa: E402
@@ -57,7 +60,6 @@ from desk.state import (  # noqa: E402
     Predicate,
 )
 from desk.vendors.agent_ledger import AgentDisputeLedger, vendor_record_facts  # noqa: E402
-from desk.vendors.testing import CreditMemoTopicDouble  # noqa: E402
 from servicekit.config import DatabaseSettings  # noqa: E402
 from servicekit.pg import Database  # noqa: E402
 from servicekit.redaction import Redactor  # noqa: E402
@@ -185,7 +187,7 @@ class DisputeDoubleTests(unittest.TestCase):
     """Checks: T-A2A-07"""
 
     def test_the_topic_double_changes_only_the_topic_of_the_dispute_a_revision_added(self) -> None:
-        """Targets: desk.vendors.testing:CreditMemoTopicDouble.revision"""
+        """Targets: wiring.vendors:CreditMemoTopicDouble.revision"""
 
         def dispute(index: int) -> PlanStep:
             return PlanStep(
