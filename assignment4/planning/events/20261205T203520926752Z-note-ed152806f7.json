@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "619a06b02957369fc16eb3e728bf388d9f96bf5e"
+  },
+  "id": "20261205T203520926752Z-note-ed152806f7",
+  "kind": "note",
+  "previous": [
+    "20261205T203517127627Z-prompt-f2f26c6da3"
+  ],
+  "recorded_at_utc": "2026-12-05T20:35:20.926752Z",
+  "schema": "a4-ledger/1",
+  "seal": "d4df9c892f5357b3a5e68a74aaebac58cd37c6fa3d07309cb364ab90abfe4de2",
+  "summary": "M10/M11 early start: decision-number blocks are M9 up to 0150, M10 0151-0180 (0151 reserved for the M10/M11 coordination record, recorded after M9 merges) and M11 0181-0210; holes 0045-0050, 0070 and 0078-0080 stay unused; no decision record or milestone event before M9 merges."
+}
