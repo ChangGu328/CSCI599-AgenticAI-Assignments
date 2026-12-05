@@ -1,0 +1,23 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": false,
+    "revision": "6b8627f394fb4f9699230cf5f94befeee908277f"
+  },
+  "id": "20261204T184201112499Z-run-a91c327331",
+  "kind": "run",
+  "previous": [
+    "20261204T005238670364Z-prompt-fca78d50eb",
+    "20261204T013441188478Z-change-3d971619bb"
+  ],
+  "recorded_at_utc": "2026-12-04T18:42:01.112499Z",
+  "run": {
+    "duration_seconds": 1996.542,
+    "exit_code": 1,
+    "label": "merged-tree-full-unit-suite"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "68e990ac872783c51efba4415d9adfd4a206e47ab1a506268c11a14c649e79bf",
+  "summary": "Run 'merged-tree-full-unit-suite' exited with status 1"
+}

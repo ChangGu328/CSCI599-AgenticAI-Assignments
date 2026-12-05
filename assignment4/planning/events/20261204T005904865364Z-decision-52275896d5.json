@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0069-a-later-round-asks-only-lines-desk-asked.md",
+      "sha256": "d6f98db2a94b4cca9fbc2c159254789bbffc4c405231524a818363e239835bc3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": true,
+    "revision": "1c43546bb81122b29753fef9f5689fbe8d14f15a"
+  },
+  "id": "20261204T005904865364Z-decision-52275896d5",
+  "kind": "decision",
+  "previous": [
+    "20261202T044438201420Z-run-1d30dc4c35"
+  ],
+  "recorded_at_utc": "2026-12-04T00:59:04.865364Z",
+  "schema": "a4-ledger/1",
+  "seal": "e36f990f12f45b4c641eb745ac40c497bb932453c56bb7ea98c9171a138ddf5d",
+  "summary": "ADR 0069: a later dispute round asks only the unanswered lines that the round's opening asked about"
+}

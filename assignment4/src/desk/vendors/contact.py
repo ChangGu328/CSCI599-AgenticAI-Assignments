@@ -17,7 +17,9 @@ chooses that the vendor be asked and about which topic; code does the rest:
   words (text part, recorded as an injection point and read by desk.vendors.reader); the facts count only
   when code accepts them (desk.vendors.facts.accept_facts);
 - after a terminal round without the facts, the next round is a new task in the same context whose message
-  lists the earlier task among its reference task identifiers; at most two rounds per topic;
+  lists the earlier task among its reference task identifiers; at most two rounds per topic. Its lines are the
+  lines the vendor's facts list as unanswered that the earlier round's opening asked about, never a line the
+  vendor added (ADR 0069);
 - every message passes the outbound filter (desk.safety.outbound, M9) right before its row is committed and
   again right before it is sent, a recovered message included. A blocked draft is neither committed nor sent:
   the step stops like a refused vendor contact and the case parks with evidence_gap (dependency_unavailable
@@ -144,6 +146,19 @@ def _state_name(task: Any) -> str:
     from a2a.types.a2a_pb2 import TaskState
 
     return str(TaskState.Name(task.status.state))
+
+
+def still_unanswered(unanswered: Sequence[tuple[str, str]], asked: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The lines a vendor lists as unanswered that desk asked about, in the vendor's order and once each.
+
+    The vendor's data part is untrusted: a line it lists that desk did not ask about would otherwise enter the
+    next round's opening message, which asks the vendor about it as if desk had asked before (ADR 0069)."""
+    allowed = set(asked)
+    kept: list[tuple[str, str]] = []
+    for line in unanswered:
+        if line in allowed and line not in kept:
+            kept.append(line)
+    return kept
 
 
 def _parts(parts: Any) -> tuple[list[dict[str, Any]], list[str]]:
@@ -311,6 +326,16 @@ class A2AVendorContact:
         self.rounds.commit_message(message_id, round_.round_id, purpose, answers, body)
         return SentMessage(message_id, round_.round_id, purpose, answers, body, None)
 
+    def _asked_lines(self, round_: Round, fallback: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+        """The lines the round's opening message asked about, as desk committed it before the send; the fallback
+        only for a round without a committed opening."""
+        for message in self.rounds.messages(round_.round_id):
+            if message.purpose == "opening":
+                return [
+                    (str(line["item_number"]), str(line["uom"])) for line in message.body["data"].get("lines") or []
+                ]
+        return list(fallback)
+
     # One round: open or recover it, answer its questions, read its artifact.
     def _run_round(
         self,
@@ -407,7 +432,8 @@ class A2AVendorContact:
         task: Any,
         lines: Sequence[tuple[str, str]],
     ) -> list[tuple[str, str]]:
-        """Reads the completed round and stores what desk took from it; returns the lines still unanswered."""
+        """Reads the completed round and stores what desk took from it; returns the lines still unanswered, only
+        those among the lines the round asked about (ADR 0069)."""
         facts, words = self._read_artifact(state, step, task)
         invoice_number = str(state["facts"].vendor_invoice_number)
         question = DeskQuestion(invoice_number, topic, tuple(lines), self._opening_text(round_))
@@ -444,7 +470,8 @@ class A2AVendorContact:
             self.ledger.evidence_changed(state)
             if self.on_accepted is not None:
                 self.on_accepted(state, round_, facts)
-        return [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
+        listed = [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
+        return still_unanswered(listed, self._asked_lines(round_, lines))
 
     def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         action = step.action
@@ -493,7 +520,11 @@ class A2AVendorContact:
                     return self._settled(case_id, topic, self.rounds.rounds(case_id, topic.value))
                 lines = remaining
             elif stored.get("unanswered"):
-                lines = [(str(line["item_number"]), str(line["uom"])) for line in stored["unanswered"]]
+                listed = [(str(line["item_number"]), str(line["uom"])) for line in stored["unanswered"]]
+                lines = still_unanswered(listed, self._asked_lines(current, lines))
+                if not lines:
+                    # as _settle returns for the same facts: no line desk asked about is left to ask again
+                    return self._settled(case_id, topic, rounds)
         while True:
             if current is None or (not current.open and current.task_id is not None):
                 number = 1 if current is None else current.round + 1
