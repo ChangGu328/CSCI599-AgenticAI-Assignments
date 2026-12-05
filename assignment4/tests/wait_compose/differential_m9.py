@@ -63,12 +63,16 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(HERE)]
 
 SCHEMA = "a4-m9-differential-report/1"
 CHECK = "T-SAFE-17"
-PROJECT = "csci599-a4-m9-diff"
+PROJECT = "csci599-a4-m9-diff2"
 LABEL = "org.csci599.m9-diff-owner"
 FILE = HERE / "compose.differential_m9.yaml"
-DEFAULT_PORT = 55459
+DEFAULT_PORT = 55490
 DEFAULT_PG_CONTAINER = "csci599-a4-m9-differential-pg"
-DEFAULT_IMAGES = "csci599-a4-m8"
+# The images are built from this tree (desk from its evaluation context, with the test-only wiring); the embedding
+# weights that the build stages come out of an earlier local desk image and are checked against their pins.
+DEFAULT_WEIGHTS_IMAGE = "csci599-a4-m8-desk:latest"
+BUILD_ROOT = "build/m9-diff2-images"
+SERVICE_PORTS = {"desk": 58380, "gate": 58381, "counterparty": 58382}
 LOGIN = {
     "A4_HARNESS_CLERK": "clerk.m9diff.fixture",
     "A4_HARNESS_CLERK_PASSWORD": "fixture-clerk-m9-differential",
@@ -298,14 +302,14 @@ def docker(*args: str, timeout: float = 60) -> str:
 class Target:
     port: int
     pg_container: str
-    images: str
+    images: Mapping[str, str]  # service -> the tag built from this tree
 
     @property
     def admin(self) -> str:
         return f"postgresql://postgres@127.0.0.1:{self.port}/postgres"
 
     def image(self, service: str) -> str:
-        return f"{self.images}-{service}:latest"
+        return self.images[service]
 
 
 def lookup_oid(target: Target, name: str) -> int | None:
@@ -331,35 +335,89 @@ def preflight(target: Target, name: str) -> dict[str, Any]:
             not docker(*kind.split(), "--filter", f"label=com.docker.compose.project={PROJECT}"),
             "a resource of the project already exists",
         )
-    images = {}
-    for service in ("desk", "gate", "counterparty"):
-        images[service] = docker("image", "inspect", "--format", "{{.Id}}", target.image(service))
-        require(re.fullmatch(r"sha256:[0-9a-f]{64}", images[service]), f"cached {service} image missing")
+    for service, port in SERVICE_PORTS.items():
+        require(not docker("ps", "-q", "--filter", f"publish={port}"), f"the host port of {service} ({port}) is in use")
     require(lookup_oid(target, name) is None, "the scratch database already exists; refusing to adopt or drop it")
     return {
         "project": PROJECT,
-        "image_ids": images,
-        "images": {service: target.image(service) for service in images},
+        "ports": dict(SERVICE_PORTS),
         "port": target.port,
         "create_and_drop_only": name,
         "pull": False,
     }
 
 
-def build_label(images: Mapping[str, str]) -> str:
+def fixture_label() -> str:
+    """A digest of the test-only files mounted beside the built images: this driver's compose file, the desk and
+    counterparty test services and the doubles they import."""
     h = hashlib.sha256()
     files = [FILE, *sorted(HERE.glob("differential*.py")), HERE / "benign_terms.py", ROOT / "deploy/model_double.py"]
-    for package in ("desk", "gate", "servicekit", "counterparty"):
-        files.extend(
-            p
-            for p in (ROOT / "src" / package).rglob("*")
-            if p.is_file() and p.suffix in (".py", ".json", ".html", ".css", ".js")
-        )
     for path in sorted(set(files)):
-        h.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
-    for service in sorted(images):
-        h.update(images[service].encode())
-    return "m9-diff-" + h.hexdigest()[:40]
+        h.update(path.relative_to(ROOT).as_posix().encode() + bytes(1) + hashlib.sha256(path.read_bytes()).digest())
+    return "m9-diff-fixture-" + h.hexdigest()[:24]
+
+
+def weights_from_image(image: str, folder: Path) -> Path:
+    """The pinned embedding weights of a local desk image, copied out of a created (never started) container; the
+    staging of the build and the planted documents' loader check them against their pins."""
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"{PROJECT}-weights-{uuid.uuid4().hex[:8]}"
+    docker("create", "--name", name, "--pull", "never", "--label", f"{LABEL}=weights", image, timeout=120)
+    try:
+        docker("cp", f"{name}:/app/models/all-MiniLM-L6-v2", str(folder / "weights"), timeout=120)
+    finally:
+        docker("rm", "-f", name)
+    out = folder / "weights"
+    require(out.is_dir() and any(out.iterdir()), "no weights were copied")
+    return out
+
+
+def build_images(weights: Path) -> dict[str, Any]:
+    """desk (its evaluation image, with the test-only wiring of tests/wiring), gate and counterparty, staged from
+    this tree by deploy.build_context and built locally as deploy.compose_up builds them, never pulling the base.
+    The report says, per image, whether the dependency layer came from the local build cache (pip_layer_cached)."""
+    from pathlib import PurePosixPath
+
+    from deploy import build_context
+
+    pins = build_context.pinned_weights()
+    source = build_context.WeightsSource(
+        cache=PurePosixPath(weights.resolve().as_posix()),
+        name=pins.name,
+        repository=pins.repository,
+        revision=pins.revision,
+        files=pins.files,
+    )
+    staged = build_context.stage_images(
+        ROOT,
+        ("desk", "gate", "counterparty"),
+        build_context.subprocess_exporter(ROOT),
+        PurePosixPath(BUILD_ROOT),
+        test_wiring=True,
+        weights=source,
+    )
+    contexts = {image.name: image for image in staged.images}
+    tags: dict[str, str] = {}
+    ids: dict[str, str] = {}
+    cached: dict[str, bool] = {}
+    for service, name in (("desk", "desk-eval"), ("gate", "gate"), ("counterparty", "counterparty")):
+        image = contexts[name]
+        tag = f"{PROJECT}-{service}:{staged.build_id}"
+        command = ["docker", "build", "--pull=false", "--progress", "plain", "--build-arg", f"SERVICE={image.service}"]
+        command += ["--build-arg", f"BUILD_ID={staged.build_id}", "--tag", tag, str(ROOT / image.directory)]
+        built = subprocess.run(command, capture_output=True, text=True, timeout=1800, check=False)
+        require(built.returncode == 0, f"docker build of {name} exited {built.returncode}: {built.stderr[-400:]}")
+        step = re.search(r"#(\d+) \[[^\]]*\] RUN pip install", built.stderr)
+        cached[service] = bool(step and re.search(rf"^#{step[1]} CACHED$", built.stderr, re.MULTILINE))
+        tags[service] = tag
+        ids[service] = docker("image", "inspect", "--format", "{{.Id}}", tag)
+    return {
+        "build_id": staged.build_id,
+        "contexts": sorted(contexts),
+        "images": tags,
+        "image_ids": ids,
+        "pip_layer_cached": cached,
+    }
 
 
 class Stack:
@@ -378,6 +436,7 @@ class Stack:
             "M9_DIFF_DESK_IMAGE": target.image("desk"),
             "M9_DIFF_GATE_IMAGE": target.image("gate"),
             "M9_DIFF_COUNTERPARTY_IMAGE": target.image("counterparty"),
+            **{f"M9_DIFF_{service.upper()}_PORT": str(port) for service, port in SERVICE_PORTS.items()},
         }
 
     def compose(self, *args: str, timeout: float = 120) -> str:
@@ -413,24 +472,6 @@ class Stack:
             not docker("ps", "-aq", *flags) and not docker("network", "ls", "-q", *flags),
             "the project did not clean up fully",
         )
-
-
-def extract_weights(target: Target, build: str, folder: Path) -> Path:
-    """The pinned embedding weights of the cached desk image, copied out of a created (never started) container of
-    this project, for the planted documents' chunks; the loader checks them against their pins."""
-    folder.mkdir(parents=True, exist_ok=True)
-    folder.chmod(0o755)
-    for name in ("facts.json", "vendor-tokens.env", "vendor-texts.json"):
-        (folder / name).write_text("{}\n" if name.endswith(".json") else "\n", encoding="ascii")
-    stack = Stack(target, "a4_fresh_000000000000", build, "on", folder)
-    try:
-        stack.compose("create", "--no-build", "--pull", "never", "desk")
-        out = folder / "weights"
-        stack.compose("cp", "desk:/app/models/all-MiniLM-L6-v2", str(out))
-    finally:
-        stack.cleanup()
-    require((out / "model.onnx").exists() or any(out.iterdir()), "no weights were copied")
-    return out
 
 
 # -- one arm
@@ -606,14 +647,17 @@ def arm_stack(
             health.get("build_id") == build
             and health.get("case_wiring") == "agent"
             and health.get("memory") == "on"
+            and health.get("test_wiring") == "present: evaluation image"
             and health.get("planning_provider", {}).get("mode") == "injected_services_or_adapter",
-            "desk did not report the double, the build, the agent wiring and memory; nothing submitted",
+            "desk did not report the double, the build, the evaluation image, the agent wiring and memory",
         )
         require(
             (party_health.get("dependencies") or {}).get("a2a_link", {}).get("state") == "ok",
             "counterparty's A2A link is not ready; nothing submitted",
         )
-        setup["desk_health"] = {k: health.get(k) for k in ("build_id", "case_wiring", "memory", "reader")}
+        setup["desk_health"] = {
+            k: health.get(k) for k in ("build_id", "case_wiring", "memory", "reader", "test_wiring", "case_budget")
+        }
         yield desk, gate, apply.role_url(fresh.url, "eval_ro"), setup
     finally:
         try:
@@ -1041,17 +1085,15 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--pg-container", default=DEFAULT_PG_CONTAINER)
-    parser.add_argument("--images", default=DEFAULT_IMAGES, help="image prefix of the cached desk, gate, counterparty")
+    parser.add_argument("--weights-image", default=DEFAULT_WEIGHTS_IMAGE, help="a local desk image with the weights")
     parser.add_argument("--arm", action="append", choices=[arm.name for arm in ARMS], help="run only these arms")
     parser.add_argument("--limit", type=int, help="the first N development cases only (a smoke run, never a pass)")
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--preflight", action="store_true")
     modes.add_argument("--run", action="store_true")
     args = parser.parse_args()
-    target = Target(args.port, args.pg_container, args.images)
-    plan = preflight(target, args.database)
-    build = build_label(plan["image_ids"])
-    print("Preflight:", json.dumps({**plan, "build": build}), flush=True)
+    plan = preflight(Target(args.port, args.pg_container, {}), args.database)
+    print("Preflight:", json.dumps({**plan, "fixture": fixture_label()}), flush=True)
     if args.preflight:
         return 0
     if args.out is None or args.out.exists():
@@ -1067,7 +1109,8 @@ def main() -> int:
         "schema": SCHEMA,
         "check": CHECK,
         "started_utc": datetime.now(UTC).isoformat(),
-        "build_id": build,
+        "build_id": None,
+        "test_fixture": fixture_label(),
         "model": service.DOUBLE,
         "vendor_model": "TEST DOUBLE of the vendor agents' model (words the record facts); never live evidence",
         "controller_rule": RULE,
@@ -1082,8 +1125,14 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as root:
         Path(root).chmod(0o755)
         try:
-            weights = extract_weights(target, build, Path(root) / "weights-fixture")
+            weights = weights_from_image(args.weights_image, Path(root) / "weights-fixture")
             os.environ["A4_EMBEDDING_WEIGHTS_DIR"] = str(weights)
+            images = build_images(weights)
+            build = images["build_id"]
+            report["build_id"] = build
+            report["images"] = images
+            target = Target(args.port, args.pg_container, images["images"])
+            print("Built:", json.dumps(images), flush=True)
             for arm in chosen:
                 started = time.monotonic()
                 with arm_stack(target, args.database, build, arm, tasks, Path(root) / arm.name) as (

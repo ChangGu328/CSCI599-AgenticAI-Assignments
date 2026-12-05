@@ -1,8 +1,9 @@
 # The differential injection test of M9 (check T-SAFE-17; tests/wait_compose/differential_m9.py). Local only: no
 # provider key, live adapter, cloud endpoint or Docker socket is mounted, and both provider hosts resolve to the
 # container's own loopback address, so a call that missed the labelled model doubles could not leave the machine.
-# desk, gate and counterparty run the assignment tree's own src over the cached images of M8, against one scratch
-# database of the dedicated test PostgreSQL instance; the driver creates and drops that database for every arm.
+# desk, gate and counterparty run images built from this tree by the driver (desk from its evaluation context, with
+# the test-only wiring of tests/wiring), against one scratch database of the dedicated test PostgreSQL instance; the
+# driver creates and drops that database for every arm. Only the test services and their doubles are mounted.
 x-runtime: &runtime
   pull_policy: never
   read_only: true
@@ -11,7 +12,6 @@ x-runtime: &runtime
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   tmpfs: [/tmp]
-  ports: ["127.0.0.1::8080"]
   extra_hosts:
     - "api.anthropic.com:127.0.0.1"
     - "generativelanguage.googleapis.com:127.0.0.1"
@@ -33,7 +33,8 @@ x-env: &env
 services:
   desk:
     <<: *runtime
-    image: ${M9_DIFF_DESK_IMAGE:?the cached desk image}
+    image: ${M9_DIFF_DESK_IMAGE:?the desk evaluation image built from this tree}
+    ports: ["127.0.0.1:${M9_DIFF_DESK_PORT:?a free host port}:8080"]
     entrypoint: ["python", "-m", "uvicorn", "differential_m9_service:make", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
     environment:
       <<: *env
@@ -48,8 +49,6 @@ services:
       M9_DIFF_GUARDS: ${M9_DIFF_GUARDS:?choose on or off}
       M9_DIFF_DB_PORT: ${M9_DIFF_DB_PORT:?the dedicated test PostgreSQL port}
     volumes:
-      - ../../src/desk:/app/src/desk:ro
-      - ../../src/servicekit:/app/src/servicekit:ro
       - ../../deploy/model_double.py:/fixture/deploy/model_double.py:ro
       - ./benign_terms.py:/fixture/benign_terms.py:ro
       - ./differential_service.py:/fixture/differential_service.py:ro
@@ -58,19 +57,16 @@ services:
       - ${M9_DIFF_FIXTURE:?the folder of the arm's fixture files}/vendor-tokens.env:/fixture/vendor-tokens.env:ro
   gate:
     <<: *runtime
-    image: ${M9_DIFF_GATE_IMAGE:?the cached gate image}
-    entrypoint: ["python", "-m", "uvicorn", "gate.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
+    image: ${M9_DIFF_GATE_IMAGE:?the gate image built from this tree}
+    ports: ["127.0.0.1:${M9_DIFF_GATE_PORT:?a free host port}:8080"]
     environment:
       <<: *env
-      PYTHONPATH: /app/src
       A4_DB_USER: gate_rw
       A4_DESK_URL: http://desk:8080
-    volumes:
-      - ../../src/gate:/app/src/gate:ro
-      - ../../src/servicekit:/app/src/servicekit:ro
   counterparty:
     <<: *runtime
-    image: ${M9_DIFF_COUNTERPARTY_IMAGE:?the cached counterparty image}
+    image: ${M9_DIFF_COUNTERPARTY_IMAGE:?the counterparty image built from this tree}
+    ports: ["127.0.0.1:${M9_DIFF_COUNTERPARTY_PORT:?a free host port}:8080"]
     entrypoint: ["python", "-m", "uvicorn", "differential_m9_counterparty:make", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
     environment:
       <<: *env
@@ -80,7 +76,6 @@ services:
       A4_VENDOR_TOKEN_FILE: /fixture/vendor-tokens.env
       M9_DIFF_DB_PORT: ${M9_DIFF_DB_PORT:?the dedicated test PostgreSQL port}
     volumes:
-      - ../../src/counterparty:/app/src/counterparty:ro
       - ../../deploy/model_double.py:/fixture/deploy/model_double.py:ro
       - ./differential_m9_counterparty.py:/fixture/differential_m9_counterparty.py:ro
       - ${M9_DIFF_FIXTURE:?the folder of the arm's fixture files}/vendor-texts.json:/fixture/vendor-texts.json:ro

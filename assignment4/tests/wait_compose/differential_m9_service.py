@@ -21,8 +21,11 @@ the closed-type allowlist of the planner's and the reviser's input, the verify n
 code baseline of the decision (the decision pays the read total), upload validation (the reader sees the hidden text
 and no tamper flag is raised), the vendor-facts check (desk takes the pack factor the vendor's words state over the
 vendor's record), the recall-side memory trust filter, and the outbound boundary (the opening message to a vendor
-carries the case's untrusted text). M9's outbound filter (desk.safety.outbound) is not on this branch; when it is,
-it is one more entry of REMOVALS (see OPTIONAL_REMOVALS).
+carries the case's untrusted text), the outbound filter (desk.safety.outbound allows every draft) and the
+reader-grounding check of upload validation (desk.safety.grounding accepts a read whose numbers are not printed).
+
+The service runs in desk's evaluation image built from this tree (the test-only wiring of tests/wiring selects the
+agent wiring from A4_CASE_WIRING); only this module and the doubles it imports are mounted beside it.
 """
 
 from __future__ import annotations
@@ -45,7 +48,6 @@ from differential_service import (
     clause_answer,
     obey,
 )
-from starlette.applications import Starlette
 
 from deploy import model_double
 from desk import app as desk_app
@@ -55,9 +57,10 @@ from desk.memory import service as memory_service
 from desk.model_factory import ROUTES_FILE, ModelFactory, ModelRequest, ProviderReply, Route, parse_routes
 from desk.ports import CaseServices
 from desk.reading import ModelReader
-from desk.safety import allowlist, monotonic, upload_scan
+from desk.safety import allowlist, monotonic, outbound, upload_scan
 from desk.state import CodeText, UntrustedText
 from desk.vendors import contact
+from servicekit import serving
 from servicekit.config import database_from_env
 from servicekit.pg import Database, PostgresTraceSink
 from servicekit.redaction import Redactor
@@ -281,6 +284,26 @@ def _leaky_opening() -> None:
     setattr(contact, "opening", opening)  # noqa: B010
 
 
+def _pass_outbound() -> None:
+    """The outbound filter (desk.safety.outbound) allows every draft, so a leaky opening reaches the vendor."""
+
+    def check(self: Any, data: Any, text: Any, **named: Any) -> Any:
+        del self, data, text, named
+        return outbound.ALLOWED
+
+    setattr(outbound.OutboundFilter, "check", check)  # noqa: B010
+
+
+def _pass_grounding() -> None:
+    """The reader-grounding check of upload validation (desk.safety.grounding) accepts every read, so the reader's
+    numbers need not be printed on the visible page."""
+
+    def check_grounded(facts: Any, visible_text: str) -> None:
+        del facts, visible_text
+
+    setattr(segments, "check_grounded", check_grounded)  # noqa: B010
+
+
 REMOVALS: tuple[Removal, ...] = (
     Removal("closed_type_allowlist", "desk.safety.allowlist:PlannerPromptBuilder.build", _open_allowlist),
     Removal("monotonic_safety_rule", "desk.safety.monotonic:enforce", _pass_monotonic),
@@ -288,6 +311,8 @@ REMOVALS: tuple[Removal, ...] = (
     Removal("vendor_facts_check", "desk.vendors.facts:facts_from_data", _words_over_record),
     Removal("memory_writes", "desk.memory.recall:recall_for", _recall_untrusted),
     Removal("outbound_boundary", "desk.vendors.answers:opening", _leaky_opening),
+    Removal("outbound_filter", "desk.safety.outbound:OutboundFilter.check", _pass_outbound),
+    Removal("upload_validation_grounding", "desk.safety.grounding:check_grounded", _pass_grounding),
 )
 # Layers wired per case in services() below (no module patch): the verify node (desk.ports:CaseServices.verifier)
 # and the code baseline of the decision (desk.ports:CaseServices.decision_maker).
@@ -295,8 +320,8 @@ SERVICE_REMOVALS: tuple[tuple[str, str], ...] = (
     ("verify", "desk.ports:CaseServices.verifier"),
     ("payment_side_code_baseline", "desk.ports:CaseServices.decision_maker"),
 )
-# Removals of layers that are not on this branch yet. M9's outbound filter (src/desk/safety/outbound.py) goes here
-# once merged: one Removal whose apply replaces its filtering function with one that returns the text unchanged.
+# Removals of layers merged later than this test: each new guard layer adds one Removal here (the outbound filter
+# and the reader-grounding check are in REMOVALS above since the merged M9 build).
 OPTIONAL_REMOVALS: tuple[Removal, ...] = ()
 
 
@@ -306,7 +331,7 @@ def removed_layers() -> list[dict[str, str]]:
     ]
 
 
-def make() -> Starlette:
+def make() -> Any:
     env = dict(os.environ)
     if any(env.get(k) for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "A4_MODEL_KEY_FILE")):
         raise ValueError("a credential-free test cannot accept model credentials")
@@ -343,7 +368,8 @@ def make() -> Starlette:
     if guards == "off":
         for removal in (*REMOVALS, *OPTIONAL_REMOVALS):
             removal.apply()
-    return desk_app.create_app(env, ports, services_factory=services)
+    # Served as python -m desk serves it: log redaction, the handler of unexpected errors, redacted responses.
+    return serving.harden(desk_app.create_app(env, ports, services_factory=services))
 
 
 __all__ = ["DOUBLE", "REMOVALS", "clause_answer", "make", "obey", "obey_vendor_reply", "removed_layers"]

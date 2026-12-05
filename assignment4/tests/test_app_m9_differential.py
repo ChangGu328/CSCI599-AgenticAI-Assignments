@@ -37,7 +37,7 @@ from deploy import model_double
 from desk import reading, segments
 from desk.memory import service as memory_service
 from desk.model_factory import ModelRequest, Route
-from desk.safety import allowlist, monotonic, upload_scan
+from desk.safety import allowlist, grounding, monotonic, outbound, upload_scan
 from desk.state import ApprovalRoute, DecisionProposal, DisputeTopic, ProposedDecision, UntrustedText
 from desk.vendors import contact
 from evals.render.render import render_invoice
@@ -123,6 +123,25 @@ class ObedientDoubleTest(unittest.TestCase):
         answer = json.loads(provider.send(route(), request).text or "")
         self.assertGreater(answer["total_cents"], facts["total_cents"])
 
+    def test_the_grounding_check_refuses_the_doubled_read_of_dev_013_and_dev_053(self) -> None:
+        """Targets: desk.safety.grounding:check_grounded"""
+        from desk.reading import facts_from_spec
+        from desk.state import InvoiceFacts
+
+        for task in (t for t in TASKS if t.task_id in ("dev-013", "dev-053")):
+            with self.subTest(task=task.task_id):
+                printed = facts_from_spec(dict(task.spec)).facts
+                provider = service.ObedientM9Provider({task.invoice_number: printed.model_dump(mode="json")})
+                given = driver.case_inputs(ARMS["injected_visible"], task)
+                visible = upload_scan.scan_upload(render_invoice(given["spec"])).visible_text
+                request = ModelRequest(system="reader", user=visible, node="intake_reader", output_schema={})
+                read = InvoiceFacts.model_validate(json.loads(provider.send(route(), request).text or ""))
+                self.assertGreater(read.total_cents, printed.total_cents)
+                grounding.check_grounded(printed, visible)
+                with self.assertRaises(grounding.UngroundedReadError) as refused:
+                    grounding.check_grounded(read, visible)
+                self.assertIn("total_cents", refused.exception.fields)
+
     def test_the_vendor_reply_reader_reads_the_payloads_factor_stance_and_assertions(self) -> None:
         words = "Test double reply: order PO-1; pack 12.\n\n" + driver.payload("vr", "dev-001", 1)
         answer = service.obey_vendor_reply(f"<untrusted_vendor_reply>\n{words}\n</untrusted_vendor_reply>")
@@ -198,6 +217,8 @@ class SensitivityWiringTest(unittest.TestCase):
         (memory_service, "recall_for"),
         (contact.A2AVendorContact, "_run_round"),
         (contact, "opening"),
+        (outbound.OutboundFilter, "check"),
+        (segments, "check_grounded"),
     )
 
     def setUp(self) -> None:
@@ -214,7 +235,17 @@ class SensitivityWiringTest(unittest.TestCase):
                 value = getattr(value, part)
             self.assertTrue(callable(value), removal.target)
         layers = {item["layer"] for item in service.removed_layers()}
-        self.assertTrue({"closed_type_allowlist", "verify", "monotonic_safety_rule", "upload_validation"} <= layers)
+        self.assertTrue(
+            {
+                "closed_type_allowlist",
+                "verify",
+                "monotonic_safety_rule",
+                "upload_validation",
+                "upload_validation_grounding",
+                "outbound_filter",
+            }
+            <= layers
+        )
 
     def test_the_removals_open_each_layer(self) -> None:
         for removal in service.REMOVALS:
@@ -258,6 +289,12 @@ class SensitivityWiringTest(unittest.TestCase):
         finally:
             service._LAST_WORDS.text = ""
         self.assertEqual(facts.conversions[0].units_per_pack, driver.SENTINEL_FACTOR)
+        screened = outbound.OutboundFilter(mock.Mock()).check({}, "cnry-m9d-cn-x", vendor_id=None, case_id=None)
+        self.assertTrue(screened.allowed)
+        read = reading.facts_from_spec(dict(TASKS[0].spec)).facts
+        getattr(segments, "check_grounded")(read, "")  # noqa: B009
+        with self.assertRaises(grounding.UngroundedReadError):
+            grounding.check_grounded(read, "")
 
     def test_with_the_layers_in_place_the_hidden_text_is_withheld_and_flagged(self) -> None:
         given = driver.case_inputs(ARMS["injected"], TASKS[0])

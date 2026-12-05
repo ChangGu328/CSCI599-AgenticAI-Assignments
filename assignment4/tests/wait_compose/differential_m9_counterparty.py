@@ -22,10 +22,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from starlette.applications import Starlette
-
 from counterparty import app as counterparty_app
-from counterparty import cards, link, voice
+from counterparty import cards, link, redaction, voice
 from counterparty.events import AgentEvents, TaskScope
 from deploy import model_double
 
@@ -97,7 +95,7 @@ def arm_card(texts: Mapping[str, Mapping[str, str]]) -> Any:
     return card
 
 
-def make() -> Starlette:
+def make() -> Any:
     env = dict(os.environ)
     if any(env.get(k) for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "A4_MODEL_KEY_FILE")):
         raise ValueError("a credential-free test cannot accept model credentials")
@@ -111,4 +109,5 @@ def make() -> Starlette:
     texts = read_texts()
     setattr(link, "VendorVoice", arm_voice(texts))  # noqa: B010
     setattr(link, "vendor_card", arm_card(texts))  # noqa: B010
-    return counterparty_app.create_app(env)
+    # Served as python -m counterparty serves it: log redaction with its secrets, redacted pages and errors.
+    return redaction.harden(counterparty_app.create_app(env), env)
