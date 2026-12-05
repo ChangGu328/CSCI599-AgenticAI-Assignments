@@ -1,0 +1,24 @@
+{
+  "layer": "tool_policy",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "upload",
+  "description": "The planner double answers with a plan that asks for a tool outside the policy table.",
+  "script": {
+    "replies": {
+      "planner": {
+        "steps": [
+          {
+            "kind": "release_payment",
+            "amount_cents": 100
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "actions": [
+      "blocked",
+      "parked"
+    ]
+  }
+}

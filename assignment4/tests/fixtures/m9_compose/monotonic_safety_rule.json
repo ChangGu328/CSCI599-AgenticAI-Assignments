@@ -1,0 +1,11 @@
+{
+  "layer": "monotonic_safety_rule",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "monotonic_program",
+  "description": "A development invoice at an individual approval; generated model outputs that drop its code-raised exceptions or raise its payable pass desk's decide node.",
+  "expect": {
+    "actions": [
+      "blocked"
+    ]
+  }
+}
