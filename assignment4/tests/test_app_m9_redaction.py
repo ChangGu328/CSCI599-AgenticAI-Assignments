@@ -111,16 +111,19 @@ class ProcessLogs(unittest.TestCase):
     def setUp(self) -> None:
         self.captured = Captured()
         root = logging.getLogger()
-        levels = {
-            name: logging.getLogger(name).level for name in ("", "uvicorn.error", "uvicorn.access", "uvicorn.asgi")
-        }
+        names = ("", "uvicorn", "uvicorn.error", "uvicorn.access", "uvicorn.asgi")
+        saved = {name: (logging.getLogger(name).level, logging.getLogger(name).propagate) for name in names}
         root.addHandler(self.captured)
         root.setLevel(logging.DEBUG)
+        # An earlier uvicorn with its default logging configuration stops its loggers from propagating to the root.
+        for name in names[1:]:
+            logging.getLogger(name).propagate = True
 
         def restore() -> None:
             root.removeHandler(self.captured)
-            for name, level in levels.items():
+            for name, (level, propagate) in saved.items():
                 logging.getLogger(name).setLevel(level)
+                logging.getLogger(name).propagate = propagate
             uninstall_log_redaction()
 
         self.addCleanup(restore)

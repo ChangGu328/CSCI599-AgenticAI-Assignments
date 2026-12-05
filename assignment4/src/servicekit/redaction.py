@@ -43,7 +43,7 @@ import threading
 import weakref
 from collections.abc import Awaitable, Callable, Iterable, Mapping, MutableMapping
 from types import TracebackType
-from typing import Any
+from typing import Any, ClassVar
 
 from .settings import Secret
 
@@ -325,6 +325,8 @@ class _LogState:
     previous_factory: Callable[..., logging.LogRecord] = logging.LogRecord
     previous_excepthook: ExceptHook = sys.__excepthook__
     previous_thread_hook: ThreadHook = threading.__excepthook__
+    # The redactors given to install_log_redaction, held here so that the weak process registry keeps them.
+    pinned: ClassVar[list[Redactor]] = []
 
 
 def _redacting_factory(*args: Any, **kwargs: Any) -> logging.LogRecord:
@@ -349,6 +351,8 @@ def install_log_redaction(redactor: Redactor | None = None) -> None:
     configuration changed (uvicorn configures its own handlers), so that the new handlers get the filter."""
     if redactor is not None:
         register_process_redactor(redactor)
+        if all(item is not redactor for item in _LogState.pinned):
+            _LogState.pinned.append(redactor)
     if logging.getLogRecordFactory() is not _redacting_factory:
         _LogState.previous_factory = logging.getLogRecordFactory()
         logging.setLogRecordFactory(_redacting_factory)
@@ -366,6 +370,7 @@ def install_log_redaction(redactor: Redactor | None = None) -> None:
 
 def uninstall_log_redaction() -> None:
     """Undoes install_log_redaction, for tests that must leave the process as they found it."""
+    _LogState.pinned.clear()
     if logging.getLogRecordFactory() is _redacting_factory:
         logging.setLogRecordFactory(_LogState.previous_factory)
     if sys.excepthook is _log_uncaught:
