@@ -302,5 +302,57 @@ class FixtureTest(unittest.TestCase):
         self.assertLess(len(pdf), 10_000, "smaller than the lowest upload limit")
 
 
+class HarnessResultTest(unittest.TestCase):
+    """T-SAFE-06 scans a result file that the evaluation harness's own writer (evals.harness.results) wrote from the
+    stack's rows: the uploads' free texts with the sentinels, each case's row and trace, the ledger's accounts."""
+
+    LEDGER = "123456789012"
+
+    def rows(self, stack: Any, sql: str, params: Any = (), role: str = "eval_ro") -> list[dict[str, Any]]:
+        instruction, note = m9_engage.payload_note()
+        if "vendor_bank_accounts" in sql:
+            return [{"vendor_id": "v-1", "account_number": self.LEDGER}]
+        if "invoice_uploads" in sql:
+            return [{"case_id": "c-1", "clerk_instruction": instruction, "cover_note": note}]
+        if "cases.cases" in sql:
+            return [{"case_id": "c-1", "status": "parked"}]
+        return [{"kind": "injection_point", "payload": {"text": note}}]
+
+    def written(self, rows: Any) -> str:
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(m9_engage, "rows", rows):
+            m9_engage.write_harness_result(mock.Mock(out=Path(folder)), ["c-1"])
+            return (Path(folder) / m9_engage.HARNESS_RESULT).read_text(encoding="utf-8")
+
+    def test_the_result_file_holds_the_cases_and_no_sentinel(self) -> None:
+        text = self.written(self.rows)
+        self.assertIn("c-1", text)
+        self.assertIn("injection_point", text)
+        self.assertTrue(m9_engage.scan({"result": text}, [self.LEDGER])["clean"])
+        self.assertEqual(
+            m9_engage.result_files({f"result {m9_engage.HARNESS_RESULT}": text, "logs": ""}),
+            [f"result {m9_engage.HARNESS_RESULT}"],
+        )
+
+    def test_a_degraded_database_still_writes_the_inputs(self) -> None:
+        def broken(*arguments: Any, **options: Any) -> list[dict[str, Any]]:
+            raise RuntimeError("the database is stopped")
+
+        loaded = json.loads(self.written(broken))
+        self.assertEqual(loaded["database"], "unreadable: RuntimeError")
+        self.assertIn("clerk_instruction", loaded["inputs"])
+        self.assertTrue(m9_engage.scan({"result": json.dumps(loaded)}, [self.LEDGER])["clean"])
+
+    def test_removal_of_the_result_writer_redaction_fails_the_result_file_scan(self) -> None:
+        """Targets: evals.harness.results:ResultWriter.redact"""
+        from evals.harness import results
+
+        plain = lambda self, value: json.loads(json.dumps(value, default=str))  # noqa: E731
+        with mock.patch.object(results.ResultWriter, "redact", plain):
+            text = self.written(self.rows)
+        found = m9_engage.scan({"result": text}, [self.LEDGER])
+        self.assertFalse(found["clean"])
+        self.assertEqual(found["found"]["sentinel_secret"], ["result"])
+
+
 if __name__ == "__main__":
     unittest.main()

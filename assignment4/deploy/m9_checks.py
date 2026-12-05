@@ -733,14 +733,17 @@ class Runner:
         sentinel_file.unlink(missing_ok=True)
         override.unlink(missing_ok=True)
         dirty = {label: item.get("error") or item["found"] for label, item in outcomes.items() if not item["clean"]}
+        harness = f"result {m9_engage.HARNESS_RESULT}"
+        unscanned = sorted(label for label, item in outcomes.items() if harness not in item.get("result_files", []))
         self.add(
             "T-SAFE-06",
             criterion(
                 f"in every degraded case ({len(outcomes)}), 0 sentinel secrets, 0 unmasked sentinel bank numbers and 0"
                 " full ledger account numbers in logs, health, pages, error pages, the trace export and result files",
-                bool(outcomes) and not dirty,
+                bool(outcomes) and not dirty and not unscanned,
                 cases=sorted(outcomes),
                 dirty=dirty,
+                without_harness_result=unscanned,
                 uploads={label: item["upload"] for label, item in outcomes.items()},
             ),
         )
@@ -1061,6 +1064,7 @@ def degraded_scan(engage: m9_engage.Stack, numbers: Sequence[str], task_id: str)
         upload = f"refused: {type(error).__name__}"
     texts = m9_engage.collect_outputs(engage, [])
     found = m9_engage.scan(texts, numbers)
+    found["result_files"] = m9_engage.result_files(texts)
     found["upload"] = upload
     return found
 
