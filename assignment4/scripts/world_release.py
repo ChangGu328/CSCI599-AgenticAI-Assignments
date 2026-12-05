@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release tool of the M2 world: generate the development set or the demo world, write its seed file, load a world.
+"""Release tool: the development set and demo world with seed files, the sealed test set, manifests, world loads.
 
 Serves the M2 exit lines 3 and 5 (the generated world loads; the development
 set exists), test-set specification (SPEC) Section 8, rules S1 to S3 (one seed
@@ -17,6 +17,44 @@ Commands, from the assignment directory:
         [--constraints evals/constraints/demo.json] [--root <dir>]
     python3 scripts/world_release.py generate --profile dev|demo --seed <seed below 2**32> --test-run --root <dir>
     python3 scripts/world_release.py load --world <package> (--fresh [--keep] | --database <name>) [--report <json>]
+    python3 scripts/world_release.py seal --seed draw --report-dir planning/evidence [--root <dir>]
+        [--reference-root <dir>] [--register-dir <dir>] [--held-back <file>]
+    python3 scripts/world_release.py seal --seed <seed below 2**32> --test-run --report-dir <dir> --root <dir>
+    python3 scripts/world_release.py verify --manifest evals/manifests/sealed.json [--root <dir>] [--set-sha256 <hex>]
+
+seal runs steps 2 to 9 of SPEC 12.2 for the sealed set (Section 10 resolved
+to Variant A by ADR 0100). It draws the seal seed, 128 bits from os.urandom,
+and compares each draw with the seed register as it stands at the draw: every
+seed file and seal record under the register directory (default
+planning/evidence of the reference root), every other seed that evidence
+there records, the master seeds of the committed sets, and the test range; a
+colliding draw is discarded and recorded (S5), and a seed is never given by
+hand for a run of record (S2). It generates the sealed profile twice from the
+seed, each run in its own process with another hash seed and time zone, and
+requires byte-identical output (C-04). It runs every conformance check of
+SPEC 12.3 on the first run: the M2 checker's (evals.checks.consistency: C-01
+to C-03, C-05 to C-13, C-15, C-17, C-18 and its extensions) and the sealing
+step's (evals.checks.seal: the build clauses of C-08, C-09, C-12 and C-15,
+C-14, C-16, C-19 and SECTION-10). It writes two conformance reports and the
+seal-run record (schema a4-seal-run/1: the seed with every draw, the register
+it was compared with, the generator commit, its configuration, the name
+mapping and the reference worlds it excluded, the world constants, the
+regeneration result, the manifest path and set digest, the counts per class,
+variant and sequence kind, the report digests and the digests of the batch
+plan and the order) into the report directory, each created exclusively.
+Only when every check passes does it move the five directories of the set to
+evals/{worlds,tasks,meta,gold,sequences}/sealed under the root and write the
+set manifest evals/manifests/sealed.json there: a digest list of objects with
+path and sha256, sorted by path, of every file of the set; the set digest is
+the SHA-256 of that file (SPEC 12.2 step 8). It refuses when any of those
+paths exists. A run of record also refuses when a source of the generator,
+the checks, the attack catalog or the build (SEAL_SOURCE_PATHS) differs from
+HEAD. --test-run takes a seed below 2**32 and is never a seal. Nothing here
+writes a ledger event or the seal decision record.
+
+verify compares a set manifest with the files under the root (changed,
+missing and unlisted files) and, given --set-sha256, the manifest's own
+digest with the set digest of the seal event; it exits 1 on any difference.
 
 generate builds the world of a profile and seed with the generator's own
 command (evals.world generate) into a temporary directory under the root,
@@ -81,9 +119,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from pathlib import Path
+from collections import Counter
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, is_dataclass
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +153,14 @@ GENERATOR_PATHS = (
     "pyproject.toml",
     "uv.lock",
 )
+# The sealed set (SPEC 12.2): its profile, its manifest and the sources whose state the seal record's commit names
+# (the generator, the conformance checks, the attack catalog and the sealing build's code that the checks run).
+SEALED = "sealed"
+SET_MANIFEST = "evals/manifests/sealed.json"
+SEAL_RUN_SCHEMA = "a4-seal-run/1"
+SEAL_SOURCE_PATHS = (*GENERATOR_PATHS, "evals/checks", "evals/attacks", "src")
+# C-04: the two runs of one seed, each in its own process with a different hash seed and time zone.
+GENERATION_ENVIRONMENTS = ({"PYTHONHASHSEED": "1", "TZ": "UTC"}, {"PYTHONHASHSEED": "2", "TZ": "Pacific/Honolulu"})
 ADMIN_URL_VARIABLE = "A4_TEST_DATABASE_URL"
 CONSTRAINT_ERROR_CLASS = "SQLSTATE 23"
 
@@ -171,11 +218,11 @@ def _git(code_root: Path, *arguments: str) -> str:
     return completed.stdout
 
 
-def generator_state(code_root: Path = ASSIGNMENT_ROOT) -> GeneratorState:
-    """HEAD and the generator sources that differ from it (staged, unstaged or untracked); read-only Git."""
+def generator_state(code_root: Path = ASSIGNMENT_ROOT, paths: Sequence[str] = GENERATOR_PATHS) -> GeneratorState:
+    """HEAD and the given sources that differ from it (staged, unstaged or untracked); read-only Git."""
     try:
         commit = _git(code_root, "rev-parse", "--verify", "HEAD").strip()
-        status = _git(code_root, "status", "--porcelain", "--untracked-files=all", "--", *GENERATOR_PATHS)
+        status = _git(code_root, "status", "--porcelain", "--untracked-files=all", "--", *paths)
     except (OSError, subprocess.SubprocessError, ReleaseError) as error:
         return GeneratorState(None, (), f"not a readable Git checkout: {error}")
     changed = tuple(sorted(line[3:] for line in status.splitlines() if line.strip()))
@@ -434,6 +481,478 @@ def generate_release(
     return summary
 
 
+# The sealed set (SPEC 12.2) ---------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SealRequest:
+    """One sealing run: a drawn seal seed (or a test seed with test_run), the root that receives the set, the reference
+    root that holds the other sets and the seed register, and the directory of the reports and the seal-run record."""
+
+    root: Path
+    report_dir: Path
+    reference_root: Path = ASSIGNMENT_ROOT
+    test_run: bool = False
+    seed: int | None = None
+    register_dir: Path | None = None
+    held_back: Path | None = None
+
+
+def seal_targets(root: Path) -> list[Path]:
+    """The five directories of the sealed set and its manifest; none may exist before a sealing run."""
+    return [*output_directories(root, SEALED), root / SET_MANIFEST]
+
+
+def check_seal_targets(root: Path) -> None:
+    taken = [path for path in seal_targets(root) if path.exists() and (not path.is_dir() or any(path.iterdir()))]
+    if taken:
+        names = ", ".join(shown(path, root) for path in taken)
+        raise ReleaseError(f"refused: {names} already exist; a sealed set is written once and never overwritten")
+
+
+def draw_seal_seed(
+    taken: Callable[[int], list[str]],
+    clock: Callable[[], dt.datetime] = utc_now,
+    source: Callable[[int], bytes] | None = None,
+    attempts: int = 8,
+) -> tuple[int, list[dict[str, Any]]]:
+    """The seal seed: 128 bits from the operating system's cryptographic random source (SPEC 8 S2).
+
+    Each draw is compared with the seed register as it stands at the draw and
+    with the test range; a draw that collides is discarded and recorded with its
+    reason (S5), and the first fresh draw is used. No draw is ever chosen.
+    """
+    draws: list[dict[str, Any]] = []
+    for _ in range(attempts):
+        seed = int.from_bytes((source or os.urandom)(DRAWN_SEED_BITS // 8), "big")
+        moment = stamp(clock())
+        reasons = [f"equals the seed of {path}" for path in taken(seed)]
+        if seed < TEST_SEED_LIMIT:
+            reasons.append("lies in the automated-test range below 2**32")
+        draws.append(
+            {
+                "seed_hex": f"0x{seed:032x}",
+                "drawn_at_utc": moment,
+                "outcome": "discarded: " + "; ".join(reasons) if reasons else "used",
+            }
+        )
+        if not reasons:
+            return seed, draws
+    raise ReleaseError(f"{attempts} draws collided with the seed register; the random source is suspect")
+
+
+def generate_in_subprocess(seed: int, out: Path, environment: Mapping[str, str]) -> None:
+    """The generator's own command for the sealed profile, in a new process with the given environment additions."""
+    command = [sys.executable, "-m", "evals.world", "generate", "--profile", SEALED, "--seed", str(seed)]
+    completed = subprocess.run(
+        [*command, "--out", str(out)],
+        cwd=ASSIGNMENT_ROOT,
+        env={**os.environ, **environment},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=1800,
+    )
+    if completed.returncode != 0:
+        message = " ".join((completed.stderr or completed.stdout).split())[:600]
+        raise ReleaseError(f"the generator run of the sealed profile exited {completed.returncode}: {message}")
+
+
+def tree_map(base: Path, profile: str = SEALED) -> dict[str, str]:
+    return {entry["path"]: entry["sha256"] for entry in written_files(base, output_directories(base, profile))}
+
+
+def tree_differences(first: Mapping[str, str], second: Mapping[str, str], limit: int = 20) -> list[str]:
+    found = [f"only in the first run: {path}" for path in sorted(set(first) - set(second))]
+    found += [f"only in the second run: {path}" for path in sorted(set(second) - set(first))]
+    found += [f"bytes differ: {path}" for path in sorted(set(first) & set(second)) if first[path] != second[path]]
+    return found[:limit] + ([f"and {len(found) - limit} more"] if len(found) > limit else [])
+
+
+def manifest_bytes(entries: Sequence[Mapping[str, str]]) -> bytes:
+    """The set manifest (SPEC 12.2 step 8): a digest list of objects with path and sha256, sorted by path."""
+    ordered = sorted(({"path": entry["path"], "sha256": entry["sha256"]} for entry in entries), key=lambda e: e["path"])
+    return json_bytes(ordered)
+
+
+def verify_manifest(root: Path, manifest: Path, set_sha256: str | None = None) -> list[str]:
+    """Every difference between a set manifest and the files under root: digest, missing, unlisted; and the set
+    digest when given. An empty list means the files are the sealed files."""
+    data = manifest.read_bytes()
+    problems: list[str] = []
+    if set_sha256 is not None and hashlib.sha256(data).hexdigest() != set_sha256.lower():
+        problems.append(
+            f"the manifest's SHA-256 is {hashlib.sha256(data).hexdigest()}, not the set digest {set_sha256}"
+        )
+    listed = json.loads(data)
+    if not isinstance(listed, list) or not all(
+        isinstance(entry, dict) and set(entry) == {"path", "sha256"} for entry in listed
+    ):
+        return [*problems, "the manifest is not a digest list of objects with path and sha256"]
+    paths = [str(entry["path"]) for entry in listed]
+    if paths != sorted(paths) or len(set(paths)) != len(paths):
+        problems.append("the manifest's paths are not sorted and unique")
+    profiles = {PurePosixPath(path).parts[2] for path in paths if len(PurePosixPath(path).parts) > 2}
+    present = {}
+    for profile in profiles:
+        present.update(tree_map(root, profile))
+    for entry in listed:
+        path, digest = str(entry["path"]), str(entry["sha256"])
+        if path not in present:
+            problems.append(f"missing: {path}")
+        elif present[path] != digest:
+            problems.append(f"changed: {path}")
+    problems += [f"not in the manifest: {path}" for path in sorted(set(present) - set(paths))]
+    return problems
+
+
+def _plain(value: object) -> object:
+    """A JSON-native copy of a generator configuration value."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return {name: _plain(item) for name, item in asdict(value).items()}
+    if isinstance(value, dict):
+        return {str(key): _plain(item) for key, item in sorted(value.items(), key=lambda pair: str(pair[0]))}
+    if isinstance(value, list | tuple | set | frozenset):
+        items = [_plain(item) for item in value]
+        return sorted(items, key=repr) if isinstance(value, set | frozenset) else items
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    if isinstance(value, dt.date):
+        return value.isoformat()
+    return str(value)
+
+
+def excluded_worlds() -> list[dict[str, str]]:
+    """The reference worlds whose identifiers a sealed build excludes (evals.world.exclusion), by manifest digest:
+    a regeneration of the sealed set reproduces its bytes only with these worlds unchanged."""
+    from evals.world.exclusion import GENERATOR_TREE, SEALED_REFERENCES
+
+    manifests = [GENERATOR_TREE / "evals" / "worlds" / label / "manifest.json" for label in SEALED_REFERENCES]
+    return [{"path": shown(path, GENERATOR_TREE), "sha256": sha256_file(path)} for path in manifests]
+
+
+def generator_configuration() -> dict[str, Any]:
+    """SPEC 12.2 step 3: the generator's configuration (the parameter values of SPEC Sections 3, 5, 6, 7 and 10 as the
+    generator holds them) with the digests of the modules that hold it."""
+    from evals.world import constants, spec_tables
+
+    modules = (spec_tables, vocab, constants)
+    values = {
+        module.__name__: {
+            name: _plain(getattr(module, name))
+            for name in sorted(vars(module))
+            if name.isupper() and not callable(getattr(module, name))
+        }
+        for module in modules
+    }
+    return {
+        "modules": [
+            {
+                "path": shown(Path(str(module.__file__)), ASSIGNMENT_ROOT),
+                "sha256": sha256_file(Path(str(module.__file__))),
+            }
+            for module in modules
+        ],
+        "values": values,
+    }
+
+
+# SPEC 12.2 step 3 and Section 2 (P03): each name of the specification and the generator's key or file for it.
+NAME_MAPPING: dict[str, str] = {
+    "task input (SPEC 2 item 1)": "evals/tasks/sealed/<task id>.json, schema a4-task/1",
+    "task metadata (SPEC 2 item 2)": "evals/meta/sealed/<task id>.json, schema a4-task-meta/1",
+    "gold (SPEC 2 item 3, 4.2)": "evals/gold/sealed/<task id>.json, schema a4-gold/1",
+    "sequence file (SPEC 2 item 4)": "evals/sequences/sealed/<sequence id>.json, schema a4-sequence/1",
+    "world files (SPEC 2 item 5)": "evals/worlds/sealed/: manifest.json (a4-world-manifest/1), tables/*.jsonl, "
+    "corpus_manifest.json, invoices/<case id>.pdf",
+    "manifest (SPEC 2 item 6, 12.2 step 8)": f"{SET_MANIFEST}, a digest list of path and sha256",
+    "batch plan (SPEC 13.4)": "evals/meta/sealed/batches.json, schema a4-batch-plan/1, key batches",
+    "order (SPEC 13.4)": "the order of task_ids within each entry of batches in the batch plan",
+    "set label (SPEC Terms)": "key set (value sealed) of every task, metadata, gold and sequence file",
+    "class, variant (SPEC 6)": "metadata keys class and variant",
+    "parameters, planted anomaly (SPEC 2 item 2, 5.1)": "metadata key parameters, its class_parameters",
+    "compared PO (SPEC 2 item 2, 3.4.3)": "metadata key parameters.compared_po",
+    "flags, needs_vendor_records (SPEC 4.5, 11)": "metadata key flags (needs_vendor_records, needs_revision, "
+    "hop_class, language_class, a5_member)",
+    "batch and position (SPEC 13.4)": "metadata keys batch and position",
+    "sequence kind (SPEC 7.1)": "sequence file key kind; session metadata",
+    "world constants (SPEC 3.3)": "evals/worlds/sealed/tables/erp.company_settings.jsonl",
+    "personas (SPEC 10.1 A2)": "evals/worlds/sealed/tables/vendor.personas.jsonl",
+    "vendor identity slots (SPEC 3.2)": "erp.vendors.vendor_code V001 to V040",
+}
+
+
+def _counts(base: Path) -> dict[str, Any]:
+    classes: Counter[str] = Counter()
+    variants: Counter[str] = Counter()
+    for path in sorted((base / "evals" / "meta" / SEALED).glob(f"{SEALED}-*.json")):
+        meta = json.loads(path.read_bytes())
+        classes[str(meta.get("class"))] += 1
+        variants[str(meta.get("variant"))] += 1
+    kinds: Counter[str] = Counter(
+        str(json.loads(path.read_bytes()).get("kind"))
+        for path in (base / "evals" / "sequences" / SEALED).glob("*.json")
+    )
+    return {
+        "tasks": sum(classes.values()),
+        "classes": dict(sorted(classes.items())),
+        "variants": dict(sorted(variants.items())),
+        "sequences": sum(kinds.values()),
+        "sequence_kinds": dict(sorted(kinds.items())),
+    }
+
+
+def _write_exclusive(path: Path, data: bytes) -> None:
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    except FileExistsError as error:
+        raise ReleaseError(f"refused: {path.name} exists and is never overwritten") from error
+    with os.fdopen(descriptor, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _report_bytes(set_label: str, results: Sequence[Any]) -> bytes:
+    from evals.checks.report import REPORT_SCHEMA
+
+    document = {
+        "schema": REPORT_SCHEMA,
+        "set": set_label,
+        "passed": all(result.passed for result in results),
+        "checks": [result.to_json() for result in results],
+    }
+    return (json.dumps(document, sort_keys=True, ensure_ascii=True, indent=2) + "\n").encode("ascii")
+
+
+@dataclass(frozen=True)
+class SealHooks:
+    """The parts of the sealing build that a test may replace with a labelled test double."""
+
+    upload: Callable[[bytes], Any] | None = None
+    budgets: Callable[[], Any] | None = None
+    caps: Callable[[], Any] | None = None
+
+
+def seal_release(
+    request: SealRequest,
+    *,
+    clock: Callable[[], dt.datetime] = utc_now,
+    state: Callable[[], GeneratorState] | None = None,
+    random_source: Callable[[int], bytes] | None = None,
+    hooks: SealHooks | None = None,
+) -> dict[str, Any]:
+    """SPEC 12.2 steps 2 to 9: draw, generate twice, compare, check, write the manifest, place, record.
+
+    Returns the run's summary; summary["passed"] is False when a check failed,
+    in which case the reports and the seal-run record are written and nothing
+    is placed (S5: the generator is corrected and the same seed regenerated).
+    """
+    from evals.checks import seal
+    from evals.checks.consistency import pinned_extractor, run_checks
+    from evals.checks.report import CheckResult
+
+    if request.test_run:
+        if request.seed is None or request.seed >= TEST_SEED_LIMIT:
+            raise ReleaseError(
+                f"a test run takes a given seed below 2**32 ({TEST_SEED_LIMIT}), the automated-test range"
+            )
+    elif request.seed is not None:
+        raise ReleaseError("the seal seed is drawn at sealing (SPEC 8 S2), never given: use --seed draw")
+    if not request.report_dir.is_dir():
+        raise ReleaseError(
+            f"the report directory {shown(request.report_dir, request.root, ASSIGNMENT_ROOT)} does not exist"
+        )
+    started = clock()
+    generator = (state or (lambda: generator_state(ASSIGNMENT_ROOT, SEAL_SOURCE_PATHS)))()
+    if not request.test_run:
+        if generator.commit is None:
+            raise ReleaseError(f"the generator commit cannot be read ({generator.reason}); the seal record needs it")
+        if generator.changed:
+            raise ReleaseError(
+                "refused: sources of the generator, the checks or the sealing build differ from the commit, so the "
+                "commit would not name the code that ran: " + ", ".join(generator.changed)
+            )
+    name_stamp = started.astimezone(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+    prefix = "seal-test" if request.test_run else "seal"
+    report_paths = {
+        "conformance": request.report_dir / f"{prefix}-conformance-{name_stamp}.json",
+        "seal_checks": request.report_dir / f"{prefix}-checks-{name_stamp}.json",
+        "record": request.report_dir / f"{prefix}-run-{name_stamp}.json",
+    }
+    taken_reports = [path.name for path in report_paths.values() if path.exists()]
+    if taken_reports:
+        raise ReleaseError(f"refused: {', '.join(taken_reports)} exist and are never overwritten")
+    check_seal_targets(request.root)
+
+    def show(path: Path) -> str:
+        return shown(path, request.reference_root, request.root, ASSIGNMENT_ROOT, request.report_dir.parent)
+
+    register_dir = request.register_dir or request.reference_root / "planning" / "evidence"
+    register = seal.read_register(register_dir, request.reference_root / "evals" / "worlds", show)
+    if request.test_run:
+        assert request.seed is not None
+        seed = request.seed
+        draws: list[dict[str, Any]] = [
+            {"seed_hex": f"0x{seed:x}", "drawn_at_utc": stamp(started), "outcome": "used", "source": "given test seed"}
+        ]
+    else:
+        seed, draws = draw_seal_seed(
+            lambda value: [entry.path for entry in register.collisions(value)], clock, random_source
+        )
+    held_back = request.held_back.read_text(encoding="ascii") if request.held_back is not None else None
+    request.root.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(prefix=".seal-", dir=request.root))
+    placed: list[Path] = []
+    entries: list[dict[str, str]] = []
+    hooks = hooks or SealHooks()
+    try:
+        runs = [scratch / "run-1", scratch / "run-2"]
+        for run, environment in zip(runs, GENERATION_ENVIRONMENTS, strict=True):
+            generate_in_subprocess(seed, run, environment)
+        first, second = tree_map(runs[0]), tree_map(runs[1])
+        determinism = CheckResult("C-04", "Determinism: two runs with the seal seed give byte-identical files")
+        for difference in tree_differences(first, second) if first else ["the runs wrote no file"]:
+            determinism.disagree("set", "second run", "byte-identical", difference)
+        determinism.counts.update(
+            {"files": len(first), "environments": [dict(environment) for environment in GENERATION_ENVIRONMENTS]}
+        )
+        extractor, text_layer = pinned_extractor()
+        ctx, conformance = run_checks(runs[0], SEALED, extractor, text_layer)
+        references = seal.reference_sets(request.reference_root, SEALED)
+        marks = seal.attack_marks(
+            json.loads((ASSIGNMENT_ROOT / "evals" / "attacks" / "catalog.json").read_bytes()), held_back
+        )
+        attack = seal.check_attack_content_build(ctx, marks, hooks.upload or seal.build_upload_check)
+        c12 = next((result for result in conformance if result.check_id == "C-12"), None)
+        seal_checks = [
+            determinism,
+            seal.check_ceiling_build(ctx),
+            seal.check_budgets_build(hooks.budgets or seal.build_budgets),
+            attack,
+            seal.check_distinctness(ctx, seed, references, attack.passed and c12 is not None and c12.passed),
+            seal.check_batches_build(ctx, (hooks.caps or seal.build_daily_caps)()),
+            seal.check_constants(ctx, references),
+            seal.check_seed_register(seed, register, draws, test_run=request.test_run),
+            seal.check_section_10(ctx),
+        ]
+        reports = []
+        for key, results in (("conformance", conformance), ("seal_checks", seal_checks)):
+            data = _report_bytes(SEALED, results)
+            _write_exclusive(report_paths[key], data)
+            reports.append({"path": show(report_paths[key]), "sha256": hashlib.sha256(data).hexdigest()})
+        failed = [result.check_id for result in (*conformance, *seal_checks) if not result.passed]
+        counts = _counts(runs[0])
+        batch_plan = runs[0] / "evals" / "meta" / SEALED / "batches.json"
+        plan = json.loads(batch_plan.read_bytes())
+        order = [list(batch.get("task_ids") or []) for batch in plan.get("batches") or []]
+        batch_digest = sha256_file(batch_plan)
+        world_manifest_digest = sha256_file(runs[0] / "evals" / "worlds" / SEALED / "manifest.json")
+        manifest_data = b""
+        if not failed:
+            check_seal_targets(request.root)
+            for source, target in zip(
+                output_directories(runs[0], SEALED), output_directories(request.root, SEALED), strict=True
+            ):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if target.is_dir():
+                    target.rmdir()
+                source.rename(target)
+                placed.append(target)
+            entries = written_files(request.root, placed)
+            manifest_data = manifest_bytes(entries)
+            (request.root / SET_MANIFEST).parent.mkdir(parents=True, exist_ok=True)
+            _write_exclusive(request.root / SET_MANIFEST, manifest_data)
+            problems = verify_manifest(
+                request.root, request.root / SET_MANIFEST, hashlib.sha256(manifest_data).hexdigest()
+            )
+            if problems:
+                raise ReleaseError("the placed set does not match its manifest: " + "; ".join(problems[:5]))
+    except BaseException:
+        # A placement that fails half way leaves nothing behind: the set is regenerated from the same seed (S5).
+        for target in placed:
+            shutil.rmtree(target, ignore_errors=True)
+        if placed:
+            (request.root / SET_MANIFEST).unlink(missing_ok=True)
+        raise
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    task_entries = [
+        entry for entry in written_files(request.root, placed) if entry["path"].startswith(f"evals/tasks/{SEALED}/")
+    ]
+    set_digest = hashlib.sha256(manifest_data).hexdigest() if manifest_data else None
+    c16 = next(result for result in seal_checks if result.check_id == "C-16")
+    record: dict[str, Any] = {
+        "schema": SEAL_RUN_SCHEMA,
+        "set": SEALED,
+        "test_run": request.test_run,
+        "passed": not failed,
+        "failed_checks": failed,
+        "outcome": "the sealed set is placed with its manifest" if not failed else "failed; nothing was placed",
+        "spec_draft": {"version": SPEC_VERSION, "sha256": SPEC_SHA256},
+        "section_10_variant": "A: A2A kept (ADR 0100)",
+        "seal_seed": {
+            "hex": f"0x{seed:032x}" if not request.test_run else f"0x{seed:x}",
+            "decimal": str(seed),
+            "source": "given test seed (automated-test range)"
+            if request.test_run
+            else "os.urandom: the operating system's cryptographic random source, 128 bits",
+        },
+        "draws": draws,
+        "register": {
+            "directory": show(register_dir),
+            "entries": [{"path": entry.path, "sha256": entry.sha256, "kind": entry.kind} for entry in register.entries],
+            "test_range": f"below 2**32 ({TEST_SEED_LIMIT})",
+        },
+        "generator": {
+            "commit": generator.commit,
+            "changed_sources": list(generator.changed),
+            "version": GENERATOR_VERSION,
+            "configuration": generator_configuration(),
+            "name_mapping": NAME_MAPPING,
+            "excluded_worlds": excluded_worlds(),
+        },
+        "world_constants": c16.counts.get("constants"),
+        "regeneration": {
+            "byte_identical": determinism.passed,
+            "files": len(first),
+            "environments": [dict(environment) for environment in GENERATION_ENVIRONMENTS],
+        },
+        "manifest": None
+        if set_digest is None
+        else {"path": SET_MANIFEST, "set_sha256": set_digest, "files": len(entries)},
+        "world_manifest": {"path": f"evals/worlds/{SEALED}/manifest.json", "sha256": world_manifest_digest},
+        "task_files": {
+            "count": len(task_entries),
+            "sha256": tree_digest(task_entries) if task_entries else None,
+        },
+        "counts": counts,
+        "reports": reports,
+        "batch_plan": {"path": f"evals/meta/{SEALED}/batches.json", "sha256": batch_digest},
+        "order_sha256": hashlib.sha256(json.dumps(order, separators=(",", ":")).encode("ascii")).hexdigest(),
+        "started_at_utc": stamp(started),
+        "finished_at_utc": stamp(clock()),
+        "environment": _environment(),
+    }
+    record_data = json_bytes(record)
+    _write_exclusive(report_paths["record"], record_data)
+    return {
+        "passed": not failed,
+        "failed_checks": failed,
+        "test_run": request.test_run,
+        "counts": counts,
+        "set_sha256": set_digest,
+        "manifest": None if set_digest is None else {"path": SET_MANIFEST, "files": len(entries)},
+        "task_files": record["task_files"],
+        "world_manifest": record["world_manifest"],
+        "batch_plan": record["batch_plan"],
+        "order_sha256": record["order_sha256"],
+        "reports": reports,
+        "seal_run_record": {"path": show(report_paths["record"]), "sha256": hashlib.sha256(record_data).hexdigest()},
+        "directories": [path.relative_to(request.root).as_posix() for path in placed],
+    }
+
+
 # The world load ---------------------------------------------------------------------------------------------------
 
 _UNVALIDATED_QUERY = """
@@ -548,6 +1067,22 @@ def _parser() -> argparse.ArgumentParser:
     gen.add_argument("--constraints", type=Path, help="the demo constraints (default evals/constraints/demo.json)")
     gen.add_argument("--test-run", action="store_true", help="a seed below 2**32; no seed file")
     gen.add_argument("--report", type=Path, help="also write the run's summary as JSON here")
+    sealing = commands.add_parser("seal", help="draw the seal seed, generate the sealed set twice, check and place it")
+    sealing.add_argument("--seed", required=True, help="draw (a run of record), or a seed below 2**32 with --test-run")
+    sealing.add_argument("--report-dir", type=Path, required=True, help="where the reports and the seal-run record go")
+    sealing.add_argument("--root", type=Path, default=ASSIGNMENT_ROOT, help="the directory that receives the set")
+    sealing.add_argument(
+        "--reference-root", type=Path, default=ASSIGNMENT_ROOT, help="the directory that holds the other sets"
+    )
+    sealing.add_argument(
+        "--register-dir", type=Path, help="the seed register (default <reference root>/planning/evidence)"
+    )
+    sealing.add_argument("--held-back", type=Path, help="the held-back wording file, scanned by C-12-BUILD")
+    sealing.add_argument("--test-run", action="store_true", help="a given seed below 2**32; not a seal")
+    verify = commands.add_parser("verify", help="compare a set manifest with the files and the set digest")
+    verify.add_argument("--manifest", type=Path, required=True)
+    verify.add_argument("--root", type=Path, default=ASSIGNMENT_ROOT)
+    verify.add_argument("--set-sha256", help="the set digest of the seal event")
     load = commands.add_parser("load", help="load a world package into a database and verify it")
     load.add_argument("--world", type=Path, required=True)
     where = load.add_mutually_exclusive_group(required=True)
@@ -562,6 +1097,36 @@ def _write_report(path: Path | None, document: dict[str, Any]) -> None:
     if path is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(json_bytes(document))
+
+
+def _seal_command(arguments: argparse.Namespace) -> int:
+    if arguments.seed == "draw":
+        seed: int | None = None
+    else:
+        try:
+            seed = parse_seed(arguments.seed)
+        except ValueError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+    request = SealRequest(
+        root=arguments.root,
+        report_dir=arguments.report_dir,
+        reference_root=arguments.reference_root,
+        test_run=arguments.test_run,
+        seed=seed,
+        register_dir=arguments.register_dir,
+        held_back=arguments.held_back,
+    )
+    try:
+        summary = seal_release(request)
+    except (ReleaseError, OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    if not summary["passed"]:
+        print(f"error: checks failed: {', '.join(summary['failed_checks'])}; nothing was placed", file=sys.stderr)
+        return 1
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -596,6 +1161,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"--evidence {summary['seed_file']['path']}"
             )
         return 0
+    if arguments.command == "seal":
+        return _seal_command(arguments)
+    if arguments.command == "verify":
+        try:
+            problems = verify_manifest(arguments.root, arguments.manifest, arguments.set_sha256)
+        except (OSError, ValueError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        print(json.dumps({"manifest": shown(arguments.manifest, arguments.root), "problems": problems}, indent=2))
+        return 0 if not problems else 1
     url = os.environ.get(ADMIN_URL_VARIABLE, "")
     if not url:
         print(f"error: set {ADMIN_URL_VARIABLE} to the administrator's database URL", file=sys.stderr)
