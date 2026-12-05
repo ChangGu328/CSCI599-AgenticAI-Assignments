@@ -32,7 +32,6 @@ import unittest
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 from typing import Any
-from unittest import mock
 
 import app_path  # noqa: F401
 
@@ -173,10 +172,19 @@ def code_constants(path: Path) -> list[tuple[int, str]]:
 
 @contextlib.contextmanager
 def production_image() -> Iterator[None]:
-    """desk as the production image runs it: the test-tree package tests/wiring cannot be imported."""
-    with mock.patch.dict(sys.modules, {"wiring": None, casework.EVALUATION_PACKAGE: None}):
+    """desk as the production image runs it: the test-tree package tests/wiring cannot be imported. Only the two
+    entries are replaced and restored, so that the modules imported meanwhile stay loaded."""
+    names = ("wiring", casework.EVALUATION_PACKAGE)
+    saved = {name: sys.modules[name] for name in names if name in sys.modules}
+    modules: dict[str, Any] = sys.modules  # a None entry makes the import fail, as for a missing package
+    modules.update(dict.fromkeys(names))
+    try:
         assert casework.evaluation_package() is None
         yield
+    finally:
+        for name in names:
+            sys.modules.pop(name, None)
+        sys.modules.update(saved)
 
 
 def desk_health(env: dict[str, str]) -> tuple[dict[str, Any], desk_app.DeskPorts]:
