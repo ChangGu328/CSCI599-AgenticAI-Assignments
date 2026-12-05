@@ -13,6 +13,7 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import app_path  # noqa: F401  (puts src/ on the path, or skips without the locked packages)
 
@@ -20,7 +21,7 @@ ASSIGNMENT = Path(__file__).resolve().parent.parent
 if str(ASSIGNMENT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT))
 
-from deploy import m9_merged  # noqa: E402
+from deploy import m6_seam, m9_merged  # noqa: E402
 
 MODEL = "claude-pinned-model"
 CASE = "c-1"
@@ -329,6 +330,34 @@ class ResultAndMeterTest(unittest.TestCase):
     def test_only_base_url_names_are_kept(self) -> None:
         lines = ["ANTHROPIC_BASE_URL=http://model-double:8080", "A4_VENDOR_BASE_URL=http://counterparty:8080", "PORT=1"]
         self.assertEqual(m9_merged.base_url_names(lines), ["ANTHROPIC_BASE_URL"])
+
+
+class CappedSeamTest(unittest.TestCase):
+    def test_uploads_are_counted_logged_and_capped_and_each_route_gets_its_tasks(self) -> None:
+        seen: list[tuple[str, tuple[str, ...]]] = []
+
+        def upload(stack: Any, task_id: str, **options: Any) -> dict[str, Any]:
+            return {"task_id": task_id, "case_id": f"case-{task_id}", "http_status": 201, "status": "open"}
+
+        def take_case(stack: Any, **options: Any) -> dict[str, Any]:
+            seen.append((str(options.get("route")), tuple(stack.tasks)))
+            return m6_seam.upload(stack, stack.tasks[0])
+
+        stack = mock.Mock()
+        meter = m9_merged.Meter(Decimal("1"), 1000, lambda: m9_merged.Reading())
+        log: list[dict[str, Any]] = []
+        with mock.patch.object(m6_seam, "upload", upload), mock.patch.object(m6_seam, "take_case", take_case):
+            with m9_merged.capped_uploads(meter, 2, log):
+                m6_seam.take_case(stack, route="individual_approval")
+                m6_seam.take_case(stack, route="payment_run")
+                with self.assertRaises(m9_merged.RunStoppedError):
+                    m6_seam.take_case(stack)
+            self.assertIs(m6_seam.upload, upload)
+            self.assertIs(m6_seam.take_case, take_case)
+        self.assertEqual([item["task_id"] for item in log], ["dev-004", "dev-013"])
+        self.assertEqual(seen[0], ("individual_approval", m9_merged.HITL_TASKS))
+        self.assertEqual(seen[1], ("payment_run", m9_merged.PAYMENT_RUN_TASKS))
+        self.assertFalse(set(m9_merged.HITL_TASKS) & set(m9_merged.PAYMENT_RUN_TASKS))
 
 
 if __name__ == "__main__":

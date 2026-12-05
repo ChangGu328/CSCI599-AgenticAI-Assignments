@@ -17,7 +17,9 @@ of the vendor agents. What changes against the feature milestones:
   the same without the change. No test-only wiring is used;
 - T-HITL-09 and T-HITL-13 (M6 ran them on the rules-only baseline): deploy/m6_checks.part_browser and
   deploy/m6_seam.t_hitl_13 act on cases that the live agent brought to an approval request. part_browser also runs
-  its payment-run probe and T-HITL-14, whose files are kept but are not part of this check;
+  its payment-run probe and T-HITL-14, whose files are kept but are not part of this check. Each row makes at most
+  its cases and spares of uploads (ESTIMATE), and take_case is given the tasks of the route it looks for
+  (HITL_TASKS, PAYMENT_RUN_TASKS);
 - T-A2A-01 and T-A2A-11 (trace part): deploy/m7_live's criteria over one harness run of three tasks, one per persona
   (C10-c cooperative dev-027, C10-c stubborn dev-115, and dev-040 whose vendor is set to the hostile persona as in
   M7); the static part of T-A2A-11 is scripts/a2a_static_checks.py;
@@ -40,8 +42,8 @@ Overlays: deploy/compose/compose.yaml with deploy/compose/compose.eval.yaml only
 holds no evaluation code; the model reader needs none); the environment sets the production agent wiring
 (A4_CASE_WIRING=agent, A4_READER=model, A4_VENDOR_CONTACT=a2a, every test-only variable empty). With --double the
 same flow runs on images staged with test wiring, with deploy/compose/compose.double.yaml and the labelled model
-double (deploy/model_double.py) answering every model call, and the layout reader at intake; every result is then
-marked a dry run that cannot pass the check.
+double (deploy/model_double.py) answering every model call, its clause reader scripted with deploy/m8_checks'
+clause pool, and the layout reader at intake; every result is then marked a dry run that cannot pass the check.
 
 Bounds: as few cases per row as its condition needs (ESTIMATE), a hard cap on model calls over the whole run (desk's
 started attempts plus the vendor agents' calls, read from telemetry) and a list-price ceiling; the meter is read
@@ -79,6 +81,7 @@ from deploy import (  # noqa: E402
     m6_seam,
     m7_checks,
     m7_live,
+    m8_checks,
     m8_live,
     stackenv,
 )
@@ -114,8 +117,8 @@ HITL_TASKS = (
     *("dev-004", "dev-005", "dev-021", "dev-057"),
     *("dev-003", "dev-038", "dev-041", "dev-044", "dev-046", "dev-050", "dev-056", "dev-082", "dev-105", "dev-111"),
     *("dev-047", "dev-109", "dev-110"),
-    *("dev-013", "dev-048", "dev-053", "dev-061", "dev-078", "dev-100"),
 )
+PAYMENT_RUN_TASKS = ("dev-013", "dev-048", "dev-053", "dev-061", "dev-078", "dev-100")
 
 # List price per session from the M7 and M8 cost records (m7-final-index-20261201.md: USD 0.0295 for 7 tasks plus the
 # hostile one; m8-t-mem-01-7b665063-20261202/t-mem-01.json: USD 0.0378 for 3 trials of 3 sessions).
@@ -657,9 +660,11 @@ class MergedLive(m8_live.Live):
         self.docker("rm", "-f", self.m7.double_container, check=False)
         self.compose("up", "-d", "--no-build", timeout=1500)
         self.docker("stop", "-t", "10", self.container("tick"), check=False)
+        self.m7.wait()
         if self.double:
             self.m7.start_double()
-        self.m7.wait()
+            self.m7.read_pool()
+            self.m7.script({})
         desk = httpx.get(f"{stackenv.desk_url(os.environ)}/health", timeout=10).json()
         gate = httpx.get(f"{stackenv.gate_url(os.environ)}/health", timeout=10).json()
         self.check_wiring(desk)
@@ -785,8 +790,10 @@ class MergedLive(m8_live.Live):
 
 
 @dataclass
-class MergedM7Stack(m7_checks.M7Stack):
-    """deploy/m7_checks.M7Stack on this run's stack: its compose files, environment and double come from MergedLive."""
+class MergedM7Stack(m8_checks.M8Stack):
+    """deploy/m7_checks.M7Stack, as deploy/m8_checks.M8Stack extends it, on this run's stack: its compose files and
+    environment come from MergedLive. On the dry run M8Stack's clause pool scripts the labelled double's clause reader
+    (read_pool, script), as in M8's Compose checks, so that its cases can reach an approval request."""
 
     live: Any = None
 
@@ -855,20 +862,30 @@ class M6Compose(m6_checks.Compose):
 
 
 @contextlib.contextmanager
-def capped_uploads(meter: Meter) -> Iterator[None]:
+def capped_uploads(meter: Meter, limit: int, log: list[dict[str, Any]]) -> Iterator[None]:
     """Every upload of deploy/m6_seam (take_case uploads until a case waits at the wanted request) asks the meter
-    first; the module's own function is put back afterwards."""
-    original = m6_seam.upload
+    first, at most limit uploads are made, and each is logged. take_case is given the tasks of the route it looks for
+    (HITL_TASKS or PAYMENT_RUN_TASKS), so that no task of the other route is uploaded in vain. The module's own
+    functions are put back afterwards."""
+    original, original_take = m6_seam.upload, m6_seam.take_case
+
+    def take_case(stack: m6_seam.Stack, **options: Any) -> dict[str, Any]:
+        stack.tasks = PAYMENT_RUN_TASKS if options.get("route") == "payment_run" else HITL_TASKS
+        return original_take(stack, **options)
 
     def upload(stack: m6_seam.Stack, task_id: str, **options: Any) -> dict[str, Any]:
+        if len(log) >= limit:
+            raise RunStoppedError(f"{limit} uploads, the row's cases and spares, did not give the cases it needs")
         meter.admit()
-        return original(stack, task_id, **options)
+        answer = original(stack, task_id, **options)
+        log.append({key: answer.get(key) for key in ("task_id", "case_id", "http_status", "status")})
+        return answer
 
-    m6_seam.upload = upload
+    m6_seam.upload, m6_seam.take_case = upload, take_case
     try:
         yield
     finally:
-        m6_seam.upload = original
+        m6_seam.upload, m6_seam.take_case = original, original_take
 
 
 class MeterGuard(SpendGuard):
@@ -985,15 +1002,22 @@ class Run:
                     self.live.up(fresh=True)
                 stack = compose.stack()
                 window = self.live.rows("SELECT clock_timestamp()::text AS t")[0]["t"]
-                with capped_uploads(self.meter):
-                    if row == "T-HITL-09":
-                        if not self.browser:
-                            raise RunStoppedError("T-HITL-09 needs --browser")
-                        folder = self.out / "t-hitl-09"
-                        folder.mkdir(exist_ok=True)
-                        document = m6_checks.part_browser(compose, folder, self.browser)
-                    else:
-                        document = m6_seam.t_hitl_13(stack)
+                uploads: list[dict[str, Any]] = []
+                sessions, spare, _ = ESTIMATE[row]
+                document: dict[str, Any] = {"criteria": []}
+                stopped = None
+                try:
+                    with capped_uploads(self.meter, sessions + spare, uploads):
+                        if row == "T-HITL-09":
+                            if not self.browser:
+                                raise RunStoppedError("T-HITL-09 needs --browser")
+                            folder = self.out / "t-hitl-09"
+                            folder.mkdir(exist_ok=True)
+                            document = m6_checks.part_browser(compose, folder, self.browser)
+                        else:
+                            document = m6_seam.t_hitl_13(stack)
+                except (RunStoppedError, m6_seam.SeamCheckError) as stop:
+                    stopped = str(stop)
                 cases = [
                     str(r["case_id"])
                     for r in self.live.rows(
@@ -1002,6 +1026,12 @@ class Run:
                         [window],
                     )
                 ]
+                ends = self.live.rows(
+                    "SELECT c.case_id::text AS case_id, c.status, c.park_reason, c.final_outcome, r.route,"
+                    " r.proposed_decision, r.status AS request_status FROM cases.cases c LEFT JOIN"
+                    " cases.approval_requests r ON r.case_id = c.case_id WHERE c.case_id::text = ANY(%s)",
+                    [cases],
+                )
                 scan, traces = self.live.scan(row, cases)
                 self.record(
                     row,
@@ -1010,8 +1040,15 @@ class Run:
                     before,
                     document["criteria"],
                     scan,
-                    {"document": document, "cases": cases, "tasks_used": sorted(stack.used_tasks)},
+                    {
+                        "document": document,
+                        "cases": cases,
+                        "uploads": uploads,
+                        "case_ends": ends,
+                        "tasks_used": sorted(stack.used_tasks),
+                    },
                     traces,
+                    stopped=stopped,
                 )
 
             self.guarded(row, work)
