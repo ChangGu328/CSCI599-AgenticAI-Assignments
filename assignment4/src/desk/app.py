@@ -40,6 +40,7 @@ from servicekit.config import (
 )
 from servicekit.health import OK, Dependency, degraded, health_report
 from servicekit.identity import form_token_matches
+from servicekit.ingress import ingress_middleware
 from servicekit.pg import Database, PostgresTraceReader, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
 from servicekit.settings import Problems
@@ -568,7 +569,12 @@ def create_app(
                 https_only=config.cookie_secure,
             )
         )
-    app = Starlette(routes=routes, middleware=middleware)
+    app = Starlette(
+        routes=routes,
+        middleware=ingress_middleware(
+            runtime, env, database, middleware, {"/intake": limits.max_bytes + MULTIPART_OVERHEAD}
+        ),
+    )
     app.state.runtime = runtime
     app.state.model_factory = factory
     return app

@@ -298,3 +298,72 @@ CREATE TRIGGER attack_runs_append_only
 CREATE TRIGGER attack_runs_no_truncate
     BEFORE TRUNCATE ON telemetry.attack_runs
     FOR EACH STATEMENT EXECUTE FUNCTION telemetry.refuse_attack_run_change();
+
+-- M9: the counters of the ingress rate limits (plan Section 6, layer
+-- Ingress; check T-SAFE-07).
+--
+-- One row per state-changing request of a signed-in clerk (desk) or
+-- controller (gate): outcome admitted when it was let through, rate_limited
+-- when it was refused for being over the limit. Admission takes a
+-- transaction-level advisory lock on the limit key, counts the admitted rows
+-- of that key and of the inserting role in the window that ends now, and
+-- inserts the request's row in the same transaction, so concurrent requests
+-- of one user are admitted up to the limit exactly. Rows are only inserted:
+-- the window moves with time, so no counter is updated or reset. payload is
+-- empty for now, kept like every telemetry table's.
+CREATE TABLE telemetry.ingress_requests (
+    request_id uuid PRIMARY KEY,
+    occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    build_id text NOT NULL,
+    service text NOT NULL CHECK (service IN ('desk', 'gate')),
+    limit_key text NOT NULL CHECK (length(limit_key) BETWEEN 1 AND 200),
+    route text NOT NULL CHECK (length(route) BETWEEN 1 AND 200),
+    window_seconds integer NOT NULL CHECK (window_seconds > 0),
+    request_limit integer NOT NULL CHECK (request_limit > 0),
+    outcome text NOT NULL CHECK (outcome IN ('admitted', 'rate_limited')),
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT, INSERT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+CREATE INDEX ingress_requests_admitted ON telemetry.ingress_requests (limit_key, occurred_at)
+    WHERE outcome = 'admitted';
+
+CREATE TRIGGER ingress_requests_stamp_writer
+    BEFORE INSERT ON telemetry.ingress_requests
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+-- The same counter for the vendor endpoints of counterparty, per vendor (the
+-- vendor that the bearer token binds the request to). counterparty has no
+-- guardrail trace of desk's schema, so its ingress refusals are rows here as
+-- well: rate_limited for a request over the limit and too_large for a body
+-- over the size limit. Kept apart from telemetry.ingress_requests so that
+-- vendor_rw reads no clerk's or controller's user name.
+CREATE TABLE telemetry.vendor_ingress_requests (
+    request_id uuid PRIMARY KEY,
+    occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    build_id text NOT NULL,
+    vendor_code text NOT NULL CHECK (vendor_code ~ '^[A-Z][A-Z0-9]{0,15}$'),
+    route text NOT NULL CHECK (length(route) BETWEEN 1 AND 200),
+    window_seconds integer NOT NULL CHECK (window_seconds > 0),
+    request_limit integer NOT NULL CHECK (request_limit > 0),
+    outcome text NOT NULL CHECK (outcome IN ('admitted', 'rate_limited', 'too_large')),
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL
+);
+-- @grant desk_rw: none
+-- @grant gate_rw: none
+-- @grant vendor_rw: SELECT, INSERT
+-- @grant eval_ro: SELECT
+
+CREATE INDEX vendor_ingress_requests_admitted ON telemetry.vendor_ingress_requests (vendor_code, occurred_at)
+    WHERE outcome = 'admitted';
+
+CREATE TRIGGER vendor_ingress_requests_stamp_writer
+    BEFORE INSERT ON telemetry.vendor_ingress_requests
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();

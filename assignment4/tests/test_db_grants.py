@@ -228,11 +228,13 @@ class GrantsGeneratorTests(unittest.TestCase):
 
     def test_no_role_updates_or_deletes_trace_rows(self) -> None:
         tables = [table.qualified for table in grants.parse_schema_file("telemetry", self.texts["telemetry"])]
-        self.assertEqual(len(tables), 8)
+        self.assertEqual(len(tables), 10)
         self.assertIn("telemetry.trace_events", tables)
         self.assertIn("telemetry.a2a_frames", tables)
         self.assertIn("telemetry.vendor_agent_events", tables)
         self.assertIn("telemetry.attack_runs", tables)
+        self.assertIn("telemetry.ingress_requests", tables)
+        self.assertIn("telemetry.vendor_ingress_requests", tables)
         for table in tables:
             for role in grants.ANNOTATED_ROLES:
                 for change, privileges in (

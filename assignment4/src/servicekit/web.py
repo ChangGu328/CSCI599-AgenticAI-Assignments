@@ -143,16 +143,26 @@ def form_token(request: Request) -> str | None:
     return token
 
 
+class BodyTooLargeError(Exception):
+    """A form over its bound: the ingress size limit (servicekit.ingress.BodySizeLimit) answers it with HTTP 413,
+    so an oversized form is refused as too large instead of being read as an empty form."""
+
+    def __init__(self, limit: int) -> None:
+        super().__init__(f"the form is larger than {limit} bytes")
+        self.limit = limit
+
+
 async def read_pairs(request: Request, limit: int = MAX_FORM_BYTES) -> list[tuple[str, str]]:
-    """The fields of a small urlencoded form, in order; reading stops once the body is too large."""
+    """The fields of a small urlencoded form, in order; a body over the limit raises BodyTooLargeError, and
+    reading stops there."""
     declared = request.headers.get("content-length", "")
     if declared.isdigit() and int(declared) > limit:
-        return []
+        raise BodyTooLargeError(limit)
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
         if len(body) > limit:
-            return []
+            raise BodyTooLargeError(limit)
     return parse_qsl(bytes(body).decode("utf-8", errors="replace"), keep_blank_values=True)
 
 

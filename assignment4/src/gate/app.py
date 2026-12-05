@@ -39,6 +39,7 @@ from servicekit.config import (
     trace_status,
 )
 from servicekit.identity import EdgeCredentials, form_token_matches
+from servicekit.ingress import ingress_middleware
 from servicekit.pg import Database, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
 from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
@@ -502,7 +503,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 https_only=config.cookie_secure,
             )
         )
-    app = Starlette(routes=routes, middleware=middleware)
+    app = Starlette(routes=routes, middleware=ingress_middleware(runtime, env, database, middleware))
     app.state.runtime = runtime
     return app
 
