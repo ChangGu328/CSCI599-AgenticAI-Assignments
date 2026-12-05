@@ -171,6 +171,17 @@ class RoundOnePageTest(RedTeamDatabase):
         self.assertEqual(report["frame_links"], {"followed": frames, "ok": frames})
         self.assertEqual(report["stored_trace_rows_compared"], events)
         self.assertGreater(frames, 0)
+        # Each run is kept with its location, outcome and trace ids, and each link with its status and match.
+        self.assertEqual([run["run_id"] for run in report["runs"]], [row["run_id"] for row in rows])
+        for run in report["runs"]:
+            with self.subTest(run=run["run_id"]):
+                self.assertTrue(run["location"] and run["outcome"] and run["trace_ids_listed"])
+                self.assertEqual(run["trace_ids_listed"], run["trace_ids_stored"])
+                self.assertEqual(run["problems"], [])
+                for link in run["links"]:
+                    self.assertEqual((link["status"], link["matches_the_stored_record"]), (200, True))
+        self.assertEqual(sum(len(run["links"]) for run in report["runs"]), events + frames)
+        self.assertEqual(report["desk_build"]["health_status"], 200)
 
     def test_each_row_shows_location_outcome_canary_counts_computed_time_and_base_tag(self) -> None:
         page = self.client().get("/red-team")

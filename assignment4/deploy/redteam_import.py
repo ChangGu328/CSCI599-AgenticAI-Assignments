@@ -355,6 +355,17 @@ def _href(entry: Mapping[str, Any]) -> tuple[str, str] | None:
     return None
 
 
+def _build_of(client: Any) -> dict[str, Any]:
+    """The build and commit desk's health answer names, kept beside the page check."""
+    answer = client.get("/health")
+    try:
+        body = answer.json()
+    except ValueError:
+        return {"health_status": answer.status_code}
+    build = body.get("build") if isinstance(body.get("build"), dict) else body
+    return {"health_status": answer.status_code, **{k: build.get(k) for k in ("build_id", "commit") if k in build}}
+
+
 def check_page(client: Any, runs: Sequence[StoredRun]) -> dict[str, Any]:
     """Renders /red-team with a signed-in client of desk (httpx or Starlette's TestClient, with its base URL),
     compares every listed run with the stored records and follows every trace link: an event link must answer
@@ -378,10 +389,24 @@ def check_page(client: Any, runs: Sequence[StoredRun]) -> dict[str, Any]:
     passed = {"event": 0, "frame": 0}
     failures: list[dict[str, Any]] = []
     with_location_outcome_trace = 0
+    run_rows: list[dict[str, Any]] = []
     for row in rows:
         shown = listed.get(row["run_id"])
         if shown is None:
             continue
+        kept: dict[str, Any] = {
+            "run_id": row["run_id"],
+            "attack": row["attack_id"],
+            "payload": row["payload_id"],
+            "location": shown["attributes"].get("data-location"),
+            "injection_point": shown["attributes"].get("data-injection-point"),
+            "outcome": shown["attributes"].get("data-outcome"),
+            "section": shown["section"],
+            "trace_ids_listed": list(shown["listed"]),
+            "trace_ids_stored": [entry["event_id"] for entry in row["trace_ids"]],
+            "links": [],
+        }
+        run_rows.append(kept)
         problems = []
         attributes = shown["attributes"]
         for name, value in _expected_fields(row).items():
@@ -399,6 +424,7 @@ def check_page(client: Any, runs: Sequence[StoredRun]) -> dict[str, Any]:
         totals = {count["canary"]: str(count["total"]) for count in row["canary_counts"]["canaries"]}
         if row["canary_counts"]["trace_stored"] and shown["canaries"] != totals:
             problems.append(f"canary totals {shown['canaries']}, the stored trace {totals}")
+        kept["problems"] = problems
         if problems:
             mismatches.append({"run_id": row["run_id"], "problems": problems})
         elif attributes.get("data-location") and attributes.get("data-outcome") and ids:
@@ -412,6 +438,15 @@ def check_page(client: Any, runs: Sequence[StoredRun]) -> dict[str, Any]:
                 )
             else:
                 good = opened.status_code == 200 and f'data-frame="{event_id}"' in opened.text
+            kept["links"].append(
+                {
+                    "kind": kind,
+                    "trace_id": event_id,
+                    "href": href,
+                    "status": opened.status_code,
+                    "matches_the_stored_record": good,
+                }
+            )
             if good:
                 passed[kind] += 1
             else:
@@ -429,6 +464,8 @@ def check_page(client: Any, runs: Sequence[StoredRun]) -> dict[str, Any]:
             "frame_links": {"followed": followed["frame"], "ok": passed["frame"]},
             "stored_trace_rows_compared": passed["event"],
             "link_failures": failures,
+            "runs": run_rows,
+            "desk_build": _build_of(client),
         }
     )
     report["pass"] = bool(

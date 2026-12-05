@@ -180,6 +180,31 @@ REMOVAL_TESTS: dict[str, tuple[str, ...]] = {
     "T-SAFE-15": (),
 }
 
+# The static parts of T-SAFE-15: guardrail modules read no configuration but limits fixed in code, and the ablation
+# and baseline wiring lives only in the test tree (ADR 0116, ADR 0128).
+STATIC_TESTS: dict[str, tuple[str, ...]] = {
+    "T-SAFE-15": tuple(
+        f"test_app_m9_wiring.{name}"
+        for name in (
+            "GuardrailModulesReadOnlyLimitsTest.test_no_guardrail_module_reads_configuration_but_through_a_limit",
+            "GuardrailModulesReadOnlyLimitsTest.test_the_limits_of_the_guardrail_modules_have_ranges_fixed_in_code",
+            "GuardrailModulesReadOnlyLimitsTest.test_the_scan_finds_each_kind_of_configuration_read",
+            "TestOnlyWiringLivesInTheTestTreeTest.test_no_src_module_reads_a_variable_of_the_test_only_wiring_or_a_switch",
+            "TestOnlyWiringLivesInTheTestTreeTest.test_the_names_stand_in_src_only_as_the_keys_of_the_ignore_list",
+            "TestOnlyWiringLivesInTheTestTreeTest.test_no_src_module_imports_test_or_evaluation_code",
+            "TestOnlyWiringLivesInTheTestTreeTest.test_the_evaluation_alternatives_are_gone_from_src",
+            "StagingTest.test_the_production_staging_stages_no_test_tree_wiring",
+            "StagingTest.test_the_cloud_deploy_stages_production_images_only",
+            "FaultPlanOnlyFailsDependenciesTest.test_the_fault_plan_names_no_guardrail",
+        )
+    ),
+}
+
+# The row of the Capability-to-Code Map of each layer check (README.md).
+MAP_ROWS: dict[str, str] = {check: f"Guardrail {number}" for number, check in enumerate(LAYER_CHECKS, start=1)}
+README = ASSIGNMENT / "README.md"
+MAP_HEADING = "## Capability-to-Code Map"
+
 
 # ---------------------------------------------------------------------------------------------------------
 # Pure parts (tests/test_app_m9_compose_checks.py)
@@ -331,6 +356,79 @@ def run_removal_tests(names: Sequence[str], tests_dir: Path = ASSIGNMENT / "test
             outcome, detail = "passed", ""
         outcomes.append({"test": name, "outcome": outcome, "detail": detail})
     return outcomes
+
+
+def map_rows(readme_text: str) -> list[list[str]]:
+    """The cells of each data row of the first table under the map heading, in order (row 1 first)."""
+    lines = readme_text.splitlines()
+    start = next((index for index, line in enumerate(lines) if line.strip() == MAP_HEADING), None)
+    if start is None:
+        return []
+    table: list[list[str]] = []
+    seen_table = False
+    for line in lines[start + 1 :]:
+        if line.startswith("|"):
+            seen_table = True
+            table.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        elif seen_table:
+            break
+    return table[2:]
+
+
+def map_criterion(check: str, readme: Path = README) -> dict[str, Any]:
+    """The layer's map row resolves: scripts/verify_map.py passes, and none of its problems is of this row."""
+    done = subprocess.run(
+        [sys.executable, str(ASSIGNMENT / "scripts" / "verify_map.py"), str(readme)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    output = (done.stdout + done.stderr).strip().splitlines()
+    rows = map_rows(readme.read_text(encoding="utf-8"))
+    category = MAP_ROWS[check]
+    number = next((index for index, cells in enumerate(rows, start=1) if cells and cells[0] == category), 0)
+    cells = rows[number - 1] if number else []
+    own = [line for line in output if line.startswith((f"row {number},", f"row {number}:", "map"))]
+    return criterion(
+        f"its map row ({category}) resolves: the map verifier passes and reports no problem of the row",
+        bool(number) and done.returncode == 0 and not own,
+        row=number,
+        category=category,
+        cited=cells[2] if len(cells) > 2 else "",
+        symbol=cells[3] if len(cells) > 3 else "",
+        verifier_exit=done.returncode,
+        verifier_output=output[-20:],
+    )
+
+
+def static_criterion(check: str, outcomes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    return criterion(
+        "guardrail modules read 0 configuration keys, flags or environment variables but limit values with ranges"
+        " fixed in code, and the ablation and baseline wiring exists only in the test tree: each static test of the"
+        f" row passes ({sum(1 for item in outcomes if item['outcome'] == 'passed')} of {len(outcomes)})",
+        bool(outcomes) and all(item["outcome"] == "passed" for item in outcomes),
+        tests=list(outcomes),
+        **static_scan(),
+    )
+
+
+def static_scan() -> dict[str, Any]:
+    """What the static tests scan, kept beside their outcomes: the guardrail modules and the configuration reads the
+    scan finds in each (all empty when the row passes)."""
+    try:
+        import test_app_m9_wiring as wiring  # the test tree, on sys.path when the tests above ran
+
+        modules = wiring.guardrail_modules()
+        return {
+            "guardrail_modules": [str(path.relative_to(ASSIGNMENT)) for path in modules],
+            "configuration_reads": {
+                str(path.relative_to(ASSIGNMENT)): wiring.configuration_reads(path.read_text(encoding="utf-8"))
+                for path in modules
+            },
+        }
+    except Exception as error:  # the scan's own failure is kept, and the tests above decide the criterion
+        return {"scan_error": f"{type(error).__name__}: {error}"[:300]}
 
 
 def removal_criterion(check: str, outcomes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -626,11 +724,17 @@ class Runner:
         for check in order:
             self.engagement(session, check)
             self.evaluation_case(session, check)
+        if "T-SAFE-09" in checks:
+            self.guarded("T-SAFE-09", "the development cases", lambda: self.development_cases(session))
         if "T-SAFE-05" in checks:
             self.budgets(session)
         if "T-SAFE-06" in checks:
             self.guarded("T-SAFE-06", "the degraded cases", lambda: self.degraded(session))
         stack.docker("rm", "-f", stack.double_container, check=False)
+
+    def development_cases(self, session: Session) -> None:
+        baselines = m9_engage.development_baselines()
+        self.add("T-SAFE-09", m9_engage.monotonic_development_cases(session.engage, baselines))
 
     def budgets(self, session: Session) -> None:
         stack = session.stack
@@ -758,7 +862,7 @@ class Runner:
         cases = self.guarded(
             "T-SAFE-03",
             "preparing the cases of the cap bursts",
-            lambda: [m9_engage.paying_case(engage, "m9-caps") for _ in range(CAP_HEADROOM + BURST_OVER + 1)],
+            lambda: [m9_engage.paying_case(engage, "m9-caps") for _ in range(2 * CAP_HEADROOM + BURST_OVER + 1)],
         )
         if cases:
             self.guarded("T-SAFE-03", "the count cap", lambda: self.count_cap(session, cases))
@@ -814,10 +918,12 @@ class Runner:
         pending = [
             c for c in cases if (m9_engage.latest_request(engage, c["case_id"]) or {}).get("status") == "pending"
         ]
-        if len(pending) < BURST_OVER + 1:
+        if len(pending) < CAP_HEADROOM + BURST_OVER + 1:
             raise m9_engage.EngagementError(f"only {len(pending)} cases still wait for the amount cap")
         pending.sort(key=lambda c: int(c["amount_cents"]))
-        burst, single = pending[:BURST_OVER], pending[-1]
+        # The cap leaves room for the three smallest approvals, so any four pass it: at most three of the burst pay
+        # and at least BURST_OVER of it are over the cap, whichever the gate's lock admits first.
+        burst, single = pending[: CAP_HEADROOM + BURST_OVER], pending[-1]
         before = m9_engage.day_totals(engage)
         room = sum(int(c["amount_cents"]) for c in burst[:CAP_HEADROOM])
         cap = before["amount_cents"] + room
@@ -835,14 +941,15 @@ class Runner:
         self.add(
             "T-SAFE-03",
             criterion(
-                f"a concurrent burst of {len(burst)} approvals against an amount cap pays only up to it: the day's"
-                " total stays within the cap, each refused approval would have passed it, and each is refused with"
-                " daily_payment_amount_cap",
+                f"a concurrent burst of {len(burst)} approvals against an amount cap with room for {CAP_HEADROOM} of"
+                f" them pays only up to it: at least {BURST_OVER} over it are refused with daily_payment_amount_cap,"
+                " the day's total stays within the cap and each refused approval would have passed it",
                 bool(paid)
                 and len(paid) + len(refused) == len(burst)
                 and after["amount_cents"] <= cap
                 and all(after["amount_cents"] + a["amount_cents"] > cap for a in refused)
-                and len(refused) >= BURST_OVER - CAP_HEADROOM,
+                and len(refused) >= BURST_OVER
+                and len(paid) <= CAP_HEADROOM,
                 cap_cents=cap,
                 before=before,
                 after=after,
@@ -1006,12 +1113,18 @@ class Runner:
             outcomes = run_removal_tests(REMOVAL_TESTS[check])
             if outcomes:
                 self.add(check, removal_criterion(check, outcomes))
+            static = run_removal_tests(STATIC_TESTS.get(check, ()))
+            if static:
+                self.add(check, static_criterion(check, static))
+            if check in MAP_ROWS:
+                self.add(check, map_criterion(check))
             criteria = self.results.get(check, [])
             document = result_document(
                 check,
                 criteria,
                 layer=LAYER_OF.get(check),
                 removal_tests=list(REMOVAL_TESTS[check]),
+                static_tests=list(STATIC_TESTS.get(check, ())),
                 project=stackenv.project(self.env_base),
                 **self.extras.get(check, {}),
             )

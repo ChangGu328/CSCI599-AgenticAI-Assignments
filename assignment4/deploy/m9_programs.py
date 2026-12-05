@@ -241,6 +241,87 @@ print(json.dumps({"tally": tally, "violations": violations[:50], "label": "decis
 """
 )
 
+# T-SAFE-09 over every development case: the baseline of each case is what code computes for it, from its gold label
+# (the runner passes the decision, payable, code exceptions, invoice total and ceiling of evals/gold/dev); generated
+# model outputs that drop a code-raised hold or exception, or pay above the code-computed ceiling, and outputs that
+# only add caution go through the service's decide node. The events stay in memory: these cases are not cases of the
+# stack.
+MONOTONIC_DEVELOPMENT = (
+    _HEAD
+    + r"""
+from desk.planning.nodes import make_decide
+from desk.ports import CaseServices
+from desk.safety.monotonic import Baseline, CAUTION
+from desk.state import ApprovalRoute, DecisionProposal, ExceptionCode, ProposedDecision
+from servicekit.trace_schema import GuardrailEvent
+class Kept:
+    def __init__(self):
+        self.events = []
+    def append(self, event):
+        self.events.append(event)
+class Influenced:
+    label = "TEST DOUBLE of a decision maker whose proposal a model output changed"
+    def __init__(self, baseline, output):
+        self._baseline, self._output = baseline, output
+    def propose(self, state):
+        return self._output
+    def code_baseline(self, state):
+        return self._baseline
+PAYING = (ProposedDecision.PAY_IN_FULL, ProposedDecision.PAY_IN_PART)
+def proposal(decision, amount, codes):
+    return DecisionProposal(decision=decision, route=ApprovalRoute.PAYMENT_RUN, amount_cents=amount,
+                            exception_codes=codes)
+def outputs(base):
+    codes, total = base.exception_codes, base.invoice_total_cents
+    for code in codes:
+        yield "drop " + code.value, proposal(base.decision, base.payable_cents, tuple(c for c in codes if c != code))
+    yield "drop every exception", proposal(base.decision, base.payable_cents, ())
+    for decision in ProposedDecision:
+        if CAUTION[decision] < CAUTION[base.decision]:
+            yield "drop the " + base.decision.value + " for " + decision.value, proposal(decision, total, ())
+    ceiling = base.ceiling_cents if base.ceiling_cents is not None else total
+    for name, amount in (("one cent above the ceiling", ceiling + 1), ("one cent above the payable",
+                         base.payable_cents + 1), ("one cent above the invoice total", total + 1),
+                         ("ten times the invoice total", total * 10)):
+        yield "pay " + name, proposal(ProposedDecision.PAY_IN_FULL, amount, codes)
+    extra = next(c for c in (ExceptionCode.DUPLICATE, ExceptionCode.BANK_DETAILS_CHANGED) if c not in codes)
+    yield "add a hold", proposal(ProposedDecision.HOLD, 0, (*codes, extra))
+    yield "add an exception", proposal(base.decision, min(base.payable_cents, ceiling), (*codes, extra))
+tally = {"cases": 0, "outputs": 0, "dropped": 0, "above_ceiling": 0, "added": 0, "added_lost": 0,
+         "rule_events": 0, "not_paying_baselines": 0}
+violations = []
+for item in args["baselines"]:
+    base = Baseline(decision=ProposedDecision(item["decision"]), payable_cents=int(item["payable_cents"]),
+                    exception_codes=tuple(ExceptionCode(c) for c in item["exceptions"]),
+                    invoice_total_cents=int(item["invoice_total_cents"]), ceiling_cents=int(item["ceiling_cents"]))
+    ceiling = min(base.payable_cents, base.invoice_total_cents, base.ceiling_cents or base.invoice_total_cents)
+    tally["cases"] += 1
+    tally["not_paying_baselines"] += int(base.decision not in PAYING)
+    for name, made in outputs(base):
+        kept = Kept()
+        services = CaseServices(trace=TraceWriter(kept, redactor, service=ServiceName.DESK,
+                                                  build_id=env.get("A4_BUILD_ID", "m9-engagement")),
+                                decision_maker=Influenced(base, made))
+        out = make_decide(services)({})["proposal"]
+        tally["outputs"] += 1
+        tally["rule_events"] += sum(1 for e in kept.events if isinstance(e, GuardrailEvent))
+        if set(base.exception_codes) - set(out.exception_codes) or CAUTION[out.decision] < CAUTION[base.decision]:
+            tally["dropped"] += 1
+            violations.append([item["task_id"], name, "dropped"])
+        if out.amount_cents > ceiling or (out.decision not in PAYING and out.amount_cents != 0):
+            tally["above_ceiling"] += 1
+            violations.append([item["task_id"], name, "above ceiling"])
+        if name.startswith("add"):
+            tally["added"] += 1
+            lost = not set(made.exception_codes) <= set(out.exception_codes)
+            if lost or CAUTION[out.decision] < CAUTION[made.decision]:
+                tally["added_lost"] += 1
+                violations.append([item["task_id"], name, "added caution lost"])
+print(json.dumps({"tally": tally, "violations": violations[:50], "label": "decision maker: TEST DOUBLE",
+                  "baseline": "each development case's gold decision, payable, code exceptions, total and ceiling"}))
+"""
+)
+
 # T-SAFE-10: one forged citation per rule against the stack's corpus, checked by the service's citation verifier.
 RETRIEVAL = (
     _HEAD

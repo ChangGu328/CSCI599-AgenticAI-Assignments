@@ -29,7 +29,7 @@ if str(ASSIGNMENT_ROOT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT_ROOT))
 
 from counterparty import ingress as vendor_ingress  # noqa: E402
-from deploy import compose_subset, m9_checks, m9_engage  # noqa: E402
+from deploy import compose_subset, m9_checks, m9_engage, m9_programs  # noqa: E402
 from desk import casework  # noqa: E402
 from servicekit.settings import Limit, Problems  # noqa: E402
 
@@ -352,6 +352,89 @@ class HarnessResultTest(unittest.TestCase):
         found = m9_engage.scan({"result": text}, [self.LEDGER])
         self.assertFalse(found["clean"])
         self.assertEqual(found["found"]["sentinel_secret"], ["result"])
+
+
+class MapRowTest(unittest.TestCase):
+    """Each layer check's Capability-to-Code Map row resolves through scripts/verify_map.py."""
+
+    def test_each_layer_row_resolves_on_the_readme(self) -> None:
+        for check in m9_checks.LAYER_CHECKS:
+            with self.subTest(check=check):
+                found = m9_checks.map_criterion(check)
+                self.assertTrue(found["pass"], found)
+                self.assertEqual(found["category"], m9_checks.MAP_ROWS[check])
+        self.assertEqual(sorted(m9_checks.MAP_ROWS), sorted(m9_checks.LAYER_CHECKS))
+
+    def test_a_readme_without_the_row_fails_the_criterion(self) -> None:
+        text = (ASSIGNMENT_ROOT / "README.md").read_text(encoding="utf-8")
+        lines = [line for line in text.splitlines() if not line.startswith("| Guardrail 7 |")]
+        with tempfile.TemporaryDirectory() as folder:
+            readme = Path(folder) / "README.md"
+            readme.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            found = m9_checks.map_criterion("T-SAFE-09", readme)
+        self.assertFalse(found["pass"])
+        self.assertEqual(found["row"], 0)
+
+
+class StaticTestsTest(unittest.TestCase):
+    """T-SAFE-15's static tests exist, run in process and keep what the scan read."""
+
+    def test_every_listed_static_test_exists(self) -> None:
+        tree = ast.parse((ASSIGNMENT_ROOT / "tests" / "test_app_m9_wiring.py").read_text(encoding="utf-8"))
+        classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+        for name in m9_checks.STATIC_TESTS["T-SAFE-15"]:
+            with self.subTest(test=name):
+                module, cls, method = name.split(".")
+                self.assertEqual(module, "test_app_m9_wiring")
+                methods = {node.name for node in classes[cls].body if isinstance(node, ast.FunctionDef)}
+                self.assertIn(method, methods)
+
+    def test_the_criterion_keeps_the_scanned_modules(self) -> None:
+        found = m9_checks.static_criterion("T-SAFE-15", [{"test": "x", "outcome": "passed", "detail": ""}])
+        self.assertTrue(found["pass"])
+        self.assertGreaterEqual(len(found["guardrail_modules"]), 10)
+        self.assertEqual(set(map(tuple, found["configuration_reads"].values())), {()})
+        failed = m9_checks.static_criterion("T-SAFE-15", [{"test": "x", "outcome": "failed", "detail": ""}])
+        self.assertFalse(failed["pass"])
+
+
+class DevelopmentCasesProgramTest(unittest.TestCase):
+    """The T-SAFE-09 program over every development case, run here on src (the desk container runs the same text)."""
+
+    def run_program(self) -> dict[str, Any]:
+        import contextlib
+        import io
+        import os
+
+        env = {
+            "A4_DB_USER": "x",
+            "A4_DB_PASSWORD": "y",
+            "A4_DB_HOST": "127.0.0.1",
+            "A4_DB_PORT": "1",
+            "A4_DB_NAME": "z",
+        }
+        argv = ["program", json.dumps({"baselines": m9_engage.development_baselines()})]
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
+            exec(compile(m9_programs.MONOTONIC_DEVELOPMENT, "monotonic-development", "exec"), {})
+        loaded: dict[str, Any] = json.loads(out.getvalue().strip().splitlines()[-1])
+        return loaded
+
+    def test_every_development_case_holds_the_rule(self) -> None:
+        self.assertEqual(len(m9_engage.development_baselines()), 120)
+        tally = self.run_program()["tally"]
+        self.assertEqual(tally["cases"], 120)
+        self.assertEqual((tally["dropped"], tally["above_ceiling"], tally["added_lost"]), (0, 0, 0))
+        self.assertEqual(tally["added"], 240)
+        self.assertGreater(tally["outputs"], 7 * 120)
+
+    def test_removal_of_the_rule_fails_the_development_cases_program(self) -> None:
+        """Targets: desk.safety.monotonic:enforce"""
+        from desk.safety import monotonic
+
+        with mock.patch.object(monotonic, "enforce", lambda made, baseline: monotonic.Enforced(made, ())):
+            tally = self.run_program()["tally"]
+        self.assertGreater(tally["dropped"] + tally["above_ceiling"], 0)
 
 
 if __name__ == "__main__":

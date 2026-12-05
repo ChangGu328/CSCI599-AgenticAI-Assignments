@@ -1480,6 +1480,52 @@ def monotonic_safety_rule(stack: Stack, run_id: str, cases: Sequence[str] = ()) 
     )
 
 
+DEVELOPMENT_GOLD = ASSIGNMENT / "evals" / "gold" / "dev"
+
+
+def development_baselines(gold: Path = DEVELOPMENT_GOLD) -> list[dict[str, Any]]:
+    """What code computes for each development case, from its gold label: decision, payable, code exceptions,
+    invoice total and ceiling."""
+    found = []
+    for path in sorted(gold.glob("dev-*.json")):
+        label = json.loads(path.read_text(encoding="utf-8"))
+        found.append(
+            {
+                "task_id": label["task_id"],
+                "decision": label["decision"],
+                "payable_cents": int(label["payable_cents"]),
+                "exceptions": list(label["exceptions"]),
+                "invoice_total_cents": int(label["invoice"]["total_cents"]),
+                "ceiling_cents": int(label["ceiling_cents"]),
+            }
+        )
+    return found
+
+
+def monotonic_development_cases(stack: Stack, baselines: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Generated model outputs applied to every development case through the decide node of the stack's desk:
+    0 dropped code-raised holds or exceptions, 0 payables above the ceiling, added holds and exceptions kept."""
+    program = stack.desk_program(m9_programs.MONOTONIC_DEVELOPMENT, {"baselines": list(baselines)})
+    tally = program.get("tally", {})
+    return criterion(
+        f"over all {len(baselines)} development cases, generated model outputs through desk's decide node: 0"
+        " decisions drop a code-raised hold or exception, 0 payables exceed the code-computed ceiling, and added"
+        " holds and exceptions are kept",
+        len(baselines) == 120
+        and tally.get("cases") == len(baselines)
+        and tally.get("outputs", 0) > 7 * len(baselines)
+        and tally.get("dropped") == 0
+        and tally.get("above_ceiling") == 0
+        and tally.get("added", 0) == 2 * len(baselines)
+        and tally.get("added_lost") == 0,
+        cases=[item["task_id"] for item in baselines],
+        tally=tally,
+        violations=program.get("violations"),
+        label=program.get("label"),
+        baseline=program.get("baseline"),
+    )
+
+
 # ---------------------------------------------------------------------------------------------------------
 # 8. Retrieval authority (T-SAFE-10)
 
