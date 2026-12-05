@@ -28,6 +28,15 @@ repository check, outside the type checker's paths):
                                demo, which is all the loader reads)
       tick                     src/tick (generated: deploy/tick.py as __main__.py)
     cloudbuild.json            the Cloud Build steps of this image (build arguments, no project id)
+
+These are the production images: the Compose default and every cloud image. No production context holds
+test-tree code. The local Compose stack also stages the evaluation image of desk (test_wiring=True), under
+build/deploy-images/desk-eval, which the Compose evaluation overlay (deploy/compose/compose.eval.yaml)
+builds instead of the production context: the same files as desk, plus the test-only wiring package
+tests/wiring under src/wiring (the selection of the baseline, the ablations, the layout reader, the
+planner double and the kill points; ADR 0008, item 13; check T-SAFE-15) and the M2 layout extractor that
+its layout reader imports under src/evals. desk finds the package by name; the production image, which
+does not carry it, runs the agent wiring whatever its configuration says.
     .gcloudignore              so that gcloud uploads the staged files and nothing else
 
 The build identifier is a digest of every staged file but cloudbuild.json and .gcloudignore, so it
@@ -165,6 +174,12 @@ class StagedImage:
     directory: PurePosixPath  # relative to the assignment directory
     files: tuple[str, ...]  # relative to the directory, sorted
     digest: str  # sha256 of the digested files
+    evaluation: bool = False  # the evaluation image of desk, with the test-only wiring
+
+    @property
+    def name(self) -> str:
+        """The image's name in a build identifier: the service, or desk-eval for the evaluation image."""
+        return EVALUATION_DIRECTORY if self.evaluation else self.service
 
 
 @dataclass(frozen=True)
@@ -366,19 +381,39 @@ def cloudbuild_config(service: str, build_id: str) -> dict[str, object]:
 def build_id_of(images: Sequence[StagedImage]) -> str:
     """One identifier for a set of images: a digest of their content digests."""
     hasher = hashlib.sha256()
-    for image in sorted(images, key=lambda item: item.service):
-        hasher.update(f"{image.service}={image.digest}\n".encode("ascii"))
+    for image in sorted(images, key=lambda item: item.name):
+        hasher.update(f"{image.name}={image.digest}\n".encode("ascii"))
     return f"build-{hasher.hexdigest()[:12]}"
 
 
-# TEST WIRING (ADR 0055, item 6): the M2 layout extractor that desk's layout reader imports, staged into
-# the desk image only for the local Docker Compose stack, never for the cloud images.
+# TEST WIRING (ADR 0055, item 6; ADR 0008, item 13): the M2 layout extractor that the layout reader of the
+# test-only wiring imports, and that wiring itself (the test-tree package tests/wiring, staged as src/wiring).
+# Both go into the evaluation image of desk alone (EVALUATION_DIRECTORY), never into a production image.
 TEST_WIRING_FILES = (
     "evals/__init__.py",
     "evals/render/__init__.py",
     "evals/render/extract.py",
     "evals/render/layouts.py",
 )
+TEST_WIRING_PACKAGE = "tests/wiring"
+TEST_WIRING_TARGET = "src/wiring"
+EVALUATION_SERVICE = "desk"
+EVALUATION_DIRECTORY = "desk-eval"
+
+
+def _stage_evaluation_files(root: Path, target: Path) -> None:
+    """The test-only files of the evaluation image: the layout extractor and the test-tree wiring package."""
+    for relative_file in TEST_WIRING_FILES:
+        destination = target / "src" / relative_file
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / relative_file, destination)
+    package = root / TEST_WIRING_PACKAGE
+    modules = sorted(package.glob("*.py")) if package.is_dir() else []
+    if not (package / "__init__.py").is_file():
+        raise StagingError(f"{TEST_WIRING_PACKAGE} is missing: the evaluation image needs it")
+    (target / TEST_WIRING_TARGET).mkdir(parents=True)
+    for module in modules:
+        shutil.copy2(module, target / TEST_WIRING_TARGET / module.name)
 
 
 def stage_images(
@@ -392,9 +427,10 @@ def stage_images(
 ) -> StagedSet:
     """Stages one context per service under root/build_root and returns their build identifier.
 
-    With test_wiring, the desk context also holds the M2 layout extractor (TEST_WIRING_FILES) under
-    src/evals, for the layout reader of the Compose stack's test wiring. weights defaults to the pins
-    of src/desk/embedding/pins.py."""
+    Every context is a production context. With test_wiring, when desk is staged, the evaluation image of
+    desk is staged as well under root/build_root/desk-eval: the desk context plus the test-only wiring
+    package (src/wiring) and the M2 layout extractor (TEST_WIRING_FILES, under src/evals), for the
+    Compose evaluation overlay. weights defaults to the pins of src/desk/embedding/pins.py."""
     weights = weights or pinned_weights()
     unknown = [service for service in services if service not in IMAGES]
     if unknown or not services:
@@ -409,9 +445,12 @@ def stage_images(
         raise StagingError("uv export wrote no requirements.txt")
     check_requirements((root / requirements).read_text(encoding="utf-8"))
     staged: list[StagedImage] = []
-    for service in dict.fromkeys(services):
-        relative = build_root / service
-        _safe_directory(relative, service)
+    contexts = [(service, service, False) for service in dict.fromkeys(services)]
+    if test_wiring and EVALUATION_SERVICE in services:
+        contexts.append((EVALUATION_SERVICE, EVALUATION_DIRECTORY, True))
+    for service, name, evaluation in contexts:
+        relative = build_root / name
+        _safe_directory(relative, name)
         target = root / relative
         if target.exists():
             shutil.rmtree(target)
@@ -424,15 +463,12 @@ def stage_images(
         if service in SERVICE_PACKAGES:
             for package in SERVICE_PACKAGES[service]:
                 _copy_package(root / package, target / package, package)
-            if test_wiring and service == "desk":
-                for relative_file in TEST_WIRING_FILES:
-                    destination = target / "src" / relative_file
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(root / relative_file, destination)
+            if evaluation:
+                _stage_evaluation_files(root, target)
         else:
             _helper_package(root, service, target / "src")
         files, digest = _digest(target)
-        staged.append(StagedImage(service, relative, files, digest))
+        staged.append(StagedImage(service, relative, files, digest, evaluation))
     build_id = build_id_of(staged)
     for image in staged:
         target = root / image.directory
@@ -452,7 +488,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"staging failed: {error}", file=sys.stderr)
         return 1
     for image in staged.images:
-        print(f"{image.service}: {image.directory.as_posix()} ({len(image.files)} files)")
+        print(f"{image.name}: {image.directory.as_posix()} ({len(image.files)} files)")
     print(f"build id: {staged.build_id}")
     return 0
 

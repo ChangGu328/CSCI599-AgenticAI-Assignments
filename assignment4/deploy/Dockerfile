@@ -16,6 +16,14 @@
 # COPY src therefore copies what the staging chose and nothing else. No local file such as .env can
 # enter an image.
 #
+# Those are the production images, the Compose default and every cloud image: none holds test-tree code.
+# The one other context is the evaluation image of desk (build/deploy-images/desk-eval, SERVICE desk),
+# which only the Compose evaluation overlay builds: the desk context plus src/wiring, the test-only
+# wiring package tests/wiring (the baseline, the ablations, the layout reader, the planner double and the
+# kill points), and the M2 layout extractor under src/evals that its layout reader imports. desk finds the
+# package by name; without it, it runs the agent wiring whatever its configuration says (ADR 0008, item 13;
+# check T-SAFE-15).
+#
 # The base image is pinned by the digest of its multi-platform index, the one the M1 cloud spike
 # image used (read on 2026-11-20 with `docker buildx imagetools inspect python:3.13-slim`: Python
 # 3.13.18 on Debian trixie, built 2026-11-05). The tag stays for the reader; the digest decides.

@@ -11,7 +11,12 @@ which names exactly the image that the container runs. It then checks that each 
 runs that image.
 
 With --build it stages the build contexts and the local secrets first (deploy/compose_prepare.py)
-and builds the images with the new build identifier; without it the images must exist, and the build
+and builds the images with the new build identifier and the compose files of the run: with --eval,
+compose.eval.yaml builds desk from its evaluation context (build/deploy-images/desk-eval, which adds
+the test-only wiring of tests/wiring), without it every image is the production image (ADR 0008, item
+13; check T-SAFE-15). A run with --eval needs images built with --eval: on a production image desk
+ignores the test-only wiring, reports it as a configuration problem and shows test_wiring absent on its
+health endpoint. Without --build the images must exist, and the build
 identifier is read from the desk image (A4_BUILD_ID), so that the compose file's build argument
 names the image's own identifier. A4_BUILD_COMMIT is the commit of the checkout when the assignment
 tree equals it, and empty otherwise (deploy.build_context.source_commit). --eval adds
@@ -146,7 +151,8 @@ def container_images(run: Runner, env: Mapping[str, str]) -> dict[str, str | Non
 
 
 def stage(root: Path) -> str:
-    """Stages the build contexts and the local secrets, as compose_prepare does; returns the build identifier."""
+    """Stages the build contexts (the production contexts and the evaluation context of desk) and the local
+    secrets, as compose_prepare does; returns the build identifier."""
     staged = build_context.stage_images(root, COMPOSE_IMAGES, build_context.subprocess_exporter(root), test_wiring=True)
     local_secrets.ensure()
     local_secrets.ensure_vendor_tokens()
