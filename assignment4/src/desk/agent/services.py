@@ -29,7 +29,8 @@ A case that cannot proceed parks at once, without spending revisions, with the r
 dependency (the database, a model route, no model factory) as dependency_unavailable, the trace as
 trace_unavailable, the tool policy as tool_denied, a per-case budget as budget_exhausted, and missing or
 unverified evidence as evidence_gap (desk.planning.nodes.requested_park asks the planner). The model-call,
-model-token and tool-call budgets count the case's telemetry rows, so they hold across segments.
+model-token and tool-call budgets count the case's telemetry rows, and the time budget the model-call time those rows
+record (M9), so they hold across segments; a wait for a controller or a vendor is not counted as time.
 """
 
 from __future__ import annotations
@@ -305,25 +306,32 @@ class AgentContext:
             work.park, work.park_detail = reason, detail[:500]
 
     def meter(self, state: CaseState) -> BudgetMeter:
-        """The case's tool and token meter, started from its telemetry rows so the budgets span segments."""
+        """The case's tool, token and time meter, started from its telemetry rows so the budgets span segments: the
+        time budget counts the model-call time of the earlier segments (CaseUsage.model_seconds) and this segment's
+        time since the meter started (M9)."""
         work = self.work(state)
         if work.meter is None:
             usage = self.source.case_usage(work.case_id) if state.get("case_id") is not None else CaseUsage()
             steps = (state.get("budget_use") or BudgetUse()).steps
             work.meter = BudgetMeter(
-                self.case_budget, steps=steps, tool_calls=usage.tool_calls, model_tokens=usage.model_tokens
+                self.case_budget,
+                steps=steps,
+                tool_calls=usage.tool_calls,
+                model_tokens=usage.model_tokens,
+                spent_seconds=usage.model_seconds,
             )
             work.model_calls = usage.model_calls
         return work.meter
 
     def admit_model_call(self, state: CaseState) -> None:
-        """Raises BudgetExhaustedError when the case has spent its model calls or model tokens."""
+        """Raises BudgetExhaustedError when the case has spent its model calls, its model tokens or its time."""
         meter = self.meter(state)
         work = self.work(state)
         if work.model_calls >= self.budget.max_model_calls:
             raise BudgetExhaustedError("model-call budget exhausted")
         if meter.model_tokens >= min(self.budget.max_model_tokens, self.case_budget.max_model_tokens):
             raise BudgetExhaustedError("model-token budget exhausted")
+        meter.check_time()
 
     def charge_model(self, state: CaseState, calls: int, tokens: int) -> None:
         work = self.work(state)
@@ -1042,11 +1050,10 @@ class AgentPlanner:
             )
         if outcome.written_by != "planner":
             refused = bool(outcome.refusals) and withheld is None and "refused" in (outcome.withheld or "")
-            context.stop(
-                state,
-                ParkReason.TOOL_DENIED if refused else ParkReason.DEPENDENCY_UNAVAILABLE,
-                outcome.withheld or "no plan from the planner",
-            )
+            reason = ParkReason.TOOL_DENIED if refused else ParkReason.DEPENDENCY_UNAVAILABLE
+            if outcome.error is not None:  # M9: the planner call or its prompt failed; the cause names the reason
+                reason = stop_reason(outcome.error)
+            context.stop(state, reason, outcome.withheld or "no plan from the planner")
         work.draft_outcome = outcome
         return outcome
 
@@ -1062,6 +1069,12 @@ class AgentPlanner:
             context.admit_model_call(state)
         except Exception as error:
             withheld = f"the reviser was not called: {error}"
+            reason = stop_reason(error)
+            context.stop(state, reason, withheld)
+            if reason is ParkReason.BUDGET_EXHAUSTED:
+                context.guard(
+                    state, "replan", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)
+                )
         try:
             facts = state["facts"]
             outcome = context.planner.revise(
@@ -1074,6 +1087,8 @@ class AgentPlanner:
             context.stop(state, stop_reason(error), f"the revision could not be prepared: {type(error).__name__}")
             raise
         context.charge_model(state, outcome.model_calls, outcome.model_tokens)
+        if outcome.error is not None:  # M9: the reviser call or its prompt failed; the case parks with the cause
+            context.stop(state, stop_reason(outcome.error), outcome.refusal or "the reviser did not answer")
         if outcome.refusal is not None and outcome.written_by == "code" and len(outcome.offered) > 1:
             context.guard(
                 state,

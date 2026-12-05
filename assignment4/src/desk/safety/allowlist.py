@@ -27,7 +27,7 @@ from pydantic import BaseModel
 from servicekit.trace import TraceWriter
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
-from ..state import CHECKPOINT_TYPES, CodeText, LedgerCode, LedgerRef, UntrustedText
+from ..state import CHECKPOINT_TYPES, CodeText, LedgerCode, LedgerKind, LedgerRef, UntrustedText
 
 RULE_EXCLUDED = "untrusted free text is excluded from the planner input"
 # A field name of the planner input is an identifier written in code, never text from elsewhere.
@@ -63,6 +63,11 @@ def admit_value(value: Any, path: str = "input") -> Any:
     if isinstance(value, UntrustedText):
         raise UntrustedValueError(f"{path}: untrusted text never reaches the planner")
     if isinstance(value, LedgerRef):
+        # Its parts are checked again (M9): a record copied without validation could hold a raw string.
+        if not (
+            type(value.kind) is LedgerKind and isinstance(value.code, LedgerCode) and isinstance(value.ledger_id, UUID)
+        ):
+            raise UntrustedValueError(f"{path}: a ledger reference whose parts are not closed values")
         return {"kind": value.kind.value, "code": str(value.code), "ledger_id": str(value.ledger_id)}
     if isinstance(value, BaseModel):
         return {name: admit_value(getattr(value, name), f"{path}.{name}") for name in type(value).model_fields}

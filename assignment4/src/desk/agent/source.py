@@ -76,6 +76,9 @@ class CaseUsage:
     model_calls: int = 0
     model_tokens: int = 0
     tool_calls: int = 0
+    # M9: the time desk's model-call attempts of the case recorded (latency), the working time of its earlier run
+    # segments that the time budget counts; a wait for a controller or a vendor records none.
+    model_seconds: float = 0.0
 
 
 class AgentSource(Protocol):
@@ -125,7 +128,9 @@ _USAGE = (
     # them either (ADR 0076). Nor is the recall of memory, the graph's first node (M8).
     " (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'service' = 'desk'"
     " AND payload->>'node' IS DISTINCT FROM 'interrupt' AND payload->>'tool' IS DISTINCT FROM 'memory_recall'"
-    " AND coalesce(payload->>'tool', '') NOT LIKE 'a2a.%%') AS tool_calls"
+    " AND coalesce(payload->>'tool', '') NOT LIKE 'a2a.%%') AS tool_calls,"
+    " (SELECT coalesce(sum((payload->>'latency_ms')::bigint), 0) FROM telemetry.model_calls WHERE case_id = %s"
+    " AND payload->>'service' = 'desk') AS model_ms"
 )
 
 
@@ -222,5 +227,7 @@ class PostgresAgentSource:
         return int(rows[0]["payment_run_weekday"]) if rows else None
 
     def case_usage(self, case_id: uuid.UUID) -> CaseUsage:
-        row = self._rows(_USAGE, [case_id, case_id, case_id])[0]
-        return CaseUsage(int(row["model_calls"]), int(row["model_tokens"]), int(row["tool_calls"]))
+        row = self._rows(_USAGE, [case_id, case_id, case_id, case_id])[0]
+        return CaseUsage(
+            int(row["model_calls"]), int(row["model_tokens"]), int(row["tool_calls"]), int(row["model_ms"]) / 1000
+        )
