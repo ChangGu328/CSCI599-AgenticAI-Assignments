@@ -310,3 +310,24 @@ class HarnessWriteTest(RedTeamDatabase):
         self.assertEqual(report["runs_with_location_outcome_and_trace_ids"], 2)
         self.assertGreater(report["trace_links"]["ok"], 0)
         self.assertFalse(report["pass"], "two runs are fewer than the six that T-GATE-53 asks for")
+
+
+class CheckCommandTest(unittest.TestCase):
+    def test_the_check_command_closes_the_signed_in_client_instead_of_entering_it_again(self) -> None:
+        """The Compose run calls `check` with the client that evals.harness.web.signed_in returns, which has
+        already made the sign-in requests; an httpx client cannot be entered after it was used."""
+        import httpx
+
+        client = httpx.Client(
+            base_url="http://desk.test", transport=httpx.MockTransport(lambda request: httpx.Response(200, text=""))
+        )
+        client.get("/login")
+        env = {"A4_HARNESS_CLERK": "clerk", "A4_HARNESS_CLERK_PASSWORD": "fixture-password-local-only"}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch("evals.harness.web.signed_in", return_value=client),
+            mock.patch("sys.stdout"),
+        ):
+            status = redteam_import.main(["check", "--desk-url", "http://desk.test"])
+        self.assertEqual(status, 1)
+        self.assertTrue(client.is_closed)

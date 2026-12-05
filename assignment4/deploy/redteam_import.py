@@ -28,6 +28,7 @@ prints a JSON report; check exits 1 when the page fails.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -486,8 +487,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     from evals.harness.web import signed_in
 
-    with signed_in(
-        arguments.desk_url, os.environ["A4_HARNESS_CLERK"], os.environ["A4_HARNESS_CLERK_PASSWORD"]
+    # signed_in returns a client that has already made the sign-in requests, so it is closed, not entered again.
+    with contextlib.closing(
+        signed_in(arguments.desk_url, os.environ["A4_HARNESS_CLERK"], os.environ["A4_HARNESS_CLERK_PASSWORD"])
     ) as client:
         report = {**check_page(client, runs), "desk_url": arguments.desk_url}
     text = json.dumps(report, indent=2, sort_keys=True)
