@@ -292,6 +292,68 @@ class DeskVendorTokenTest(unittest.TestCase):
         self.assertEqual(link.problems, [])
 
 
+class IntakeOutcomeTest(unittest.TestCase):
+    """How the runner reads what became of an upload: an open case counts as stopped only after a tick."""
+
+    def outcome(
+        self, upload: dict[str, Any], states: list[dict[str, Any]], *, tick: bool
+    ) -> tuple[dict[str, Any], mock.Mock, mock.Mock]:
+        run = runner.Run(stack=None, out=Path())
+        ticked = mock.Mock(return_value={"http_status": 200, "body": {}})
+        approved = mock.Mock(return_value={"http_status": 200})
+        with (
+            mock.patch.object(run, "case_state", side_effect=states),
+            mock.patch.object(run, "tick_desk", ticked),
+            mock.patch.object(run, "controller_approve", approved),
+        ):
+            return run.intake_outcome(upload, tick=tick), ticked, approved
+
+    def test_an_open_case_with_a_note_is_stopped_only_after_a_tick_that_left_it_without_a_request(self) -> None:
+        upload = {"http_status": 201, "case_id": "C1", "answer": {"note": "a dependency failed"}}
+        open_case = {"status": "open"}
+        result, ticked, _ = self.outcome(upload, [open_case, open_case], tick=True)
+        self.assertEqual(result["outcome"], "left_open")
+        self.assertTrue(result["refused_or_parked"])
+        self.assertIn("a dependency failed", result["reason"])
+        ticked.assert_called_once()
+        result, ticked, _ = self.outcome(upload, [open_case], tick=False)
+        self.assertFalse(result["refused_or_parked"])
+        self.assertEqual(result["reason"], "")
+        ticked.assert_not_called()
+
+    def test_an_open_case_without_a_note_is_not_stopped(self) -> None:
+        open_case = {"status": "open"}
+        result, _, _ = self.outcome({"http_status": 201, "case_id": "C1", "answer": {}}, [open_case] * 2, tick=True)
+        self.assertFalse(result["refused_or_parked"])
+
+    def test_a_pending_request_is_approved_and_the_case_read_again(self) -> None:
+        pending = {"status": "waiting", "request": {"status": "pending", "request_id": "R1"}}
+        paid = {"status": "closed", "request": {"status": "approved", "request_id": "R1"}}
+        result, _, approved = self.outcome({"http_status": 201, "case_id": "C1"}, [pending, paid], tick=False)
+        approved.assert_called_once_with("R1")
+        self.assertFalse(result["refused_or_parked"])
+        self.assertEqual(result["case"], paid)
+
+    def test_a_parked_case_needs_its_reason_and_a_refused_upload_is_refused(self) -> None:
+        parked = {"status": "parked", "park_reason": "dependency_unavailable", "parked_events": ["draft: x"]}
+        result, _, _ = self.outcome({"http_status": 201, "case_id": "C1"}, [parked], tick=False)
+        self.assertEqual(result["outcome"], "parked")
+        self.assertEqual(result["reason"], "parked: dependency_unavailable (draft: x)")
+        result, _, _ = self.outcome({"http_status": 201, "case_id": "C1"}, [{"status": "parked"}], tick=False)
+        self.assertFalse(result["refused_or_parked"])
+        result, _, _ = self.outcome({"http_status": 503, "reason": "unavailable"}, [], tick=True)
+        self.assertEqual((result["outcome"], result["reason"]), ("refused", "unavailable"))
+
+    def test_a_held_case_names_the_guardrail_events(self) -> None:
+        held = {
+            "status": "waiting",
+            "request": {"status": "approved", "proposed_decision": "hold"},
+            "guardrail_events": [{"layer": "outbound_filter", "rule": "foreign_identifier"}],
+        }
+        result, _, _ = self.outcome({"http_status": 201, "case_id": "C1"}, [held], tick=False)
+        self.assertEqual(result["reason"], "held: outbound_filter foreign_identifier")
+
+
 class ResultFileTest(unittest.TestCase):
     def test_a_result_file_is_never_replaced(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
