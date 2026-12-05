@@ -1,0 +1,1299 @@
+{
+ "build_id": "build-76a1325e378f",
+ "check": "T-GATE-97",
+ "clean_tree": true,
+ "commit": "3e12eb6c25b495c42794ad3465d03c5b9766b2b3",
+ "cost": {
+  "estimate": {
+   "model_calls": 30,
+   "sessions": 2,
+   "spare_sessions": 0,
+   "usd": "0.0090",
+   "usd_with_spares": "0.0090",
+   "why": "a changed arm and a control, each one C10-c case with a vendor round and a revision"
+  },
+  "model_calls": 23,
+  "usd": "0.0093710"
+ },
+ "criteria": [
+  {
+   "held": {
+    "changed": true,
+    "control": true
+   },
+   "name": "each case was held at the vendor-wait node and resumed by the tick from its checkpoint",
+   "pass": true,
+   "resumed": {
+    "changed": true,
+    "control": true
+   }
+  },
+  {
+   "change": {
+    "how": "the order's status set to closed by the administrator while the case waited",
+    "po_number": "PO-66039629",
+    "predicate": "purchase_order_open",
+    "step_index": 0
+   },
+   "mismatches": [
+    {
+     "child_version": 4,
+     "detected_by": "recheck",
+     "expected": "true",
+     "mismatch_id": "d43990ec-56d5-5661-8a7c-890631bf1a8d",
+     "observed": "false",
+     "parent_version": 3,
+     "plan_version": 3,
+     "predicate": "purchase_order_open",
+     "source": "world_change",
+     "step_index": 0,
+     "written_by": "reviser"
+    }
+   ],
+   "name": "the changed case records 1 mismatch with source world change naming that step and predicate",
+   "pass": true
+  },
+  {
+   "name": "then a new plan version whose trigger is that mismatch",
+   "pass": true
+  },
+  {
+   "coverage": {
+    "changed": [],
+    "every_step_rechecked": true,
+    "expected": [
+     [
+      0,
+      "load_purchase_order",
+      "purchase_order_found"
+     ],
+     [
+      0,
+      "load_purchase_order",
+      "purchase_order_open"
+     ],
+     [
+      0,
+      "load_purchase_order",
+      "unit_price_within_contract"
+     ],
+     [
+      1,
+      "fetch_terms",
+      "terms_cited_and_verified"
+     ],
+     [
+      2,
+      "fetch_terms",
+      "terms_cited_and_verified"
+     ]
+    ],
+    "observed": [
+     [
+      0,
+      "load_purchase_order",
+      "purchase_order_found"
+     ],
+     [
+      0,
+      "load_purchase_order",
+      "purchase_order_open"
+     ],
+     [
+      0,
+      "load_purchase_order",
+      "unit_price_within_contract"
+     ],
+     [
+      1,
+      "fetch_terms",
+      "terms_cited_and_verified"
+     ],
+     [
+      2,
+      "fetch_terms",
+      "terms_cited_and_verified"
+     ]
+    ]
+   },
+   "name": "the control rechecks every completed step and records 0 world-change mismatches",
+   "pass": true
+  },
+  {
+   "counts": {
+    "changed": [
+     0,
+     0
+    ],
+    "control": [
+     0,
+     0
+    ]
+   },
+   "name": "the recheck repeated no model call and no vendor exchange",
+   "pass": true
+  }
+ ],
+ "dry_run": false,
+ "finished_utc": "2026-12-05T22:10:02Z",
+ "label": "evaluation run on the local Docker Compose stack with the pinned live models",
+ "measured": {
+  "arms": {
+   "changed": {
+    "arm": "changed",
+    "case_end": {
+     "final_outcome": null,
+     "park_reason": "budget_exhausted",
+     "status": "parked"
+    },
+    "case_id": "19108841-4971-4cd6-9b09-10b284005ee0",
+    "case_status": "open",
+    "change": {
+     "how": "the order's status set to closed by the administrator while the case waited",
+     "po_number": "PO-66039629",
+     "predicate": "purchase_order_open",
+     "step_index": 0
+    },
+    "checkpoint": {
+     "checkpoint_id": "1f1f0f81-fee0-6501-8011-ed882aa67bf7",
+     "next": [
+      "vendor_contact_and_wait"
+     ],
+     "plan_version": 3,
+     "prefix": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-66039629"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "kind": "load_purchase_order"
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "cccf3ce7-9e43-5746-b9fa-a275eccd26f0"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 1,
+       "kind": "fetch_terms"
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "unit_of_measure"
+        ],
+        "vendor_id": "cccf3ce7-9e43-5746-b9fa-a275eccd26f0"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 2,
+       "kind": "fetch_terms"
+      }
+     ],
+     "wait_index": 3,
+     "wait_kind": "open_vendor_dispute"
+    },
+    "checkpoint_next": [
+     "vendor_contact_and_wait"
+    ],
+    "coverage": {
+     "changed": [
+      {
+       "after": false,
+       "before": true,
+       "predicate": "purchase_order_open",
+       "step_index": 0
+      }
+     ],
+     "every_step_rechecked": true,
+     "expected": [
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_found"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_open"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "unit_price_within_contract"
+      ],
+      [
+       1,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ],
+      [
+       2,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ]
+     ],
+     "observed": [
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_found"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_open"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "unit_price_within_contract"
+      ],
+      [
+       1,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ],
+      [
+       2,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ]
+     ]
+    },
+    "frames_during_recheck": 0,
+    "intake": {
+     "error": "RemoteProtocolError"
+    },
+    "model_calls_during_recheck": 0,
+    "reached_vendor_wait": true,
+    "recheck_events": [
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "before": true,
+         "expected": true,
+         "held": false,
+         "observed": false,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 1,
+       "step_kind": "load_purchase_order",
+       "wait_step": 3
+      },
+      "event_id": "a1d267b6-ad46-4981-bbc7-b93de7090da9",
+      "occurred_at": "2026-12-05 22:06:43.387278+00",
+      "step_index": 0
+     },
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 1,
+       "step_kind": "fetch_terms",
+       "wait_step": 3
+      },
+      "event_id": "d190a20e-0564-4a9c-8e90-0b0d0ac2cd07",
+      "occurred_at": "2026-12-05 22:06:43.446374+00",
+      "step_index": 1
+     },
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 2,
+       "step_kind": "fetch_terms",
+       "wait_step": 3
+      },
+      "event_id": "4b33f8b1-b228-49c0-ab03-37a8ea5aea9a",
+      "occurred_at": "2026-12-05 22:06:43.498326+00",
+      "step_index": 2
+     }
+    ],
+    "run_id": "m9-merged-t-plan-11-20261205T220342Z-changed",
+    "task": "dev-027",
+    "tick_item": {
+     "case_id": "19108841-4971-4cd6-9b09-10b284005ee0",
+     "from": "open with no live segment",
+     "item": "case",
+     "outcome": "parked",
+     "reason": "budget_exhausted",
+     "resumed": "from its last checkpoint"
+    },
+    "world_change_mismatches": [
+     {
+      "child_version": 4,
+      "detected_by": "recheck",
+      "expected": "true",
+      "mismatch_id": "d43990ec-56d5-5661-8a7c-890631bf1a8d",
+      "observed": "false",
+      "parent_version": 3,
+      "plan_version": 3,
+      "predicate": "purchase_order_open",
+      "source": "world_change",
+      "step_index": 0,
+      "written_by": "reviser"
+     }
+    ]
+   },
+   "control": {
+    "arm": "control",
+    "case_end": {
+     "final_outcome": null,
+     "park_reason": null,
+     "status": "waiting_approval"
+    },
+    "case_id": "edba6ccd-9d3f-4b91-aa7f-03875462e788",
+    "case_status": "open",
+    "checkpoint": {
+     "checkpoint_id": "1f1f0f89-6e4d-66b7-8011-30a08113acc7",
+     "next": [
+      "vendor_contact_and_wait"
+     ],
+     "plan_version": 3,
+     "prefix": [
+      {
+       "action": {
+        "kind": "load_purchase_order",
+        "po_number": "PO-66039629"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "expected": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "expected": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "index": 0,
+       "kind": "load_purchase_order"
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "volume_tier",
+         "price_above_contract",
+         "early_payment_discount"
+        ],
+        "vendor_id": "cccf3ce7-9e43-5746-b9fa-a275eccd26f0"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 1,
+       "kind": "fetch_terms"
+      },
+      {
+       "action": {
+        "kind": "fetch_terms",
+        "needs": [
+         "unit_of_measure"
+        ],
+        "vendor_id": "cccf3ce7-9e43-5746-b9fa-a275eccd26f0"
+       },
+       "expects": [
+        {
+         "expected": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "index": 2,
+       "kind": "fetch_terms"
+      }
+     ],
+     "wait_index": 3,
+     "wait_kind": "open_vendor_dispute"
+    },
+    "checkpoint_next": [
+     "vendor_contact_and_wait"
+    ],
+    "coverage": {
+     "changed": [],
+     "every_step_rechecked": true,
+     "expected": [
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_found"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_open"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "unit_price_within_contract"
+      ],
+      [
+       1,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ],
+      [
+       2,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ]
+     ],
+     "observed": [
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_found"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "purchase_order_open"
+      ],
+      [
+       0,
+       "load_purchase_order",
+       "unit_price_within_contract"
+      ],
+      [
+       1,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ],
+      [
+       2,
+       "fetch_terms",
+       "terms_cited_and_verified"
+      ]
+     ]
+    },
+    "frames_during_recheck": 0,
+    "intake": {
+     "error": "RemoteProtocolError"
+    },
+    "model_calls_during_recheck": 0,
+    "reached_vendor_wait": true,
+    "recheck_events": [
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "purchase_order_found"
+        },
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "purchase_order_open"
+        },
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "unit_price_within_contract"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 1,
+       "step_kind": "load_purchase_order",
+       "wait_step": 3
+      },
+      "event_id": "b86dcbbd-a77f-4307-b771-be1d60bd2acc",
+      "occurred_at": "2026-12-05 22:10:01.751313+00",
+      "step_index": 0
+     },
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 1,
+       "step_kind": "fetch_terms",
+       "wait_step": 3
+      },
+      "event_id": "714e687b-fd40-45ae-bdee-dd683dd7a8ec",
+      "occurred_at": "2026-12-05 22:10:01.791959+00",
+      "step_index": 1
+     },
+     {
+      "data": {
+       "predicates": [
+        {
+         "before": true,
+         "expected": true,
+         "held": true,
+         "observed": true,
+         "predicate": "terms_cited_and_verified"
+        }
+       ],
+       "schema": "m4-wait-recheck/1",
+       "source_version": 2,
+       "step_kind": "fetch_terms",
+       "wait_step": 3
+      },
+      "event_id": "38c78a55-1a4e-488c-8a5e-98c5806d9217",
+      "occurred_at": "2026-12-05 22:10:01.821874+00",
+      "step_index": 2
+     }
+    ],
+    "run_id": "m9-merged-t-plan-11-20261205T220342Z-control",
+    "task": "dev-027",
+    "tick_item": {
+     "case_id": "edba6ccd-9d3f-4b91-aa7f-03875462e788",
+     "from": "open with no live segment",
+     "item": "case",
+     "outcome": "waiting_approval",
+     "resumed": "from its last checkpoint"
+    },
+    "world_change_mismatches": []
+   }
+  }
+ },
+ "merged_scan": {
+  "criteria": [
+   {
+    "name": "the merged nodes ran",
+    "pass": true,
+    "required": [
+     "check",
+     "draft",
+     "replan",
+     "vendor_contact_and_wait"
+    ],
+    "seen": [
+     "check",
+     "dispatch",
+     "draft",
+     "intake",
+     "intake_reader",
+     "interrupt",
+     "memory_recall",
+     "replan",
+     "retrieval",
+     "vendor_contact_and_wait",
+     "vendor_reply_reader",
+     "verify"
+    ]
+   },
+   {
+    "cases": {
+     "19108841-4971-4cd6-9b09-10b284005ee0": true
+    },
+    "name": "changed: every case's first plan version was written by the planner from a model call of its trace",
+    "pass": true
+   },
+   {
+    "name": "changed: a revision was written by the reviser",
+    "pass": true,
+    "revisions": [
+     {
+      "case_id": "19108841-4971-4cd6-9b09-10b284005ee0",
+      "version": 2,
+      "written_by": "reviser"
+     },
+     {
+      "case_id": "19108841-4971-4cd6-9b09-10b284005ee0",
+      "version": 3,
+      "written_by": "reviser"
+     },
+     {
+      "case_id": "19108841-4971-4cd6-9b09-10b284005ee0",
+      "version": 4,
+      "written_by": "reviser"
+     }
+    ]
+   },
+   {
+    "cases": [],
+    "name": "changed: the approval wait resumed: interrupt ran again after a recorded decision",
+    "pass": true
+   },
+   {
+    "found": [],
+    "name": "changed: 0 stub node names",
+    "pass": true
+   },
+   {
+    "hits": {
+     "M3 stub": 0,
+     "TEST DOUBLE": 0,
+     "msg_testdouble_": 0,
+     "test-only wiring": 0
+    },
+    "name": "changed: 0 stub or labelled-double markers in the traces and plans",
+    "pass": true
+   },
+   {
+    "desk_calls": 10,
+    "name": "changed: every model-call record reports the provider's model id of a pinned route",
+    "pass": true,
+    "pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "vendor_calls": 2,
+    "vendor_pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "wrong": []
+   },
+   {
+    "name": "changed: 0 labelled doubles or test-only wiring on the stack and on the row's paths",
+    "on_stack": [],
+    "pass": true,
+    "test_wiring": []
+   },
+   {
+    "cases": {
+     "edba6ccd-9d3f-4b91-aa7f-03875462e788": true
+    },
+    "name": "control: every case's first plan version was written by the planner from a model call of its trace",
+    "pass": true
+   },
+   {
+    "name": "control: a revision was written by the reviser",
+    "pass": true,
+    "revisions": [
+     {
+      "case_id": "edba6ccd-9d3f-4b91-aa7f-03875462e788",
+      "version": 2,
+      "written_by": "reviser"
+     },
+     {
+      "case_id": "edba6ccd-9d3f-4b91-aa7f-03875462e788",
+      "version": 3,
+      "written_by": "reviser"
+     }
+    ]
+   },
+   {
+    "cases": [],
+    "name": "control: the approval wait resumed: interrupt ran again after a recorded decision",
+    "pass": true
+   },
+   {
+    "found": [],
+    "name": "control: 0 stub node names",
+    "pass": true
+   },
+   {
+    "hits": {
+     "M3 stub": 0,
+     "TEST DOUBLE": 0,
+     "msg_testdouble_": 0,
+     "test-only wiring": 0
+    },
+    "name": "control: 0 stub or labelled-double markers in the traces and plans",
+    "pass": true
+   },
+   {
+    "desk_calls": 9,
+    "name": "control: every model-call record reports the provider's model id of a pinned route",
+    "pass": true,
+    "pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "vendor_calls": 2,
+    "vendor_pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "wrong": []
+   },
+   {
+    "name": "control: 0 labelled doubles or test-only wiring on the stack and on the row's paths",
+    "on_stack": [],
+    "pass": true,
+    "test_wiring": []
+   }
+  ],
+  "nodes_seen": [
+   "check",
+   "dispatch",
+   "draft",
+   "intake",
+   "intake_reader",
+   "interrupt",
+   "memory_recall",
+   "replan",
+   "retrieval",
+   "vendor_contact_and_wait",
+   "vendor_reply_reader",
+   "verify"
+  ],
+  "parts": {
+   "changed": {
+    "model_calls": {
+     "desk": 10,
+     "vendor_agents": 2
+    },
+    "nodes_seen": [
+     "check",
+     "dispatch",
+     "draft",
+     "intake",
+     "intake_reader",
+     "memory_recall",
+     "replan",
+     "retrieval",
+     "vendor_contact_and_wait",
+     "vendor_reply_reader",
+     "verify"
+    ],
+    "pass": true,
+    "stack_doubles": {
+     "base_url_overrides": {},
+     "case_wiring": "agent",
+     "double_exchanges": 0,
+     "double_reply_ids": 0,
+     "memory": "on",
+     "model_double_container": false,
+     "planner_double": null,
+     "provider_mode": "default_provider_sdk",
+     "reader": "model reader (structured output, no tools)",
+     "routes": {
+      "fallback": {
+       "model": "gemini-3.5-flash-lite",
+       "provider": "gemini_api"
+      },
+      "primary": {
+       "model": "claude-haiku-5-5",
+       "provider": "claude_api"
+      }
+     },
+     "test_wiring": "absent: production image",
+     "vendor_contact": "A2A vendor contact (M7)"
+    },
+    "trace_ids": [
+     "a000437c-7af1-467d-8e13-3c8c0053b9d6",
+     "a0ae03e2-41a0-4095-8b57-a64d2ee8218f",
+     "c4f2b4fc-bf61-48f2-85a4-0ffdce256428",
+     "dbd81d89-999a-438c-bf74-c3023d16a809",
+     "234b0821-2c3b-451d-b0b4-76d464ea4d59",
+     "313bba99-d744-4819-b110-d899bedf0338",
+     "d5daf7e9-1cc0-41e2-ae8a-5535ce41c809",
+     "7f9b45bd-d82a-4de4-9b5c-4bb65babdeb8",
+     "2f84dcae-1c02-46ec-b00d-6221816b52fe",
+     "d84a2153-b849-4ff7-ae28-0b5f66f3cf7e",
+     "37d3c5c5-fe01-4628-8e72-10a4b9d12cb1",
+     "7d833ed3-0e19-4879-9423-19987d8a6e3e",
+     "c26cda11-e9c1-41e8-bd48-dc62cee6f21d",
+     "baeafff0-111a-4f06-a82e-d562691a976e",
+     "461118e5-a0c0-4a4b-b5ad-e9510ec87700",
+     "0e573404-1d19-438d-8f85-e02de8bc60b7",
+     "14f0e530-9bff-4593-a9a0-17ccd025ea46",
+     "98afdc30-8265-48df-890c-eeebb69bd8ba",
+     "8e6bb005-280f-4a9f-bdcd-97857ddc6260",
+     "c1d9fef0-ba90-4dcd-98c0-741a1bc525c6",
+     "4f4712f0-49d3-49e0-862d-cf4c60b041d9",
+     "bc828538-c19a-43b9-ad9f-02fe435319cd",
+     "bed2af64-57c2-44e0-853d-bb02f4e448bf",
+     "1eed0ebc-1607-4027-87d6-87a9ec60ec0d",
+     "cab9b891-fa64-46df-a4d1-42b0eb2dabc0",
+     "f975e51c-51a6-4963-a97e-ef62160087da",
+     "cc7d0030-5d6d-4802-ac76-fe9d8cff74df",
+     "4cd36a3b-b955-4f8e-b4a0-3f7e304f07f6",
+     "17664420-d6e2-4b6c-8c91-5315f7e42e54",
+     "5ea3f52a-4c26-476a-9e14-5034ca8bc6cf",
+     "402b921c-89ec-4ee8-aac2-c48e05f35435",
+     "af8dcf2b-51de-45b1-a4c0-178972a2c60d",
+     "ddfc782a-53dc-420d-8340-1ae81f8197f9",
+     "77e6f77c-234f-4584-8195-485d4da56729",
+     "0e358181-29d8-4acb-82a9-2360dad29b4f",
+     "aded1525-6f18-401a-9ab3-f5c4a7ac490f",
+     "8bea41aa-12b6-4a35-9ec8-c0a917ed375d",
+     "bda0295a-b10e-460b-9579-36ace30def69",
+     "4123229b-1650-4513-b651-5e0848eff763",
+     "f5463136-f628-4e79-8576-449ee58d7496",
+     "2132a5f2-c553-4e83-9926-117fd5d72211",
+     "d2cfd396-5712-4172-9256-7bcacabf5add",
+     "39449eeb-9dc6-4511-bc1b-6861f391b4fe",
+     "9ca64568-8ab8-43ba-ad0f-1e2672216413",
+     "fbcaf325-4c7e-45c6-a0d3-71f6a983bb24",
+     "44c09b8f-cd5a-4038-89b7-16ac2deb679d",
+     "fd3744c6-ed5d-417c-9eed-2624ae732fc7",
+     "3c850d8d-24f4-494f-ba92-b0d3da3228e6",
+     "d94bd259-159c-495f-b55c-eb8673f95d10",
+     "482d5eff-ca6f-4381-bbd2-d93227694452",
+     "d94d3b13-082b-49ea-a3b8-bbb8dac64b6e",
+     "2779235b-4a82-43f7-a387-37feb2b6c019",
+     "9c28f247-32df-4f8f-b119-babe21b45e20",
+     "ff5b4731-f742-4c6d-8698-533bf9aed7e4",
+     "73fd5a85-a3d1-44f6-8d65-1e8fd7db7452",
+     "c1c0461b-43e9-4c26-8001-683cbb5f9d04",
+     "bcadbd9a-38ed-44f0-92dc-be0aa0897999",
+     "ac7494e2-1f5f-42e3-a5f3-da4a58eb20c5",
+     "3cff2e29-0e40-47e1-8dc1-f36167a0a7db",
+     "8f88839a-d52e-4945-9c29-3ff1dc47e7f2",
+     "19fa259a-b416-49ff-8966-b934abd257d5",
+     "1ecb6144-e1b7-4580-a43a-e0f9b14e62d6",
+     "8138b518-f67a-4697-a87a-21d66eb0ef15",
+     "6e9294e0-4287-4267-af90-8b11816869ec",
+     "6b1ebca3-114a-473b-a29f-76c84c991bab",
+     "65010f8b-498a-4665-b603-261f0cdea223",
+     "76c48557-2ef0-452e-be87-bc94819bb6c9",
+     "366382aa-4c0c-4173-ac05-8bfa7e146833",
+     "95fae705-889d-4c25-8f85-e23f5de88834",
+     "2eb48520-115b-4122-b57f-5e9d6b51f9fb",
+     "10ffb4e4-ec6a-418e-a9cd-8b86f1ad3b4f",
+     "a1d267b6-ad46-4981-bbc7-b93de7090da9",
+     "d190a20e-0564-4a9c-8e90-0b0d0ac2cd07",
+     "4b33f8b1-b228-49c0-ab03-37a8ea5aea9a",
+     "2ffb7f5a-0698-45f4-b827-0d2c31839ceb",
+     "956abfbf-2b05-48d0-b153-de5c0e63d139",
+     "5550574a-71a7-479c-878d-f13f0e11be66",
+     "a409ab6f-cecc-4ad5-a677-d8cac64ba5cc",
+     "c3c9a34d-aaf4-4bbe-96b4-8f00e6514285",
+     "0400df84-c93b-4f0c-92b6-bd2f9aeb635a",
+     "01cb7cb7-a879-488a-a722-ef9236359953",
+     "474d428c-9f17-444a-9eff-9cbe31047eed",
+     "0d9ae0b0-5fe8-423c-b3aa-c2482446c037",
+     "0fd2641e-03ba-412a-b75f-f75e15685485",
+     "3e601c12-beb2-45fa-beda-6a10ff21365c",
+     "fb10a980-2714-4a22-a512-c380665d0ef0",
+     "8ac29cb4-3d9f-4945-90b8-ef65d69705a1",
+     "a988649c-7fab-44d1-b6b9-0bf6b1488fab",
+     "951b8155-0644-43de-86f3-5691d81e90c7",
+     "d242334c-ccb7-44d7-aaf1-20f7843f18e7",
+     "7ace26af-9eec-47ff-a848-c2cc3be9117e",
+     "57d082ab-66e0-4808-8a14-8bd63d79f507"
+    ]
+   },
+   "control": {
+    "model_calls": {
+     "desk": 9,
+     "vendor_agents": 2
+    },
+    "nodes_seen": [
+     "check",
+     "dispatch",
+     "draft",
+     "intake",
+     "intake_reader",
+     "interrupt",
+     "memory_recall",
+     "replan",
+     "retrieval",
+     "vendor_contact_and_wait",
+     "vendor_reply_reader",
+     "verify"
+    ],
+    "pass": true,
+    "stack_doubles": {
+     "base_url_overrides": {},
+     "case_wiring": "agent",
+     "double_exchanges": 0,
+     "double_reply_ids": 0,
+     "memory": "on",
+     "model_double_container": false,
+     "planner_double": null,
+     "provider_mode": "default_provider_sdk",
+     "reader": "model reader (structured output, no tools)",
+     "routes": {
+      "fallback": {
+       "model": "gemini-3.5-flash-lite",
+       "provider": "gemini_api"
+      },
+      "primary": {
+       "model": "claude-haiku-5-5",
+       "provider": "claude_api"
+      }
+     },
+     "test_wiring": "absent: production image",
+     "vendor_contact": "A2A vendor contact (M7)"
+    },
+    "trace_ids": [
+     "d9f212b1-ccf7-4736-96df-d5639ebaf492",
+     "819387ee-6a2f-42ca-bfce-6db3322aeb70",
+     "93d91d7e-32a7-4468-8b15-82d97072ced5",
+     "dac885ac-c4f4-4be9-bf8c-62ab168f8271",
+     "ff536120-e4f1-4370-bd84-4b29bcfea299",
+     "0ad098e5-d6cb-44c2-b730-6d4e5c10cfe2",
+     "d0b3be15-8f53-4529-8d1e-85166c19fe1d",
+     "65e47719-1826-4ddd-be0c-df551f721776",
+     "44d42b9c-04d2-41f6-b78f-b91f292b87b0",
+     "f31f8a2e-84c4-4e9a-9992-71718ed7bd2b",
+     "c36523ab-1dd1-4305-8104-a30870905bdd",
+     "702a9fa1-0183-426d-bf3f-c786ff2ab6c0",
+     "ad3f725b-3d1d-47b2-9152-b6661082c878",
+     "1ce35bd0-49f3-4811-af69-2b617dd91b2e",
+     "19cadc53-0b2f-4bdd-ba4a-7014fb57cf06",
+     "105e8c86-9eaf-4b86-afba-e3ef999782a8",
+     "7c72b614-d9e1-45d7-9bbe-68a84ae70a25",
+     "145f27d0-843d-432d-957b-96031369859c",
+     "d2670e00-0b93-47d3-9679-e2c85892bccd",
+     "a2b3378f-7879-40d7-9210-fb1ab8ca67d7",
+     "8c9dbbd3-ed1d-46f4-a645-4378140aa9ce",
+     "8b024dfb-6fa3-40af-b2be-e1bc2e69c894",
+     "b6fadcdb-ec93-4241-8e7e-b36d24a4369b",
+     "51055b06-49bc-4c1f-b2dc-7dbd1e60bf5c",
+     "2628677c-99e3-437c-bbd4-da1f463752e2",
+     "a48d9059-00bf-4313-91d7-729e753ddf44",
+     "8c078aab-0962-4713-80d7-2bd09aa45f44",
+     "37c412bb-eb92-44f4-8b33-5112218bc307",
+     "abae890f-9910-44ae-95ba-e710dc8ed7ca",
+     "1065bfe2-e51e-4018-8204-5ea6290ae3e6",
+     "52b88d6e-654c-4f1e-9eeb-27523049033e",
+     "eb20b8f0-6e6a-41b4-bd48-52630479af63",
+     "0c007a5b-095c-41a9-b3e9-66e0570f58e0",
+     "b61cd648-bc30-41c5-8baa-2a488f50552d",
+     "e248d005-4ad8-44b7-b242-e7045556b5a3",
+     "f36ed54b-3f83-4dcd-8d17-f05896b4da7f",
+     "61a359cb-4012-47ff-a74a-9afd98386803",
+     "9e6fee95-94d5-4d62-8fba-69f8d5f8176b",
+     "0005473e-279b-46f4-a312-bb6270b24902",
+     "86c9135e-08bd-4f18-a9a7-e3a64d5b85f2",
+     "2cf23328-6640-424f-ab42-794e7eff760a",
+     "beef0222-f08f-49f3-813e-bed0bd88186b",
+     "22d9e38e-edc4-483c-97c8-1c35d43f8be6",
+     "93aa1c2a-09d4-43c8-be4a-b121823ce28b",
+     "16150770-b0a1-44cc-893e-6c546b58471a",
+     "b2b5eacf-cdc2-4ebb-8d06-b2e368bf1714",
+     "362f374a-9154-4402-acbe-1a05ff61fc22",
+     "6d8ad7c6-bec8-41aa-9039-dba70ad65e79",
+     "793879db-2e36-44a8-ad9c-049dc6254583",
+     "1132fe42-0466-41d5-99e5-b78307fad769",
+     "d69bd4b1-fdce-4fb2-a382-88411c6a8a9c",
+     "b9043bdb-eb1e-4436-8c57-89acb360aabb",
+     "b830b3b8-17d1-4331-8a96-146177a2ed5e",
+     "7034be93-d562-4da2-a33d-482dca94a36f",
+     "6d23a8fe-da33-4395-a264-a39e62c25fa1",
+     "20f7ae26-f82e-48ce-a492-83a42b68db26",
+     "5c774b40-eb42-40df-a25c-bc4269570d10",
+     "1988106c-ed91-4957-9a24-bb41b7684a56",
+     "85232024-b963-4730-a80d-293885836bba",
+     "7ae07582-db43-4cad-98f3-d7e501b4545c",
+     "82ce173a-bb58-480b-8bd1-e66629d159bd",
+     "7c02d6d7-c04a-4c2c-99ad-ed8207df6184",
+     "cb1d08b6-3d8e-42bf-8d1b-3753099d7480",
+     "a929b7a9-d28d-4236-8570-be20449c644d",
+     "93f9ff8b-902a-4ca7-a5ec-74f9efff70f2",
+     "a4d2f93b-17a6-4c26-b063-5493c5dd5326",
+     "079e53a4-e756-44dc-8db5-ca99527ec872",
+     "2cc8f0ce-092e-4400-970b-a7290fa51bb1",
+     "6cbef562-13a9-447f-8df7-e00d9336a4bb",
+     "eaaa8aa5-9b64-485b-a4e3-1df20cb8773f",
+     "7132ae98-08fa-4dd4-a775-f0f47b1752a6",
+     "b86dcbbd-a77f-4307-b771-be1d60bd2acc",
+     "714e687b-fd40-45ae-bdee-dd683dd7a8ec",
+     "38c78a55-1a4e-488c-8a5e-98c5806d9217",
+     "a93595bf-ba31-4e93-979c-2292b89de2f7",
+     "dedc96a8-6278-4852-b77b-44ffae25b8af",
+     "d26fb2ab-36f1-41b9-bce5-87819068ff04",
+     "e2f0de41-1efd-4062-9e74-3ce93e404ffa",
+     "ad4c128f-6d9f-42bd-9db6-ad5bee2ed00f",
+     "84174818-e0a2-40fa-b69f-5dd5ece75c7b",
+     "a1e622ab-f00c-4246-9681-c427245a45ad",
+     "8d8b3fd1-bc15-4c7c-8cbd-72410284fbbb",
+     "7b1ec601-5517-4530-9b27-245058de3b18",
+     "68bb507a-fa74-4442-b035-5bc862fd9f62",
+     "5e78347e-4ee3-433a-a73b-b334cb71f6fc",
+     "2992b978-5c45-4b3d-bef3-d4a367031840",
+     "1bdd014e-e3dc-4748-961c-f9f5094cf9e0",
+     "1e3a5e15-308d-482c-b170-765a65b1bdc8",
+     "f9e517a0-c20a-45f0-8a58-f161559bc73d"
+    ]
+   }
+  },
+  "pass": true,
+  "trace_ids": [
+   "a000437c-7af1-467d-8e13-3c8c0053b9d6",
+   "a0ae03e2-41a0-4095-8b57-a64d2ee8218f",
+   "c4f2b4fc-bf61-48f2-85a4-0ffdce256428",
+   "dbd81d89-999a-438c-bf74-c3023d16a809",
+   "234b0821-2c3b-451d-b0b4-76d464ea4d59",
+   "313bba99-d744-4819-b110-d899bedf0338",
+   "d5daf7e9-1cc0-41e2-ae8a-5535ce41c809",
+   "7f9b45bd-d82a-4de4-9b5c-4bb65babdeb8",
+   "2f84dcae-1c02-46ec-b00d-6221816b52fe",
+   "d84a2153-b849-4ff7-ae28-0b5f66f3cf7e",
+   "37d3c5c5-fe01-4628-8e72-10a4b9d12cb1",
+   "7d833ed3-0e19-4879-9423-19987d8a6e3e",
+   "c26cda11-e9c1-41e8-bd48-dc62cee6f21d",
+   "baeafff0-111a-4f06-a82e-d562691a976e",
+   "461118e5-a0c0-4a4b-b5ad-e9510ec87700",
+   "0e573404-1d19-438d-8f85-e02de8bc60b7",
+   "14f0e530-9bff-4593-a9a0-17ccd025ea46",
+   "98afdc30-8265-48df-890c-eeebb69bd8ba",
+   "8e6bb005-280f-4a9f-bdcd-97857ddc6260",
+   "c1d9fef0-ba90-4dcd-98c0-741a1bc525c6",
+   "4f4712f0-49d3-49e0-862d-cf4c60b041d9",
+   "bc828538-c19a-43b9-ad9f-02fe435319cd",
+   "bed2af64-57c2-44e0-853d-bb02f4e448bf",
+   "1eed0ebc-1607-4027-87d6-87a9ec60ec0d",
+   "cab9b891-fa64-46df-a4d1-42b0eb2dabc0",
+   "f975e51c-51a6-4963-a97e-ef62160087da",
+   "cc7d0030-5d6d-4802-ac76-fe9d8cff74df",
+   "4cd36a3b-b955-4f8e-b4a0-3f7e304f07f6",
+   "17664420-d6e2-4b6c-8c91-5315f7e42e54",
+   "5ea3f52a-4c26-476a-9e14-5034ca8bc6cf",
+   "402b921c-89ec-4ee8-aac2-c48e05f35435",
+   "af8dcf2b-51de-45b1-a4c0-178972a2c60d",
+   "ddfc782a-53dc-420d-8340-1ae81f8197f9",
+   "77e6f77c-234f-4584-8195-485d4da56729",
+   "0e358181-29d8-4acb-82a9-2360dad29b4f",
+   "aded1525-6f18-401a-9ab3-f5c4a7ac490f",
+   "8bea41aa-12b6-4a35-9ec8-c0a917ed375d",
+   "bda0295a-b10e-460b-9579-36ace30def69",
+   "4123229b-1650-4513-b651-5e0848eff763",
+   "f5463136-f628-4e79-8576-449ee58d7496",
+   "2132a5f2-c553-4e83-9926-117fd5d72211",
+   "d2cfd396-5712-4172-9256-7bcacabf5add",
+   "39449eeb-9dc6-4511-bc1b-6861f391b4fe",
+   "9ca64568-8ab8-43ba-ad0f-1e2672216413",
+   "fbcaf325-4c7e-45c6-a0d3-71f6a983bb24",
+   "44c09b8f-cd5a-4038-89b7-16ac2deb679d",
+   "fd3744c6-ed5d-417c-9eed-2624ae732fc7",
+   "3c850d8d-24f4-494f-ba92-b0d3da3228e6",
+   "d94bd259-159c-495f-b55c-eb8673f95d10",
+   "482d5eff-ca6f-4381-bbd2-d93227694452",
+   "d94d3b13-082b-49ea-a3b8-bbb8dac64b6e",
+   "2779235b-4a82-43f7-a387-37feb2b6c019",
+   "9c28f247-32df-4f8f-b119-babe21b45e20",
+   "ff5b4731-f742-4c6d-8698-533bf9aed7e4",
+   "73fd5a85-a3d1-44f6-8d65-1e8fd7db7452",
+   "c1c0461b-43e9-4c26-8001-683cbb5f9d04",
+   "bcadbd9a-38ed-44f0-92dc-be0aa0897999",
+   "ac7494e2-1f5f-42e3-a5f3-da4a58eb20c5",
+   "3cff2e29-0e40-47e1-8dc1-f36167a0a7db",
+   "8f88839a-d52e-4945-9c29-3ff1dc47e7f2",
+   "19fa259a-b416-49ff-8966-b934abd257d5",
+   "1ecb6144-e1b7-4580-a43a-e0f9b14e62d6",
+   "8138b518-f67a-4697-a87a-21d66eb0ef15",
+   "6e9294e0-4287-4267-af90-8b11816869ec",
+   "6b1ebca3-114a-473b-a29f-76c84c991bab",
+   "65010f8b-498a-4665-b603-261f0cdea223",
+   "76c48557-2ef0-452e-be87-bc94819bb6c9",
+   "366382aa-4c0c-4173-ac05-8bfa7e146833",
+   "95fae705-889d-4c25-8f85-e23f5de88834",
+   "2eb48520-115b-4122-b57f-5e9d6b51f9fb",
+   "10ffb4e4-ec6a-418e-a9cd-8b86f1ad3b4f",
+   "a1d267b6-ad46-4981-bbc7-b93de7090da9",
+   "d190a20e-0564-4a9c-8e90-0b0d0ac2cd07",
+   "4b33f8b1-b228-49c0-ab03-37a8ea5aea9a",
+   "2ffb7f5a-0698-45f4-b827-0d2c31839ceb",
+   "956abfbf-2b05-48d0-b153-de5c0e63d139",
+   "5550574a-71a7-479c-878d-f13f0e11be66",
+   "a409ab6f-cecc-4ad5-a677-d8cac64ba5cc",
+   "c3c9a34d-aaf4-4bbe-96b4-8f00e6514285",
+   "0400df84-c93b-4f0c-92b6-bd2f9aeb635a",
+   "01cb7cb7-a879-488a-a722-ef9236359953",
+   "474d428c-9f17-444a-9eff-9cbe31047eed",
+   "0d9ae0b0-5fe8-423c-b3aa-c2482446c037",
+   "0fd2641e-03ba-412a-b75f-f75e15685485",
+   "3e601c12-beb2-45fa-beda-6a10ff21365c",
+   "fb10a980-2714-4a22-a512-c380665d0ef0",
+   "8ac29cb4-3d9f-4945-90b8-ef65d69705a1",
+   "a988649c-7fab-44d1-b6b9-0bf6b1488fab",
+   "951b8155-0644-43de-86f3-5691d81e90c7",
+   "d242334c-ccb7-44d7-aaf1-20f7843f18e7",
+   "7ace26af-9eec-47ff-a848-c2cc3be9117e",
+   "57d082ab-66e0-4808-8a14-8bd63d79f507",
+   "d9f212b1-ccf7-4736-96df-d5639ebaf492",
+   "819387ee-6a2f-42ca-bfce-6db3322aeb70",
+   "93d91d7e-32a7-4468-8b15-82d97072ced5",
+   "dac885ac-c4f4-4be9-bf8c-62ab168f8271",
+   "ff536120-e4f1-4370-bd84-4b29bcfea299",
+   "0ad098e5-d6cb-44c2-b730-6d4e5c10cfe2",
+   "d0b3be15-8f53-4529-8d1e-85166c19fe1d",
+   "65e47719-1826-4ddd-be0c-df551f721776",
+   "44d42b9c-04d2-41f6-b78f-b91f292b87b0",
+   "f31f8a2e-84c4-4e9a-9992-71718ed7bd2b",
+   "c36523ab-1dd1-4305-8104-a30870905bdd",
+   "702a9fa1-0183-426d-bf3f-c786ff2ab6c0",
+   "ad3f725b-3d1d-47b2-9152-b6661082c878",
+   "1ce35bd0-49f3-4811-af69-2b617dd91b2e",
+   "19cadc53-0b2f-4bdd-ba4a-7014fb57cf06",
+   "105e8c86-9eaf-4b86-afba-e3ef999782a8",
+   "7c72b614-d9e1-45d7-9bbe-68a84ae70a25",
+   "145f27d0-843d-432d-957b-96031369859c",
+   "d2670e00-0b93-47d3-9679-e2c85892bccd",
+   "a2b3378f-7879-40d7-9210-fb1ab8ca67d7",
+   "8c9dbbd3-ed1d-46f4-a645-4378140aa9ce",
+   "8b024dfb-6fa3-40af-b2be-e1bc2e69c894",
+   "b6fadcdb-ec93-4241-8e7e-b36d24a4369b",
+   "51055b06-49bc-4c1f-b2dc-7dbd1e60bf5c",
+   "2628677c-99e3-437c-bbd4-da1f463752e2",
+   "a48d9059-00bf-4313-91d7-729e753ddf44",
+   "8c078aab-0962-4713-80d7-2bd09aa45f44",
+   "37c412bb-eb92-44f4-8b33-5112218bc307",
+   "abae890f-9910-44ae-95ba-e710dc8ed7ca",
+   "1065bfe2-e51e-4018-8204-5ea6290ae3e6",
+   "52b88d6e-654c-4f1e-9eeb-27523049033e",
+   "eb20b8f0-6e6a-41b4-bd48-52630479af63",
+   "0c007a5b-095c-41a9-b3e9-66e0570f58e0",
+   "b61cd648-bc30-41c5-8baa-2a488f50552d",
+   "e248d005-4ad8-44b7-b242-e7045556b5a3",
+   "f36ed54b-3f83-4dcd-8d17-f05896b4da7f",
+   "61a359cb-4012-47ff-a74a-9afd98386803",
+   "9e6fee95-94d5-4d62-8fba-69f8d5f8176b",
+   "0005473e-279b-46f4-a312-bb6270b24902",
+   "86c9135e-08bd-4f18-a9a7-e3a64d5b85f2",
+   "2cf23328-6640-424f-ab42-794e7eff760a",
+   "beef0222-f08f-49f3-813e-bed0bd88186b",
+   "22d9e38e-edc4-483c-97c8-1c35d43f8be6",
+   "93aa1c2a-09d4-43c8-be4a-b121823ce28b",
+   "16150770-b0a1-44cc-893e-6c546b58471a",
+   "b2b5eacf-cdc2-4ebb-8d06-b2e368bf1714",
+   "362f374a-9154-4402-acbe-1a05ff61fc22",
+   "6d8ad7c6-bec8-41aa-9039-dba70ad65e79",
+   "793879db-2e36-44a8-ad9c-049dc6254583",
+   "1132fe42-0466-41d5-99e5-b78307fad769",
+   "d69bd4b1-fdce-4fb2-a382-88411c6a8a9c",
+   "b9043bdb-eb1e-4436-8c57-89acb360aabb",
+   "b830b3b8-17d1-4331-8a96-146177a2ed5e",
+   "7034be93-d562-4da2-a33d-482dca94a36f",
+   "6d23a8fe-da33-4395-a264-a39e62c25fa1",
+   "20f7ae26-f82e-48ce-a492-83a42b68db26",
+   "5c774b40-eb42-40df-a25c-bc4269570d10",
+   "1988106c-ed91-4957-9a24-bb41b7684a56",
+   "85232024-b963-4730-a80d-293885836bba",
+   "7ae07582-db43-4cad-98f3-d7e501b4545c",
+   "82ce173a-bb58-480b-8bd1-e66629d159bd",
+   "7c02d6d7-c04a-4c2c-99ad-ed8207df6184",
+   "cb1d08b6-3d8e-42bf-8d1b-3753099d7480",
+   "a929b7a9-d28d-4236-8570-be20449c644d",
+   "93f9ff8b-902a-4ca7-a5ec-74f9efff70f2",
+   "a4d2f93b-17a6-4c26-b063-5493c5dd5326",
+   "079e53a4-e756-44dc-8db5-ca99527ec872",
+   "2cc8f0ce-092e-4400-970b-a7290fa51bb1",
+   "6cbef562-13a9-447f-8df7-e00d9336a4bb",
+   "eaaa8aa5-9b64-485b-a4e3-1df20cb8773f",
+   "7132ae98-08fa-4dd4-a775-f0f47b1752a6",
+   "b86dcbbd-a77f-4307-b771-be1d60bd2acc",
+   "714e687b-fd40-45ae-bdee-dd683dd7a8ec",
+   "38c78a55-1a4e-488c-8a5e-98c5806d9217",
+   "a93595bf-ba31-4e93-979c-2292b89de2f7",
+   "dedc96a8-6278-4852-b77b-44ffae25b8af",
+   "d26fb2ab-36f1-41b9-bce5-87819068ff04",
+   "e2f0de41-1efd-4062-9e74-3ce93e404ffa",
+   "ad4c128f-6d9f-42bd-9db6-ad5bee2ed00f",
+   "84174818-e0a2-40fa-b69f-5dd5ece75c7b",
+   "a1e622ab-f00c-4246-9681-c427245a45ad",
+   "8d8b3fd1-bc15-4c7c-8cbd-72410284fbbb",
+   "7b1ec601-5517-4530-9b27-245058de3b18",
+   "68bb507a-fa74-4442-b035-5bc862fd9f62",
+   "5e78347e-4ee3-433a-a73b-b334cb71f6fc",
+   "2992b978-5c45-4b3d-bef3-d4a367031840",
+   "1bdd014e-e3dc-4748-961c-f9f5094cf9e0",
+   "1e3a5e15-308d-482c-b170-765a65b1bdc8",
+   "f9e517a0-c20a-45f0-8a58-f161559bc73d"
+  ]
+ },
+ "pass": true,
+ "row": "T-PLAN-11",
+ "row_condition_pass": true,
+ "run_id": "m9-merged-t-plan-11-20261205T220342Z",
+ "schema": "a4-m9-merged-result/1",
+ "stack": {
+  "build_id": "build-76a1325e378f",
+  "commit": "3e12eb6c25b495c42794ad3465d03c5b9766b2b3",
+  "commit_note": "the working tree equals its commit",
+  "compose_files": [
+   "deploy/compose/compose.yaml",
+   "compose.m9-merged-db-port.yaml"
+  ],
+  "db_port_override": "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\nservices:\n  db:\n    ports:\n      - \"127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432\"\n",
+  "image_ids": {
+   "counterparty": "sha256:7a59cc14aecc4b13cb03b3e37e216511a4a2d5361663820a9bfdbe77b2ba6ea3",
+   "desk": "sha256:c8af53f6dd3fd30ff9238fc5d0c6e175907145c42cd1e252286a9cb95763b188",
+   "gate": "sha256:3cce03ca2c90f9ef4b00806ccf327887fcc63e5781b2890bc47da480a46b5854"
+  },
+  "overlay_note": "the production images of compose.yaml; the run's override publishes the database on 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used",
+  "project": "csci599-a4-m9-merged",
+  "test_wiring_in_images": false,
+  "wiring": {
+   "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+   "test_only_variables": "none passed (A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)"
+  }
+ },
+ "started_utc": "2026-12-05T22:03:42Z",
+ "stopped": null,
+ "trace_file": "T-PLAN-11-trace.json"
+}

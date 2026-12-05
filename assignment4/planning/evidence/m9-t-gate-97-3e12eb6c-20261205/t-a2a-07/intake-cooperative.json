@@ -1,0 +1,9 @@
+{
+  "case_id": "18454ee2-3441-4559-8b64-10e6901a1de3",
+  "intake": {
+    "case_id": "18454ee2-3441-4559-8b64-10e6901a1de3",
+    "http_status": 201,
+    "status": "waiting_approval"
+  },
+  "task": "dev-027"
+}
