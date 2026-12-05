@@ -149,6 +149,7 @@ record's status cell names the later record and the part it changes.
 | [0125](decisions/0125-t-gate-97-on-the-merged-build-and-the-bank-details-question.md) | T-GATE-97 on the merged build and the bank-details question | accepted; agent decisions under the owner's instruction to start M9 |
 | [0126](decisions/0126-measured-floors-of-the-case-budgets.md) | Measured floors of the case budgets | accepted; the owner chose the direction, the agent measured the values |
 | [0127](decisions/0127-measured-floor-of-the-per-vendor-rate-limit.md) | Measured floor of the per-vendor rate limit | accepted; the owner chose the value, the agent measured the need |
+| [0128](decisions/0128-the-fault-plan-stays-in-the-production-images.md) | The fault plan stays in the production images | accepted; the owner decided |
 
 ## Routine commands
 
