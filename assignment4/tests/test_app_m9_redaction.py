@@ -115,8 +115,9 @@ class ProcessLogs(unittest.TestCase):
         saved = {name: (logging.getLogger(name).level, logging.getLogger(name).propagate) for name in names}
         root.addHandler(self.captured)
         root.setLevel(logging.DEBUG)
-        # An earlier uvicorn with its default logging configuration stops its loggers from propagating to the root.
+        # An earlier uvicorn may have raised its loggers' levels and stopped them from propagating to the root.
         for name in names[1:]:
+            logging.getLogger(name).setLevel(logging.DEBUG)
             logging.getLogger(name).propagate = True
 
         def restore() -> None:
