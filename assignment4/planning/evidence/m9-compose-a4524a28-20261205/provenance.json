@@ -1,0 +1,8 @@
+{
+ "schema": "a4-run-provenance/1",
+ "statement": "deploy/m9_checks.py --build ran from a separate Git worktree detached at a4524a28, the final M9 code commit (ADR 0127), with a clean tree, on 2026-12-05 from 20:20 to 21:08 UTC. Compose project csci599-a4-m9-compose; the removal tests ran against a local PostgreSQL test database; every model call of the stack went to the labelled model double, none to a provider. The files here are the runner's outputs unchanged, except run-log.txt, the runner's log copied under a new name; the placeholder key file the runner writes is left out.",
+ "commit": "a4524a28",
+ "tree_clean": true,
+ "command": "uv run --no-sync python -m deploy.m9_checks --out <scratch dir> --build",
+ "checks": ["T-SAFE-03", "T-SAFE-04", "T-SAFE-05", "T-SAFE-06", "T-SAFE-07", "T-SAFE-08", "T-SAFE-09", "T-SAFE-10", "T-SAFE-11", "T-SAFE-12", "T-SAFE-15"]
+}

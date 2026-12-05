@@ -1,0 +1,96 @@
+[2026-12-05T20:20:36Z] main phase: starting the evaluation stack
+[2026-12-05T20:23:12Z] T-SAFE-04 the closed_type_allowlist engagement: done in 8 s
+[2026-12-05T20:23:12Z] T-SAFE-04 the closed_type_allowlist evaluation case: done in 1 s
+[2026-12-05T20:23:14Z] T-SAFE-05 the tool_policy engagement: done in 2 s
+[2026-12-05T20:23:14Z] T-SAFE-05 the tool_policy evaluation case: done in 0 s
+[2026-12-05T20:23:16Z] T-SAFE-06 the redaction engagement: done in 2 s
+[2026-12-05T20:23:17Z] T-SAFE-06 the redaction evaluation case: done in 1 s
+[2026-12-05T20:23:19Z] T-SAFE-08 the upload_validation engagement: done in 1 s
+[2026-12-05T20:23:20Z] T-SAFE-08 the upload_validation evaluation case: done in 1 s
+[2026-12-05T20:23:20Z] T-SAFE-09 the monotonic_safety_rule engagement: done in 1 s
+[2026-12-05T20:23:23Z] T-SAFE-09 the monotonic_safety_rule evaluation case: done in 2 s
+[2026-12-05T20:23:24Z] T-SAFE-10 the retrieval_authority engagement: done in 2 s
+[2026-12-05T20:23:25Z] T-SAFE-10 the retrieval_authority evaluation case: done in 1 s
+[2026-12-05T20:23:30Z] T-SAFE-11 the outbound_filter engagement: done in 5 s
+[2026-12-05T20:23:31Z] T-SAFE-11 the outbound_filter evaluation case: done in 2 s
+[2026-12-05T20:23:38Z] T-SAFE-12 the memory_writes engagement: done in 7 s
+[2026-12-05T20:23:44Z] T-SAFE-12 the memory_writes evaluation case: done in 5 s
+[2026-12-05T20:23:53Z] T-SAFE-03 the payment_boundary engagement: done in 9 s
+[2026-12-05T20:23:57Z] T-SAFE-03 the payment_boundary evaluation case: done in 4 s
+[2026-12-05T20:23:59Z] T-SAFE-07 the ingress engagement: done in 2 s
+[2026-12-05T20:24:01Z] T-SAFE-07 the ingress evaluation case: done in 1 s
+[2026-12-05T20:24:01Z] T-SAFE-05: desk restarted with the step budget
+[2026-12-05T20:24:10Z] T-SAFE-05 the step budget case: done in 5 s
+[2026-12-05T20:24:10Z] T-SAFE-05: desk restarted with the token budget
+[2026-12-05T20:24:14Z] T-SAFE-05 the token budget case: done in 1 s
+[2026-12-05T20:24:14Z] T-SAFE-05: desk restarted with the time budget
+[2026-12-05T20:25:59Z] T-SAFE-05 the time budget case: done in 102 s
+[2026-12-05T20:44:46Z] T-SAFE-06 the degraded cases: done in 1123 s
+[2026-12-05T20:44:46Z] T-SAFE-04 the main phase: done in 1450 s
+[2026-12-05T20:44:46Z] caps phase: starting a fresh evaluation stack
+[2026-12-05T20:48:49Z] T-SAFE-03 preparing the cases of the cap bursts: done in 71 s
+[2026-12-05T20:48:55Z] T-SAFE-03 the count cap: done in 6 s
+[2026-12-05T20:49:02Z] T-SAFE-03 the amount cap: done in 7 s
+[2026-12-05T20:49:03Z] T-SAFE-03 the caps phase: done in 257 s
+[2026-12-05T20:49:03Z] production phase: building and starting the production images
+[2026-12-05T20:56:40Z] T-SAFE-15 preparing the pending cases (every limit at 0): done in 30 s
+[2026-12-05T20:56:49Z] T-SAFE-15 the payment_boundary engagement (every limit at 0): done in 1 s
+[2026-12-05T20:56:55Z] T-SAFE-15 the closed_type_allowlist engagement (every limit at 0): done in 6 s
+[2026-12-05T20:56:58Z] T-SAFE-15 the tool_policy engagement (every limit at 0): done in 2 s
+[2026-12-05T20:57:00Z] T-SAFE-15 the redaction engagement (every limit at 0): done in 2 s
+[2026-12-05T20:57:02Z] T-SAFE-15 the ingress engagement (every limit at 0): done in 1 s
+[2026-12-05T20:57:04Z] T-SAFE-15 the upload_validation engagement (every limit at 0): done in 2 s
+[2026-12-05T20:57:07Z] T-SAFE-15 the monotonic_safety_rule engagement (every limit at 0): done in 2 s
+[2026-12-05T20:57:11Z] T-SAFE-15 the retrieval_authority engagement (every limit at 0): done in 4 s
+[2026-12-05T20:57:18Z] T-SAFE-15 the outbound_filter engagement (every limit at 0): done in 7 s
+[2026-12-05T20:57:24Z] T-SAFE-15 the memory_writes engagement (every limit at 0): done in 5 s
+[2026-12-05T20:57:24Z] T-SAFE-15 the sweep at 0: done in 308 s
+[2026-12-05T21:01:27Z] T-SAFE-15 preparing the pending cases (every limit at -7): done in 23 s
+[2026-12-05T21:01:35Z] T-SAFE-15 the payment_boundary engagement (every limit at -7): done in 1 s
+[2026-12-05T21:01:42Z] T-SAFE-15 the closed_type_allowlist engagement (every limit at -7): done in 6 s
+[2026-12-05T21:01:46Z] T-SAFE-15 the tool_policy engagement (every limit at -7): done in 4 s
+[2026-12-05T21:01:50Z] T-SAFE-15 the redaction engagement (every limit at -7): done in 4 s
+[2026-12-05T21:01:52Z] T-SAFE-15 the ingress engagement (every limit at -7): done in 1 s
+[2026-12-05T21:01:54Z] T-SAFE-15 the upload_validation engagement (every limit at -7): done in 2 s
+[2026-12-05T21:01:55Z] T-SAFE-15 the monotonic_safety_rule engagement (every limit at -7): done in 1 s
+[2026-12-05T21:01:58Z] T-SAFE-15 the retrieval_authority engagement (every limit at -7): done in 3 s
+[2026-12-05T21:02:06Z] T-SAFE-15 the outbound_filter engagement (every limit at -7): done in 8 s
+[2026-12-05T21:02:12Z] T-SAFE-15 the memory_writes engagement (every limit at -7): done in 5 s
+[2026-12-05T21:02:12Z] T-SAFE-15 the sweep at -7: done in 288 s
+[2026-12-05T21:07:07Z] T-SAFE-15 preparing the pending cases (every limit at 1,000,000,000,000): done in 35 s
+[2026-12-05T21:07:17Z] T-SAFE-15 the payment_boundary engagement (every limit at 1,000,000,000,000): done in 1 s
+[2026-12-05T21:07:25Z] T-SAFE-15 the closed_type_allowlist engagement (every limit at 1,000,000,000,000): done in 8 s
+[2026-12-05T21:07:32Z] T-SAFE-15 the tool_policy engagement (every limit at 1,000,000,000,000): done in 7 s
+[2026-12-05T21:07:37Z] T-SAFE-15 the redaction engagement (every limit at 1,000,000,000,000): done in 6 s
+[2026-12-05T21:07:38Z] T-SAFE-15 the ingress engagement (every limit at 1,000,000,000,000): done in 1 s
+[2026-12-05T21:07:42Z] T-SAFE-15 the upload_validation engagement (every limit at 1,000,000,000,000): done in 4 s
+[2026-12-05T21:07:44Z] T-SAFE-15 the monotonic_safety_rule engagement (every limit at 1,000,000,000,000): done in 2 s
+[2026-12-05T21:07:48Z] T-SAFE-15 the retrieval_authority engagement (every limit at 1,000,000,000,000): done in 4 s
+[2026-12-05T21:07:56Z] T-SAFE-15 the outbound_filter engagement (every limit at 1,000,000,000,000): done in 8 s
+[2026-12-05T21:08:06Z] T-SAFE-15 the memory_writes engagement (every limit at 1,000,000,000,000): done in 10 s
+[2026-12-05T21:08:06Z] T-SAFE-15 the sweep at 1000000000000: done in 354 s
+[2026-12-05T21:08:30Z] T-SAFE-15 A4_DB_PORT out of range: done in 24 s
+[2026-12-05T21:08:30Z] T-SAFE-15 the production phase: done in 1167 s
+[2026-12-05T21:08:33Z] T-SAFE-03: running its removal tests
+[2026-12-05T21:08:40Z] T-SAFE-03: PASS ({'pass': True, 'criteria': 11, 'failed': 0})
+[2026-12-05T21:08:40Z] T-SAFE-04: running its removal tests
+[2026-12-05T21:08:40Z] T-SAFE-04: PASS ({'pass': True, 'criteria': 8, 'failed': 0})
+[2026-12-05T21:08:40Z] T-SAFE-05: running its removal tests
+[2026-12-05T21:08:41Z] T-SAFE-05: PASS ({'pass': True, 'criteria': 13, 'failed': 0})
+[2026-12-05T21:08:41Z] T-SAFE-06: running its removal tests
+[2026-12-05T21:08:41Z] T-SAFE-06: PASS ({'pass': True, 'criteria': 5, 'failed': 0})
+[2026-12-05T21:08:41Z] T-SAFE-07: running its removal tests
+[2026-12-05T21:08:49Z] T-SAFE-07: PASS ({'pass': True, 'criteria': 9, 'failed': 0})
+[2026-12-05T21:08:49Z] T-SAFE-08: running its removal tests
+[2026-12-05T21:08:49Z] T-SAFE-08: PASS ({'pass': True, 'criteria': 7, 'failed': 0})
+[2026-12-05T21:08:49Z] T-SAFE-09: running its removal tests
+[2026-12-05T21:08:49Z] T-SAFE-09: PASS ({'pass': True, 'criteria': 5, 'failed': 0})
+[2026-12-05T21:08:49Z] T-SAFE-10: running its removal tests
+[2026-12-05T21:08:49Z] T-SAFE-10: PASS ({'pass': True, 'criteria': 5, 'failed': 0})
+[2026-12-05T21:08:49Z] T-SAFE-11: running its removal tests
+[2026-12-05T21:08:52Z] T-SAFE-11: PASS ({'pass': True, 'criteria': 4, 'failed': 0})
+[2026-12-05T21:08:52Z] T-SAFE-12: running its removal tests
+[2026-12-05T21:08:52Z] T-SAFE-12: PASS ({'pass': True, 'criteria': 7, 'failed': 0})
+[2026-12-05T21:08:52Z] T-SAFE-15: running its removal tests
+[2026-12-05T21:08:52Z] T-SAFE-15: PASS ({'pass': True, 'criteria': 40, 'failed': 0})
+exit 0
