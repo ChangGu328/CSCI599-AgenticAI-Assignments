@@ -64,7 +64,9 @@ class EnumerationTest(unittest.TestCase):
     def test_the_layers_inside_the_case_meet_the_failure_after_the_reads_before_them(self) -> None:
         for name in ("retrieval_authority", "outbound_filter", "monotonic_safety_rule"):
             for dependency in layer_named(name).dependencies:
-                self.assertTrue(dependency.break_at[0], f"{name}:{dependency.name}")
+                # The ledger is read once into the case's ledger book, before the rule: it breaks before the case.
+                inside = dependency.name != "assessment_ledger"
+                self.assertEqual(bool(dependency.break_at[0]), inside, f"{name}:{dependency.name}")
         layer = layer_named("ingress")
         broken = runner.Dependency(
             "x",

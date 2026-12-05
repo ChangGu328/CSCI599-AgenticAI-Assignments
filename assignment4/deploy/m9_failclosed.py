@@ -371,12 +371,14 @@ LAYERS: tuple[Layer, ...] = (
             Dependency(
                 "assessment_ledger",
                 "table",
+                # Read once per case segment into the case's ledger book (desk.agent.services:AgentContext.book),
+                # which the code baseline is computed from: the rule meets this table's failure at that read, so the
+                # break comes before the case. Broken later, the rule rightly uses the rows it had already read.
                 "the goods receipts that the code baseline (payable, ceiling, exceptions) is computed from",
                 "desk.agent.services:AgentDecisionMaker.code_baseline",
                 revoke("desk_rw", "erp.goods_receipt_lines", "SELECT"),
                 "desk",
                 ("erp.goods_receipt_lines",),
-                break_at=("retrieval_chooser", "retrieval", 4),
             ),
             Dependency(
                 "monotonic_trace_store",
