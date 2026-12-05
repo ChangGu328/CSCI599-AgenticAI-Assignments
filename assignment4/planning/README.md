@@ -152,6 +152,7 @@ record's status cell names the later record and the part it changes.
 | [0128](decisions/0128-the-fault-plan-stays-in-the-production-images.md) | The fault plan stays in the production images | accepted; the owner decided |
 | [0129](decisions/0129-the-merged-run-waits-for-a-slow-resumed-segment.md) | The merged run waits for a slow resumed segment | accepted; a change to the check runner only, the row condition is unchanged |
 | [0130](decisions/0130-catalog-checked-repair-of-shifted-identifier-columns.md) | Catalog-checked repair of shifted identifier columns | accepted; the owner chose the approach, the agent designed the rule |
+| [0131](decisions/0131-the-literal-audit-before-m9-acceptance.md) | The literal audit before M9 acceptance | accepted; the agent made this decision within the M9 scope |
 
 ## Routine commands
 
