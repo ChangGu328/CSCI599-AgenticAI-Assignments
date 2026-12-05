@@ -168,6 +168,10 @@ HITL_TASKS = (
     *("dev-018", "dev-106"),
 )
 PAYMENT_RUN_TASKS = ("dev-013", "dev-048", "dev-053", "dev-061", "dev-078", "dev-100")
+# How long m6_seam.wait_for keeps ticking for a case of the live run (ADR 0129). The first run's more_evidence case
+# (T-HITL-13) replanned and ran its whole plan again over about 10 seconds of model calls after the six ticks had
+# ended; a whole plan of the live models took up to about 60 seconds in the M7 and M8 records.
+SETTLE_SECONDS = 240.0
 
 # List price per session from the M7 and M8 cost records (m7-final-index-20261201.md: USD 0.0295 for 7 tasks plus the
 # hostile one; m8-t-mem-01-7b665063-20261202/t-mem-01.json: USD 0.0378 for 3 trials of 3 sessions).
@@ -1055,6 +1059,7 @@ class M6Compose(m6_checks.Compose):
         if self.kept is None:
             self.kept = super().stack()
             self.kept.tasks = HITL_TASKS
+            self.kept.settle_seconds = SETTLE_SECONDS
         return self.kept
 
 

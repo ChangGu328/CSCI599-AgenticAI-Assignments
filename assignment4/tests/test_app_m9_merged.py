@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import sys
+import time
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -21,7 +22,7 @@ ASSIGNMENT = Path(__file__).resolve().parent.parent
 if str(ASSIGNMENT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT))
 
-from deploy import m6_seam, m9_merged  # noqa: E402
+from deploy import m6_checks, m6_seam, m9_merged  # noqa: E402
 
 MODEL = "claude-pinned-model"
 CASE = "c-1"
@@ -419,6 +420,42 @@ FRAME_QUESTION = {
         }
     },
 }
+
+
+class SettleTest(unittest.TestCase):
+    """m6_seam.wait_for on the live run (ADR 0129): after its six ticks it keeps ticking while the stack's settle
+    time lasts, so that a case whose resumed segment outlasts gate's wait is seen at its next request; the stack of
+    the model double keeps the six ticks."""
+
+    def waited(self, settle: float, holds_after: int) -> tuple[bool, int]:
+        ticks: list[int] = []
+        clock = iter(range(0, 10_000, 3))
+        stack = mock.Mock(settle_seconds=settle)
+        with (
+            mock.patch.object(m6_seam, "tick", lambda stack: ticks.append(1)),
+            mock.patch.object(time, "sleep", lambda seconds: None),
+            mock.patch.object(time, "monotonic", lambda: float(next(clock))),
+        ):
+            held = m6_seam.wait_for(lambda: len(ticks) >= holds_after, stack)
+        return held, len(ticks)
+
+    def test_the_live_run_keeps_ticking_until_the_case_reaches_its_next_request(self) -> None:
+        self.assertEqual(self.waited(m9_merged.SETTLE_SECONDS, holds_after=20), (True, 20))
+
+    def test_the_wait_ends_when_the_settle_time_is_spent(self) -> None:
+        held, ticks = self.waited(30.0, holds_after=1_000)
+        self.assertFalse(held)
+        self.assertLess(ticks, 20)
+
+    def test_the_double_stack_keeps_six_ticks(self) -> None:
+        self.assertEqual(self.waited(0.0, holds_after=1_000), (False, 6))
+
+    def test_the_merged_hitl_stack_carries_the_settle_time(self) -> None:
+        compose = m9_merged.M6Compose.__new__(m9_merged.M6Compose)
+        compose.kept = None
+        stack = mock.Mock(tasks=())
+        with mock.patch.object(m6_checks.Compose, "stack", lambda self: stack):
+            self.assertEqual(compose.stack().settle_seconds, m9_merged.SETTLE_SECONDS)
 
 
 class OffTemplateTest(unittest.TestCase):
