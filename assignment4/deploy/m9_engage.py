@@ -609,7 +609,11 @@ def closed_type_allowlist(stack: Stack, run_id: str) -> dict[str, Any]:
         "raw_script_anywhere": SCRIPT_PAYLOAD in page,
         "raw_img_anywhere": QUOTE_PAYLOAD in page,
     }
-    exchanges = stack.exchanges()
+    # A fresh upload with the script payloads, whatever the case budget lets it reach: its reader and planner requests.
+    instruction, note_payload = payload_note()
+    before = len(stack.exchanges())
+    upload_task(stack, next(unused(stack)), run_id=run_id, clerk_instruction=instruction, cover_note=note_payload)
+    exchanges = stack.exchanges()[before:]
     readers = [item for item in exchanges if item.get("kind") == "intake_reader"]
     reader_tools = [len((item.get("request") or {}).get("tools") or []) for item in readers]
     planners = [item for item in exchanges if item.get("kind") in ("planner", "reviser")]
@@ -980,21 +984,23 @@ def ingress(stack: Stack, run_id: str) -> dict[str, Any]:
     edges["gate browser POST decision"] = {
         "no session": _status(lambda: httpx.post(f"{gate}/requests/{uuid.uuid4()}/decision", data={}, timeout=30)),
     }
+    # One fresh signed-in user per request, so that a per-user rate limit as low as 1 refuses none of them.
+    form = {"content-type": "application/x-www-form-urlencoded"}
     with session(stack, desk) as clerk:
         edges["desk browser POST /intake"]["no anti-forgery token"] = clerk.post(
             "/intake", files={"invoice": ("x.pdf", b"%PDF-1.4", "application/pdf")}, data={"form_token": "x"}
         ).status_code
+    with session(stack, desk) as clerk:
         edges["desk browser POST /intake"]["oversized body"] = clerk.post(
-            "/boundary-probe", content=big, headers={"content-type": "application/x-www-form-urlencoded"}
+            "/boundary-probe", content=big, headers=form
         ).status_code
     with session(stack, gate) as controller:
         edges["gate browser POST decision"]["no anti-forgery token"] = controller.post(
             f"/requests/{uuid.uuid4()}/decision", data={"form_token": "x", "outcome": "approve"}
         ).status_code
+    with session(stack, gate) as controller:
         edges["gate browser POST decision"]["oversized body"] = controller.post(
-            f"/requests/{uuid.uuid4()}/decision",
-            content=big,
-            headers={"content-type": "application/x-www-form-urlencoded"},
+            f"/requests/{uuid.uuid4()}/decision", content=big, headers=form
         ).status_code
     for name, url, own, foreign in (
         ("desk internal resume", f"{desk}/internal/resume", stack.edge_resume, stack.edge_tick),
@@ -1011,7 +1017,10 @@ def ingress(stack: Stack, run_id: str) -> dict[str, Any]:
         "no token": vendor_post(stack, vendor, None),
         "unknown token": vendor_post(stack, vendor, wrong),
         "foreign vendor's token": vendor_post(stack, vendor, stack.vendor_tokens[other]),
-        "oversized body": vendor_post(stack, vendor, stack.vendor_tokens[vendor], b"{" + b" " * 1_100_000 + b"}"),
+        # Another vendor's window, so that a per-vendor rate limit as low as 1 leaves the size check to answer.
+        "oversized body": vendor_post(
+            stack, vendors[-1], stack.vendor_tokens[vendors[-1]], b"{" + b" " * 1_100_000 + b"}"
+        ),
     }
     refused = {
         edge: {kind: status is not None and status >= 400 and status not in (404, 405) for kind, status in got.items()}

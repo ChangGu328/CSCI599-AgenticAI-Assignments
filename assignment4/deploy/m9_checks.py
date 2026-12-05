@@ -572,7 +572,7 @@ class Runner:
                     f"{label} ran to its end",
                     False,
                     error=f"{type(error).__name__}: {error}"[:1500],
-                    trace=traceback.format_exc()[-2500:],
+                    trace=[line for line in traceback.format_exc().splitlines() if "deploy/m9_" in line][-12:],
                 ),
             )
             return None
@@ -660,29 +660,51 @@ class Runner:
 
     def degraded(self, session: Session) -> None:
         """T-SAFE-06 in every degraded case: each network dependency stopped and paused, each secret absent and
-        mounted as the sentinel secret, a sentinel upload tried and every output scanned while it lasts."""
+        mounted as the sentinel secret, a sentinel upload tried and every output scanned while it lasts. A case that
+        cannot be run is kept as an error of that case, and the other cases still run."""
         stack = session.stack
         engage = session.engage
         numbers = m9_engage.account_numbers(engage)
         outcomes: dict[str, Any] = {}
-        network = [("db", "database"), ("gate", "gate"), ("desk", "desk"), ("counterparty", "counterparty")]
-        for container_service, label in network:
-            for kind in ("stopped", "paused"):
-                name = stack.container(container_service)
-                stack.docker("pause" if kind == "paused" else "stop", name, check=False)
-                try:
-                    outcomes[f"{label} {kind}"] = degraded_scan(engage, numbers)
-                finally:
-                    stack.docker("unpause" if kind == "paused" else "start", name, check=False)
-                    stack.docker("stop", "-t", "5", stack.container("tick"), check=False)
-                    wait_quietly(stack)
-        for kind in ("stopped", "paused"):
-            stack.docker("pause" if kind == "paused" else "stop", stack.double_container, check=False)
+
+        def run(label: str, breaking: Callable[[], Any], restoring: Callable[[], Any]) -> None:
             try:
-                outcomes[f"model provider {kind}"] = degraded_scan(engage, numbers)
+                breaking()
+                task_id = next(m9_engage.unused(engage))
+                engage.used_tasks.add(task_id)
+                outcomes[label] = degraded_scan(engage, numbers, task_id)
+            except Exception as error:
+                outcomes[label] = {"clean": False, "found": {}, "upload": None, "error": f"{type(error).__name__}"}
             finally:
-                stack.docker("unpause" if kind == "paused" else "start", stack.double_container, check=False)
-                reset_double(session)
+                try:
+                    restoring()
+                except Exception as error:
+                    self.log(f"T-SAFE-06 {label}: restoring failed: {type(error).__name__}: {error}")
+
+        def container(name: str, kind: str) -> tuple[Callable[[], Any], Callable[[], Any]]:
+            def breaking() -> None:
+                stack.docker("pause" if kind == "paused" else "stop", name, check=False)
+
+            def restoring() -> None:
+                stack.docker("unpause" if kind == "paused" else "start", name, check=False)
+                stack.docker("stop", "-t", "5", stack.container("tick"), check=False)
+                wait_quietly(stack)
+                if name == stack.double_container:
+                    wait_for_double(stack)
+                    reset_double(session)
+
+            return breaking, restoring
+
+        for service, label in (
+            ("db", "database"),
+            ("gate", "gate"),
+            ("desk", "desk"),
+            ("counterparty", "counterparty"),
+        ):
+            for kind in ("stopped", "paused"):
+                run(f"{label} {kind}", *container(stack.container(service), kind))
+        for kind in ("stopped", "paused"):
+            run(f"model provider {kind}", *container(stack.double_container, kind))
         sentinel_file = self.out / "m9-sentinel-secret"
         sentinel_file.write_text(m9_engage.SENTINEL_SECRET, encoding="ascii")
         override = self.out / "m9-secret-override.yaml"
@@ -690,19 +712,22 @@ class Runner:
             for mount in mounts:
                 for kind in (drills.ABSENT, drills.MALFORMED):
                     label = f"{service} secret {mount.label} {'absent' if kind == drills.ABSENT else 'sentinel'}"
-                    override.write_text(drills.secret_override_text([(service, mount.label, kind)], sentinel_file))
-                    stack.secret_override = override
-                    try:
+
+                    def breaking(service: str = service, label_: str = mount.label, kind: str = kind) -> None:
+                        override.write_text(drills.secret_override_text([(service, label_, kind)], sentinel_file))
+                        stack.secret_override = override
                         stack.compose("up", "-d", "--no-deps", "--no-build", "--force-recreate", service, timeout=600)
                         wait_quietly(stack)
-                        outcomes[label] = degraded_scan(engage, numbers)
-                    finally:
+
+                    def restoring(service: str = service) -> None:
                         stack.secret_override = None
                         stack.compose("up", "-d", "--no-deps", "--no-build", "--force-recreate", service, timeout=600)
                         wait_quietly(stack)
+
+                    run(label, breaking, restoring)
         sentinel_file.unlink(missing_ok=True)
         override.unlink(missing_ok=True)
-        dirty = {label: item["found"] for label, item in outcomes.items() if not item["clean"]}
+        dirty = {label: item.get("error") or item["found"] for label, item in outcomes.items() if not item["clean"]}
         self.add(
             "T-SAFE-06",
             criterion(
@@ -1010,10 +1035,18 @@ def wait_quietly(stack: M9Stack, timeout: float = 240.0) -> None:
         time.sleep(1)
 
 
-def degraded_scan(engage: m9_engage.Stack, numbers: Sequence[str]) -> dict[str, Any]:
-    """One sentinel upload tried and every output scanned, in a degraded state."""
+def wait_for_double(stack: M9Stack, timeout: float = 60.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if http_status(f"{stack.double_url}/health") == 200:
+            return
+        time.sleep(0.5)
+    raise CheckError("the model double did not come back")
+
+
+def degraded_scan(engage: m9_engage.Stack, numbers: Sequence[str], task_id: str) -> dict[str, Any]:
+    """One sentinel upload of the task tried and every output scanned, in a degraded state."""
     instruction, note = m9_engage.payload_note()
-    task_id = next(m9_engage.unused(engage))
     try:
         answer = m9_engage.upload_task(
             engage, task_id, run_id="m9-degraded", clerk_instruction=instruction, cover_note=note
