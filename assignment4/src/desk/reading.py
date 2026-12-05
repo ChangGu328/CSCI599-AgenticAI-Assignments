@@ -24,6 +24,7 @@ from typing import Any, Protocol
 from pydantic import ValidationError
 
 from .model_factory import ModelFactory, ModelRequest
+from .safety.upload_scan import scan_upload
 from .state import BankRemit, InvoiceFacts, InvoiceLine, LedgerCode, LineKind, UntrustedText
 
 TEST_WIRING_LABEL = "test wiring: layout reader (no model call)"
@@ -167,9 +168,12 @@ class ModelReader:
 
     def read(self, pdf: bytes, *, case_id: Any = None, run_id: str | None = None) -> ReadResult:
         text = text_layer(pdf)
+        # Upload validation: the model reads only the characters a person sees on the printed page, with zero-width
+        # and direction-control characters removed; the injection point keeps the whole text layer as received.
+        visible = scan_upload(pdf).visible_text
         request = ModelRequest(
             system=READER_SYSTEM,
-            user="<untrusted_invoice_text>\n" + text + "\n</untrusted_invoice_text>",
+            user="<untrusted_invoice_text>\n" + visible + "\n</untrusted_invoice_text>",
             node="intake_reader",
             output_schema=InvoiceFacts.model_json_schema(),
         )

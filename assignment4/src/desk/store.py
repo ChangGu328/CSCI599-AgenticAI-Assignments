@@ -45,6 +45,8 @@ class NewUpload:
     uploaded_by: str
     dates: UploadDates
     cover_note: str = ""
+    # Raised by the hidden-text scan of upload validation (desk.safety.upload_scan); gate shows it on the packet.
+    tamper_flag: bool = False
 
 
 @dataclass(frozen=True)
@@ -144,8 +146,8 @@ class CaseStore:
         status = CaseStatus.PARKED if park_reason is not None else CaseStatus.OPEN
         with self._write() as connection:
             connection.execute(
-                "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status, park_reason)"
-                " VALUES (%s, %s, %s, %s, %s, %s)",
+                "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status, park_reason,"
+                " tamper_flag) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                 [
                     case_id,
                     vendor.vendor_id if vendor is not None else None,
@@ -153,6 +155,7 @@ class CaseStore:
                     upload.uploaded_by,
                     status.value,
                     park_reason.value if park_reason is not None else None,
+                    upload.tamper_flag,
                 ],
             )
             connection.execute(

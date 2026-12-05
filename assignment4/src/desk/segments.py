@@ -39,6 +39,7 @@ from servicekit.trace import TraceUnavailableError, TraceWriter
 from .casework import CaseRunner, segment_status
 from .model_factory import ModelUnavailableError, segment_deadline
 from .reading import InvoiceReader, ReadFailedError, ReadResult, text_layer
+from .safety.upload_scan import record_scan, scan_upload
 from .state import BudgetUse, CaseState, CaseStatus, InvoiceFacts, ParkReason, UntrustedText
 from .store import CaseStore, Lease, Ledger, NewUpload, SegmentSupersededError, UploadDates, Vendor
 
@@ -237,6 +238,8 @@ def run_intake(
 ) -> dict[str, Any]:
     """Reads the upload, opens the case and runs its first segment under the case's lock; a case that cannot
     proceed is parked, never dropped."""
+    # Upload validation, M9 part: the hidden-text scan raises the case's tamper flag before the case exists.
+    scan = scan_upload(request.data)
     upload = NewUpload(
         file_sha256=_sha256(request.data),
         file_bytes=request.data,
@@ -245,6 +248,7 @@ def run_intake(
         cover_note=request.cover_note,
         uploaded_by=request.clerk,
         dates=request.dates,
+        tamper_flag=scan.tamper,
     )
     # The case's id is chosen before the read, so that the reader's model calls are recorded under it; the same id
     # names the case row and its lock.
@@ -266,6 +270,7 @@ def run_intake(
             # its injection point is recorded either way, as the pickup path records it.
             untrusted += read.untrusted if read is not None else invoice_text_points(request.data)
             write_injection_points(trace, case_id, request.run_id, untrusted)
+            record_scan(trace, case_id, request.run_id, scan)
             if park is not None or facts is None or vendor is None:
                 return parked(case_id, park or ParkReason.UNREADABLE_INVOICE)
             return advance(
