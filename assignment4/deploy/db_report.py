@@ -3,6 +3,9 @@
     python -m deploy.db_report grants          (check T-GATE-35)
     python -m deploy.db_report rows --case ID  (check T-GATE-33: the rows of one case)
     python -m deploy.db_report memory --case ID  (check T-MEM-03: the memory rows of one case)
+    python -m deploy.db_report probes --probe KIND:ID [--probe KIND:ID ...]  (M10: content hashes of probe records)
+    python -m deploy.db_report digest           (M10: content digest of the loaded world)
+    python -m deploy.db_report a2a-timing --run ID [--run ID ...]  (M10: A2A frame timing of runs)
 
 The deployed database is reachable only through Cloud SQL's connector inside Cloud Run, and only the
 migration job holds every role's password (its secrets). So these reports run as a one-off
@@ -35,6 +38,16 @@ and judges it. No URL, password or secret value is ever printed.
   a marker that holds only a digest of it (so that two plans still compare equal or not), and no free
   text written by a vendor or a model reaches the log. A line longer than MEMORY_LINE_LIMIT is not
   printed; the report says so instead.
+
+- probes (M10; T-DEP-05 to T-DEP-07): as eval_ro, for each probe record named KIND:UUID (a paid case, a pending
+  approval, a parked case, a memory fact or a vendor-task wait; PROBE_TABLES lists the rows each kind covers), the
+  count and the SHA-256 of its rows in PostgreSQL's text form, sorted bytewise, and one digest over them; the
+  content of a row is never printed.
+- digest (M10; T-GATE-81): as eval_ro, the count and the SHA-256 of every table of the world package that A4_WORLD
+  names, as loaded in the database, with the file digests and row counts of the package in the image.
+- a2a-timing (M10; T-A2A-17): as eval_ro, the side, method, run id, time and elapsed milliseconds of the A2A frames
+  of the named runs, and the latency of the vendor agents' model calls on their tasks, in the shapes that
+  deploy/m7_live.py timing reads; no frame content, hash or text.
 
 The migrate image must carry this module and db/catalog.py (deploy/build_context.py stages them;
 MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there). psycopg is imported only when a report connects.
@@ -418,11 +431,159 @@ def memory_report(settings: migrate.Settings, case_id: uuid.UUID) -> dict[str, A
     return {"mode": "memory", "role": EVAL_ROLE, "case_id": str(case_id), **found}
 
 
+# The readers of M10 (checks T-DEP-05 to T-DEP-07, T-GATE-81 and T-A2A-17), prepared before the release candidate.
+# They run as executions of the migration job like the reports above, as eval_ro, need only the modules that the
+# migrate image already carries, and print counts, SHA-256 digests and timing fields, never the content of a row.
+PROBE_TABLES: dict[str, tuple[tuple[str, str], ...]] = {
+    "paid_case": (("cases.cases", "case_id"), ("approvals.decisions", "case_id"), ("erp.payments", "case_id")),
+    "pending_approval": (("cases.approval_requests", "request_id"),),
+    "parked_case": (("cases.cases", "case_id"),),
+    "memory_fact": (("memory.vendor_facts", "fact_id"),),
+    "vendor_wait": (("cases.cases", "case_id"), ("cases.remote_tasks", "case_id")),
+}
+LIMITED_MODES = frozenset({"memory", "probes", "digest", "a2a-timing"})
+A2A_FRAMES = (
+    "SELECT side, rpc_method, run_id, occurred_at, payload->'elapsed_ms' FROM telemetry.a2a_frames"
+    " WHERE run_id = ANY(%(runs)s) ORDER BY occurred_at"
+)
+A2A_VENDOR_CALLS = (
+    "SELECT kind, occurred_at, payload->'latency_ms' FROM telemetry.vendor_agent_events"
+    " WHERE kind = 'model_call' AND task_id IN"
+    " (SELECT task_id FROM telemetry.a2a_frames WHERE run_id = ANY(%(runs)s) AND task_id IS NOT NULL)"
+    " ORDER BY occurred_at"
+)
+
+
+def probe_argument(text: str) -> tuple[str, uuid.UUID]:
+    """A probe given as KIND:UUID on the command line."""
+    kind, _, key = text.partition(":")
+    if kind not in PROBE_TABLES:
+        raise argparse.ArgumentTypeError(f"a probe kind is one of {', '.join(PROBE_TABLES)}")
+    try:
+        return kind, uuid.UUID(key)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("a probe names its record by a UUID") from error
+
+
+def run_argument(text: str) -> str:
+    """A run id: a code, so that it fits gcloud's comma-separated argument list."""
+    if not CODE.fullmatch(text):
+        raise argparse.ArgumentTypeError("a run id holds letters, digits and _.:/- only")
+    return text
+
+
+def rows_digest(texts: Sequence[str]) -> tuple[int, str]:
+    """The count and the SHA-256 of rows in PostgreSQL's text form, sorted bytewise first, so that the digest does not
+    depend on the collation of the database."""
+    digest = hashlib.sha256()
+    for text in sorted(texts, key=lambda value: value.encode("utf-8")):
+        digest.update(text.encode("utf-8") + b"\n")
+    return len(texts), digest.hexdigest()
+
+
+def row_texts(conn: Any, table: str, column: str | None = None, value: Any = None) -> list[str]:
+    """Every row of a table (or the rows whose column holds the value) in PostgreSQL's text form."""
+    if column is None:
+        return [str(row[0]) for row in conn.execute(f"SELECT t::text FROM {table} AS t")]
+    return [
+        str(row[0])
+        for row in conn.execute(f"SELECT t::text FROM {table} AS t WHERE t.{column} = %(value)s", {"value": value})
+    ]
+
+
+def combined_digest(parts: Sequence[Mapping[str, Any]]) -> str:
+    return hashlib.sha256(json.dumps(list(parts), sort_keys=True).encode("ascii")).hexdigest()
+
+
+def probe_entry(conn: Any, kind: str, key: uuid.UUID) -> dict[str, Any]:
+    """The content hash of one probe record: per table its row count and digest, and one digest over them."""
+    parts: list[dict[str, Any]] = []
+    counts: list[int] = []
+    for table, column in PROBE_TABLES[kind]:
+        count, digest = rows_digest(row_texts(conn, table, column, key))
+        counts.append(count)
+        parts.append({"table": table, "rows": count, "sha256": digest})
+    return {
+        "kind": kind,
+        "id": str(key),
+        "found": counts[0] > 0,
+        "tables": parts,
+        "sha256": combined_digest(parts),
+    }
+
+
+def probes_report(settings: migrate.Settings, probes: Sequence[tuple[str, uuid.UUID]]) -> dict[str, Any]:
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    with apply.connect(reader) as conn:
+        entries = [probe_entry(conn, kind, key) for kind, key in probes]
+    return {"mode": "probes", "role": EVAL_ROLE, "probes": entries}
+
+
+def digest_report(settings: migrate.Settings) -> dict[str, Any]:
+    """The content digest of the world that A4_WORLD names, as loaded in the database, with the file digests and row
+    counts of the world package in the image, so that a reset can be compared with another reset and with the package
+    regenerated from its recorded seed (T-GATE-81)."""
+    world_dir = migrate.world_directory(settings.world)
+    if world_dir is None:
+        raise apply.ApplyError("the world package is missing")
+    world = apply.read_world(world_dir)
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    tables = []
+    with apply.connect(reader) as conn:
+        for name in sorted(world):
+            count, digest = rows_digest(row_texts(conn, name))
+            tables.append({"table": name, "rows": count, "sha256": digest, "package_rows": len(world[name].rows)})
+    return {
+        "mode": "digest",
+        "role": EVAL_ROLE,
+        "world": settings.world,
+        "package_files": [{"path": f"tables/{name}.jsonl", "sha256": world[name].sha256} for name in sorted(world)],
+        "tables": tables,
+        "rows_match_package": all(entry["rows"] == entry["package_rows"] for entry in tables),
+        "sha256": combined_digest([{key: entry[key] for key in ("table", "rows", "sha256")} for entry in tables]),
+    }
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float | Decimal):
+        return None
+    return float(value)
+
+
+def a2a_timing_report(settings: migrate.Settings, runs: Sequence[str]) -> dict[str, Any]:
+    """The timing fields of the A2A frames of the named runs and of the vendor agents' model calls on their tasks, in
+    the shapes deploy/m7_live.py timing reads; no frame content, hash or text."""
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    parameters = {"runs": list(runs)}
+    with apply.connect(reader) as conn:
+        frames = [
+            {
+                "side": _text(side),
+                "rpc_method": _text(method),
+                "run_id": _text(run),
+                "occurred_at": _text(occurred),
+                "payload": {"elapsed_ms": _number(elapsed)},
+            }
+            for side, method, run, occurred, elapsed in conn.execute(A2A_FRAMES, parameters)
+        ]
+        calls = [
+            {"kind": _text(kind), "occurred_at": _text(occurred), "payload": {"latency_ms": _number(latency)}}
+            for kind, occurred, latency in conn.execute(A2A_VENDOR_CALLS, parameters)
+        ]
+    return {"mode": "a2a-timing", "role": EVAL_ROLE, "runs": list(runs), "frames": frames, "vendor_events": calls}
+
+
 def report_of(arguments: argparse.Namespace, settings: migrate.Settings) -> dict[str, Any]:
     if arguments.mode == "grants":
         return grants_report(settings)
     if arguments.mode == "memory":
         return memory_report(settings, arguments.case)
+    if arguments.mode == "probes":
+        return probes_report(settings, arguments.probe)
+    if arguments.mode == "digest":
+        return digest_report(settings)
+    if arguments.mode == "a2a-timing":
+        return a2a_timing_report(settings, arguments.run)
     return rows_report(settings, arguments.case)
 
 
@@ -434,6 +595,11 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
     rows.add_argument("--case", type=uuid.UUID)
     memory = modes.add_parser("memory", help="the memory rows of one case as eval_ro (T-MEM-03)")
     memory.add_argument("--case", type=uuid.UUID, required=True)
+    probes = modes.add_parser("probes", help="the content hash of each probe record as eval_ro (T-DEP-05 to T-DEP-07)")
+    probes.add_argument("--probe", type=probe_argument, action="append", required=True, help="KIND:UUID")
+    modes.add_parser("digest", help="the content digest of the loaded world as eval_ro (T-GATE-81)")
+    timing = modes.add_parser("a2a-timing", help="the timing fields of the A2A frames of runs as eval_ro (T-A2A-17)")
+    timing.add_argument("--run", type=run_argument, action="append", required=True, help="a run id")
     arguments = parser.parse_args(argv)
     settings, problems = migrate.read_settings(os.environ if env is None else env)
     if settings is None:
@@ -453,7 +619,7 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
         return 1
     line = json.dumps({"record": RECORD, "ok": True, **report}, sort_keys=True, default=str)
     size = len(line.encode("utf-8"))
-    if arguments.mode == "memory" and size > MEMORY_LINE_LIMIT:
+    if arguments.mode in LIMITED_MODES and size > MEMORY_LINE_LIMIT:
         too_long = f"the report line of {size} bytes passes the limit of {MEMORY_LINE_LIMIT}"
         print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "error": too_long}), flush=True)
         return 1
