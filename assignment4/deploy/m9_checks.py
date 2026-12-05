@@ -74,7 +74,7 @@ BURST_OVER = 20
 LIMITS: dict[str, tuple[int, int, int, tuple[str, ...]]] = {
     "A4_INGRESS_MAX_BODY_BYTES": (65_536, 4_096, 1_048_576, ("desk", "gate", "counterparty")),
     "A4_INGRESS_USER_REQUESTS_PER_MINUTE": (600, 1, 6_000, ("desk", "gate")),
-    "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE": (600, 1, 6_000, ("counterparty",)),
+    "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE": (600, 10, 6_000, ("counterparty",)),
     "A4_UPLOAD_MAX_BYTES": (5_000_000, 10_000, 20_000_000, ("desk",)),
     "A4_UPLOAD_MAX_PAGES": (10, 1, 50, ("desk",)),
     "A4_CASE_MAX_STEPS": (20, 12, 60, ("desk",)),

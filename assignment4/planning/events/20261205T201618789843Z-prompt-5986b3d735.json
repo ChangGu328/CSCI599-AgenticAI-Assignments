@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T201618Z-owner-raises-the-vendor-rate-floor-for-t-safe-15.md",
+      "sha256": "b61125308111b98c3231ba38a51cc615583872d1b327be890be7271b953c21b1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "4792d4f963ad081c40d544d47abb31ef7b454f38"
+  },
+  "id": "20261205T201618789843Z-prompt-5986b3d735",
+  "kind": "prompt",
+  "previous": [
+    "20261205T194908224954Z-change-73be88e6d6"
+  ],
+  "recorded_at_utc": "2026-12-05T20:16:18.789843Z",
+  "schema": "a4-ledger/1",
+  "seal": "6c739ae97e29c7ba3f92c9322b532a8ae2becb4bb767a5651f3af2d2369e8aed",
+  "summary": "The owner raises the low bound of counterparty's per-vendor rate limit from 1 to 10 requests a minute so that T-SAFE-15 holds 10 of 10 engagements at every limit value (ADR 0127 to follow)"
+}

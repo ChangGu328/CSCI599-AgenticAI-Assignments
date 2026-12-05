@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0127-measured-floor-of-the-per-vendor-rate-limit.md",
+      "sha256": "84bbaf05febe38dfc6652320918dd25df52f87528cdad9dddb43701c93c240e4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "4792d4f963ad081c40d544d47abb31ef7b454f38"
+  },
+  "id": "20261205T201732280458Z-decision-78109c23b7",
+  "kind": "decision",
+  "previous": [
+    "20261205T201618789843Z-prompt-5986b3d735"
+  ],
+  "recorded_at_utc": "2026-12-05T20:17:32.280458Z",
+  "schema": "a4-ledger/1",
+  "seal": "5f57218eeb55eb84526701be7e3e3b1fe1c89b7290ebd3f808e9628de48b95a5",
+  "summary": "ADR 0127: the low bound of counterparty's per-vendor rate limit rises from 1 to 10 requests a minute, 2.5 times the measured need of 4, so that a vendor contact is not parked on its second message at the floor (T-SAFE-15)"
+}

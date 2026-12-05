@@ -417,8 +417,8 @@ class VendorEdgeTest(unittest.TestCase):
 
     def assert_first_request_over_the_limit_is_refused(self) -> None:
         counter = MemoryVendorCounter()
-        client = vendor_client(counter, A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE="2")
-        for _ in range(2):
+        client = vendor_client(counter, A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE="10")
+        for _ in range(10):
             self.assertEqual(client.post("/vendors/V001/a2a", json={}, headers=bearer("V001")).status_code, 200)
         over = client.post("/vendors/V001/a2a", json={}, headers=bearer("V001"))
         self.assertEqual(over.status_code, 429)
@@ -428,8 +428,7 @@ class VendorEdgeTest(unittest.TestCase):
         self.assertEqual(
             counter.rows,
             [
-                ("V001", "POST /vendors/V001/a2a", "admitted"),
-                ("V001", "POST /vendors/V001/a2a", "admitted"),
+                *[("V001", "POST /vendors/V001/a2a", "admitted")] * 10,
                 ("V001", "POST /vendors/V001/a2a", "rate_limited"),
                 ("V002", "POST /vendors/V002/a2a", "admitted"),
             ],

@@ -59,7 +59,7 @@ if not URL:
 
 PLACEHOLDER = "trust-auth-placeholder"
 PASSWORD = "fixture-password-m9-ingress"
-LIMIT = 5
+LIMIT = 10
 BURST = LIMIT + 20
 CLERKS = tuple(f"clerk.ingress{index}" for index in range(4))
 CONTROLLERS = tuple(f"controller.ingress{index}" for index in range(3))

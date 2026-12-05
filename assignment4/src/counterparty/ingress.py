@@ -79,8 +79,10 @@ class Bound:
 
 # A JSON-RPC request of desk to a vendor agent is a short message with a few structured parts.
 BODY_LIMIT: Final = Bound("A4_INGRESS_MAX_BODY_BYTES", 65_536, 4_096, 1_048_576)
-# Sized like the per-user limit of desk and gate (servicekit.ingress), above any legitimate run of desk.
-VENDOR_RATE_LIMIT: Final = Bound("A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE", 600, 1, 6_000)
+# Sized like the per-user limit of desk and gate (servicekit.ingress), above any legitimate run of desk. The low
+# bound is 10, 2.5 times the most requests one vendor contact made in a minute (4, ADR 0127): a lower start
+# would park every vendor contact on its second message.
+VENDOR_RATE_LIMIT: Final = Bound("A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE", 600, 10, 6_000)
 
 
 @dataclass(frozen=True)
