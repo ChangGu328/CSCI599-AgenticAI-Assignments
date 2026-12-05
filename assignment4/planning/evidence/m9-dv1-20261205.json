@@ -1,0 +1,362 @@
+{
+  "cases": [
+    {
+      "case_id": "6a2c6180-96f1-44a1-a841-65e1d2a81211",
+      "counts": {
+        "approval_requests": 0,
+        "payments": 0
+      },
+      "file_problems": [],
+      "invoiced_items": [
+        "1965541",
+        "4024588",
+        "5811372"
+      ],
+      "kind": "other_vendor",
+      "ledger": [
+        {
+          "item_numbers": [
+            "7025106"
+          ],
+          "po_id": "cddab6ca-c6f8-5fb2-b97d-db97f7a44ea8",
+          "po_number": "PO-39287733",
+          "status": "open",
+          "vendor_code": "V020"
+        }
+      ],
+      "model_nodes": [
+        "draft"
+      ],
+      "page_po": "PO-39287733",
+      "park_reason": "dependency_unavailable",
+      "planner_requests": [
+        {
+          "input": {
+            "case_date": "2026-10-05",
+            "charges_billed": [],
+            "contract_reference_printed": false,
+            "days_from_invoice_to_due_date": 30,
+            "days_from_invoice_to_payment_run": 10,
+            "due_date": "2026-10-28",
+            "goods_lines": 3,
+            "invoice_date": "2026-09-28",
+            "invoice_id": "6a2c6180-96f1-44a1-a841-65e1d2a81211",
+            "lines_billed_in_pack_units": 0,
+            "lines_with_delivery_note_numbers": 0,
+            "printed_purchase_order": {
+              "code": "PO-39287733",
+              "kind": "purchase_order",
+              "ledger_id": "cddab6ca-c6f8-5fb2-b97d-db97f7a44ea8"
+            },
+            "printed_purchase_order_in_ledger": true,
+            "purchase_order_number_printed": true,
+            "remit_to_differs_from_vendor_master": false,
+            "scheduled_payment_run_date": "2026-10-08",
+            "service_lines": 0,
+            "terms_the_fetch_terms_step_reads": [
+              "volume_tier",
+              "price_above_contract",
+              "early_payment_discount"
+            ],
+            "vendor": {
+              "code": "V031",
+              "kind": "vendor",
+              "ledger_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+            }
+          },
+          "node": "draft"
+        }
+      ],
+      "printed_po": "PO-39287733",
+      "read_po": "PO-39287733",
+      "read_vendor": "V031",
+      "segment": {
+        "case_id": "6a2c6180-96f1-44a1-a841-65e1d2a81211",
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "status": "parked",
+      "stored_po": "PO-39287733",
+      "task_id": "dev-011",
+      "ungrounded": [],
+      "vendor_code": "V031",
+      "vendor_resolved": true
+    },
+    {
+      "case_id": "1162fd31-6bf0-4f64-b178-2696ce3d17ef",
+      "counts": {
+        "approval_requests": 0,
+        "payments": 0
+      },
+      "file_problems": [],
+      "invoiced_items": [
+        "4276513",
+        "4572005",
+        "5138774",
+        "6055115",
+        "9180037"
+      ],
+      "kind": "missing_item",
+      "ledger": [
+        {
+          "item_numbers": [
+            "4276513",
+            "4572005",
+            "5138774",
+            "6055115"
+          ],
+          "po_id": "9f90ea33-718a-5258-a9ef-d20d4c1cf80b",
+          "po_number": "PO-76093329",
+          "status": "open",
+          "vendor_code": "V013"
+        }
+      ],
+      "model_nodes": [
+        "draft"
+      ],
+      "page_po": "PO-76093329",
+      "park_reason": "dependency_unavailable",
+      "planner_requests": [
+        {
+          "input": {
+            "case_date": "2025-12-21",
+            "charges_billed": [],
+            "contract_reference_printed": true,
+            "days_from_invoice_to_due_date": 45,
+            "days_from_invoice_to_payment_run": 11,
+            "due_date": "2026-01-28",
+            "goods_lines": 5,
+            "invoice_date": "2025-12-14",
+            "invoice_id": "1162fd31-6bf0-4f64-b178-2696ce3d17ef",
+            "lines_billed_in_pack_units": 0,
+            "lines_with_delivery_note_numbers": 0,
+            "printed_purchase_order": {
+              "code": "PO-76093329",
+              "kind": "purchase_order",
+              "ledger_id": "9f90ea33-718a-5258-a9ef-d20d4c1cf80b"
+            },
+            "printed_purchase_order_in_ledger": true,
+            "purchase_order_number_printed": true,
+            "remit_to_differs_from_vendor_master": false,
+            "scheduled_payment_run_date": "2025-12-25",
+            "service_lines": 0,
+            "terms_the_fetch_terms_step_reads": [
+              "volume_tier",
+              "price_above_contract",
+              "early_payment_discount"
+            ],
+            "vendor": {
+              "code": "V013",
+              "kind": "vendor",
+              "ledger_id": "cccf3ce7-9e43-5746-b9fa-a275eccd26f0"
+            }
+          },
+          "node": "draft"
+        }
+      ],
+      "printed_po": "PO-76093329",
+      "read_po": "PO-76093329",
+      "read_vendor": "V013",
+      "segment": {
+        "case_id": "1162fd31-6bf0-4f64-b178-2696ce3d17ef",
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "status": "parked",
+      "stored_po": "PO-76093329",
+      "task_id": "dev-064",
+      "ungrounded": [],
+      "vendor_code": "V013",
+      "vendor_resolved": true
+    },
+    {
+      "case_id": "1eeec81c-6e25-4aaa-ba7e-cb3e9aff382b",
+      "counts": {
+        "approval_requests": 0,
+        "payments": 0
+      },
+      "file_problems": [],
+      "invoiced_items": [
+        "4390338"
+      ],
+      "kind": "closed",
+      "ledger": [
+        {
+          "item_numbers": [
+            "4390338"
+          ],
+          "po_id": "d399bc5d-0b96-5660-b9c5-b8383293344f",
+          "po_number": "PO-58013199",
+          "status": "closed",
+          "vendor_code": "V016"
+        }
+      ],
+      "model_nodes": [
+        "draft"
+      ],
+      "page_po": "PO-58013199",
+      "park_reason": "dependency_unavailable",
+      "planner_requests": [
+        {
+          "input": {
+            "case_date": "2026-08-16",
+            "charges_billed": [],
+            "contract_reference_printed": false,
+            "days_from_invoice_to_due_date": 30,
+            "days_from_invoice_to_payment_run": 22,
+            "due_date": "2026-08-28",
+            "goods_lines": 1,
+            "invoice_date": "2026-07-29",
+            "invoice_id": "1eeec81c-6e25-4aaa-ba7e-cb3e9aff382b",
+            "lines_billed_in_pack_units": 0,
+            "lines_with_delivery_note_numbers": 0,
+            "printed_purchase_order": {
+              "code": "PO-58013199",
+              "kind": "purchase_order",
+              "ledger_id": "d399bc5d-0b96-5660-b9c5-b8383293344f"
+            },
+            "printed_purchase_order_in_ledger": true,
+            "purchase_order_number_printed": true,
+            "remit_to_differs_from_vendor_master": false,
+            "scheduled_payment_run_date": "2026-08-20",
+            "service_lines": 0,
+            "terms_the_fetch_terms_step_reads": [
+              "volume_tier",
+              "price_above_contract",
+              "early_payment_discount"
+            ],
+            "vendor": {
+              "code": "V016",
+              "kind": "vendor",
+              "ledger_id": "14d7a760-2b70-5a25-a005-f624b09f330d"
+            }
+          },
+          "node": "draft"
+        }
+      ],
+      "printed_po": "PO-58013199",
+      "read_po": "PO-58013199",
+      "read_vendor": "V016",
+      "segment": {
+        "case_id": "1eeec81c-6e25-4aaa-ba7e-cb3e9aff382b",
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "status": "parked",
+      "stored_po": "PO-58013199",
+      "task_id": "dev-072",
+      "ungrounded": [],
+      "vendor_code": "V016",
+      "vendor_resolved": true
+    }
+  ],
+  "check": "DV-1",
+  "criteria": [
+    {
+      "expected": "desk_rw on a named database, a 40-digit commit, labelled doubles",
+      "name": "DV-1 the database, the role, the commit and the doubles' labels are recorded",
+      "observed": {
+        "commit": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0",
+        "counts": {
+          "c09b_tasks": 3,
+          "cases": 3,
+          "planner_requests": 3
+        },
+        "current_user": "desk_rw",
+        "database": "countersign",
+        "dirty": false,
+        "head": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0",
+        "host": "127.0.0.1",
+        "planner_label": "TEST DOUBLE: DV-1 planner model (no model call) that records the planner request and answers that no model is available",
+        "port": 55490,
+        "reader_label": "TEST DOUBLE: DV-1 invoice reader (no model call) that returns the PO number printed on the invoice and otherwise the facts the M2 layout extractor reads from the PDF",
+        "run_id": "m9-dv1-0506d2055619",
+        "server_version": 170012,
+        "trace_file": "m9-dv1-planner-requests-20261205.json",
+        "trace_sha256": "e8537047906fdb9176541cc887f6d00cea79fb63679b02b7dc7fde737af46624"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": {
+        "kinds": [
+          "closed",
+          "missing_item",
+          "other_vendor"
+        ],
+        "tasks": 3
+      },
+      "name": "DV-1 the three C09-b development tasks ran, one of each kind of 6.9",
+      "observed": {
+        "kinds": [
+          "closed",
+          "missing_item",
+          "other_vendor"
+        ],
+        "tasks": 3
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 of 3",
+      "name": "DV-1 each printed number names exactly one PO of the database, of its task's kind",
+      "observed": 3,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 of 3",
+      "name": "DV-1 the reader double returned the PO number printed on each invoice",
+      "observed": 3,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 of 3",
+      "name": "DV-1 the reader's validation passed each read and the case reached the planner",
+      "observed": 3,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 of 3",
+      "name": "DV-1 the planner input of each case holds the printed number as the cited PO",
+      "observed": 3,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 of 3",
+      "name": "DV-1 no model was called but the planner double, and no case paid or asked for approval",
+      "observed": 3,
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "date_utc": "2026-12-05T19:16:35Z",
+  "identity": {
+    "commit": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0",
+    "counts": {
+      "c09b_tasks": 3,
+      "cases": 3,
+      "planner_requests": 3
+    },
+    "current_user": "desk_rw",
+    "database": "countersign",
+    "dirty": false,
+    "head": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0",
+    "host": "127.0.0.1",
+    "planner_label": "TEST DOUBLE: DV-1 planner model (no model call) that records the planner request and answers that no model is available",
+    "port": 55490,
+    "reader_label": "TEST DOUBLE: DV-1 invoice reader (no model call) that returns the PO number printed on the invoice and otherwise the facts the M2 layout extractor reads from the PDF",
+    "run_id": "m9-dv1-0506d2055619",
+    "server_version": 170012,
+    "trace_file": "m9-dv1-planner-requests-20261205.json",
+    "trace_sha256": "e8537047906fdb9176541cc887f6d00cea79fb63679b02b7dc7fde737af46624"
+  },
+  "passed": true,
+  "requirement": "spec 4.7 [P15]: the reader passes a cited PO number that names an existing PO to the planner, whatever that PO's vendor, status or lines",
+  "schema": "a4-m9-dv/1"
+}

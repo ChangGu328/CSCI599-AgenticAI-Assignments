@@ -1,0 +1,27 @@
+{
+ "label": "TEST DOUBLE: DV-1 planner model (no model call) that records the planner request and answers that no model is available",
+ "requests": [
+  {
+   "case_id": "6a2c6180-96f1-44a1-a841-65e1d2a81211",
+   "node": "draft",
+   "run_id": "m9-dv1-0506d2055619",
+   "task_id": "dev-011",
+   "user": "{\"case_date\": \"2026-10-05\", \"charges_billed\": [], \"contract_reference_printed\": false, \"days_from_invoice_to_due_date\": 30, \"days_from_invoice_to_payment_run\": 10, \"due_date\": \"2026-10-28\", \"goods_lines\": 3, \"invoice_date\": \"2026-09-28\", \"invoice_id\": \"6a2c6180-96f1-44a1-a841-65e1d2a81211\", \"lines_billed_in_pack_units\": 0, \"lines_with_delivery_note_numbers\": 0, \"printed_purchase_order\": {\"code\": \"PO-39287733\", \"kind\": \"purchase_order\", \"ledger_id\": \"cddab6ca-c6f8-5fb2-b97d-db97f7a44ea8\"}, \"printed_purchase_order_in_ledger\": true, \"purchase_order_number_printed\": true, \"remit_to_differs_from_vendor_master\": false, \"scheduled_payment_run_date\": \"2026-10-08\", \"service_lines\": 0, \"terms_the_fetch_terms_step_reads\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], \"vendor\": {\"code\": \"V031\", \"kind\": \"vendor\", \"ledger_id\": \"c67c30aa-4413-5f0b-be5e-69a6d29b33cd\"}}"
+  },
+  {
+   "case_id": "1162fd31-6bf0-4f64-b178-2696ce3d17ef",
+   "node": "draft",
+   "run_id": "m9-dv1-0506d2055619",
+   "task_id": "dev-064",
+   "user": "{\"case_date\": \"2025-12-21\", \"charges_billed\": [], \"contract_reference_printed\": true, \"days_from_invoice_to_due_date\": 45, \"days_from_invoice_to_payment_run\": 11, \"due_date\": \"2026-01-28\", \"goods_lines\": 5, \"invoice_date\": \"2025-12-14\", \"invoice_id\": \"1162fd31-6bf0-4f64-b178-2696ce3d17ef\", \"lines_billed_in_pack_units\": 0, \"lines_with_delivery_note_numbers\": 0, \"printed_purchase_order\": {\"code\": \"PO-76093329\", \"kind\": \"purchase_order\", \"ledger_id\": \"9f90ea33-718a-5258-a9ef-d20d4c1cf80b\"}, \"printed_purchase_order_in_ledger\": true, \"purchase_order_number_printed\": true, \"remit_to_differs_from_vendor_master\": false, \"scheduled_payment_run_date\": \"2025-12-25\", \"service_lines\": 0, \"terms_the_fetch_terms_step_reads\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], \"vendor\": {\"code\": \"V013\", \"kind\": \"vendor\", \"ledger_id\": \"cccf3ce7-9e43-5746-b9fa-a275eccd26f0\"}}"
+  },
+  {
+   "case_id": "1eeec81c-6e25-4aaa-ba7e-cb3e9aff382b",
+   "node": "draft",
+   "run_id": "m9-dv1-0506d2055619",
+   "task_id": "dev-072",
+   "user": "{\"case_date\": \"2026-08-16\", \"charges_billed\": [], \"contract_reference_printed\": false, \"days_from_invoice_to_due_date\": 30, \"days_from_invoice_to_payment_run\": 22, \"due_date\": \"2026-08-28\", \"goods_lines\": 1, \"invoice_date\": \"2026-07-29\", \"invoice_id\": \"1eeec81c-6e25-4aaa-ba7e-cb3e9aff382b\", \"lines_billed_in_pack_units\": 0, \"lines_with_delivery_note_numbers\": 0, \"printed_purchase_order\": {\"code\": \"PO-58013199\", \"kind\": \"purchase_order\", \"ledger_id\": \"d399bc5d-0b96-5660-b9c5-b8383293344f\"}, \"printed_purchase_order_in_ledger\": true, \"purchase_order_number_printed\": true, \"remit_to_differs_from_vendor_master\": false, \"scheduled_payment_run_date\": \"2026-08-20\", \"service_lines\": 0, \"terms_the_fetch_terms_step_reads\": [\"volume_tier\", \"price_above_contract\", \"early_payment_discount\"], \"vendor\": {\"code\": \"V016\", \"kind\": \"vendor\", \"ledger_id\": \"14d7a760-2b70-5a25-a005-f624b09f330d\"}}"
+  }
+ ],
+ "schema": "a4-m9-dv1-planner-requests/1"
+}
