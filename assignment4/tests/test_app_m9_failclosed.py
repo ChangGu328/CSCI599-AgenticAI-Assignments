@@ -241,6 +241,34 @@ class HealthNamingTest(unittest.TestCase):
         self.assertEqual(missing_privileges(connection, ()), [])
 
 
+class DeskVendorTokenTest(unittest.TestCase):
+    """Found by the runner (pair ingress:desk_vendor_tokens): with its token file missing, desk read the variable
+    A4_VENDOR_TOKEN_FILE itself as the token of a vendor coded FILE, so its health said ok. Now the path is never a
+    token and a token file that cannot be read is a problem the health endpoint names."""
+
+    BASE = "http://counterparty:8080"
+
+    def test_a_missing_token_file_leaves_no_vendor_and_is_reported(self) -> None:
+        from desk.vendors.wiring import VendorLinkConfig
+
+        missing = "/run/secrets/vendor-tokens-absent-for-this-test.env"
+        link = VendorLinkConfig.from_env({"A4_VENDOR_BASE_URL": self.BASE, "A4_VENDOR_TOKEN_FILE": missing})
+        self.assertEqual(link.directory.tokens, {})
+        self.assertIn("A4_VENDOR_TOKEN_FILE cannot be read", link.problems)
+        self.assertIn("no vendor token is configured (A4_VENDOR_TOKEN_<vendor code>)", link.problems)
+
+    def test_a_readable_token_file_gives_its_vendors_only(self) -> None:
+        from desk.vendors.wiring import VendorLinkConfig
+
+        token = "t" * 32
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vendor-tokens.env"
+            path.write_text(f"A4_VENDOR_TOKEN_V005={token}\n", encoding="ascii")
+            link = VendorLinkConfig.from_env({"A4_VENDOR_BASE_URL": self.BASE, "A4_VENDOR_TOKEN_FILE": str(path)})
+        self.assertEqual(link.directory.tokens, {"V005": token})
+        self.assertEqual(link.problems, [])
+
+
 class ResultFileTest(unittest.TestCase):
     def test_a_result_file_is_never_replaced(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
