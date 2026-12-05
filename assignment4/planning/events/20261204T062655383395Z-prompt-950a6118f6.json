@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-04T062636Z-owner-approves-the-m8-merge.md",
+      "sha256": "fe58cf8a1c34146390b164f3c05681c87e22b43f26fea177c7e7cd88579303d0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "125e0c8b01790e288899fd1c27b66da89a0b51c2"
+  },
+  "id": "20261204T062655383395Z-prompt-950a6118f6",
+  "kind": "prompt",
+  "previous": [
+    "20261204T005238670364Z-prompt-fca78d50eb"
+  ],
+  "recorded_at_utc": "2026-12-04T06:26:55.383395Z",
+  "schema": "a4-ledger/1",
+  "seal": "18240ec8f1ae9a1cf06a18f76f73224c63abb06411dbf5805c0010ebda435043",
+  "summary": "The owner approves the merge of the M8 pull request after CI passed on 125e0c8b"
+}

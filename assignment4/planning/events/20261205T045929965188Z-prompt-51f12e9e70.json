@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T045920Z-owner-starts-m9-in-a-new-session.md",
+      "sha256": "24a74b4ad48b4b2877b0182b2fce7ae9b0f82e8bbcf3e12636304e22aaf2871a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "968f53080321a3842480729bccead77de752be68"
+  },
+  "id": "20261205T045929965188Z-prompt-51f12e9e70",
+  "kind": "prompt",
+  "previous": [
+    "20261204T062655383395Z-prompt-950a6118f6"
+  ],
+  "recorded_at_utc": "2026-12-05T04:59:29.965188Z",
+  "schema": "a4-ledger/1",
+  "seal": "980c6eb685e4ea04f4341bd27ed1856f0175ef2a034bef5218f42c4d93268181",
+  "summary": "The owner starts M9 in a new session"
+}
