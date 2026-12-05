@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-13-matrix-72c75a82-20261205.json",
+      "sha256": "de58d05e656a3d1e38c51efb546fa7578f9720c6a766233164371867b563697a"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-21-purity-72c75a82-20261205.json",
+      "sha256": "ed190d0825745ed76246f9b32af3099cfb9615069eafaa68491e574a3c24a7c8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "127d73b906c0abe7da670c73fc342b1a125a7d3d"
+  },
+  "id": "20261205T234657574830Z-change-7406ca9b32",
+  "kind": "change",
+  "previous": [
+    "20261205T234640111849Z-change-b8ecb78f25"
+  ],
+  "recorded_at_utc": "2026-12-05T23:46:57.574830Z",
+  "schema": "a4-ledger/1",
+  "seal": "9bf4c281f8c727e379ba80540881c971944c9d4235e0e0b64bb5721b79451b44",
+  "summary": "Guardrail matrix (T-SAFE-13) and purity (T-SAFE-21) pass at 72c75a82, tree equal to the commit, test database set, with the two removal tests the registry now lists: 0 problems each."
+}
