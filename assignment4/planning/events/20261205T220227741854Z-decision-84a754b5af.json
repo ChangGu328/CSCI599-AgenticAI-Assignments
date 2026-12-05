@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0130-catalog-checked-repair-of-shifted-identifier-columns.md",
+      "sha256": "e5afbe1562a7b7ee395fd10e9cc0a9f495cc58d5acb969bd8f240a6b4fb41d3e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "f273c541f42401834857df0e54aeffd6d2e812a9"
+  },
+  "id": "20261205T220227741854Z-decision-84a754b5af",
+  "kind": "decision",
+  "previous": [
+    "20261205T220227489553Z-decision-d2bff8642c"
+  ],
+  "recorded_at_utc": "2026-12-05T22:02:27.741854Z",
+  "schema": "a4-ledger/1",
+  "seal": "1aa3c78b20dbce95605762ffbb7d68fde546a9ae18fb2e4905ff3edd2be36071",
+  "summary": "ADR 0130: desk repairs identifier columns shifted by a dropped empty column, only when exactly one catalog item matches; no value added or dropped; dev tests stop reading the sealed set."
+}
