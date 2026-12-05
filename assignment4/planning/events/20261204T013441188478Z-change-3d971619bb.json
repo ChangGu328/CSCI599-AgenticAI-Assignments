@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": true,
+    "revision": "3ec908e54390c8a1f040a633330bdb029a0cb842"
+  },
+  "id": "20261204T013441188478Z-change-3d971619bb",
+  "kind": "change",
+  "previous": [
+    "20261204T013433897926Z-run-563f429fef"
+  ],
+  "recorded_at_utc": "2026-12-04T01:34:41.188478Z",
+  "schema": "a4-ledger/1",
+  "seal": "b17574b24044311b0a9c553fd3896399e172636111819fd15f0cb66cf6e26e49",
+  "summary": "ADR 0069: desk keeps only the unanswered lines that the round's committed opening asked about; 2 unit and 3 link tests tagged T-A2A-01; full unit suite 3659 tests OK with local PostgreSQL, ruff, mypy and check pass"
+}

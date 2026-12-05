@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T045037Z-owner-approves-the-adr-0069-push-and-pull-request.md",
+      "sha256": "5e0584ecdb35143abd01c8efb128b4cfd9a2c9b92d0fbad0140e7a9c90240dc0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-unanswered-lines",
+    "dirty": true,
+    "revision": "38f6a75c446650fea0cab977589abd2a8c368f87"
+  },
+  "id": "20261205T045101437769Z-prompt-e7b08a8059",
+  "kind": "prompt",
+  "previous": [
+    "20261204T185150956586Z-change-858b597448"
+  ],
+  "recorded_at_utc": "2026-12-05T04:51:01.437769Z",
+  "schema": "a4-ledger/1",
+  "seal": "097816aa21e6ad2c3d33ef23f454e2191d1c2deb9a883147a017f06b7411a2bf",
+  "summary": "Owner approves the Docker relaunch for the merged-tree rerun and one push of a4/m7-unanswered-lines with one pull request to main; no merge"
+}

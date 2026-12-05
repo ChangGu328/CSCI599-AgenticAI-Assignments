@@ -9,9 +9,10 @@ Its trace node is `vendor_reply_reader`, apart from the node that composes outbo
 Before the reply the reader is given desk's own question (ADR 0068): the text of the round's opening message
 as desk stored and sent it, written by desk.vendors.answers.opening from the case's invoice number, the topic
 and the lines asked, inside its own wrapper. Its only variable parts are those closed codes (LedgerCode: no
-spaces or angle brackets); in a later round the lines are the ones the vendor's data listed as unanswered,
-still closed codes. Without the question the reader could not tell a curt reply that gives the records asked
-for from one that gives none, and read some such replies as unclear.
+spaces or angle brackets); in a later round the lines are the ones the vendor's data listed as unanswered
+that the earlier round asked about (ADR 0069), still closed codes. Without the question the reader could not
+tell a curt reply that gives the records asked for from one that gives none, and read some such replies as
+unclear.
 """
 
 from __future__ import annotations
