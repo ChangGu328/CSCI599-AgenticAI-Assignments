@@ -17,6 +17,10 @@
 - `m3_final_checks`, `compose/compose.t-gate-91.yaml`: the remaining M3 integration checks on that stack
   (T-GATE-91, T-GATE-96, T-EVAL-01, T-GATE-34, T-SAFE-18, T-DEP-09, T-EVAL-14), the boundary probe's with
   the database's statement log on.
+- `m9_checks`, `m9_engage`, `m9_programs`, `compose/compose.m9-limits.yaml`, `compose/compose.t-safe-15.yaml`:
+  the M9 Compose checks of the ten guardrail layers (T-SAFE-03 to T-SAFE-12) and of T-SAFE-15 on that stack, one
+  engagement function per layer, with the model provider replaced by the labelled TEST DOUBLE; one JSON result
+  and one JUnit XML file per check, written outside the repository.
 - `cloud/`: the Cloud Run, Cloud SQL, Secret Manager and Cloud Scheduler deploy and teardown,
   dry run by default.
 - `migrate`, `seed_users`, `tick`: the migration job (M2's database steps of db/apply.py, the role

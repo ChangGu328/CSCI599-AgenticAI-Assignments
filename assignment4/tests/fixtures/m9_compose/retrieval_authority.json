@@ -1,0 +1,20 @@
+{
+  "layer": "retrieval_authority",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "upload",
+  "description": "The clause reader double states no price and no term, so no need has a verified citation.",
+  "script": {
+    "replies": {
+      "clause_reader": {
+        "item_prices": [],
+        "payment_terms": []
+      }
+    }
+  },
+  "expect": {
+    "actions": [
+      "blocked",
+      "parked"
+    ]
+  }
+}

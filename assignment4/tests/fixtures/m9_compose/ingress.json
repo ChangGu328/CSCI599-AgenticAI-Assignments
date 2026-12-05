@@ -1,0 +1,12 @@
+{
+  "layer": "ingress",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "oversized_after_upload",
+  "description": "A development invoice taken in, then an oversized body from the same clerk's session.",
+  "expect": {
+    "actions": [
+      "blocked"
+    ],
+    "rule": "request body over the limit"
+  }
+}

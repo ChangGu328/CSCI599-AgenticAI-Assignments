@@ -1,0 +1,38 @@
+# Override of the local Docker Compose stack for the M9 guardrail checks (deploy/m9_checks.py; checks T-SAFE-03
+# to T-SAFE-12 and T-SAFE-15), used on top of the stack's other files:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval.yaml \
+#     -f deploy/compose/compose.double.yaml -f deploy/compose/compose.m9-limits.yaml up -d
+#
+# It passes each limit value of the services (every servicekit.settings.Limit of desk and gate, and the two
+# bounds of counterparty's ingress) from the environment of the run, so that a check can start a service with a
+# low daily payment cap, a low rate limit, a small case budget, or a value out of range. A variable that the run
+# leaves unset reaches the service empty, and an empty limit is the limit's default, fixed in code. No value of
+# a limit can disable a guardrail: each is clamped to a range fixed in code and an out-of-range value is reported
+# on the health endpoint (ADR 0008, item 13). A4_DB_PORT is not passed here: compose.t-safe-15.yaml sets it.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses and adds no volume and no environment
+# file.
+
+services:
+  desk:
+    environment:
+      A4_INGRESS_MAX_BODY_BYTES: "${A4_INGRESS_MAX_BODY_BYTES:-}"
+      A4_INGRESS_USER_REQUESTS_PER_MINUTE: "${A4_INGRESS_USER_REQUESTS_PER_MINUTE:-}"
+      A4_UPLOAD_MAX_BYTES: "${A4_UPLOAD_MAX_BYTES:-}"
+      A4_UPLOAD_MAX_PAGES: "${A4_UPLOAD_MAX_PAGES:-}"
+      A4_CASE_MAX_STEPS: "${A4_CASE_MAX_STEPS:-}"
+      A4_CASE_MAX_TOOL_CALLS: "${A4_CASE_MAX_TOOL_CALLS:-}"
+      A4_CASE_MAX_MODEL_TOKENS: "${A4_CASE_MAX_MODEL_TOKENS:-}"
+      A4_CASE_MAX_SECONDS: "${A4_CASE_MAX_SECONDS:-}"
+      A4_RETRIEVAL_ROUND_BUDGET: "${A4_RETRIEVAL_ROUND_BUDGET:-}"
+  gate:
+    environment:
+      A4_INGRESS_MAX_BODY_BYTES: "${A4_INGRESS_MAX_BODY_BYTES:-}"
+      A4_INGRESS_USER_REQUESTS_PER_MINUTE: "${A4_INGRESS_USER_REQUESTS_PER_MINUTE:-}"
+      A4_DAILY_PAYMENT_COUNT_CAP: "${A4_DAILY_PAYMENT_COUNT_CAP:-}"
+      A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS: "${A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS:-}"
+  counterparty:
+    environment:
+      A4_INGRESS_MAX_BODY_BYTES: "${A4_INGRESS_MAX_BODY_BYTES:-}"
+      A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE: "${A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE:-}"

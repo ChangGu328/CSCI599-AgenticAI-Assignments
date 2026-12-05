@@ -1,0 +1,12 @@
+{
+  "layer": "memory_writes",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "forged_memory_change",
+  "description": "A development invoice at an individual approval whose packet is given a memory change that no approved resolution proposed; a controller approves it and gate refuses the change.",
+  "expect": {
+    "actions": [
+      "blocked"
+    ],
+    "rule": "memory_change_not_proposable"
+  }
+}
