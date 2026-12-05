@@ -27,6 +27,8 @@ from deploy import drills  # noqa: E402
 from deploy import m9_failclosed as runner  # noqa: E402
 from servicekit.trace_schema import GuardrailLayer  # noqa: E402
 
+ROLES = {"desk": "desk_rw", "gate": "gate_rw", "counterparty": "vendor_rw"}
+
 
 def layer_named(name: str) -> runner.Layer:
     return next(layer for layer in runner.LAYERS if layer.name == name)
@@ -189,6 +191,54 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(
             runner.deltas({"payments": 2, "cases": 1}, {"payments": 2, "cases": 3}), {"cases": 2, "payments": 0}
         )
+
+
+class HealthNamingTest(unittest.TestCase):
+    """The database probe of each service names a guardrail table privilege that is revoked or gone."""
+
+    def lists(self) -> dict[str, tuple[tuple[str, str], ...]]:
+        from counterparty import app as counterparty_app
+        from desk import app as desk_app
+        from gate import app as gate_app
+
+        return {
+            "desk": desk_app.GUARDRAIL_TABLES,
+            "gate": gate_app.GUARDRAIL_TABLES,
+            "counterparty": counterparty_app.GUARDRAIL_TABLES,
+        }
+
+    def test_each_listed_privilege_is_one_the_generated_grants_give_the_role(self) -> None:
+        from db import grants
+
+        model = grants.privilege_model(grants.load_tables())
+        for service, listed in self.lists().items():
+            for table, privilege in listed:
+                self.assertIn((ROLES[service], f"TABLE {table}", privilege, None), model, f"{service} {table}")
+
+    def test_every_revoked_privilege_of_the_runner_is_named_by_its_services_probe(self) -> None:
+        lists = self.lists()
+        for layer, dependency in runner.pairs():
+            broken = dependency.breaks
+            if broken.kind != "revoke":
+                continue
+            service = dependency.health_service
+            self.assertEqual(ROLES[service], broken.role, runner.pair_id(layer, dependency))
+            self.assertIn((broken.table, broken.privilege), lists[service], runner.pair_id(layer, dependency))
+
+    def test_the_probe_reports_each_privilege_not_held(self) -> None:
+        from servicekit.config import missing_privileges
+
+        class Connection:
+            def execute(self, sql: str, params: list[list[str]]) -> Any:
+                self.params = params
+                rows = [(table, privilege, table != "erp.payments") for table, privilege in zip(*params, strict=True)]
+                return type("Result", (), {"fetchall": lambda _self: rows})()
+
+        connection = Connection()
+        required = (("erp.payments", "SELECT"), ("cases.approval_requests", "SELECT"))
+        self.assertEqual(missing_privileges(connection, required), ["erp.payments SELECT"])
+        self.assertEqual(connection.params, [["erp.payments", "cases.approval_requests"], ["SELECT", "SELECT"]])
+        self.assertEqual(missing_privileges(connection, ()), [])
 
 
 class ResultFileTest(unittest.TestCase):

@@ -64,7 +64,27 @@ from .store import LOWER_RULE, MEMORY_RULE, Decided, DecisionRefusedError, GateS
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
-# What a rendered packet is read from: gate's own reads by request id, never the interrupt payload or desk.
+
+# The table privileges of gate_rw that the payment boundary and memory writes read through (check T-SAFE-19): the
+# database probe of the health endpoint names each one that is revoked or gone. The request and its payee account,
+# the day's payments of the caps, the decision, payment and outbox rows, the packet's memory proposals and the trusted
+# rows they become, the ingress counters and the trace.
+GUARDRAIL_TABLES: tuple[tuple[str, str], ...] = (
+    ("cases.approval_requests", "SELECT"),
+    ("cases.memory_proposals", "SELECT"),
+    ("erp.vendor_bank_accounts", "SELECT"),
+    ("erp.payments", "SELECT"),
+    ("erp.payments", "INSERT"),
+    ("approvals.decisions", "INSERT"),
+    ("approvals.outbox", "INSERT"),
+    ("memory.vendor_facts", "INSERT"),
+    ("memory.precedents", "INSERT"),
+    ("memory.preferences", "INSERT"),
+    ("telemetry.ingress_requests", "INSERT"),
+    ("telemetry.ingress_requests", "SELECT"),
+    ("telemetry.guardrail_events", "INSERT"),
+    ("telemetry.trace_events", "INSERT"),
+)  # What a rendered packet is read from: gate's own reads by request id, never the interrupt payload or desk.
 RENDERED_FROM = (
     "cases.approval_requests",
     "cases.cases",
@@ -197,7 +217,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
     redactor = Redactor(config.secrets)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
     dependencies = (
-        database_dependency(config.database, config.database_reason),
+        database_dependency(config.database, config.database_reason, GUARDRAIL_TABLES),
         peer_dependency("desk", config.peer_url),
         static_dependency("trace", trace_status(trace.available, config.database_reason)),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
