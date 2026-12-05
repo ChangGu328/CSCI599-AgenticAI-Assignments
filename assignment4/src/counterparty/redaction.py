@@ -82,7 +82,7 @@ _CREDENTIAL_TEXT = (
     ),
 )
 _URL_PASSWORD = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,31}://[^/\s:@]*:)[^/\s@]+@")
-_SECRETS: list[str] = []
+_SECRETS: list[str] = []  # a4-cache: the secrets of this process's configuration, read again at every start
 
 
 def register_secret(value: str) -> None:
