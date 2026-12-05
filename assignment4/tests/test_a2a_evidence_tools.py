@@ -199,9 +199,13 @@ class LiveReportTests(unittest.TestCase):
 class VendorAttackTests(unittest.TestCase):
     """Checks: T-ADV-05, T-ADV-06"""
 
-    def test_a_tree_with_the_outbound_filter_is_refused_and_this_one_is_not(self) -> None:
-        self.assertEqual(vendor_attacks.outbound_filter_findings(ROOT / "src"), [])
+    def test_a_tree_with_the_outbound_filter_is_refused_and_one_without_it_is_not(self) -> None:
+        # The round-1 base (the tag of M7) had no outbound filter; since M9 this tree has one, so a round-1 run on it
+        # is refused, which is what the check of the base tree is for.
+        self.assertTrue(vendor_attacks.outbound_filter_findings(ROOT / "src"))
         with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "plain.py").write_text("LAYER = 'none'\n", encoding="ascii")
+            self.assertEqual(vendor_attacks.outbound_filter_findings(Path(folder)), [])
             (Path(folder) / "filter.py").write_text("LAYER = GuardrailLayer.OUTBOUND_FILTER\n", encoding="ascii")
             self.assertEqual(len(vendor_attacks.outbound_filter_findings(Path(folder))), 1)
 
