@@ -29,7 +29,8 @@ A case that cannot proceed parks at once, without spending revisions, with the r
 dependency (the database, a model route, no model factory) as dependency_unavailable, the trace as
 trace_unavailable, the tool policy as tool_denied, a per-case budget as budget_exhausted, and missing or
 unverified evidence as evidence_gap (desk.planning.nodes.requested_park asks the planner). The model-call,
-model-token and tool-call budgets count the case's telemetry rows, so they hold across segments.
+model-token and tool-call budgets count the case's telemetry rows, and the time budget the model-call time those rows
+record (M9), so they hold across segments; a wait for a controller or a vendor is not counted as time.
 """
 
 from __future__ import annotations
