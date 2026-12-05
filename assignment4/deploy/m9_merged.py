@@ -186,16 +186,17 @@ ESTIMATE: dict[str, tuple[int, int, str]] = {
 }
 # The merged nodes each row must show in its traces (planner = draft, reviser = replan, the vendor contact and its
 # wait, the approval wait and its resume, the memory recall). The approval_request graph node writes no trace record of
-# its own (gate records the packet as packet_render), so the approval wait shows as interrupt and its resume as
-# decision_read.
+# its own (gate records the packet as packet_render), and decision_read writes one only for a more-evidence decision, so
+# the approval wait shows as interrupt, and its resume as interrupt running again after gate's recorded decision
+# (desk.approvals.nodes records each run of interrupt, check T-HITL-10): merged_scan's resume criterion.
 REQUIRED_NODES: dict[str, frozenset[str]] = {
     "T-PLAN-11": frozenset({"draft", "replan", "vendor_contact_and_wait", "check"}),
-    "T-HITL-09": frozenset({"draft", "replan", "interrupt", "decision_read"}),
-    "T-HITL-13": frozenset({"draft", "replan", "interrupt", "decision_read"}),
+    "T-HITL-09": frozenset({"draft", "replan", "interrupt"}),
+    "T-HITL-13": frozenset({"draft", "replan", "interrupt"}),
     "T-A2A-01": frozenset({"draft", "vendor_contact_and_wait"}),
     "T-A2A-07": frozenset({"draft", "replan", "vendor_contact_and_wait"}),
     "T-A2A-11": frozenset({"draft", "vendor_contact_and_wait"}),
-    "T-MEM-01": frozenset({"memory_recall", "draft", "interrupt", "decision_read"}),
+    "T-MEM-01": frozenset({"memory_recall", "draft", "interrupt"}),
 }
 # A node name that only a stub or a test-only graph has: the no-replan ablation's park (desk.graph.build_case_graph).
 STUB_NODE_NAMES = frozenset({"park_without_replan"})
@@ -340,12 +341,18 @@ def merged_scan(
     marker_hits = dict.fromkeys(MARKERS, 0)
     drafts: dict[str, bool] = {}
     revisions: list[dict[str, Any]] = []
+    resumed: set[str] = set()
     for case in traces:
         case_id = str(case.get("case_id"))
         draft_calls = 0
-        for row in case.get("trace") or []:
+        decided_at: int | None = None
+        for position, row in enumerate(case.get("trace") or []):
             payload = row.get("payload") or {}
             ids.append(str(row.get("id")))
+            if payload.get("node") == "decision" and payload.get("tool") == "record_decision" and decided_at is None:
+                decided_at = position
+            if payload.get("node") == "interrupt" and decided_at is not None and position > decided_at:
+                resumed.add(case_id)
             node = payload.get("node")
             if node:
                 nodes.add(str(node))
@@ -424,6 +431,11 @@ def merged_scan(
             "a revision was written by the reviser",
             "replan" not in required or bool(reviser_revisions),
             revisions=revisions,
+        ),
+        criterion(
+            "the approval wait resumed: interrupt ran again after a recorded decision",
+            "interrupt" not in required or bool(resumed),
+            cases=sorted(resumed),
         ),
         criterion("0 stub node names", not nodes & STUB_NODE_NAMES, found=sorted(nodes & STUB_NODE_NAMES)),
         criterion(

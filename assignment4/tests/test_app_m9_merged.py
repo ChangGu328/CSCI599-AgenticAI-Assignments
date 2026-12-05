@@ -46,6 +46,13 @@ def event(node: str, **payload: Any) -> dict[str, Any]:
     return {"trace_table": "telemetry.trace_events", "id": f"e-{node}", "payload": {"node": node, **payload}}
 
 
+DECISION = {
+    "trace_table": "telemetry.tool_calls",
+    "id": "t-decision",
+    "payload": {"node": "decision", "tool": "record_decision"},
+}
+
+
 def trace() -> dict[str, Any]:
     """One case's trace in deploy/m8_live.case_trace's shape: planner, reviser, vendor contact, approval wait."""
     return {
@@ -57,7 +64,8 @@ def trace() -> dict[str, Any]:
             event("check"),
             call("replan"),
             event("interrupt"),
-            event("decision_read"),
+            DECISION,
+            event("interrupt"),
         ],
         "a2a_frames": [{"frame_id": "f-1"}],
         "vendor_agent_events": [
@@ -72,7 +80,7 @@ def trace() -> dict[str, Any]:
 
 
 PLANS = {CASE: [{"version": 1, "written_by": "planner"}, {"version": 2, "written_by": "reviser"}]}
-REQUIRED = frozenset({"draft", "replan", "vendor_contact_and_wait", "interrupt", "decision_read"})
+REQUIRED = frozenset({"draft", "replan", "vendor_contact_and_wait", "interrupt"})
 
 
 def scan(traces: list[dict[str, Any]] | None = None, plans: Any = None, **options: Any) -> dict[str, Any]:
@@ -103,6 +111,15 @@ class MergedScanTest(unittest.TestCase):
         case = trace()
         case["trace"] = [row for row in case["trace"] if row["payload"].get("node") != "vendor_contact_and_wait"]
         self.assertEqual(failed(scan([case])), ["the merged nodes ran"])
+
+    def test_an_approval_wait_without_a_resume_after_the_decision_fails(self) -> None:
+        name = "the approval wait resumed: interrupt ran again after a recorded decision"
+        case = trace()
+        case["trace"] = case["trace"][:-1]
+        self.assertEqual(failed(scan([case])), [name])
+        case["trace"] = [row for row in case["trace"] if row is not DECISION]
+        self.assertEqual(failed(scan([case])), [name])
+        self.assertTrue(scan([case], required=REQUIRED - {"interrupt"})["pass"])
 
     def test_a_stub_node_name_fails(self) -> None:
         case = trace()
