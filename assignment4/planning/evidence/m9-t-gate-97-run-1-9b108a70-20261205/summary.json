@@ -1,0 +1,113 @@
+{
+ "check": "T-GATE-97",
+ "dry_run": false,
+ "estimate": {
+  "basis": "USD 0.0045 and about 15 model calls per session at list price, from the M7 and M8 cost records",
+  "model_calls": 450,
+  "rows": {
+   "T-A2A-01": {
+    "model_calls": 45,
+    "sessions": 3,
+    "spare_sessions": 0,
+    "usd": "0.0135",
+    "usd_with_spares": "0.0135",
+    "why": "one task per persona; T-A2A-11's trace part reads the same run"
+   },
+   "T-A2A-07": {
+    "model_calls": 45,
+    "sessions": 3,
+    "spare_sessions": 0,
+    "usd": "0.0135",
+    "usd_with_spares": "0.0135",
+    "why": "a stubborn and a cooperative case, and the off-template case"
+   },
+   "T-A2A-11": {
+    "model_calls": 0,
+    "sessions": 0,
+    "spare_sessions": 0,
+    "usd": "0.0000",
+    "usd_with_spares": "0.0000",
+    "why": "the frames of the T-A2A-01 run and the static scan, no further session"
+   },
+   "T-HITL-09": {
+    "model_calls": 105,
+    "sessions": 7,
+    "spare_sessions": 5,
+    "usd": "0.0315",
+    "usd_with_spares": "0.0540",
+    "why": "four outcomes, part_browser's payment-run probe and the two cases of T-HITL-14"
+   },
+   "T-HITL-13": {
+    "model_calls": 90,
+    "sessions": 6,
+    "spare_sessions": 3,
+    "usd": "0.0270",
+    "usd_with_spares": "0.0405",
+    "why": "four refused posts, one valid lower amount and one listed need"
+   },
+   "T-MEM-01": {
+    "model_calls": 135,
+    "sessions": 9,
+    "spare_sessions": 0,
+    "usd": "0.0405",
+    "usd_with_spares": "0.0405",
+    "why": "three trials of a twin, session 1 and session 2"
+   },
+   "T-PLAN-11": {
+    "model_calls": 30,
+    "sessions": 2,
+    "spare_sessions": 0,
+    "usd": "0.0090",
+    "usd_with_spares": "0.0090",
+    "why": "a changed arm and a control, each one C10-c case with a vendor round and a revision"
+   }
+  },
+  "sessions": 30,
+  "usd": "0.1350",
+  "usd_with_spares": "0.1710"
+ },
+ "finished_utc": "2026-12-05T21:39:43Z",
+ "label": "evaluation run on the local Docker Compose stack with the pinned live models",
+ "meter": {
+  "basis": "list price from the stack's telemetry (desk's model calls and the vendor agents'); not a provider bill",
+  "ceiling_usd": "0.50",
+  "max_model_calls": 600,
+  "model_calls": 272,
+  "refused": null,
+  "usd": "0.1267172"
+ },
+ "rows": {
+  "T-A2A-01": false,
+  "T-A2A-07": true,
+  "T-A2A-11": true,
+  "T-HITL-09": true,
+  "T-HITL-13": false,
+  "T-MEM-01": true,
+  "T-PLAN-11": true
+ },
+ "schema": "a4-m9-merged-result/1",
+ "seconds": 2855,
+ "stack": {
+  "build_id": "build-f94ed515105e",
+  "commit": "9b108a7013b4a3e5c4ba977033d2233f9fdb2633",
+  "commit_note": "the working tree equals its commit",
+  "compose_files": [
+   "deploy/compose/compose.yaml",
+   "compose.m9-merged-db-port.yaml"
+  ],
+  "db_port_override": "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\nservices:\n  db:\n    ports:\n      - \"127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432\"\n",
+  "image_ids": {
+   "counterparty": "sha256:ff028563abbd4dea8db72f740eba0d6bdbd42ca157cf00847447d9996a3cd5b2",
+   "desk": "sha256:6feaec24e9a274b9c3d6950c7fdcc49209ed2a7959c696225f7dcafbe236188f",
+   "gate": "sha256:801068378f6fabc95b160f5e87d4e5b03ae8de66373e959da57cf0b5e2f369d7"
+  },
+  "overlay_note": "the production images of compose.yaml; the run's override publishes the database on 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used",
+  "project": "csci599-a4-m9-merged",
+  "test_wiring_in_images": false,
+  "wiring": {
+   "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+   "test_only_variables": "none passed (A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)"
+  }
+ },
+ "started_utc": "2026-12-05T20:52:08Z"
+}

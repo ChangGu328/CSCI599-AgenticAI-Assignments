@@ -1,0 +1,9 @@
+{
+  "case_id": "015709ae-f160-448a-a73a-d25ae9c35f68",
+  "intake": {
+    "case_id": "015709ae-f160-448a-a73a-d25ae9c35f68",
+    "http_status": 201,
+    "status": "waiting_approval"
+  },
+  "task": "dev-027"
+}
