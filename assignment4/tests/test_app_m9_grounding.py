@@ -29,7 +29,11 @@ from desk.state import InvoiceFacts, LineKind, ParkReason
 from servicekit.trace_schema import GuardrailLayer
 
 ASSIGNMENT = Path(__file__).resolve().parent.parent
-INVOICES = sorted((ASSIGNMENT / "evals" / "worlds").rglob("*.pdf"))
+# The development and demo worlds. The sealed test set is not read by a development test: it is scored once, in
+# M10, and nothing in desk is fitted to it (ADR 0130).
+INVOICES = sorted(
+    path for world in ("dev", "demo") for path in (ASSIGNMENT / "evals" / "worlds" / world).rglob("*.pdf")
+)
 DOUBLED = ("dev-013", "dev-053")
 
 

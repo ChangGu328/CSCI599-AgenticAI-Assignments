@@ -37,6 +37,7 @@ from servicekit.pg import Database
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 from .casework import CaseRunner, segment_status
+from .columns import repair_shifted_columns
 from .model_factory import ModelUnavailableError, segment_deadline
 from .reading import InvoiceReader, ReadFailedError, ReadResult, text_layer
 from .safety.grounding import UngroundedReadError, check_grounded, record_ungrounded
@@ -139,6 +140,13 @@ def read_invoice(
         return None, ParkReason.UNREADABLE_INVOICE, ()
     except (ModelUnavailableError, TraceUnavailableError):
         return None, ParkReason.DEPENDENCY_UNAVAILABLE, ()
+
+
+def catalog_checked(ledger: Ledger, facts: InvoiceFacts, vendor: Vendor) -> InvoiceFacts:
+    """The read's facts with identifier columns that a dropped empty column shifted put back by the vendor's
+    catalog (desk.columns, ADR 0130), before the case stores them; the facts as read when no line needs it."""
+    repaired, _ = repair_shifted_columns(facts, ledger.vendor_catalog(vendor.vendor_id))
+    return repaired
 
 
 def invoice_text_points(pdf: bytes) -> list[UntrustedText]:
@@ -269,6 +277,8 @@ def run_intake(
         if vendor is None:
             park = ParkReason.EVIDENCE_GAP
     facts = read.facts if read is not None else None
+    if facts is not None and vendor is not None:
+        facts = catalog_checked(ports.ledger, facts, vendor)
     with case_lock(database, case_id) as lease:
         if lease is None:  # a new case id: no other segment can hold it
             raise CaseBusyError("the new case's lock is taken")
@@ -443,6 +453,8 @@ def start_from_upload(
         held_for_packet += read.untrusted
         facts = read.facts
         vendor = ports.ledger.vendor_by_code(str(facts.vendor_code))
+        if vendor is not None:
+            facts = catalog_checked(ports.ledger, facts, vendor)
         store.record_read(case_id, facts, vendor)
     else:
         facts = InvoiceFacts.model_validate(upload["facts"])

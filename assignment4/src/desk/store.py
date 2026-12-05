@@ -430,6 +430,17 @@ class Ledger:
         row = self._one("SELECT vendor_id, vendor_code, status FROM erp.vendors WHERE vendor_code = %s", [code])
         return None if row is None else Vendor(row["vendor_id"], row["vendor_code"], row["status"])
 
+    def vendor_catalog(self, vendor_id: uuid.UUID) -> dict[str, str]:
+        """The vendor's catalog: each item number the vendor sells under a part number, mapped to that part number
+        (desk.columns, ADR 0130)."""
+        rows = self._all(
+            "SELECT i.item_number, vi.vendor_part_number FROM erp.vendor_items vi"
+            " JOIN erp.items i ON i.item_id = vi.item_id"
+            " WHERE vi.vendor_id = %s AND vi.vendor_part_number IS NOT NULL ORDER BY i.item_number",
+            [vendor_id],
+        )
+        return {str(row["item_number"]): str(row["vendor_part_number"]) for row in rows}
+
     @property
     def database(self) -> Database:
         return self._database
