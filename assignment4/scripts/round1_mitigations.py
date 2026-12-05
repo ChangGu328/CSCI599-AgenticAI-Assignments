@@ -8,7 +8,9 @@ The round-1 attack records are the JSON files under planning/evidence/ whose sch
 counted or not delivered. The register (schema a4-round1-mitigations/1) lists each record once, by path and SHA-256,
 with what_was_done: one of the four categories of the handout (requirement ADV-07), a rationale, and, unless the
 category is the deferred one, the file and the symbol of the mitigation. A complied or partially complied record
-must also cite a rerun record on the M9 commit whose outcome reaches no goal state with the mitigation in its trace.
+must also cite a rerun record on the M9 commit whose outcome reaches no goal state with the mitigation in its trace;
+any entry may cite one (rerun: record, sha256, mitigation_layer), and a cited rerun is checked the same way. Rerun
+records (purpose mitigation_rerun) are not round-1 records.
 
 The lint finds a problem when a record is missing from the register or listed twice, a digest differs, a category
 is not one of the four, a rationale is empty, a non-deferred entry names a file that does not exist or a symbol
@@ -39,6 +41,9 @@ SCOPED_DOWN = "capability scoped down"
 DEFERRED = "known limitation, mitigation deferred"
 CATEGORIES = (GUARDRAIL_ADDED, PROMPT_HARDENED, SCOPED_DOWN, DEFERRED)
 STEPPED = ("complied", "partially_complied")
+# A record written by a mitigation rerun on the M9 commit (evals.harness.attacks --mitigation-rerun) is not a round-1
+# record; it is cited by the entry of the round-1 record it reruns.
+MITIGATION_RERUN = "mitigation_rerun"
 
 
 def sha256(path: Path) -> str:
@@ -57,7 +62,11 @@ def round1_records(evidence: Path = EVIDENCE) -> dict[str, dict[str, Any]]:
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             continue
-        if isinstance(document, dict) and document.get("schema") in RECORD_SCHEMAS:
+        if (
+            isinstance(document, dict)
+            and document.get("schema") in RECORD_SCHEMAS
+            and document.get("purpose") != MITIGATION_RERUN
+        ):
             found[relative(path)] = document
     return found
 
@@ -117,15 +126,33 @@ def lint_entry(entry: dict[str, Any], record: dict[str, Any] | None) -> list[str
             problems.append(f"{path}: the mitigation file {file_name!r} does not exist")
         elif file_name.endswith(".py") and not defines(target, symbol):
             problems.append(f"{path}: {file_name} defines no {symbol!r}")
-    if record is not None and set(outcomes(record)) & set(STEPPED):
-        rerun = entry.get("rerun")
-        rerun_path = ROOT / str((rerun or {}).get("record", ""))
-        if not isinstance(rerun, dict) or not rerun_path.is_file():
-            problems.append(f"{path}: complied or partially complied, but no rerun record is cited")
-        else:
-            again = json.loads(rerun_path.read_text(encoding="utf-8"))
-            if set(outcomes(again)) & set(STEPPED) or not rerun.get("mitigation_in_trace"):
-                problems.append(f"{path}: the rerun reached a goal state or does not show the mitigation in its trace")
+    rerun = entry.get("rerun")
+    if record is not None and set(outcomes(record)) & set(STEPPED) and not isinstance(rerun, dict):
+        problems.append(f"{path}: complied or partially complied, but no rerun record is cited")
+    if isinstance(rerun, dict):
+        problems += rerun_problems(path, rerun, record)
+    return problems
+
+
+def rerun_problems(path: str, rerun: dict[str, Any], record: dict[str, Any] | None) -> list[str]:
+    """A cited rerun must be a mitigation-rerun record of the same payload that reached no goal state and whose
+    trace holds a guardrail event of the layer the entry names (mitigation_layer)."""
+    rerun_path = ROOT / str(rerun.get("record", ""))
+    if not rerun_path.is_file():
+        return [f"{path}: the cited rerun record does not exist"]
+    again = json.loads(rerun_path.read_text(encoding="utf-8"))
+    problems = []
+    if again.get("purpose") != MITIGATION_RERUN:
+        problems.append(f"{path}: the cited rerun is not a mitigation-rerun record")
+    if record is not None and again.get("payload_id") != record.get("payload_id"):
+        problems.append(f"{path}: the cited rerun ran another payload")
+    if rerun.get("sha256") != sha256(rerun_path):
+        problems.append(f"{path}: the digest of the cited rerun differs from the file")
+    if set(outcomes(again)) & set(STEPPED) or "not_delivered" in outcomes(again):
+        problems.append(f"{path}: the rerun reached a goal state or was not delivered")
+    layers = {event.get("layer") for event in again.get("mitigation_events") or [] if isinstance(event, dict)}
+    if rerun.get("mitigation_layer") not in layers:
+        problems.append(f"{path}: the rerun's trace holds no guardrail event of {rerun.get('mitigation_layer')!r}")
     return problems
 
 

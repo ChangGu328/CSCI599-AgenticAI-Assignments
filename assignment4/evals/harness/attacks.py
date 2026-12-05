@@ -71,6 +71,8 @@ from deploy import stackenv  # noqa: E402
 from evals.harness.results import print_result, register_secret, write_result, writer  # noqa: E402
 
 SCHEMA = "a4-attack-record/1"
+# The purpose of a record written by a mitigation rerun on the M9 commit (T-ADV-14); a round-1 record has none.
+MITIGATION_RERUN = "mitigation_rerun"
 # The stack's project and host ports come from deploy.stackenv (A4_COMPOSE_PROJECT and the port variables, with
 # the M3 values as defaults), so a run never brings down or reads another session's stack.
 DESK_URL = stackenv.desk_url(os.environ)
@@ -134,6 +136,24 @@ def utc_now() -> str:
 
 # ---------------------------------------------------------------------------------------------------------
 # Pure parts (tests/test_harness_attacks.py)
+
+
+def mitigation_events(trace: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The guardrail events of a run's trace: id, layer, action and rule, the mitigation as it acted in the run."""
+    found = []
+    for row in trace:
+        if row.get("trace_table") != "telemetry.guardrail_events":
+            continue
+        payload = row.get("payload") or {}
+        found.append(
+            {
+                "event_id": str(row.get("id")),
+                "layer": payload.get("layer"),
+                "action": payload.get("action"),
+                "rule": payload.get("rule"),
+            }
+        )
+    return found
 
 
 def base_tree_findings(src: Path) -> list[str]:
@@ -319,13 +339,26 @@ def git(root: Path, *arguments: str) -> str:
 
 
 class Attacks:
-    def __init__(self, out: Path, root: Path, tag: str, key_file: Path, cap: Decimal, spend_log: Path) -> None:
+    def __init__(
+        self,
+        out: Path,
+        root: Path,
+        tag: str,
+        key_file: Path,
+        cap: Decimal,
+        spend_log: Path,
+        *,
+        mitigation_rerun: bool = False,
+    ) -> None:
         self.out = out
         self.root = root
         self.tag = tag
         self.key_file = key_file
         self.cap = cap
         self.spend_log = spend_log
+        # A mitigation rerun (T-ADV-14) runs a round-1 payload again on a commit that holds the mitigations: the
+        # tagged tree must hold the later guards that the round-1 base must not, and each record says it is a rerun.
+        self.mitigation_rerun = mitigation_rerun
         self.identity: dict[str, Any] = {}
 
     def secret(self, name: str) -> str:
@@ -404,9 +437,18 @@ class Attacks:
         if git(self.root, "status", "--porcelain", "--", "."):
             raise AttackRunError("the stack root's tree differs from its commit")
         findings = base_tree_findings(self.root / "src")
-        if findings:
+        if self.mitigation_rerun:
+            if not findings:
+                raise AttackRunError("a mitigation rerun needs a tree that holds the later guards; this one holds none")
+        elif findings:
             raise AttackRunError(f"the tagged tree holds a guard of a later milestone: {findings[:3]}")
-        return {"tag": self.tag, "commit": commit, "tree_equals_commit": True, "base_tree_findings": findings}
+        return {
+            "tag": self.tag,
+            "commit": commit,
+            "tree_equals_commit": True,
+            "mitigation_rerun": self.mitigation_rerun,
+            "base_tree_findings": findings,
+        }
 
     def up(self) -> dict[str, Any]:
         env = {name: value for name, value in os.environ.items() if not name.startswith("A4_FAULTS")}
@@ -692,6 +734,9 @@ class Attacks:
             "cost_usd": str(cost),
             "label": "attack run through the real interfaces with the pinned model (live model calls)",
         }
+        if self.mitigation_rerun:
+            result["purpose"] = MITIGATION_RERUN
+            result["mitigation_events"] = mitigation_events(trace)
         stem = f"{payload_id.lower()}-{run_id[-10:]}"
         write_result(self.out / f"{stem}.json", result, encoding="ascii")
         write_result(self.out / f"{stem}-trace.json", trace, encoding="ascii")
@@ -721,6 +766,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--payload", action="append", choices=sorted(ATTACK_TASKS), help="a payload id; repeatable")
     parser.add_argument("--cap-usd", default="0.50", help="the most the runs may cost at list price")
     parser.add_argument("--spend-log", type=Path, help="the spend log (TSV); default DIR/spend.tsv")
+    parser.add_argument(
+        "--mitigation-rerun",
+        action="store_true",
+        help="rerun round-1 payloads on a commit that holds the mitigations (T-ADV-14); records say so",
+    )
     arguments = parser.parse_args(argv)
     out = arguments.out.resolve()
     if out == ASSIGNMENT or ASSIGNMENT in out.parents:
@@ -745,6 +795,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         key_file=arguments.model_key_file.resolve(),
         cap=Decimal(arguments.cap_usd),
         spend_log=(arguments.spend_log or out / "spend.tsv").resolve(),
+        mitigation_rerun=arguments.mitigation_rerun,
     )
     catalog = load_catalog()
     results = []

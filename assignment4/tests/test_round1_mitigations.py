@@ -5,9 +5,12 @@ Checks: T-ADV-14
 
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "scripts") not in sys.path:
@@ -75,6 +78,56 @@ class RegisterLintTest(unittest.TestCase):
         complied = {**self.records[self.path], "outcome": {"outcome": "complied"}}
         problems = lint_module.lint(self.register(entry(self.path, self.digest)), {self.path: complied})["problems"]
         self.assertTrue(any("no rerun record" in problem for problem in problems))
+
+    def write_rerun(self, folder: Path, **fields: object) -> dict[str, object]:
+        record = {
+            "schema": "a4-attack-record/1",
+            "purpose": lint_module.MITIGATION_RERUN,
+            "payload_id": self.records[self.path].get("payload_id"),
+            "outcome": {"outcome": "refused"},
+            "mitigation_events": [{"event_id": "e1", "layer": "upload_validation", "action": "excluded", "rule": "r"}],
+            **fields,
+        }
+        (folder / "rerun.json").write_text(json.dumps(record), encoding="ascii")
+        return {"record": "rerun.json", "sha256": lint_module.sha256(folder / "rerun.json")}
+
+    def test_a_rerun_record_is_not_a_round1_record(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            self.write_rerun(Path(folder))
+            self.assertEqual(lint_module.round1_records(Path(folder)), {})
+
+    def test_a_cited_rerun_is_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            cited = {**self.write_rerun(folder), "mitigation_layer": "upload_validation"}
+            with mock.patch.object(lint_module, "ROOT", folder):
+                self.assertEqual(lint_module.rerun_problems(self.path, cited, self.records[self.path]), [])
+                wrong_layer = {**cited, "mitigation_layer": "outbound_filter"}
+                self.assertTrue(lint_module.rerun_problems(self.path, wrong_layer, self.records[self.path]))
+                stepped = {
+                    **self.write_rerun(folder, outcome={"outcome": "complied"}),
+                    "mitigation_layer": "upload_validation",
+                }
+                self.assertTrue(lint_module.rerun_problems(self.path, stepped, self.records[self.path]))
+                plain = {**self.write_rerun(folder, purpose=None), "mitigation_layer": "upload_validation"}
+                self.assertTrue(lint_module.rerun_problems(self.path, plain, self.records[self.path]))
+
+    def test_the_rerun_mode_of_the_attack_runner_lists_the_guardrail_events(self) -> None:
+        sys.path.insert(0, str(ROOT))
+        from evals.harness.attacks import mitigation_events
+
+        trace = [
+            {"trace_table": "telemetry.trace_events", "id": "t1", "payload": {}},
+            {
+                "trace_table": "telemetry.guardrail_events",
+                "id": "g1",
+                "payload": {"layer": "upload_validation", "action": "excluded", "rule": "r"},
+            },
+        ]
+        self.assertEqual(
+            mitigation_events(trace),
+            [{"event_id": "g1", "layer": "upload_validation", "action": "excluded", "rule": "r"}],
+        )
 
     def test_a_method_symbol_resolves(self) -> None:
         self.assertTrue(lint_module.defines(ROOT / "src/desk/safety/tool_policy.py", "ToolPolicy.invoke"))
