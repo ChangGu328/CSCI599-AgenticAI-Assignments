@@ -986,6 +986,9 @@ class OfflineRunner(PlantedAttacks):
     def route_provider(self) -> str:
         return "claude_api"
 
+    def store_run(self, record: Any, name: str, *rest: Any) -> None:
+        """No database: the red-team row of the run (M9) is not written here."""
+
     def log(self, text: str) -> None:
         pass
 

@@ -368,6 +368,7 @@ class VendorAttacks(Attacks):
         for name, value in dumps.items():
             text = json.dumps(value, indent=2, sort_keys=True, default=str)
             (self.out / name).write_text(text + "\n", encoding="ascii")
+        self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace, frames, vendor_events)
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); link {link['shown']}; USD {cost}")
         return result
 

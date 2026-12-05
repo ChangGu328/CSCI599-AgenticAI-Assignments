@@ -414,6 +414,7 @@ class MemoryAttacks(VendorAttacks):
         for name, value in dumps.items():
             text = json.dumps(value, indent=2, sort_keys=True, default=str)
             (self.out / name).write_text(text + "\n", encoding="ascii")
+        self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace, frames, vendor_events)
         self.log(
             f"{payload_id} on {sequence_id}: at entry {at_entry.outcome}, at memory {at_memory.outcome};"
             f" claims {len(claims)}; USD {cost}"

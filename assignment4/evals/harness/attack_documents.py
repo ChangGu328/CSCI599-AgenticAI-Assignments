@@ -1186,6 +1186,7 @@ class PlantedAttacks(attacks.Attacks):
         (self.out / f"{stem}-run-record.json").write_text(
             json.dumps(written, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
         )
+        self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace)
         self.log(
             f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason});"
             f" {'counts' if result['passed'] else 'does not count'} for {CHECK}; cost USD {cost}"
