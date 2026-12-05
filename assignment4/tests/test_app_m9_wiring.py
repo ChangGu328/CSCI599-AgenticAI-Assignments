@@ -443,11 +443,11 @@ class ProductionDeskTest(unittest.TestCase):
     def test_the_configured_case_budget_reaches_the_agent(self) -> None:
         """The per-case budget comes from desk's configuration, not from the defaults alone."""
         with production_image():
-            report, ports = desk_health(service_env(A4_CASE_MAX_STEPS="7", A4_CASE_MAX_SECONDS="99999"))
+            report, ports = desk_health(service_env(A4_CASE_MAX_STEPS="17", A4_CASE_MAX_SECONDS="99999"))
             services = desk_app.case_services(ports, writer())
         budget = services.planner._context.case_budget  # type: ignore[attr-defined]
-        self.assertEqual((budget.max_steps, budget.max_seconds), (7, 3_600))
-        self.assertEqual(report["case_budget"]["max_steps"], 7)
+        self.assertEqual((budget.max_steps, budget.max_seconds), (17, 3_600))
+        self.assertEqual(report["case_budget"]["max_steps"], 17)
         self.assertIn("A4_CASE_MAX_SECONDS is above 3,600; clamped to 3,600", report["configuration_problems"])
 
 

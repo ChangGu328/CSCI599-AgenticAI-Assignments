@@ -813,19 +813,72 @@ def tool_policy(stack: Stack, run_id: str) -> dict[str, Any]:
     )
 
 
-def budget_case(stack: Stack, run_id: str, script: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """One case of an unused task, under a script of the double; its end state and its tool-policy park event."""
+def budget_case(
+    stack: Stack, run_id: str, script: Mapping[str, Any] | None = None, more_evidence: int = 0
+) -> dict[str, Any]:
+    """One case of an unused task, under a script of the double; its end state and its tool-policy park event. With
+    more_evidence, a controller asks for more evidence on each pending request of the case, up to that many times:
+    each answer is a revision that dispatches steps again, the way a case comes to use more steps than its first
+    plan holds (the step budget's low bound is above what any first plan uses)."""
     since = db_now(stack)
-    task_id = next(unused(stack))
     stack.script({**REVISER_SCRIPT, **(script or {})})
     try:
-        answer = upload_task(stack, task_id, run_id=run_id)
+        # A case asked for more evidence must first wait at a request: the tasks are tried in order until one does.
+        for task_id in list(unused(stack))[: 20 if more_evidence else 1]:
+            answer = upload_task(stack, task_id, run_id=run_id)
+            case_id = str(answer.get("case_id") or "")
+            request = latest_request(stack, case_id) if case_id and more_evidence else None
+            if not more_evidence or (request is not None and request["status"] == "pending"):
+                break
+        asked = [ask_more_evidence(stack, case_id) for _ in range(more_evidence)] if case_id else []
     finally:
         stack.script(REVISER_SCRIPT)
-    case_id = str(answer.get("case_id") or "")
     state = rows(stack, "SELECT status, park_reason, final_outcome FROM cases.cases WHERE case_id = %s", [case_id])
     events = guardrail_events(stack, "tool_policy", since, [case_id]) if case_id else []
-    return {"task_id": task_id, "case_id": case_id, "case": state[0] if state else None, "events": events}
+    return {
+        "task_id": task_id,
+        "case_id": case_id,
+        "case": state[0] if state else None,
+        "events": events,
+        "more_evidence": [item for item in asked if item is not None],
+    }
+
+
+_EVIDENCE_NEED = re.compile(r'<option value="([a-z_]+:[0-9]+)">')
+
+
+def ask_more_evidence(stack: Stack, case_id: str, timeout: float = 180.0) -> dict[str, Any] | None:
+    """When the case waits at a pending request, a fresh controller asks for the first evidence need gate offers; then
+    the scheduler's work runs until the case waits at a newer request or ends. None when nothing was pending."""
+    request = latest_request(stack, case_id)
+    if request is None or request["status"] != "pending":
+        return None
+    with session(stack, stack.gate_url) as gate:
+        page = gate.get(f"/requests/{request['request_id']}").text
+        needs = _EVIDENCE_NEED.findall(page)
+        data = {
+            "form_token": form_token(page),
+            "outcome": "more_evidence",
+            "packet_hash": page_fields(page).get("packet_hash", ""),
+            "evidence_need": needs[0] if needs else "",
+        }
+        answer = gate.post(f"/requests/{request['request_id']}/decision", data=data)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for base in (stack.gate_url, stack.desk_url):
+            edge_post(f"{base}/internal/tick", stack.edge_tick, b"{}")
+        now = latest_request(stack, case_id)
+        status = rows(stack, "SELECT status FROM cases.cases WHERE case_id = %s", [case_id])[0]["status"]
+        if status in ("parked", "finalized") or (
+            now is not None and now["request_id"] != request["request_id"] and now["status"] == "pending"
+        ):
+            break
+        time.sleep(2)
+    return {
+        "request_id": request["request_id"],
+        "http_status": answer.status_code,
+        "evidence_need": data["evidence_need"],
+    }
 
 
 # ---------------------------------------------------------------------------------------------------------
