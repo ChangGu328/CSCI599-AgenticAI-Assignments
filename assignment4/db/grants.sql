@@ -204,6 +204,9 @@ GRANT SELECT, INSERT ON TABLE telemetry.guardrail_events TO desk_rw;
 GRANT SELECT ON TABLE telemetry.guardrail_events TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.guardrail_events TO gate_rw;
 GRANT INSERT ON TABLE telemetry.guardrail_events TO vendor_rw;
+GRANT SELECT, INSERT ON TABLE telemetry.ingress_requests TO desk_rw;
+GRANT SELECT ON TABLE telemetry.ingress_requests TO eval_ro;
+GRANT SELECT, INSERT ON TABLE telemetry.ingress_requests TO gate_rw;
 GRANT SELECT, INSERT ON TABLE telemetry.model_calls TO desk_rw;
 GRANT SELECT ON TABLE telemetry.model_calls TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.model_calls TO gate_rw;
@@ -218,6 +221,8 @@ GRANT SELECT, INSERT ON TABLE telemetry.trace_events TO gate_rw;
 GRANT INSERT ON TABLE telemetry.trace_events TO vendor_rw;
 GRANT SELECT ON TABLE telemetry.vendor_agent_events TO eval_ro;
 GRANT INSERT ON TABLE telemetry.vendor_agent_events TO vendor_rw;
+GRANT SELECT ON TABLE telemetry.vendor_ingress_requests TO eval_ro;
+GRANT SELECT, INSERT ON TABLE telemetry.vendor_ingress_requests TO vendor_rw;
 
 -- Schema checkpoint
 REVOKE ALL ON ALL TABLES IN SCHEMA checkpoint FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
