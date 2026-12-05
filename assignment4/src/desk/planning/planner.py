@@ -158,6 +158,9 @@ class DraftOutcome:
     # M8: the reminder that a draft left a recalled conversion out, and the conversions the plan still does not name.
     citation_reminder: str | None = None
     uncited: tuple[uuid.UUID, ...] = ()
+    # M9: the failure that left the case without a plan from the model (a model outage, a budget, the trace, or the
+    # allowlist refusing the prompt), so that the case parks with the reason it names.
+    error: BaseException | None = None
 
 
 @dataclass(frozen=True)
@@ -173,6 +176,7 @@ class RevisionOutcome:
     model_calls: int = 0
     model_tokens: int = 0
     diagnosis: Diagnosis = field(default_factory=Diagnosis)
+    error: BaseException | None = None
 
 
 def carrier_steps(plan_input: PlanInput) -> list[StepAction]:
@@ -261,13 +265,16 @@ class CasePlanner:
         # M8: a sound first plan that leaves a citation out; it runs when the one repair call gives no better plan.
         kept: DraftOutcome | None = None
         reminder: str | None = None
+        failure: BaseException | None = None
         if withheld is None and self._models is None:
             withheld = "no model factory is configured"
         if withheld is None:
             schema = plan_schema(plan_input)
             for attempt in range(2):
-                prompt = self.draft_prompt(state, plan_input, reminder or (refusals[-1] if refusals else None))
                 try:
+                    # M9: the prompt is built inside the guard: a trace that cannot record an excluded field, or a
+                    # value the allowlist refuses, parks the case with its reason instead of escaping the node.
+                    prompt = self.draft_prompt(state, plan_input, reminder or (refusals[-1] if refusals else None))
                     assert self._models is not None
                     reply = self._models.call(
                         ModelRequest(
@@ -281,10 +288,11 @@ class CasePlanner:
                         case_id=state.get("case_id"),
                         run_id=state.get("run_id"),
                     )
-                except Exception as error:  # an outage, a budget or the trace: the case parks with the reason
+                except Exception as error:  # an outage, a budget, the trace or the allowlist: the case parks with it
                     if kept is not None:
                         return replace(kept, refusals=tuple(refusals), model_calls=calls, model_tokens=tokens)
                     withheld = f"the planner did not answer: {type(error).__name__}"
+                    failure = error
                     break
                 calls += reply.attempts
                 tokens += reply.input_tokens + reply.output_tokens
@@ -321,7 +329,7 @@ class CasePlanner:
         if kept is not None:
             return replace(kept, refusals=tuple(refusals), model_calls=calls, model_tokens=tokens)
         plan = self._version(plan_input, carrier_steps(plan_input))
-        return DraftOutcome(plan, "code", None, tuple(refusals), withheld, calls, tokens)
+        return DraftOutcome(plan, "code", None, tuple(refusals), withheld, calls, tokens, error=failure)
 
     @staticmethod
     def _version(plan_input: PlanInput, actions: Sequence[StepAction]) -> PlanVersion:
@@ -399,11 +407,13 @@ class CasePlanner:
             guidance = CONTROLLER_GUIDANCE + guidance
         calls = tokens = 0
         refusal = None
+        failure: BaseException | None = None
         for _attempt in range(2):
-            prompt = self.revision_prompt(
-                state, mismatch, plan, diagnosis, offered, refusal, plan_input=plan_input, candidates=candidates
-            )
             try:
+                # M9: built inside the guard, as the draft's prompt is: a failure parks the case with its reason.
+                prompt = self.revision_prompt(
+                    state, mismatch, plan, diagnosis, offered, refusal, plan_input=plan_input, candidates=candidates
+                )
                 reply = self._models.call(
                     ModelRequest(system=REVISER_SYSTEM + guidance, user=prompt, node=REPLAN_NODE, output_schema=schema),
                     case_id=state.get("case_id"),
@@ -411,6 +421,7 @@ class CasePlanner:
                 )
             except Exception as error:
                 refusal = f"the reviser did not answer: {type(error).__name__}"
+                failure = error
                 break
             calls += reply.attempts
             tokens += reply.input_tokens + reply.output_tokens
@@ -439,7 +450,7 @@ class CasePlanner:
             return RevisionOutcome(
                 revised, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
             )
-        return RevisionOutcome(None, last_resort, offered, "code", None, refusal, calls, tokens, diagnosis)
+        return RevisionOutcome(None, last_resort, offered, "code", None, refusal, calls, tokens, diagnosis, failure)
 
 
 def _kind_at(plan: PlanVersion, index: int) -> str:

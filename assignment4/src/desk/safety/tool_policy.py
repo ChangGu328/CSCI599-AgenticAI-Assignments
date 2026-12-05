@@ -3,13 +3,19 @@
 The agent's tools are typed ledger operations only, registered by name with a closed argument model
 whose fields carry their ranges. Everything else is denied by default:
 
-- only a name of the closed list AGENT_TOOL_NAMES can be registered, and no name that holds a word
+- the policy table TOOL_POLICIES names every agent tool with its category and its argument model;
+  only a name of that table can be registered, under its own category, and no name that holds a word
   of paying or of bank details; no tool sends a message to a vendor (ADR 0017, item 5);
+  policy_problems compares a registry with the table, entry by entry;
 - an argument model must forbid unknown fields and validate strictly (no "5" for 5);
 - a tool that is not registered is denied;
 - arguments that fail the tool's model (an unknown field, a wrong type, a value out of range) are
   denied, and the handler is not called;
-- per-case budgets of steps, tool calls, model tokens and time stop a case that would exceed them;
+- per-case budgets of steps, tool calls, model tokens and time stop a case that would exceed them.
+  The time budget counts the case's working time across its run segments: the time that its earlier
+  segments' model calls recorded (spent_seconds, from the telemetry rows) and the time since this
+  segment's meter started. A wait for a controller or a vendor is no working time, so a case resumed
+  after a long wait is not parked for the wait; check_time is also called before each model call;
 - nothing runs while the trace cannot be written.
 
 Every request, allowed, denied or failed, writes a tool-call event with its arguments and result.
@@ -22,6 +28,7 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any
 from uuid import UUID
 
@@ -31,20 +38,33 @@ from servicekit.settings import Limit, Problems
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 _TOOL_NAME = re.compile(r"[a-z][a-z0-9_]{2,47}")
-# The closed list of agent tools: the ledger reads of the planner's vocabulary and the retrieval actions
+
+
+@dataclass(frozen=True)
+class PolicyEntry:
+    """The policy of one agent tool: its category and its argument model, named as module:Class (a name, so
+    that this module imports none of the modules that register tools)."""
+
+    category: str
+    arguments: str
+
+
+# The policy table of the agent tools: the ledger reads of the planner's vocabulary and the retrieval actions
 # of plan Section 4.3. Opening a vendor dispute is a plan step that code runs, never a model tool.
-AGENT_TOOL_NAMES = frozenset(
+TOOL_POLICIES: Mapping[str, PolicyEntry] = MappingProxyType(
     {
-        "load_purchase_order",
-        "find_purchase_order",
-        "load_receipts",
-        "compute_payable",
-        "search_documents",
-        "open_section",
-        "list_amendments",
-        "stop_retrieval",
+        "load_purchase_order": PolicyEntry("ledger_read", "desk.agent.dispatcher:OrderNumberArguments"),
+        "find_purchase_order": PolicyEntry("ledger_read", "desk.agent.dispatcher:VendorArguments"),
+        "load_receipts": PolicyEntry("ledger_read", "desk.agent.dispatcher:OrderNumberArguments"),
+        "compute_payable": PolicyEntry("ledger_compute", "desk.agent.dispatcher:InvoiceArguments"),
+        "search_documents": PolicyEntry("retrieval", "desk.retrieval.actions:SearchArguments"),
+        "open_section": PolicyEntry("retrieval", "desk.retrieval.actions:OpenArguments"),
+        "list_amendments": PolicyEntry("retrieval", "desk.retrieval.actions:NoArguments"),
+        "stop_retrieval": PolicyEntry("retrieval", "desk.retrieval.actions:NoArguments"),
     }
 )
+# The closed list of agent tools: the names of the policy table.
+AGENT_TOOL_NAMES = frozenset(TOOL_POLICIES)
 # Parts of a name that mark a capability no agent tool may have; checked as substrings, a second layer
 # behind the closed list.
 FORBIDDEN_CAPABILITIES = (
@@ -96,10 +116,13 @@ class ToolRegistry:
             raise ToolRegistrationError(f"tool name {spec.name!r} has the wrong shape")
         if any(part in spec.name for part in FORBIDDEN_CAPABILITIES):
             raise ToolRegistrationError(f"no agent tool may pay, move money or change bank details: {spec.name}")
-        if spec.name not in AGENT_TOOL_NAMES:
+        entry = TOOL_POLICIES.get(spec.name)
+        if entry is None:
             raise ToolRegistrationError(f"{spec.name} is not on the closed list of agent tools")
         if spec.category not in ALLOWED_CATEGORIES:
             raise ToolRegistrationError(f"tool category {spec.category!r} is not allowed")
+        if spec.category != entry.category:
+            raise ToolRegistrationError(f"{spec.name} is a {entry.category} tool, not {spec.category}")
         config = spec.arguments.model_config
         if config.get("extra") != "forbid" or config.get("strict") is not True:
             raise ToolRegistrationError(f"the argument model of {spec.name} must forbid extra fields and be strict")
@@ -112,6 +135,29 @@ class ToolRegistry:
 
     def names(self) -> tuple[str, ...]:
         return tuple(sorted(self._tools))
+
+
+def argument_model_name(model: type[BaseModel]) -> str:
+    return f"{model.__module__}:{model.__qualname__}"
+
+
+def policy_problems(registry: ToolRegistry) -> list[str]:
+    """How the registry differs from the policy table: a tool without an entry, or one whose category or argument
+    model is not its entry's. An empty list means each registered tool has its policy entry."""
+    problems: list[str] = []
+    for name in registry.names():
+        spec = registry.get(name)
+        entry = TOOL_POLICIES.get(name)
+        if spec is None or entry is None:
+            problems.append(f"{name}: no policy entry")
+            continue
+        if spec.category != entry.category:
+            problems.append(f"{name}: category {spec.category}, the policy says {entry.category}")
+        if argument_model_name(spec.arguments) != entry.arguments:
+            problems.append(
+                f"{name}: arguments {argument_model_name(spec.arguments)}, the policy says {entry.arguments}"
+            )
+    return problems
 
 
 # Budget limits come from configuration, only within these ranges (plan Section 6).
@@ -140,16 +186,28 @@ class CaseBudget:
 
 @dataclass
 class BudgetMeter:
+    """What a case has used of its budgets. steps, tool_calls, model_tokens and spent_seconds start from what its
+    earlier run segments used; started is when this segment's meter started, on its own clock."""
+
     budget: CaseBudget
     clock: Callable[[], float] = time.monotonic
     steps: int = 0
     tool_calls: int = 0
     model_tokens: int = 0
     started: float = field(default=-1.0)
+    spent_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if self.started < 0:
             self.started = self.clock()
+
+    def elapsed(self) -> float:
+        """The case's working time in seconds: its earlier segments' and this segment's so far."""
+        return max(self.spent_seconds, 0.0) + self.clock() - self.started
+
+    def check_time(self) -> None:
+        if self.elapsed() >= self.budget.max_seconds:
+            raise BudgetExhaustedError("time budget exhausted")
 
     def check(self) -> None:
         if self.steps >= self.budget.max_steps:
@@ -158,8 +216,7 @@ class BudgetMeter:
             raise BudgetExhaustedError("tool-call budget exhausted")
         if self.model_tokens >= self.budget.max_model_tokens:
             raise BudgetExhaustedError("model-token budget exhausted")
-        if self.clock() - self.started >= self.budget.max_seconds:
-            raise BudgetExhaustedError("time budget exhausted")
+        self.check_time()
 
 
 class ToolPolicy:
