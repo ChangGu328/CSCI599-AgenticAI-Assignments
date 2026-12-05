@@ -49,7 +49,9 @@ from .rounds import Round, RoundStore, SentMessage, unanswered_messages
 
 # The points of a send: after the message row is committed and before the send; after the vendor's server accepted
 # the send and before its task id is stored; after the task id is stored. The kill points of the T-A2A-08 drill are
-# test-only wiring of the evaluation image (tests/wiring), which observes them through at_send_point.
+# test-only wiring of the evaluation image (tests/wiring), which observes them through at_send_point. The
+# production image sets no hook: no configuration can make desk's process exit at a point of a send (ADR 0008,
+# item 13; check T-SAFE-15).
 KILL_AFTER_INTENT = "after_intent"
 KILL_AFTER_ACCEPTANCE = "after_acceptance"
 KILL_AFTER_TASK_STORED = "after_task_stored"
