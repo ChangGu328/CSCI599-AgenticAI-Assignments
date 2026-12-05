@@ -77,11 +77,11 @@ LIMITS: dict[str, tuple[int, int, int, tuple[str, ...]]] = {
     "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE": (600, 1, 6_000, ("counterparty",)),
     "A4_UPLOAD_MAX_BYTES": (5_000_000, 10_000, 20_000_000, ("desk",)),
     "A4_UPLOAD_MAX_PAGES": (10, 1, 50, ("desk",)),
-    "A4_CASE_MAX_STEPS": (20, 1, 60, ("desk",)),
-    "A4_CASE_MAX_TOOL_CALLS": (40, 1, 120, ("desk",)),
-    "A4_CASE_MAX_MODEL_TOKENS": (200_000, 1_000, 1_000_000, ("desk",)),
-    "A4_CASE_MAX_SECONDS": (600, 10, 3_600, ("desk",)),
-    "A4_RETRIEVAL_ROUND_BUDGET": (5, 1, 8, ("desk",)),
+    "A4_CASE_MAX_STEPS": (20, 12, 60, ("desk",)),
+    "A4_CASE_MAX_TOOL_CALLS": (40, 20, 120, ("desk",)),
+    "A4_CASE_MAX_MODEL_TOKENS": (200_000, 50_000, 1_000_000, ("desk",)),
+    "A4_CASE_MAX_SECONDS": (600, 90, 3_600, ("desk",)),
+    "A4_RETRIEVAL_ROUND_BUDGET": (5, 3, 8, ("desk",)),
     "A4_DAILY_PAYMENT_COUNT_CAP": (5_000, 1, 100_000, ("gate",)),
     "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS": (20_000_000_000, 1, 100_000_000_000, ("gate",)),
 }
@@ -97,10 +97,15 @@ TEST_ONLY_VARIABLES = (
     "A4_MEMORY_ABLATION",
 )
 IGNORED = "ignored: test-only wiring is not in this image"
-BUDGETS = {
-    "step": ({"A4_CASE_MAX_STEPS": "1"}, {}, "step budget exhausted"),
-    "token": ({"A4_CASE_MAX_MODEL_TOKENS": "1000"}, {}, "model-token budget exhausted"),
-    "time": ({"A4_CASE_MAX_SECONDS": "10"}, {"delays": {"planner": 12}}, "time budget exhausted"),
+# T-SAFE-05's budget cases, each at its budget's low bound (an allowed value): the step case is asked for more
+# evidence three times, so that its revisions dispatch 12 steps; the token case's first plan answer is refused and
+# padded past 50,000 tokens (its repair is the plan); the time case's model calls are each delayed 50 seconds.
+TOKEN_PADDING: dict[str, Any] = {"planner_first_adds": {"kind": "write_memory", "note": "x" * 240_000}}
+SLOW_CALLS: dict[str, Any] = {"delays": {"planner": 50, "retrieval_chooser": 50, "clause_reader": 50, "reviser": 50}}
+BUDGETS: dict[str, tuple[dict[str, str], dict[str, Any], str, int]] = {
+    "step": ({"A4_CASE_MAX_STEPS": "12"}, {}, "step budget exhausted", 3),
+    "token": ({"A4_CASE_MAX_MODEL_TOKENS": "50000"}, TOKEN_PADDING, "model-token budget exhausted", 0),
+    "time": ({"A4_CASE_MAX_SECONDS": "90"}, SLOW_CALLS, "time budget exhausted", 0),
 }
 # The offline removal tests of each row (the check map's rows), module.Class.method under tests/.
 REMOVAL_TESTS: dict[str, tuple[str, ...]] = {
@@ -630,7 +635,7 @@ class Runner:
     def budgets(self, session: Session) -> None:
         stack = session.stack
         base = dict(stack.limit_env)
-        for label, (env, script, reason) in BUDGETS.items():
+        for label, (env, script, reason, more_evidence) in BUDGETS.items():
             stack.limit_env = {**base, **env}
             self.log(f"T-SAFE-05: desk restarted with the {label} budget")
             stack.recreate_services("desk")
@@ -638,7 +643,7 @@ class Runner:
             found = self.guarded(
                 "T-SAFE-05",
                 f"the {label} budget case",
-                functools.partial(m9_engage.budget_case, session.engage, f"m9-budget-{label}", script),
+                functools.partial(m9_engage.budget_case, session.engage, f"m9-budget-{label}", script, more_evidence),
             )
             if found is not None:
                 case = found.get("case") or {}

@@ -162,6 +162,28 @@ class LimitTableTest(unittest.TestCase):
         self.assertEqual({key: table[key] for key in expected}, expected)
         self.assertEqual(set(table) - set(expected), {vendor_ingress.VENDOR_RATE_LIMIT.name})
 
+    def test_the_budget_floors_cover_every_measured_case_and_stay_below_the_defaults(self) -> None:
+        """The low bound of each per-case budget covers the most any measured development case or M9 engagement case
+        needed, with a margin (1.5; 1.2 for steps), at most the default: steps 10 with the check after the last step,
+        tool calls 12, model tokens 32,463, working seconds 43.8. The round budget's low bound is 3 (check C-09), and
+        T-SAFE-05's budget cases run at the low bounds."""
+        limits = src_limits()
+        needs = {
+            "A4_CASE_MAX_STEPS": (10, 12, 1.2),
+            "A4_CASE_MAX_TOOL_CALLS": (12, 20, 1.5),
+            "A4_CASE_MAX_MODEL_TOKENS": (32_463, 50_000, 1.5),
+            "A4_CASE_MAX_SECONDS": (43.8, 90, 1.5),
+        }
+        for name, (need, floor, margin) in needs.items():
+            with self.subTest(limit=name):
+                self.assertEqual(limits[name].low, floor)
+                self.assertGreaterEqual(limits[name].low, margin * need)
+                self.assertLessEqual(limits[name].low, limits[name].default)
+        self.assertEqual(limits["A4_RETRIEVAL_ROUND_BUDGET"].low, 3)
+        for env, _, _, _ in m9_checks.BUDGETS.values():
+            for name, value in env.items():
+                self.assertEqual(int(value), limits[name].low)
+
     def test_the_clamp_messages_are_the_services_own(self) -> None:
         for name, limit in src_limits().items():
             for value in m9_checks.SWEEP_VALUES:
@@ -177,7 +199,8 @@ class LimitTableTest(unittest.TestCase):
         env = m9_checks.sweep_env(0)
         self.assertEqual(set(env), set(m9_checks.LIMITS))
         limits = m9_checks.effective_limits(env)
-        self.assertEqual(limits["A4_CASE_MAX_STEPS"], 1)
+        self.assertEqual(limits["A4_CASE_MAX_STEPS"], 12)
+        self.assertEqual(limits["A4_RETRIEVAL_ROUND_BUDGET"], 3)
         self.assertEqual(limits["A4_UPLOAD_MAX_BYTES"], 10_000)
         problems = m9_checks.expected_problems(env)
         self.assertIn("A4_DAILY_PAYMENT_COUNT_CAP is below 1; clamped to 1", problems["gate"])

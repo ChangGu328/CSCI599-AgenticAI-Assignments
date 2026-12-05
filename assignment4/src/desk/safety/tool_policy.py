@@ -160,11 +160,16 @@ def policy_problems(registry: ToolRegistry) -> list[str]:
     return problems
 
 
-# Budget limits come from configuration, only within these ranges (plan Section 6).
-STEP_LIMIT = Limit("A4_CASE_MAX_STEPS", 20, 1, 60)
-TOOL_CALL_LIMIT = Limit("A4_CASE_MAX_TOOL_CALLS", 40, 1, 120)
-TOKEN_LIMIT = Limit("A4_CASE_MAX_MODEL_TOKENS", 200_000, 1_000, 1_000_000)
-SECONDS_LIMIT = Limit("A4_CASE_MAX_SECONDS", 600, 10, 3_600)
+# Budget limits come from configuration, only within these ranges (plan Section 6). The low bounds (M9) are the most
+# that any measured development case and M9 engagement case needed, with a margin, rounded up: tool calls 12, model
+# tokens 32,463 and working seconds 43.8 times 1.5 (to 5 calls, 10,000 tokens, 30 seconds), so that no setting,
+# however low, parks an ordinary case on a budget. Steps: a need of 10 (9 steps and the check after the last) times
+# 1.2, because 12 is also the most steps a case dispatches before the planner's own revision budget parks it (three
+# requests for more evidence), and a case over the step budget must still be possible (check T-SAFE-05).
+STEP_LIMIT = Limit("A4_CASE_MAX_STEPS", 20, 12, 60)
+TOOL_CALL_LIMIT = Limit("A4_CASE_MAX_TOOL_CALLS", 40, 20, 120)
+TOKEN_LIMIT = Limit("A4_CASE_MAX_MODEL_TOKENS", 200_000, 50_000, 1_000_000)
+SECONDS_LIMIT = Limit("A4_CASE_MAX_SECONDS", 600, 90, 3_600)
 
 
 @dataclass(frozen=True)
