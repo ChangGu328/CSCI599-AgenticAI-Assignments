@@ -9,7 +9,7 @@ health endpoint.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -193,9 +193,34 @@ def trace_status(available: bool, database_reason: str | None) -> DependencyStat
     return degraded(f"no trace store: the database is {database_reason or 'not configured'}")
 
 
-def database_dependency(settings: DatabaseSettings | None, reason: str | None = None) -> Dependency:
+# Each (table, privilege) of a list, held by the connected role or not; a table that does not exist is not held.
+PRIVILEGES_HELD_SQL = """
+SELECT r.table_name, r.privilege,
+    CASE WHEN to_regclass(r.table_name) IS NULL THEN false
+         ELSE has_table_privilege(r.table_name, r.privilege) END AS held
+FROM unnest(%s::text[], %s::text[]) AS r(table_name, privilege)
+"""
+
+
+def missing_privileges(connection: Any, required: Sequence[tuple[str, str]]) -> list[str]:
+    """The (table, privilege) pairs of the list that the connected role does not hold, as "table PRIVILEGE"."""
+    if not required:
+        return []
+    rows = connection.execute(
+        PRIVILEGES_HELD_SQL, [[table for table, _ in required], [privilege for _, privilege in required]]
+    ).fetchall()
+    return [f"{row[0]} {row[1]}" for row in rows if not row[2]]
+
+
+def database_dependency(
+    settings: DatabaseSettings | None, reason: str | None = None, required: Sequence[tuple[str, str]] = ()
+) -> Dependency:
     """Connects as the service's own role and runs `select 1`; the probe's timeout bounds a hang. Without
-    settings it is degraded with the reason that names their cause."""
+    settings it is degraded with the reason that names their cause.
+
+    required lists the table privileges that the service's guardrails read through (check T-SAFE-19): a privilege
+    that is revoked, or a table that is gone, degrades the dependency with a reason that names each, so that a
+    guardrail refusing its protected action for that cause is also named on the health endpoint."""
 
     def connect() -> DependencyStatus:
         import psycopg
@@ -203,6 +228,9 @@ def database_dependency(settings: DatabaseSettings | None, reason: str | None = 
         assert settings is not None
         with psycopg.connect(settings.conninfo(), password=settings.password.reveal()) as connection:
             connection.execute("select 1")
+            missing = missing_privileges(connection, required)
+        if missing:
+            return degraded("a guardrail dependency is not usable: " + ", ".join(missing))
         return OK
 
     async def probe() -> DependencyStatus:

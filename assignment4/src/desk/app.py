@@ -98,6 +98,37 @@ TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset(
     {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
 )
+# The table privileges of desk_rw that desk's guardrail layers read through (check T-SAFE-19): the database probe of
+# the health endpoint names each one that is revoked or gone. The trace and the ingress counters; the upload store of
+# upload validation; the ledger behind the planner's references and the monotonic rule's baseline; the registry,
+# manifest and sections of retrieval authority; the ledger identifiers and thresholds of the outbound filter; the
+# unverified claims of memory writes.
+GUARDRAIL_TABLES: tuple[tuple[str, str], ...] = (
+    ("telemetry.trace_events", "INSERT"),
+    ("telemetry.trace_events", "SELECT"),
+    ("telemetry.guardrail_events", "INSERT"),
+    ("telemetry.tool_calls", "INSERT"),
+    ("telemetry.model_calls", "SELECT"),
+    ("telemetry.ingress_requests", "INSERT"),
+    ("telemetry.ingress_requests", "SELECT"),
+    ("cases.invoice_uploads", "INSERT"),
+    ("erp.vendors", "SELECT"),
+    ("erp.vendor_bank_accounts", "SELECT"),
+    ("erp.bank_account_change_records", "SELECT"),
+    ("erp.company_settings", "SELECT"),
+    ("erp.items", "SELECT"),
+    ("erp.vendor_items", "SELECT"),
+    ("erp.purchase_orders", "SELECT"),
+    ("erp.purchase_order_lines", "SELECT"),
+    ("erp.goods_receipts", "SELECT"),
+    ("erp.goods_receipt_lines", "SELECT"),
+    ("erp.invoices", "SELECT"),
+    ("erp.invoice_lines", "SELECT"),
+    ("kb.registry", "SELECT"),
+    ("kb.documents", "SELECT"),
+    ("kb.sections", "SELECT"),
+    ("memory.unverified_claims", "INSERT"),
+)
 # Room for the multipart boundaries and headers around the file itself.
 MULTIPART_OVERHEAD = 16_384
 
@@ -240,7 +271,7 @@ def create_app(
         redactor.register(secret)
     limits = UploadLimits.from_env(env, config.problems)
     dependencies = (
-        database_dependency(config.database, config.database_reason),
+        database_dependency(config.database, config.database_reason, GUARDRAIL_TABLES),
         _model_dependency(factory),
         peer_dependency("gate", config.peer_url),
         static_dependency("trace", trace_status(trace.available, config.database_reason)),

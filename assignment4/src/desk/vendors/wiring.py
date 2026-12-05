@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from servicekit.pg import Database
@@ -29,13 +30,23 @@ from ..ports import VendorContact
 from .agent_ledger import AgentDisputeLedger, case_vendor_facts
 from .capture import FrameRecorder
 from .contact import CONTACT_LABEL, A2AVendorContact
-from .peer import VendorDirectory
+from .peer import TOKEN_FILE_VARIABLE, VendorDirectory
 from .reader import VendorReplyReader
 from .rounds import PostgresRoundStore
 
 if TYPE_CHECKING:
     from ..agent.assess import VendorRecordFacts
     from ..agent.services import AgentContext
+
+
+def readable(path: str) -> bool:
+    """Whether the named token file can be read (a missing mount is reported, never mistaken for no vendors)."""
+    try:
+        with Path(path).open(encoding="utf-8") as handle:
+            handle.read(1)
+    except (OSError, UnicodeDecodeError):
+        return False
+    return True
 
 
 @dataclass
@@ -58,6 +69,9 @@ class VendorLinkConfig:
                 return header.removeprefix("Bearer ") or None
 
         directory = VendorDirectory.from_env(env, identity_header=identity)
+        token_file = env.get(TOKEN_FILE_VARIABLE, "").strip()
+        if token_file and not readable(token_file):
+            problems.append(f"{TOKEN_FILE_VARIABLE} cannot be read")
         if not directory.base_url:
             problems.append("A4_VENDOR_BASE_URL is absent: no vendor agent can be contacted")
         if not directory.tokens:

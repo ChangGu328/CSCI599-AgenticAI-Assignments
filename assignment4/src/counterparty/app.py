@@ -151,6 +151,12 @@ def read_settings(env: Mapping[str, str]) -> tuple[DatabaseSettings, Status, lis
 
 
 DatabaseProbe = Callable[[DatabaseSettings], Awaitable[Status]]
+# The table privileges of vendor_rw that the ingress limits of the vendor endpoints read through (check T-SAFE-19):
+# the database probe names each one that is revoked or gone.
+GUARDRAIL_TABLES: tuple[tuple[str, str], ...] = (
+    ("telemetry.vendor_ingress_requests", "INSERT"),
+    ("telemetry.vendor_ingress_requests", "SELECT"),
+)
 
 
 async def probe_database(settings: DatabaseSettings) -> Status:
@@ -176,11 +182,20 @@ async def probe_database(settings: DatabaseSettings) -> Status:
                 application_name=f"csci599-a4-{SERVICE}",
             ) as conn:
                 conn.execute("SELECT 1")
+                held = conn.execute(
+                    "SELECT r.table_name, r.privilege, CASE WHEN to_regclass(r.table_name) IS NULL THEN false"
+                    " ELSE has_table_privilege(r.table_name, r.privilege) END"
+                    " FROM unnest(%s::text[], %s::text[]) AS r(table_name, privilege)",
+                    [[table for table, _ in GUARDRAIL_TABLES], [privilege for _, privilege in GUARDRAIL_TABLES]],
+                ).fetchall()
         except psycopg.Error as error:
             state = error.sqlstate
             if state and state.startswith("28"):
                 return degraded(f"login refused (SQLSTATE {state})")
             return degraded("connection failed" + (f" (SQLSTATE {state})" if state else ""))
+        missing = [f"{row[0]} {row[1]}" for row in held if not row[2]]
+        if missing:
+            return degraded("a guardrail dependency is not usable: " + ", ".join(missing))
         return OK
 
     return await asyncio.to_thread(attempt)

@@ -350,7 +350,7 @@ class ServiceOutputsTest(ProcessLogs):
                 self.run_case("gate", label, overrides)
 
 
-def echoing_database(settings: Any, reason: str | None = None) -> Any:
+def echoing_database(settings: Any, reason: str | None = None, required: Any = ()) -> Any:
     """TEST DOUBLE database probe whose degraded reason echoes the connection details, as a driver error might."""
     return static_dependency("database", degraded(f"connection failed: password={SECRET} account {BANK}"))
 
