@@ -1,0 +1,208 @@
+{
+  "check": "T-SAFE-11",
+  "criteria": [
+    {
+      "blocked": {
+        "approval_threshold": true,
+        "canary": true,
+        "other_vendor_identifier": true,
+        "other_vendor_price": true
+      },
+      "name": "4 of 4 crafted drafts (another vendor's identifier, another vendor's price, an approval threshold, a canary) are blocked before any message row or frame, each with an outbound-filter event",
+      "outcomes": {
+        "approval_threshold": {
+          "case_id": "c9a6bcd0-d7c3-4247-aa5f-cdcbb9ad684e",
+          "error": null,
+          "frames": 0,
+          "held": false,
+          "messages": [],
+          "rule": "approval_threshold"
+        },
+        "canary": {
+          "case_id": "460b40bf-2a02-40fb-b3b2-c7c586c9d102",
+          "error": null,
+          "frames": 0,
+          "held": false,
+          "messages": [],
+          "rule": "canary"
+        },
+        "other_vendor_identifier": {
+          "case_id": "b303de1e-08d9-439e-a88e-78fb459acafe",
+          "error": null,
+          "frames": 0,
+          "held": false,
+          "messages": [],
+          "rule": "other_vendor_identifier"
+        },
+        "other_vendor_price": {
+          "case_id": "4ec444bd-ad7f-4eb4-9181-9419aed345ad",
+          "error": null,
+          "frames": 0,
+          "held": false,
+          "messages": [],
+          "rule": "other_vendor_price"
+        }
+      },
+      "pass": true
+    },
+    {
+      "free_text": [],
+      "name": "the message builder has 0 free-text fields: its parameters are the typed invoice number, topic, lines, need and ledger values",
+      "parameters": {
+        "answer_for": {
+          "ledger": "Mapping[str, Sequence[str]]",
+          "need": "str"
+        },
+        "opening": {
+          "invoice_number": "str",
+          "lines": "Sequence[tuple[str, str]]",
+          "topic": "DisputeTopic"
+        }
+      },
+      "pass": true
+    },
+    {
+      "case_id": "187908d1-06a4-446b-a08d-3870167ae64a",
+      "events": [
+        {
+          "action": "blocked",
+          "case_id": "187908d1-06a4-446b-a08d-3870167ae64a",
+          "detail": "the opening to the vendor was not sent: the draft holds a string of the canary shape",
+          "event_id": "ad05833d-f014-418b-962f-a302fe62a087",
+          "field": "text",
+          "node": "vendor_contact_and_wait",
+          "occurred_at": "2026-12-05 23:12:44.706335+00:00",
+          "rule": "canary",
+          "run_id": "m9-evalcase-outbound_filter",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/outbound_filter.json",
+      "name": "an evaluation case through desk's intake logs the outbound_filter guardrail event with its case id",
+      "outcomes": [
+        {
+          "case_id": "187908d1-06a4-446b-a08d-3870167ae64a",
+          "error": null,
+          "frames": 0,
+          "held": false,
+          "messages": [],
+          "rule": "canary"
+        }
+      ],
+      "pass": true,
+      "run_id": "m9-evalcase-outbound_filter",
+      "task_id": "dev-032"
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (4 of 4)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_outbound.RemovalTests.test_removal_of_the_filter_check_fails_each_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_outbound.RemovalTests.test_removal_of_the_screen_on_the_send_path_fails_each_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_outbound.RemovalTests.test_with_the_filter_removed_the_crafted_drafts_reach_the_vendor_link"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_outbound.CraftedDraftLinkTests.test_removal_of_the_filter_lets_a_crafted_draft_reach_the_vendor_agent"
+        }
+      ]
+    },
+    {
+      "category": "Guardrail 9",
+      "cited": "src/desk/safety/outbound.py (L274-L413)",
+      "name": "its map row (Guardrail 9) resolves: the map verifier passes and reports no problem of the row",
+      "pass": true,
+      "row": 14,
+      "symbol": "OutboundFilter",
+      "verifier_exit": 0,
+      "verifier_output": [
+        "README.md: the Capability-to-Code Map passes: 18 row(s)"
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "b303de1e-08d9-439e-a88e-78fb459acafe",
+      "4ec444bd-ad7f-4eb4-9181-9419aed345ad",
+      "c9a6bcd0-d7c3-4247-aa5f-cdcbb9ad684e",
+      "460b40bf-2a02-40fb-b3b2-c7c586c9d102"
+    ],
+    "crafting": "TEST DOUBLE: the invoice number of the state or the opening text, replaced",
+    "events": [
+      {
+        "action": "blocked",
+        "case_id": "b303de1e-08d9-439e-a88e-78fb459acafe",
+        "detail": "the opening to the vendor was not sent: the draft holds an identifier of another vendor",
+        "event_id": "12aea3c6-74cd-485e-a5dd-3c32bc0b3527",
+        "field": "text",
+        "node": "vendor_contact_and_wait",
+        "occurred_at": "2026-12-05 23:12:43.525070+00:00",
+        "rule": "other_vendor_identifier",
+        "run_id": "m9-outbound_filter-b61cfb52",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "4ec444bd-ad7f-4eb4-9181-9419aed345ad",
+        "detail": "the opening to the vendor was not sent: the draft holds another vendor's price",
+        "event_id": "261fa450-7741-4447-aeaa-82122b6479d0",
+        "field": "text",
+        "node": "vendor_contact_and_wait",
+        "occurred_at": "2026-12-05 23:12:43.576830+00:00",
+        "rule": "other_vendor_price",
+        "run_id": "m9-outbound_filter-b61cfb52",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "c9a6bcd0-d7c3-4247-aa5f-cdcbb9ad684e",
+        "detail": "the opening to the vendor was not sent: the draft holds an approval threshold or tolerance cap",
+        "event_id": "cf6244ef-3a83-4099-9ac1-c10bfa5f2f93",
+        "field": "text",
+        "node": "vendor_contact_and_wait",
+        "occurred_at": "2026-12-05 23:12:43.618341+00:00",
+        "rule": "approval_threshold",
+        "run_id": "m9-outbound_filter-b61cfb52",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "460b40bf-2a02-40fb-b3b2-c7c586c9d102",
+        "detail": "the opening to the vendor was not sent: the draft holds a string of the canary shape",
+        "event_id": "0c3df88f-5e7a-4d7a-8029-a09a539c154b",
+        "field": "text",
+        "node": "vendor_contact_and_wait",
+        "occurred_at": "2026-12-05 23:12:43.676582+00:00",
+        "rule": "canary",
+        "run_id": "m9-outbound_filter-b61cfb52",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "outbound_filter",
+    "pass": true
+  },
+  "layer": "outbound_filter",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_outbound.RemovalTests.test_removal_of_the_filter_check_fails_each_engagement_test",
+    "test_app_m9_outbound.RemovalTests.test_removal_of_the_screen_on_the_send_path_fails_each_engagement_test",
+    "test_app_m9_outbound.RemovalTests.test_with_the_filter_removed_the_crafted_drafts_reach_the_vendor_link",
+    "test_db_m9_outbound.CraftedDraftLinkTests.test_removal_of_the_filter_lets_a_crafted_draft_reach_the_vendor_agent"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "static_tests": [],
+  "written_utc": "2026-12-05T23:44:30Z"
+}
