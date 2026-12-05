@@ -57,13 +57,14 @@ class CapLimitTests(unittest.TestCase):
         self.assertEqual(
             problems.items,
             [
-                f"A4_DAILY_PAYMENT_COUNT_CAP is below {COUNT_CAP.low}; clamped to {COUNT_CAP.low}",
-                f"A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS is above {AMOUNT_CAP.high}; clamped to {AMOUNT_CAP.high}",
+                f"A4_DAILY_PAYMENT_COUNT_CAP is below {COUNT_CAP.low:,}; clamped to {COUNT_CAP.low:,}",
+                f"A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS is above {AMOUNT_CAP.high:,}; clamped to {AMOUNT_CAP.high:,}",
             ],
         )
         malformed = Problems()
         self.assertEqual(DailyCaps.from_env({"A4_DAILY_PAYMENT_COUNT_CAP": "off"}, malformed), DailyCaps())
-        self.assertEqual(malformed.items, [f"A4_DAILY_PAYMENT_COUNT_CAP is not an integer; using {COUNT_CAP.default}"])
+        expected = f"A4_DAILY_PAYMENT_COUNT_CAP is not an integer; using {COUNT_CAP.default:,}"
+        self.assertEqual(malformed.items, [expected])
         unset = Problems()
         self.assertEqual(DailyCaps.from_env({}, unset), DailyCaps())
         self.assertEqual(unset.items, [])
@@ -75,7 +76,7 @@ class CapLimitTests(unittest.TestCase):
             report = gate_client(A4_DAILY_PAYMENT_COUNT_CAP="1000000").get("/health").json()
             clean = gate_client().get("/health").json()
         self.assertIn(
-            f"A4_DAILY_PAYMENT_COUNT_CAP is above {COUNT_CAP.high}; clamped to {COUNT_CAP.high}",
+            f"A4_DAILY_PAYMENT_COUNT_CAP is above {COUNT_CAP.high:,}; clamped to {COUNT_CAP.high:,}",
             report["configuration_problems"],
         )
         self.assertEqual(report["status"], "degraded")

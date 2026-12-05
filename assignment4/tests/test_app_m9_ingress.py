@@ -230,8 +230,8 @@ class BodySizeTest(unittest.TestCase):
         with healthy_network():
             client = desk(A4_INGRESS_MAX_BODY_BYTES="10", A4_INGRESS_USER_REQUESTS_PER_MINUTE="999999")
             problems = client.get("/health").json()["configuration_problems"]
-        self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4096; clamped to 4096", problems)
-        self.assertIn("A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 6000; clamped to 6000", problems)
+        self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096", problems)
+        self.assertIn("A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 6,000; clamped to 6,000", problems)
 
 
 class UserRateLimitTest(unittest.TestCase):
@@ -461,9 +461,9 @@ class VendorEdgeTest(unittest.TestCase):
             None,
             "ingress-test",
         )
-        self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4096; clamped to 4096", link.problems)
+        self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096", link.problems)
         self.assertIn("A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is not an integer; using 600", link.problems)
-        self.assertIn("clamped to 4096", str(link.health()["reason"]))
+        self.assertIn("clamped to 4,096", str(link.health()["reason"]))
 
 
 def bearer_env() -> dict[str, str]:

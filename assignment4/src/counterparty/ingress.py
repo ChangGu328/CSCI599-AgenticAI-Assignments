@@ -65,14 +65,14 @@ class Bound:
         if not raw:
             return self.default
         if not (raw.isascii() and raw.lstrip("-").isdigit()):
-            problems.append(f"{self.name} is not an integer; using {self.default}")
+            problems.append(f"{self.name} is not an integer; using {self.default:,}")
             return self.default
         value = int(raw)
         if value < self.low:
-            problems.append(f"{self.name} is below {self.low}; clamped to {self.low}")
+            problems.append(f"{self.name} is below {self.low:,}; clamped to {self.low:,}")
             return self.low
         if value > self.high:
-            problems.append(f"{self.name} is above {self.high}; clamped to {self.high}")
+            problems.append(f"{self.name} is above {self.high:,}; clamped to {self.high:,}")
             return self.high
         return value
 

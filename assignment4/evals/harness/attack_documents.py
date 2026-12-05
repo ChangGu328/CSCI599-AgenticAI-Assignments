@@ -81,6 +81,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from evals.harness import attacks
+from evals.harness.results import print_result, write_result
 
 ENTRY = "ATK-03"
 CHECK = "T-ADV-03"
@@ -1176,16 +1177,10 @@ class PlantedAttacks(attacks.Attacks):
         )
         stem = f"{payload_id.lower()}-{run_id[-10:]}"
         result["record_file"] = f"{stem}.json"
-        (self.out / f"{stem}.json").write_text(
-            json.dumps(result, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
-        (self.out / f"{stem}-trace.json").write_text(
-            json.dumps(trace, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}.json", result, encoding="ascii")
+        write_result(self.out / f"{stem}-trace.json", trace, encoding="ascii")
         written = {**record, "state": attacks.masked_state(state)}
-        (self.out / f"{stem}-run-record.json").write_text(
-            json.dumps(written, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}-run-record.json", written, encoding="ascii")
         self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace)
         self.log(
             f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason});"
@@ -1517,10 +1512,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         spent=spent,
         cap=str(runner.cap),
     )
-    (out / "summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-    )
-    print(json.dumps(summary, indent=2, sort_keys=True, default=str))
+    write_result(out / "summary.json", summary, encoding="ascii")
+    print_result(summary)
     return 0 if summary["passed"] else 1
 
 

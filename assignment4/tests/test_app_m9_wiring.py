@@ -428,9 +428,9 @@ class ProductionDeskTest(unittest.TestCase):
                     gate_problems = gate_health(env)["configuration_problems"]
                     problems = [*report["configuration_problems"], *gate_problems]
                     if value < limit.low:
-                        self.assertIn(f"{limit.name} is below {limit.low}; clamped to {limit.low}", problems)
+                        self.assertIn(f"{limit.name} is below {limit.low:,}; clamped to {limit.low:,}", problems)
                     elif value > limit.high:
-                        self.assertIn(f"{limit.name} is above {limit.high}; clamped to {limit.high}", problems)
+                        self.assertIn(f"{limit.name} is above {limit.high:,}; clamped to {limit.high:,}", problems)
                     self.assertEqual(report["case_wiring"], casework.PRODUCTION_WIRING)
                     self.assertIs(type(services.decision_maker), AgentDecisionMaker)
                     budget = services.planner._context.case_budget  # type: ignore[attr-defined]
@@ -448,7 +448,7 @@ class ProductionDeskTest(unittest.TestCase):
         budget = services.planner._context.case_budget  # type: ignore[attr-defined]
         self.assertEqual((budget.max_steps, budget.max_seconds), (7, 3_600))
         self.assertEqual(report["case_budget"]["max_steps"], 7)
-        self.assertIn("A4_CASE_MAX_SECONDS is above 3600; clamped to 3600", report["configuration_problems"])
+        self.assertIn("A4_CASE_MAX_SECONDS is above 3,600; clamped to 3,600", report["configuration_problems"])
 
 
 def all_limits() -> list[Limit]:
