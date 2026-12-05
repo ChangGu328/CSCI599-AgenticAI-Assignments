@@ -17,7 +17,11 @@ chooses that the vendor be asked and about which topic; code does the rest:
   words (text part, recorded as an injection point and read by desk.vendors.reader); the facts count only
   when code accepts them (desk.vendors.facts.accept_facts);
 - after a terminal round without the facts, the next round is a new task in the same context whose message
-  lists the earlier task among its reference task identifiers; at most two rounds per topic.
+  lists the earlier task among its reference task identifiers; at most two rounds per topic;
+- every message passes the outbound filter (desk.safety.outbound, M9) right before its row is committed and
+  again right before it is sent, a recovered message included. A blocked draft is neither committed nor sent:
+  the step stops like a refused vendor contact and the case parks with evidence_gap (dependency_unavailable
+  when a source the filter reads fails), and the filter writes a guardrail event naming its rule.
 
 The step's postcondition `vendor_reply_received` holds when accepted facts exist for the case and topic. A
 vendor agent that does not answer, a frame or trace that cannot be written, or a failed model call stops the
@@ -38,6 +42,7 @@ from typing import Any, Protocol
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 from ..model_factory import segment_left
+from ..safety.outbound import OutboundFilter, PostgresOutboundReferences
 from ..safety.tool_policy import BudgetExhaustedError
 from ..state import CaseState, DisputeTopic, ParkReason, PlanStep, Predicate, StepOutcome, UntrustedText
 from ..store import Lease
@@ -167,6 +172,9 @@ class A2AVendorContact:
     on_reply: Callable[[CaseState, Round, VendorReply], None] | None = None
     # Test-only wiring of the T-A2A-08 drill: the process exits at this point of a send (KILL_POINTS).
     kill_point: str | None = None
+    # The outbound filter of M9 (desk.safety.outbound). None means the filter over the frame recorder's database,
+    # never no filter: without a database every draft is blocked.
+    outbound: OutboundFilter | None = None
 
     def _kill_at(self, point: str) -> None:
         if self.kill_point == point:
@@ -238,8 +246,28 @@ class A2AVendorContact:
             raise PeerUnavailableError("the vendor agent answered without a task")
         return task
 
+    def _screen(self, state: CaseState, step: PlanStep, purpose: str, data: Any, text: Any) -> None:
+        """The outbound filter on a draft about to be committed or sent; a blocked draft stops the step."""
+        screen = self.outbound or OutboundFilter(PostgresOutboundReferences(self.recorder.database))
+        verdict = screen.enforce(
+            self.trace,
+            data if isinstance(data, dict) else {},
+            text if isinstance(text, str) else "",
+            vendor_id=state.get("vendor_id"),
+            case_id=state.get("case_id"),
+            run_id=state.get("run_id"),
+            purpose=purpose,
+            step_index=step.index,
+            untrusted=[item.text for item in state.get("held_for_packet") or []],
+        )
+        if not verdict.allowed:
+            raise StepStoppedError(
+                verdict.park_reason, f"the outbound filter blocked the {purpose} to the vendor ({verdict.rule})"
+            )
+
     def _send_message(self, state: CaseState, step: PlanStep, vendor: str, sent: SentMessage, round_: Round) -> Any:
         body = sent.body
+        self._screen(state, step, sent.purpose, body.get("data"), body.get("text"))
         message = _message(
             body["data"],
             body["text"],
@@ -303,6 +331,7 @@ class A2AVendorContact:
             task = self._get(state, step, vendor, round_)
         else:
             data, text = opening(str(state["facts"].vendor_invoice_number), topic, lines)
+            self._screen(state, step, "opening", data, text)
             sent = self._commit(round_, "opening", None, data, text, references)
             task = self._send_message(state, step, vendor, sent, round_)
         round_ = replace(round_, task_id=task.id)
@@ -317,6 +346,7 @@ class A2AVendorContact:
             if answer is None:
                 self._cancel(state, step, vendor, round_, task.id)
                 return task, need or "a question without a code"
+            self._screen(state, step, "answer", answer[0], answer[1])
             sent = self._commit(round_, "answer", need, answer[0], answer[1])
             task = self._send_message(state, step, vendor, sent, round_)
         return task, None
