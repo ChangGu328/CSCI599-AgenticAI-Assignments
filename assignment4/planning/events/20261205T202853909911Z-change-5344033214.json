@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-19-failclosed-a4524a28-20261205.json",
+      "sha256": "8b42328fccbc1b02b88f698ad9a32660e7ace53c0f93f031796fb7ce20119eba"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-19-failclosed-run-a4524a28-20261205.txt",
+      "sha256": "21e95ee3c74e0966882427cb027d162ed0b0d7fcca7c49969e3ffb1599196aaf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "2b598357e632ccfa1e0bda839a482eeacba808ff"
+  },
+  "id": "20261205T202853909911Z-change-5344033214",
+  "kind": "change",
+  "previous": [
+    "20261205T202116583587Z-change-3ad0066f6c"
+  ],
+  "recorded_at_utc": "2026-12-05T20:28:53.909911Z",
+  "schema": "a4-ledger/1",
+  "seal": "e4a98bfb140fde15c53d77373593adac2306829f594666ca29117b41a1a5fb54",
+  "summary": "T-SAFE-19 passes again on 2b598357 (code of the final M9 commit a4524a28, build-a7b9a0a1084f): 30 of 30 (layer, dependency) pairs fail closed and the controls pass; the log leaves out its last line, which names the scratch report path"
+}
