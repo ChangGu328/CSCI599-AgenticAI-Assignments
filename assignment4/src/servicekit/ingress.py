@@ -46,7 +46,9 @@ from .web import BodyTooLargeError, ServiceRuntime
 
 # Every body of desk and gate except intake's file is a small form or a small JSON value.
 BODY_LIMIT: Final = Limit("A4_INGRESS_MAX_BODY_BYTES", 65_536, 4_096, 1_048_576)
-USER_RATE_LIMIT: Final = Limit("A4_INGRESS_USER_REQUESTS_PER_MINUTE", 120, 1, 1_200)
+# The default sits above the fastest legitimate use seen, a test harness sending some 200 intakes of one clerk
+# within a minute; a deployment may set it lower.
+USER_RATE_LIMIT: Final = Limit("A4_INGRESS_USER_REQUESTS_PER_MINUTE", 600, 1, 6_000)
 WINDOW_SECONDS: Final = 60
 # The class id of the two-key advisory lock of a limit key; the one-key locks of the case segments
 # (desk.segments) live in another key space and never meet it.

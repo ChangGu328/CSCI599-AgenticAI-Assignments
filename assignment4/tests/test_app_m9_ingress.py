@@ -231,7 +231,7 @@ class BodySizeTest(unittest.TestCase):
             client = desk(A4_INGRESS_MAX_BODY_BYTES="10", A4_INGRESS_USER_REQUESTS_PER_MINUTE="999999")
             problems = client.get("/health").json()["configuration_problems"]
         self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4096; clamped to 4096", problems)
-        self.assertIn("A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 1200; clamped to 1200", problems)
+        self.assertIn("A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 6000; clamped to 6000", problems)
 
 
 class UserRateLimitTest(unittest.TestCase):
@@ -462,7 +462,7 @@ class VendorEdgeTest(unittest.TestCase):
             "ingress-test",
         )
         self.assertIn("A4_INGRESS_MAX_BODY_BYTES is below 4096; clamped to 4096", link.problems)
-        self.assertIn("A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is not an integer; using 240", link.problems)
+        self.assertIn("A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is not an integer; using 600", link.problems)
         self.assertIn("clamped to 4096", str(link.health()["reason"]))
 
 
