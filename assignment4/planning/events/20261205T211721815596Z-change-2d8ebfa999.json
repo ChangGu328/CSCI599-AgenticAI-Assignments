@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-gate-53-redteam-load-20261205.json",
+      "sha256": "b79613d5ea2833468046f444183067f92f14ac0c582e796d64b734b9a3d3e38f"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-53-redteam-page-check-20261205.json",
+      "sha256": "d193806d18ba9b9d3a33d82b5cc7c8eff33a727288834d8cd62c40fba48cac51"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "b78c09a3b38244276bea2241c71d7846aaf5c159"
+  },
+  "id": "20261205T211721815596Z-change-2d8ebfa999",
+  "kind": "change",
+  "previous": [
+    "20261205T210934288780Z-change-010a4c48b8"
+  ],
+  "recorded_at_utc": "2026-12-05T21:17:21.815596Z",
+  "schema": "a4-ledger/1",
+  "seal": "54d1a2927bed819738b89751e0bc62485be5f9c468be82a3239d17abacae5641",
+  "summary": "T-GATE-53 passes on Compose (images of 3bab48e1, code of a4524a28; check run from b78c09a3): the red-team page lists 35 of 35 stored attack runs (33 round-1 and the 2 ATK-02 reruns) with location, outcome and trace ids; 201 of 201 trace links and 14 of 14 frame links return their stored rows"
+}
