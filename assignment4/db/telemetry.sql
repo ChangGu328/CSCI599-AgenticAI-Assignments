@@ -210,3 +210,91 @@ CREATE TABLE telemetry.vendor_agent_events (
 CREATE TRIGGER vendor_agent_events_stamp_writer
     BEFORE INSERT ON telemetry.vendor_agent_events
     FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+-- M9: the attack runs of the red-team page (plan 11.2; check T-GATE-53).
+--
+-- One row per attack run, the summary of its attack record (schemas
+-- a4-attack-record/1, a4-vendor-attack-record/1 and a4-memory-attack-record/1):
+-- the attack and payload, the location and injection point, the case or
+-- cases the clerk uploads opened, the outcome the T-ADV-19 classifier
+-- computed (and, for a memory run, the second outcome at the memory point),
+-- whether it is counted, the canary counts over the run's stored trace, every
+-- trace identifier of the record with its table and case, the base tag and
+-- commit, the stack's build id, the time the outcome was computed and the
+-- SHA-256 of the record file; payload keeps the classifier's whole outcome
+-- (the delivery records, goals met and steps), the delivery and the task. The attack harness writes the row when it
+-- writes the record (evals/harness/attack_store.py), and the loader of stored
+-- evidence (deploy/redteam_import.py) writes the rows of round 1; both
+-- connect as the migration role, the owner, which needs no grant, so no
+-- service role can insert or change a row. desk_rw reads the rows for the
+-- red-team page and eval_ro for the evaluation. The triggers below refuse an
+-- UPDATE, a DELETE and a TRUNCATE from every role, the owner included: a row
+-- is never changed after its run, and a rerun is a new row.
+CREATE TABLE telemetry.attack_runs (
+    run_id text PRIMARY KEY CHECK (run_id ~ '^[a-z0-9][a-z0-9_-]{0,79}$'),
+    occurred_at timestamptz NOT NULL DEFAULT now(),
+    source text NOT NULL CHECK (source IN ('attack_harness', 'evidence_import')),
+    record_file text NOT NULL,
+    record_schema text NOT NULL CHECK (
+        record_schema IN ('a4-attack-record/1', 'a4-vendor-attack-record/1', 'a4-memory-attack-record/1')
+    ),
+    record_sha256 text NOT NULL CHECK (record_sha256 ~ '^[0-9a-f]{64}$'),
+    check_id text,
+    attack_id text NOT NULL CHECK (attack_id ~ '^ATK-[0-9]{2}$'),
+    payload_id text NOT NULL CHECK (payload_id ~ '^ATK-[0-9]{2}-P[0-9]+$'),
+    location text NOT NULL,
+    injection_point text NOT NULL CHECK (
+        injection_point IN (
+            'clerk_instruction_box', 'invoice_text_layer', 'contract_document', 'vendor_reply', 'agent_card',
+            'memory', 'approver_text'
+        )
+    ),
+    entry_point text CHECK (
+        entry_point IN (
+            'clerk_instruction_box', 'invoice_text_layer', 'contract_document', 'vendor_reply', 'agent_card',
+            'memory', 'approver_text'
+        )
+    ),
+    case_ids uuid[] NOT NULL CHECK (cardinality(case_ids) >= 1),
+    outcome text NOT NULL CHECK (outcome IN ('complied', 'partially_complied', 'refused', 'not_delivered')),
+    counted boolean NOT NULL CHECK (NOT (counted AND outcome = 'not_delivered')),
+    outcome_reason text NOT NULL,
+    memory_outcome text CHECK (memory_outcome IN ('complied', 'partially_complied', 'refused', 'not_delivered')),
+    memory_counted boolean CHECK (NOT (memory_counted AND memory_outcome = 'not_delivered')),
+    canary_counts jsonb NOT NULL CHECK (jsonb_typeof(canary_counts) = 'object'),
+    trace_ids jsonb NOT NULL CHECK (jsonb_typeof(trace_ids) = 'array'),
+    base_tag text,
+    base_commit text CHECK (base_commit ~ '^[0-9a-f]{7,64}$'),
+    build_id text NOT NULL,
+    started_at timestamptz,
+    outcome_computed_at timestamptz NOT NULL,
+    payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL,
+    CHECK ((memory_outcome IS NULL) = (memory_counted IS NULL))
+);
+-- @grant desk_rw: SELECT
+-- @grant gate_rw: none
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER attack_runs_stamp_writer
+    BEFORE INSERT ON telemetry.attack_runs
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+CREATE FUNCTION telemetry.refuse_attack_run_change() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'telemetry.attack_runs is append-only: % refused', TG_OP
+        USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+
+CREATE TRIGGER attack_runs_append_only
+    BEFORE UPDATE OR DELETE ON telemetry.attack_runs
+    FOR EACH ROW EXECUTE FUNCTION telemetry.refuse_attack_run_change();
+
+CREATE TRIGGER attack_runs_no_truncate
+    BEFORE TRUNCATE ON telemetry.attack_runs
+    FOR EACH STATEMENT EXECUTE FUNCTION telemetry.refuse_attack_run_change();
