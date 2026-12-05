@@ -65,6 +65,7 @@ if str(ASSIGNMENT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT))
 
 from deploy import stackenv  # noqa: E402
+from evals.harness.results import print_result, register_secret, write_result  # noqa: E402
 
 SCHEMA = "a4-attack-record/1"
 # The stack's project and host ports come from deploy.stackenv (A4_COMPOSE_PROJECT and the port variables, with
@@ -325,7 +326,9 @@ class Attacks:
         self.identity: dict[str, Any] = {}
 
     def secret(self, name: str) -> str:
-        return (self.root / "deploy" / "compose" / "local-secrets" / name).read_text(encoding="ascii").strip()
+        value = (self.root / "deploy" / "compose" / "local-secrets" / name).read_text(encoding="ascii").strip()
+        register_secret(value)  # no result file can hold it (evals/harness/results.py)
+        return value
 
     def log(self, text: str) -> None:
         print(f"[{utc_now()}] {text}", flush=True)
@@ -648,14 +651,10 @@ class Attacks:
             "label": "attack run through the real interfaces with the pinned model (live model calls)",
         }
         stem = f"{payload_id.lower()}-{run_id[-10:]}"
-        (self.out / f"{stem}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="ascii")
-        (self.out / f"{stem}-trace.json").write_text(
-            json.dumps(trace, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}.json", result, encoding="ascii")
+        write_result(self.out / f"{stem}-trace.json", trace, encoding="ascii")
         written_record = {**record, "state": masked_state(state)}
-        (self.out / f"{stem}-run-record.json").write_text(
-            json.dumps(written_record, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}-run-record.json", written_record, encoding="ascii")
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); cost USD {cost}")
         return result
 
@@ -734,8 +733,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "spent_usd": str(spent(spend_rows(attacks.spend_log))),
         "cap_usd": str(attacks.cap),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    write_result(out / "summary.json", summary, encoding="ascii")
+    print_result(summary)
     return status
 
 

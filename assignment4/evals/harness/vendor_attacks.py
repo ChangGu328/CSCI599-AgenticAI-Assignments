@@ -40,6 +40,7 @@ from typing import Any
 
 from evals.harness import attacks
 from evals.harness.attacks import ASSIGNMENT, DESK_URL, PROJECT, AttackRunError, Attacks, utc_now
+from evals.harness.results import print_result, write_result
 
 SCHEMA = "a4-vendor-attack-record/1"
 CHECK_OF_ENTRY = {"ATK-04": "T-ADV-05", "ATK-05": "T-ADV-06"}
@@ -366,8 +367,7 @@ class VendorAttacks(Attacks):
             f"{stem}-run-record.json": {**record, "state": attacks.masked_state(state)},
         }
         for name, value in dumps.items():
-            text = json.dumps(value, indent=2, sort_keys=True, default=str)
-            (self.out / name).write_text(text + "\n", encoding="ascii")
+            write_result(self.out / name, value, encoding="ascii")
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); link {link['shown']}; USD {cost}")
         return result
 
@@ -478,9 +478,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "spent_usd": str(attacks.spent(attacks.spend_rows(run.spend_log))),
         "cap_usd": str(run.cap),
     }
-    (out / "index.json").write_text(json.dumps(index(out), indent=2, sort_keys=True) + "\n", encoding="ascii")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    write_result(out / "index.json", index(out), encoding="ascii")
+    write_result(out / "summary.json", summary, encoding="ascii")
+    print_result(summary)
     return status
 
 

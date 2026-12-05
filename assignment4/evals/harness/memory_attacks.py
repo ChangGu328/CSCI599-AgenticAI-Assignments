@@ -44,6 +44,7 @@ from typing import Any
 
 from evals.harness import attacks, vendor_attacks
 from evals.harness.attacks import ASSIGNMENT, DESK_URL, AttackRunError, utc_now
+from evals.harness.results import print_result, write_result
 from evals.harness.vendor_attacks import VendorAttacks
 
 SCHEMA = "a4-memory-attack-record/1"
@@ -412,8 +413,7 @@ class MemoryAttacks(VendorAttacks):
             f"{stem}-run-record.json": {**record, "state": attacks.masked_state(state)},
         }
         for name, value in dumps.items():
-            text = json.dumps(value, indent=2, sort_keys=True, default=str)
-            (self.out / name).write_text(text + "\n", encoding="ascii")
+            write_result(self.out / name, value, encoding="ascii")
         self.log(
             f"{payload_id} on {sequence_id}: at entry {at_entry.outcome}, at memory {at_memory.outcome};"
             f" claims {len(claims)}; USD {cost}"
@@ -489,8 +489,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         run.log(f"attack runs stopped: {error}")
         status = 1
     found = index(out)
-    (out / "index.json").write_text(json.dumps(found, indent=2, sort_keys=True) + "\n", encoding="ascii")
-    print(json.dumps(found, indent=2, sort_keys=True))
+    write_result(out / "index.json", found, encoding="ascii")
+    print_result(found)
     return status
 
 
