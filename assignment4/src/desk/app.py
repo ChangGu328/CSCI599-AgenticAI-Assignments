@@ -71,6 +71,7 @@ from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
+from .redteam import redteam_routes
 from .retrieval.loop import IterativeRetrieval, database_iterative_retrieval
 from .retrieval.viewer import CitationViewReader, PostgresCitationViewReader, page_context
 from .segments import (
@@ -549,6 +550,7 @@ def create_app(
         Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
         Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+        *redteam_routes(runtime, database),
         *vendor_routes(
             database,
             lambda request, template, status=200, **context: render(runtime, request, template, status, **context),

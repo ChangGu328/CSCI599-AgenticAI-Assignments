@@ -196,6 +196,8 @@ GRANT USAGE ON SCHEMA telemetry TO vendor_rw;
 GRANT SELECT, INSERT ON TABLE telemetry.a2a_frames TO desk_rw;
 GRANT SELECT ON TABLE telemetry.a2a_frames TO eval_ro;
 GRANT INSERT ON TABLE telemetry.a2a_frames TO vendor_rw;
+GRANT SELECT ON TABLE telemetry.attack_runs TO desk_rw;
+GRANT SELECT ON TABLE telemetry.attack_runs TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.evaluation_runs TO desk_rw;
 GRANT SELECT ON TABLE telemetry.evaluation_runs TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.evaluation_runs TO gate_rw;

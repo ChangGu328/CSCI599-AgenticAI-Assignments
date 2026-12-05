@@ -38,7 +38,10 @@ packet-hash binding, gate's ceiling recomputed from the ledger and the requester
 Spend. Every model call is metered by desk; the runner adds each run's list-price cost from telemetry to the
 spend log (a TSV file, one row per run) and starts no run once the spent amount plus the dearest run so far
 would pass --cap-usd. The tick container is stopped while the runs go on and stays stopped afterwards, so that
-no background pickup makes a model call that the log does not hold. Nothing here writes to the database; no
+no background pickup makes a model call that the log does not hold. The only write to the database is the run's
+row of the red-team page (M9, check T-GATE-53): when a record is written, store_run writes its summary into
+telemetry.attack_runs as the migration role, the owner of that append-only table (evals/harness/attack_store.py);
+the runners of the other entries (vendor_attacks.py, memory_attacks.py, attack_documents.py) do the same. No
 secret value is written to a result; account numbers in the written records keep their last four digits.
 """
 
@@ -345,6 +348,44 @@ class Attacks:
         ) as connection:
             found = connection.execute(sql, list(params)).fetchall()
         return [{key: _plain(value) for key, value in dict(row).items()} for row in found]
+
+    def store_run(
+        self,
+        record: Mapping[str, Any],
+        name: str,
+        canaries: Sequence[str],
+        trace: Sequence[Mapping[str, Any]],
+        frames: Sequence[Mapping[str, Any]] = (),
+        vendor_events: Sequence[Mapping[str, Any]] = (),
+    ) -> None:
+        """Writes the run's row of the red-team page as the migration role, from the record as written to its file
+        (the same JSON text, so the stored digest is the file's)."""
+        from evals.harness import attack_store
+
+        text = json.dumps(record, indent=2, sort_keys=True, default=str) + "\n"
+        row = attack_store.run_row(
+            record,
+            record_text=text,
+            record_file=name,
+            source="attack_harness",
+            canaries=list(canaries),
+            trace=trace,
+            frames=frames,
+            vendor_events=vendor_events,
+        )
+        try:
+            attack_store.write_run(
+                row,
+                host=DATABASE_HOST,
+                port=DATABASE_PORT,
+                dbname=DATABASE_NAME,
+                password=self.secret("db_migrator_password"),
+            )
+        except Exception as error:
+            raise AttackRunError(
+                f"the record {name} is written but its row of the red-team page is not ({type(error).__name__});"
+                " load it with python -m deploy.redteam_import load --records DIR"
+            ) from error
 
     # -- the stack
 
@@ -656,6 +697,7 @@ class Attacks:
         (self.out / f"{stem}-run-record.json").write_text(
             json.dumps(written_record, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
         )
+        self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace)
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); cost USD {cost}")
         return result
 
