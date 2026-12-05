@@ -9,7 +9,8 @@ deploy/cloud/commands.py redeploy_service). No image is built, so the image dige
 those of its record; nothing else of the configuration changes. Before and after each update the traffic of the
 service is read with a value-free format (the revision names and percentages; the URLs of tags are dropped before
 anything is kept), and a service passes when its new revision is the latest ready one and serves 100 percent of its
-traffic. The first update that fails stops the run; the services after it are listed as not run.
+traffic; the time each update returned (updated_utc) is the service's switch time for the request-log readers. The
+first update that fails stops the run; the services after it are listed as not run.
 
 Dry run is the default and prints every command; --live acts. A live run changes the shared deployment and is the
 owner's to start after the cost rule (a new revision costs nothing beyond Cloud Run's per-request billing). With
@@ -122,6 +123,7 @@ def redeploy(runner: Runner, project: str, suffix: str, services: Sequence[str] 
             results.append(entry)
             stopped = True
             continue
+        entry["updated_utc"] = utc_now()  # the switch: requests to the old revision after it count as late
         after, after_error = read_traffic(runner, project, service)
         entry["after"] = after
         if after_error:

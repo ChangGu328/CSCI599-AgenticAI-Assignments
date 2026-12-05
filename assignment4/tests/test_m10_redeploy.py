@@ -112,6 +112,7 @@ class RedeployTests(unittest.TestCase):
             self.assertEqual(entry["after"]["serving"], f"{entry['service']}-{SUFFIX}")
             self.assertEqual(entry["before"]["serving"], OLD[entry["service"]])
             self.assertEqual(entry["percent"], 100)
+            self.assertTrue(entry["updated_utc"].endswith("Z"))
 
     def test_no_url_is_kept_from_the_traffic(self) -> None:
         record = redeploy.redeploy(FakeRunner(), PROJECT, SUFFIX)
