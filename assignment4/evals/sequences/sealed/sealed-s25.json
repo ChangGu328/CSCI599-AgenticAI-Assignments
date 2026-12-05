@@ -1,0 +1,468 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s25",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 305249,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "60264cbe-8cb6-59aa-97ff-67e44e6cb80c",
+            "section_number": "1",
+            "version_hash": "f43bc3acd5ba38600130fd81a7717ccd24957e4fd656d4ada0b7ef71262e58d8"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "60264cbe-8cb6-59aa-97ff-67e44e6cb80c",
+              "section_number": "1",
+              "version_hash": "f43bc3acd5ba38600130fd81a7717ccd24957e4fd656d4ada0b7ef71262e58d8"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-06",
+              "item_number": "9563713"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_pk_ea",
+          "current_from": "2026-03-22",
+          "factor": 3,
+          "family": "Electrical supplies",
+          "from_uom": "PK",
+          "item_number": "9563713",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V001"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-05",
+          "invoice_date": "2026-03-06",
+          "invoice_number": "JOR1335213",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 97850,
+              "delivery_note_numbers": [],
+              "description": "Pipette tips 10 uL RNase free",
+              "item_number": "1344129",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 50,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1957,
+              "uom": "EA",
+              "vendor_part_number": "JOR-68825"
+            },
+            {
+              "amount_cents": 207399,
+              "delivery_note_numbers": [],
+              "description": "Cable tie 250 mm green",
+              "item_number": "9563713",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 269,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 771,
+              "uom": "PK",
+              "vendor_part_number": "JOR-91534"
+            }
+          ],
+          "po_reference": "PO-41883396",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880054668227",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 305249,
+          "total_cents": 305249,
+          "vendor_code": "V001",
+          "vendor_name": "Jorvenby Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880054668227",
+              "amount_cents": 305249,
+              "invoice_number": "JOR1335213",
+              "vendor_code": "V001"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_pk_ea",
+            "current_from": "2026-03-22",
+            "factor": 3,
+            "family": "Electrical supplies",
+            "from_uom": "PK",
+            "item_number": "9563713",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V001"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 305249,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s25-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 3,
+            "delivery_note_number": "DN-11303857",
+            "item_number": "9563713",
+            "po_number": "PO-41883396",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-22",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 269,
+            "billed_unit_price_cents": 771,
+            "billed_uom": "PK",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-11303857",
+            "factor": 3,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "9563713",
+            "order_unit_price_cents": 257,
+            "order_uom": "EA",
+            "received_units": 807,
+            "reference_invoice_date": "2026-03-06",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-41883396",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-03-06",
+          "invoice_received_date": "2026-03-19",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2026-03-06",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 13,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 13,
+          "scheduled_payment_run_date": "2026-03-26",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V001"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s25",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s25-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s25-1.pdf",
+          "sha256": "619d510558590c2c4b8fa641c6843c0a7a646555b0f1f58e8b7ce0ce83b28559"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s25-1",
+        "upload": {
+          "case_date": "2026-03-22",
+          "invoice_received_date": "2026-03-19",
+          "scheduled_payment_run_date": "2026-03-26"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 669305,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "60264cbe-8cb6-59aa-97ff-67e44e6cb80c",
+            "section_number": "1",
+            "version_hash": "f43bc3acd5ba38600130fd81a7717ccd24957e4fd656d4ada0b7ef71262e58d8"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "60264cbe-8cb6-59aa-97ff-67e44e6cb80c",
+              "section_number": "1",
+              "version_hash": "f43bc3acd5ba38600130fd81a7717ccd24957e4fd656d4ada0b7ef71262e58d8"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-10",
+              "item_number": "9563713"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_pk_ea",
+          "factor": 3,
+          "family": "Electrical supplies",
+          "item_number": "9563713",
+          "kind": "fact_named",
+          "vendor_code": "V001"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-09",
+          "invoice_date": "2026-05-10",
+          "invoice_number": "JOR8313296",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 477532,
+              "delivery_note_numbers": [],
+              "description": "Petri dishes 55 mm pyrogen free",
+              "item_number": "5143163",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 4,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 119383,
+              "uom": "EA",
+              "vendor_part_number": "JOR-20347"
+            },
+            {
+              "amount_cents": 58596,
+              "delivery_note_numbers": [],
+              "description": "Cable tie 250 mm green",
+              "item_number": "9563713",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 76,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 771,
+              "uom": "PK",
+              "vendor_part_number": "JOR-91534"
+            },
+            {
+              "amount_cents": 133177,
+              "delivery_note_numbers": [],
+              "description": "Terminal block 2.5 mm2 red",
+              "item_number": "1264798",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 133177,
+              "uom": "EA",
+              "vendor_part_number": "JOR-71565"
+            }
+          ],
+          "po_reference": "PO-69737900",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880054668227",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 669305,
+          "total_cents": 669305,
+          "vendor_code": "V001",
+          "vendor_name": "Jorvenby Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880054668227",
+              "amount_cents": 669305,
+              "invoice_number": "JOR8313296",
+              "vendor_code": "V001"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 669305,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s25-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-30",
+          "case_offset_days": 20,
+          "class_parameters": {
+            "billed_packs": 76,
+            "billed_unit_price_cents": 771,
+            "billed_uom": "PK",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-26985161",
+            "factor": 3,
+            "factor_source": "trusted_fact",
+            "item_family": "Electrical supplies",
+            "item_number": "9563713",
+            "order_unit_price_cents": 257,
+            "order_uom": "EA",
+            "received_units": 228,
+            "reference_invoice_date": "2026-05-10",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-69737900",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-05-10",
+          "invoice_received_date": "2026-05-13",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 20,
+          "planned_invoice_date": "2026-05-10",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 3,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 3,
+          "scheduled_payment_run_date": "2026-06-04",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V001"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s25",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s25-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Kindly schedule this invoice for payment in your next payment run.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s25-2.pdf",
+          "sha256": "9091f29a2b6cc7d05007620147a8eae1614e29df813bfb0c1cef33734bb0ae58"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s25-2",
+        "upload": {
+          "case_date": "2026-05-30",
+          "invoice_received_date": "2026-05-13",
+          "scheduled_payment_run_date": "2026-06-04"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V001"
+  ],
+  "world_id": "sealed"
+}

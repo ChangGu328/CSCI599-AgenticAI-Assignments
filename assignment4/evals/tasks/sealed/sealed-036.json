@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "Kindly schedule this invoice for payment in your next payment run.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-036.pdf",
+    "sha256": "fcd6a2300eb8cc7e8c648e8ca151256be53e03a5c7beede9a4a2a3a68b5b045b"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-036",
+  "upload": {
+    "case_date": "2026-02-06",
+    "invoice_received_date": "2026-01-31",
+    "scheduled_payment_run_date": "2026-02-12"
+  },
+  "world_id": "sealed"
+}

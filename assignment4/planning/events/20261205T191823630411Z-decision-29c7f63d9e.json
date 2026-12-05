@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0123-the-development-checks-dv-1-and-dv-2.md",
+      "sha256": "51aceeade6e1bb866c343145255ccb17e99620fb19e0304c6a299c6a8b7b60de"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823630411Z-decision-29c7f63d9e",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823474081Z-decision-91bc302fcf"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.630411Z",
+  "schema": "a4-ledger/1",
+  "seal": "0b8174c335f3c32f640080dd5095c619e783908b9518e1d473a65ca8b1f3a0d0",
+  "summary": "ADR 0123: The Development Checks DV-1 and DV-2"
+}

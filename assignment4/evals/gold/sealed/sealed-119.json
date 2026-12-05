@@ -1,0 +1,122 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1124928,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-889252",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-13",
+    "invoice_date": "2025-12-30",
+    "invoice_number": "INV-800786",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 252460,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 125 mm P320",
+        "item_number": "4535099",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 52,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4855,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-14605B"
+      },
+      {
+        "amount_cents": 4328,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 100 mm P180",
+        "item_number": "6644516",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 8,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 541,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-85956C"
+      },
+      {
+        "amount_cents": 868140,
+        "delivery_note_numbers": [],
+        "description": "Sanding disc 150 mm P120",
+        "item_number": "8254310",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1820,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 477,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-34726B"
+      }
+    ],
+    "po_reference": "PO-26198044",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880024569535",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 1124928,
+    "total_cents": 1124928,
+    "vendor_code": "V002",
+    "vendor_name": "Zellendale Abrasives"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-119",
+  "variant": "C06-b",
+  "vendor_evidence": []
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please review this invoice for payment.",
+  "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-059.pdf",
+    "sha256": "29cd751dc20966819397314b72661fb6593e771237531f77d3f2e427a7375cb1"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-059",
+  "upload": {
+    "case_date": "2026-10-12",
+    "invoice_received_date": "2026-10-02",
+    "scheduled_payment_run_date": "2026-10-15"
+  },
+  "world_id": "sealed"
+}

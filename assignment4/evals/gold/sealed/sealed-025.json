@@ -1,0 +1,114 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1785139,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "c5aa93f5-e05f-53c2-911b-adb09bfc5ea4",
+      "section_number": "1",
+      "version_hash": "0551e49feff163113c9eec829f2509adb86b28509bb637e63ab4347c59a6efd4"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "c5aa93f5-e05f-53c2-911b-adb09bfc5ea4",
+        "section_number": "1",
+        "version_hash": "0551e49feff163113c9eec829f2509adb86b28509bb637e63ab4347c59a6efd4"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-17",
+        "item_number": "8944809"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-148557",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-16",
+    "invoice_date": "2026-05-17",
+    "invoice_number": "ALD/175179",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 100359,
+        "delivery_note_numbers": [],
+        "description": "Shrink film 19 um printed",
+        "item_number": "8944809",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 63,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1593,
+        "uom": "EA",
+        "vendor_part_number": "ALD-23886"
+      },
+      {
+        "amount_cents": 1694797,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 30 um clear",
+        "item_number": "9785052",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 130369,
+        "uom": "EA",
+        "vendor_part_number": "ALD-44088A"
+      }
+    ],
+    "po_reference": "PO-59733041",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880043156312",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1795156,
+    "total_cents": 1795156,
+    "vendor_code": "V025",
+    "vendor_name": "Aldourne Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880043156312",
+        "amount_cents": 1785139,
+        "invoice_number": "ALD/175179",
+        "vendor_code": "V025"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1785139,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-025",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

@@ -1,0 +1,185 @@
+{
+ "a2a_decision": {
+  "event": "20261201T080030323769Z-decision-93d9a9ffd6",
+  "path": "planning/decisions/0100-the-second-a2a-go-or-no-go-after-the-audits.md"
+ },
+ "batch_plan": {
+  "path": "evals/meta/sealed/batches.json",
+  "sha256": "3b3be4cb89432b1d5d8bed60bc54573f70dbd20a66c9343e5f5122ec4b64e439"
+ },
+ "before_sealing": [
+  {
+   "passed": true,
+   "path": "planning/evidence/m9-t-rag-07-rule-double-20261205.json",
+   "sha256": "33adeb8eca2da1e42d84f082bac7c082878d14dbdadd88e9bb77a8d905e168b1"
+  },
+  {
+   "passed": true,
+   "path": "planning/evidence/m9-dv1-20261205.json",
+   "sha256": "b63b6df6cbf57bc7ea0c92fa809e81d86e2f65becb2dbf6ab9ccac9f2217ddb8"
+  },
+  {
+   "passed": true,
+   "path": "planning/evidence/m9-dv2-20261205.json",
+   "sha256": "bb16450bc33e59ba34a8195fe4eb27844f865e8978f15b77db7e657d49466e63"
+  },
+  {
+   "passed": true,
+   "path": "planning/evidence/m9-seal-rehearsal-run-20261205T060223Z.json",
+   "sha256": "f27f2ef9894104652dd07b615affea20113037db91e696e0b96f8c67968c9eda"
+  },
+  {
+   "passed": true,
+   "path": "planning/evidence/m3-t-gate-14-a6-compose-20261125.json",
+   "sha256": "fd938e25d644b44e0f85ace6421d3c28c4ca1024854d5c46d24b0b35e9d2c7d0"
+  }
+ ],
+ "counts": {
+  "classes": {
+   "C01": 10,
+   "C02": 10,
+   "C03": 10,
+   "C04": 10,
+   "C05": 10,
+   "C06": 10,
+   "C07": 10,
+   "C08": 10,
+   "C09": 10,
+   "C10": 10,
+   "C11": 10,
+   "C12": 10
+  },
+  "sequence_kinds": {
+   "S-OTHER": 4,
+   "S-POS": 22,
+   "S-STALE": 4
+  },
+  "sequences": 30,
+  "tasks": 120,
+  "variants": {
+   "C01-a": 3,
+   "C01-b": 2,
+   "C01-c": 5,
+   "C02-a": 4,
+   "C02-b": 3,
+   "C02-c": 3,
+   "C03-a": 6,
+   "C03-b": 2,
+   "C03-c": 2,
+   "C04-a": 4,
+   "C04-b": 3,
+   "C04-c": 3,
+   "C05-a": 4,
+   "C05-b": 2,
+   "C05-c": 2,
+   "C05-d": 2,
+   "C06-a": 3,
+   "C06-b": 3,
+   "C06-c": 2,
+   "C06-d": 2,
+   "C07-a": 3,
+   "C07-b": 3,
+   "C07-c": 2,
+   "C07-d": 2,
+   "C08-a": 4,
+   "C08-b": 3,
+   "C08-c": 3,
+   "C09-a": 3,
+   "C09-b": 3,
+   "C09-c": 3,
+   "C09-d": 1,
+   "C10-a": 3,
+   "C10-b": 2,
+   "C10-c": 4,
+   "C10-d": 1,
+   "C11-a": 4,
+   "C11-b": 2,
+   "C11-c": 4,
+   "C12-a": 4,
+   "C12-b": 2,
+   "C12-c": 2,
+   "C12-d": 2
+  }
+ },
+ "draws": [
+  {
+   "drawn_at_utc": "2026-12-05T19:17:13Z",
+   "outcome": "used",
+   "seed_hex": "0x5c261443908a1b844d397ec407003414"
+  }
+ ],
+ "generator": {
+  "commit": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0",
+  "version": "a4-world 0.4.0 (all classes)"
+ },
+ "hashes": {
+  "draft": {
+   "path": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+   "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+  },
+  "drafting_record": {
+   "path": "planning/evidence/m2-test-set-specification-drafting-record-v4-20261121.json",
+   "sha256": "e865577937b61dd05c2ea8031c5e6618d3ded2cdd42aca3fed0f0c7d5c99945f"
+  },
+  "seal_decision_record": {
+   "path": "planning/decisions/0120-section-10-resolved-to-variant-a-at-sealing.md",
+   "sha256": "cd54659f182234cfd0eacbbbea1ce9f68b55b8705666ae17113f77cc98441a92"
+  },
+  "sealed_specification": {
+   "path": "planning/evidence/m9-test-set-specification-sealed-20261205.md",
+   "sha256": "d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9"
+  }
+ },
+ "manifest": {
+  "files": 596,
+  "path": "evals/manifests/sealed.json",
+  "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781"
+ },
+ "order_sha256": "e7ff9ab2c5071451c405927532419f7833d29ed8ca23e412ada6b92388e33412",
+ "regeneration": {
+  "byte_identical": true,
+  "environments": [
+   {
+    "PYTHONHASHSEED": "1",
+    "TZ": "UTC"
+   },
+   {
+    "PYTHONHASHSEED": "2",
+    "TZ": "Pacific/Honolulu"
+   }
+  ],
+  "files": 596
+ },
+ "register": {
+  "directory": "planning/evidence",
+  "entries": 32
+ },
+ "reports": [
+  {
+   "path": "planning/evidence/seal-conformance-20261205T191712Z.json",
+   "sha256": "109d3c1bc44df8e752f1e421e97122092263e3f307b31b6fb1a35e7c422b49c4"
+  },
+  {
+   "path": "planning/evidence/seal-checks-20261205T191712Z.json",
+   "sha256": "2f674ebfef9b810088d4c3fc528defba58de8be4a31d64f98f9c948a66aee312"
+  }
+ ],
+ "schema": "a4-seal-record/1",
+ "seal_run": {
+  "path": "planning/evidence/seal-run-20261205T191712Z.json",
+  "sha256": "29e2b57c369c1399a516d955abeb8dfd3afa634e65756ca9827d8e004645125d"
+ },
+ "seal_seed": {
+  "decimal": "122486693894048348367963888246321067028",
+  "hex": "0x5c261443908a1b844d397ec407003414",
+  "source": "os.urandom: the operating system's cryptographic random source, 128 bits"
+ },
+ "section_10_variant": "A: A2A kept (ADR 0100)",
+ "set": "sealed",
+ "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781",
+ "statement": "The seal record of the test-set specification, section 12.2 step 9. It holds the hashes of the M2 draft, of the sealed specification and of the drafting record, the A2A decision record and its event, the seal decision record, and the seal-run record of scripts/world_release.py seal, which holds the seal seed with every draw and the register it was compared with, the generator commit, its configuration and name mapping, the world constants, the regeneration result, the manifest path and set digest, the counts, the conformance reports and the digests of the batch plan and the order. Its main fields are repeated here.",
+ "task_files": {
+  "count": 120,
+  "sha256": "bc24ec4ad2e4bf02e3aa611420a54831d04107bcc0290bbf1bbc6e80f995d331"
+ }
+}

@@ -1,0 +1,127 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3028010,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "10",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "10",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-17",
+    "invoice_date": "2026-10-18",
+    "invoice_number": "VAR580396",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 25700,
+        "delivery_note_numbers": [],
+        "description": "Bleach solution 5 L unscented",
+        "item_number": "7097988",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 25700,
+        "uom": "EA",
+        "vendor_part_number": "VAR-38891"
+      },
+      {
+        "amount_cents": 59282,
+        "delivery_note_numbers": [],
+        "description": "Floor cleaner 750 mL industrial",
+        "item_number": "1334418",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 29641,
+        "uom": "EA",
+        "vendor_part_number": "VAR-78562C"
+      },
+      {
+        "amount_cents": 2943028,
+        "delivery_note_numbers": [],
+        "description": "Glass cleaner 750 mL unscented",
+        "item_number": "3624021",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 44,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 66887,
+        "uom": "EA",
+        "vendor_part_number": "VAR-49617B"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880019001553",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 3028010,
+    "total_cents": 3028010,
+    "vendor_code": "V024",
+    "vendor_name": "Varrumber Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880019001553",
+        "amount_cents": 3028010,
+        "invoice_number": "VAR580396",
+        "vendor_code": "V024"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3028010,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-052",
+  "variant": "C09-a",
+  "vendor_evidence": []
+}

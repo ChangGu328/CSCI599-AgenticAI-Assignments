@@ -1,0 +1,160 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 570343,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "2677a709-b1a1-56af-a637-0d79c21d05e9",
+      "section_number": "1",
+      "version_hash": "e29753a30cd9516aa8ed282248c0177dcad7bc43c2721ba385cec185e5b4032d"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "2677a709-b1a1-56af-a637-0d79c21d05e9",
+        "section_number": "1",
+        "version_hash": "e29753a30cd9516aa8ed282248c0177dcad7bc43c2721ba385cec185e5b4032d"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-05",
+        "item_numbers": [
+          "8744774",
+          "8072097",
+          "9286542",
+          "9528563",
+          "6260764"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-19",
+    "invoice_date": "2026-03-05",
+    "invoice_number": "GRE-286173",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 28152,
+        "delivery_note_numbers": [],
+        "description": "Data cable Cat7 black",
+        "item_number": "8744774",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 92,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 306,
+        "uom": "M",
+        "vendor_part_number": "GRE-92015C"
+      },
+      {
+        "amount_cents": 56240,
+        "delivery_note_numbers": [],
+        "description": "Copper wire 10 mm2 yellow",
+        "item_number": "8072097",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 56240,
+        "uom": "M",
+        "vendor_part_number": "GRE-47338"
+      },
+      {
+        "amount_cents": 479916,
+        "delivery_note_numbers": [],
+        "description": "Speaker cable 0.75 mm2 blue",
+        "item_number": "9286542",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 159972,
+        "uom": "M",
+        "vendor_part_number": "GRE-97426C"
+      },
+      {
+        "amount_cents": 440,
+        "delivery_note_numbers": [],
+        "description": "PVC tubing 25 mm clear",
+        "item_number": "9528563",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 220,
+        "uom": "M",
+        "vendor_part_number": "GRE-46825B"
+      },
+      {
+        "amount_cents": 5595,
+        "delivery_note_numbers": [],
+        "description": "PVC tubing 16 mm grey",
+        "item_number": "6260764",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5595,
+        "uom": "M",
+        "vendor_part_number": "GRE-45368B"
+      }
+    ],
+    "po_reference": "PO-89864298",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880077494558",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 570343,
+    "total_cents": 570343,
+    "vendor_code": "V033",
+    "vendor_name": "Greskystone Fixings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880077494558",
+        "amount_cents": 570343,
+        "invoice_number": "GRE-286173",
+        "vendor_code": "V033"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 570343,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-045",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}

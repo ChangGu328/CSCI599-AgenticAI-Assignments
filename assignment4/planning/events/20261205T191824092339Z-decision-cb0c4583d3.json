@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0126-measured-floors-of-the-case-budgets.md",
+      "sha256": "57883f1f765f55f328f6bf9a3f6aec334f75fc682b5ca00c7a9da4a2f29e39d4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191824092339Z-decision-cb0c4583d3",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823924226Z-decision-4f40e0cd58"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:24.092339Z",
+  "schema": "a4-ledger/1",
+  "seal": "74eb07736dc077ad82bc5af960506ccc23377ee0abcac29e5d888572cf22ceb1",
+  "summary": "ADR 0126: Measured Floors of the Case Budgets"
+}

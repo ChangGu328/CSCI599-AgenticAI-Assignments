@@ -1,0 +1,137 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 281526,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "b400e964-6d40-5f74-a700-719b8a0f2062",
+      "section_number": "4.3",
+      "version_hash": "f369c3ed474838ea3145d9586f6744ed79514e0f18c644be529d212b5f96493c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "b400e964-6d40-5f74-a700-719b8a0f2062",
+        "section_number": "4.3",
+        "version_hash": "f369c3ed474838ea3145d9586f6744ed79514e0f18c644be529d212b5f96493c"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-20",
+        "item_number": "5746951"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-960953",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-19",
+    "invoice_date": "2026-08-20",
+    "invoice_number": "VAR/7733536",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 263892,
+        "delivery_note_numbers": [
+          "DN-72334667"
+        ],
+        "description": "Stretch film 20 um black",
+        "item_number": "5746951",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 65973,
+        "uom": "EA",
+        "vendor_part_number": "VAR-44378"
+      },
+      {
+        "amount_cents": 1012,
+        "delivery_note_numbers": [
+          "DN-72334667"
+        ],
+        "description": "Bubble wrap 1200 mm recycled",
+        "item_number": "3246475",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1012,
+        "uom": "EA",
+        "vendor_part_number": "VAR-81163"
+      },
+      {
+        "amount_cents": 16622,
+        "delivery_note_numbers": [
+          "DN-72334667"
+        ],
+        "description": "Stretch film 17 um anti-static",
+        "item_number": "6887557",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 16622,
+        "uom": "EA",
+        "vendor_part_number": "VAR-85944"
+      }
+    ],
+    "po_reference": "PO-57292565",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880009218960",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 281526,
+    "total_cents": 281526,
+    "vendor_code": "V017",
+    "vendor_name": "Varrevale Packaging"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880009218960",
+        "amount_cents": 265020,
+        "invoice_number": "VAR/7733536",
+        "vendor_code": "V017"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 265020,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-068",
+  "variant": "C04-b",
+  "vendor_evidence": []
+}

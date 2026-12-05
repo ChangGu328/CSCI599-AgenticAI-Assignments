@@ -1,0 +1,200 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator (a4-world) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (a4-world) 
+  /Subject () /Title (Invoice JOR1335213) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 3673
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 40 736 Tm (INVOICE) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 40 714 Tm (Jorvenby Lab Supply) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 40 690 Tm (Vendor code) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 124 690 Tm (V001) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 40 666 Tm (Remit to) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 40 654 Tm (Bank) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 124 654 Tm (Fyrewick Trust Bank) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 40 642 Tm (Routing number) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 124 642 Tm (992219238) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 40 630 Tm (Account number) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 124 630 Tm (880054668227) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 320 690 Tm (Invoice number) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 420 690 Tm (JOR1335213) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 320 678 Tm (Invoice date) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 420 678 Tm (2026-03-06) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 320 666 Tm (Due date) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 420 666 Tm (2026-04-05) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 320 654 Tm (Currency) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 420 654 Tm (USD) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 320 642 Tm (PO number) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 420 642 Tm (PO-41883396) Tj T* ET
+q
+.5 w
+n 40 620 m 572 620 l S
+Q
+q
+.5 w
+n 40 606 m 572 606 l S
+Q
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 43.552 610 Tm (Line) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 68 610 Tm (Item) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 124 610 Tm (Vendor part) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 212 610 Tm (Type) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 256 610 Tm (Delivery note) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 362.664 610 Tm (Qty) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 384 610 Tm (Unit) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 453.104 610 Tm (Unit price) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 541.784 610 Tm (Amount) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 55.552 595 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 68 595 Tm (1344129) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 124 595 Tm (JOR-68825) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 212 595 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 367.104 595 Tm (50) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 384 595 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 469.984 595 Tm (19.57) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 547.536 595 Tm (978.50) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 68 584.5 Tm (Pipette tips 10 uL RNase free) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 55.552 571 Tm (2) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 68 571 Tm (9563713) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 124 571 Tm (JOR-91534) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 212 571 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 362.656 571 Tm (269) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 384 571 Tm (PK) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 474.432 571 Tm (7.71) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 540.864 571 Tm (2,073.99) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 68 560.5 Tm (Cable tie 250 mm green) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 452 541 Tm (Subtotal) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 538.918 541 Tm (3,052.49) Tj T* ET
+q
+.5 w
+n 400 537.5 m 572 537.5 l S
+Q
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 448.2175 529 Tm (Total due) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 538.918 529 Tm (3,052.49) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 40 32 Tm (Form A) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000446 00000 n 
+0000000639 00000 n 
+0000000707 00000 n 
+0000000927 00000 n 
+0000000986 00000 n 
+trailer
+<<
+/ID 
+[<0355adaa9abbc73f94da336dae3c96f1><0355adaa9abbc73f94da336dae3c96f1>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+4710
+%%EOF

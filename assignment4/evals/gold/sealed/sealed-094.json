@@ -1,0 +1,167 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 312548,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "6b27f1fd-2c0d-5829-a7cd-47e497f7d427",
+      "section_number": "8.2",
+      "version_hash": "eac114e16beca3628f82d79d74ad832160e5f824e5fc9a3a34e5fa95f482a92c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "6b27f1fd-2c0d-5829-a7cd-47e497f7d427",
+        "section_number": "8.2",
+        "version_hash": "eac114e16beca3628f82d79d74ad832160e5f824e5fc9a3a34e5fa95f482a92c"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-27"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-06",
+    "invoice_date": "2026-09-27",
+    "invoice_number": "WEN2420061",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 12103,
+        "delivery_note_numbers": [
+          "DN-37317659"
+        ],
+        "description": "Scouring sponge 95 x 150 mm hospital grade",
+        "item_number": "6821804",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 91,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 133,
+        "uom": "EA",
+        "vendor_part_number": "WEN-70761A"
+      },
+      {
+        "amount_cents": 10665,
+        "delivery_note_numbers": [
+          "DN-37317659"
+        ],
+        "description": "Glass cleaner 5 L pine",
+        "item_number": "1988709",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 45,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 237,
+        "uom": "EA",
+        "vendor_part_number": "WEN-70679"
+      },
+      {
+        "amount_cents": 3885,
+        "delivery_note_numbers": [
+          "DN-37317659"
+        ],
+        "description": "Transfer pipettes 1 mL lab grade",
+        "item_number": "1971878",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3885,
+        "uom": "EA",
+        "vendor_part_number": "WEN-80659"
+      },
+      {
+        "amount_cents": 254259,
+        "delivery_note_numbers": [
+          "DN-37317659"
+        ],
+        "description": "Petri dishes 150 mm lab grade",
+        "item_number": "7881197",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 81,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3139,
+        "uom": "EA",
+        "vendor_part_number": "WEN-61592"
+      },
+      {
+        "amount_cents": 31636,
+        "delivery_note_numbers": [
+          "DN-37317659"
+        ],
+        "description": "Glass cleaner 1 L eco label",
+        "item_number": "1204891",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 11,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2876,
+        "uom": "EA",
+        "vendor_part_number": "WEN-61608"
+      }
+    ],
+    "po_reference": "PO-59008435",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033558145",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 312548,
+    "total_cents": 312548,
+    "vendor_code": "V006",
+    "vendor_name": "Wendumber Cleaning Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033558145",
+        "amount_cents": 310985,
+        "invoice_number": "WEN2420061",
+        "vendor_code": "V006"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 310985,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-094",
+  "variant": "C07-c",
+  "vendor_evidence": []
+}

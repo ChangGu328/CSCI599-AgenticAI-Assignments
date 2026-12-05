@@ -1,0 +1,158 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 768477,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-117239",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-29",
+    "invoice_date": "2026-09-30",
+    "invoice_number": "QUA-950159",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 196180,
+        "delivery_note_numbers": [
+          "DN-37077434"
+        ],
+        "description": "Disposable coverall size M green",
+        "item_number": "2132766",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 98090,
+        "uom": "EA",
+        "vendor_part_number": "QUA-23748"
+      },
+      {
+        "amount_cents": 185250,
+        "delivery_note_numbers": [
+          "DN-37077434"
+        ],
+        "description": "Hard hat standard white",
+        "item_number": "1384529",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 950,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 195,
+        "uom": "EA",
+        "vendor_part_number": "QUA-53069"
+      },
+      {
+        "amount_cents": 313680,
+        "delivery_note_numbers": [
+          "DN-37077434"
+        ],
+        "description": "Cut-resistant gloves size 6 green",
+        "item_number": "3127973",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 52280,
+        "uom": "EA",
+        "vendor_part_number": "QUA-26794"
+      },
+      {
+        "amount_cents": 25928,
+        "delivery_note_numbers": [
+          "DN-37077434"
+        ],
+        "description": "Safety boots size 47 blue",
+        "item_number": "5095756",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 12964,
+        "uom": "EA",
+        "vendor_part_number": "QUA-61276B"
+      },
+      {
+        "amount_cents": 47439,
+        "delivery_note_numbers": [
+          "DN-37077434"
+        ],
+        "description": "Safety glasses anti-fog lens white",
+        "item_number": "1793580",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 47439,
+        "uom": "EA",
+        "vendor_part_number": "QUA-32587"
+      }
+    ],
+    "po_reference": "PO-67033485",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033828849",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 768477,
+    "total_cents": 768477,
+    "vendor_code": "V018",
+    "vendor_name": "Quarrelden Protective Wear"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-108",
+  "variant": "C06-a",
+  "vendor_evidence": []
+}

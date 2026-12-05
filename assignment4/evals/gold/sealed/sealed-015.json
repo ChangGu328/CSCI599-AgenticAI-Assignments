@@ -1,0 +1,153 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 560859,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "2b06f0e0-db77-59cc-ae20-b23a3f6e99bd",
+      "section_number": "2",
+      "version_hash": "3511fbf6ebcc5cfc8dc466cfa9cd2bec6b15d9bc976a741b3173980b79d6a6d0"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "2b06f0e0-db77-59cc-ae20-b23a3f6e99bd",
+        "section_number": "2",
+        "version_hash": "3511fbf6ebcc5cfc8dc466cfa9cd2bec6b15d9bc976a741b3173980b79d6a6d0"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-14",
+        "item_number": "2994520"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-28",
+    "invoice_date": "2026-05-14",
+    "invoice_number": "YAR/630104",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 16348,
+        "delivery_note_numbers": [
+          "DN-89132460"
+        ],
+        "description": "Cable gland M16 yellow",
+        "item_number": "9664949",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4087,
+        "uom": "EA",
+        "vendor_part_number": "YAR-94219"
+      },
+      {
+        "amount_cents": 8977,
+        "delivery_note_numbers": [
+          "DN-89132460"
+        ],
+        "description": "Cable gland M16 blue",
+        "item_number": "2994520",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 47,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 191,
+        "uom": "EA",
+        "vendor_part_number": "YAR-60366B"
+      },
+      {
+        "amount_cents": 346126,
+        "delivery_note_numbers": [
+          "DN-89132460"
+        ],
+        "description": "Wire connector 2.5 mm2 blue",
+        "item_number": "8159227",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 173063,
+        "uom": "EA",
+        "vendor_part_number": "YAR-57628A"
+      },
+      {
+        "amount_cents": 189408,
+        "delivery_note_numbers": [
+          "DN-89132460"
+        ],
+        "description": "Sodium bicarbonate powder agricultural grade",
+        "item_number": "9194788",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 32,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5919,
+        "uom": "KG",
+        "vendor_part_number": "YAR-85873B"
+      }
+    ],
+    "po_reference": "PO-68245259",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880009234799",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 560859,
+    "total_cents": 560859,
+    "vendor_code": "V039",
+    "vendor_name": "Yarreford Chemical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880009234799",
+        "amount_cents": 558979,
+        "invoice_number": "YAR/630104",
+        "vendor_code": "V039"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 558979,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-015",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

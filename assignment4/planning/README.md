@@ -141,6 +141,13 @@ record's status cell names the later record and the part it changes.
 | [0117](decisions/0117-the-layer-gaps-of-m9.md) | The layer gaps of M9 | accepted; agent decisions under the owner's instruction to start M9 |
 | [0118](decisions/0118-the-red-team-page.md) | The red-team page | accepted; agent decisions under the owner's instruction to start M9 |
 | [0119](decisions/0119-the-readers-numbers-must-be-on-the-page.md) | The reader's numbers must be on the page | accepted; agent decision answering a finding of T-SAFE-17 |
+| [0120](decisions/0120-section-10-resolved-to-variant-a-at-sealing.md) | Section 10 resolved to Variant A at sealing | accepted; agent decision following ADR 0100 and the sealing procedure |
+| [0121](decisions/0121-the-differential-injection-test-of-m9.md) | The differential injection test of M9 | accepted; agent decisions under the owner's instruction to start M9 |
+| [0122](decisions/0122-the-guardrail-registry.md) | The guardrail registry | accepted; agent decisions under the owner's instruction to start M9 |
+| [0123](decisions/0123-the-development-checks-dv-1-and-dv-2.md) | The development checks DV-1 and DV-2 | accepted; agent decisions carrying out ADR 0041 item 6 |
+| [0124](decisions/0124-the-compose-and-fail-closed-checks-of-m9.md) | The Compose and fail-closed checks of M9 | accepted; agent decisions under the owner's instruction to start M9 |
+| [0125](decisions/0125-t-gate-97-on-the-merged-build-and-the-bank-details-question.md) | T-GATE-97 on the merged build and the bank-details question | accepted; agent decisions under the owner's instruction to start M9 |
+| [0126](decisions/0126-measured-floors-of-the-case-budgets.md) | Measured floors of the case budgets | accepted; the owner chose the direction, the agent measured the values |
 
 ## Routine commands
 

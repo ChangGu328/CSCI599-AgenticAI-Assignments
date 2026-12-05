@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0122-the-guardrail-registry.md",
+      "sha256": "568030d6e7d7aff08b58d01d916d5dbdd82fed43410d16d53b413def86864c9a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823474081Z-decision-91bc302fcf",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823322453Z-decision-caf3771cd8"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.474081Z",
+  "schema": "a4-ledger/1",
+  "seal": "2156be75a4196840af75794619387aeac390a5d18febccc473873a940847fdcb",
+  "summary": "ADR 0122: The Guardrail Registry"
+}

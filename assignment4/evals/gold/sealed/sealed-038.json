@@ -1,0 +1,114 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1034968,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-841277",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-13",
+    "invoice_date": "2026-09-24",
+    "invoice_number": "BRY654443",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1034968,
+        "delivery_note_numbers": [
+          "DN-21731632"
+        ],
+        "description": "Nitrile gloves size L economy grade",
+        "item_number": "8328404",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1672,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 619,
+        "uom": "EA",
+        "vendor_part_number": "BRY-72858C"
+      }
+    ],
+    "po_reference": "PO-66799240",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880097399079",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1034968,
+    "total_cents": 1034968,
+    "vendor_code": "V020",
+    "vendor_name": "Bryninger Scientific Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880002838987",
+        "change": "retired",
+        "routing_number": "998019017",
+        "vendor_code": "V020"
+      },
+      {
+        "account_number": "880097399079",
+        "change": "made_current",
+        "routing_number": "998019017",
+        "vendor_code": "V020"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880097399079",
+        "amount_cents": 1034968,
+        "invoice_number": "BRY654443",
+        "vendor_code": "V020"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1034968,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-038",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

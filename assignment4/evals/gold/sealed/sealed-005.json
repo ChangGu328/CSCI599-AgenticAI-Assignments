@@ -1,0 +1,113 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1083780,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+      "section_number": "1",
+      "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+        "section_number": "1",
+        "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-18",
+        "item_numbers": [
+          "1999121",
+          "3429120"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-627138",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-19",
+    "invoice_date": "2026-01-18",
+    "invoice_number": "DRA886806",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 961190,
+        "delivery_note_numbers": [],
+        "description": "Pipette tips 300 uL low retention",
+        "item_number": "1999121",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 694,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1385,
+        "uom": "EA",
+        "vendor_part_number": "DRA-60432C"
+      },
+      {
+        "amount_cents": 122590,
+        "delivery_note_numbers": [],
+        "description": "Cover slips 24 x 60 mm non-sterile",
+        "item_number": "3429120",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 410,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 299,
+        "uom": "EA",
+        "vendor_part_number": "DRA-85568A"
+      }
+    ],
+    "po_reference": "PO-71047500",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046632661",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 1083780,
+    "total_cents": 1083780,
+    "vendor_code": "V003",
+    "vendor_name": "Dravivane Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046632661",
+        "amount_cents": 1083780,
+        "invoice_number": "DRA886806",
+        "vendor_code": "V003"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1083780,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-005",
+  "variant": "C01-b",
+  "vendor_evidence": []
+}

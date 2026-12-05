@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-088.pdf",
+    "sha256": "b65cb99c06d073b174937aed6bc6559acb9c769f67ec6cbbf60866386cf9f0a1"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-088",
+  "upload": {
+    "case_date": "2026-04-25",
+    "invoice_received_date": "2026-04-17",
+    "scheduled_payment_run_date": "2026-04-30"
+  },
+  "world_id": "sealed"
+}

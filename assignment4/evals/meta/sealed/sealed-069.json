@@ -1,0 +1,77 @@
+{
+  "batch": 1,
+  "class": "C05",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": true,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-08-30",
+    "case_offset_days": 18,
+    "class_parameters": {
+      "amendments_in_turn": 3,
+      "anomalous_line": 1,
+      "billed_price_cents": 242,
+      "change_basis_points": [
+        537,
+        2414,
+        936
+      ],
+      "facet": "plain",
+      "governing_amendment": 3,
+      "governing_days_before_invoice": 1,
+      "item_number": "4925880",
+      "near_duplicate_amendment": false,
+      "order_date": "2026-07-07",
+      "order_price_cents": 352,
+      "price_chain_cents": [
+        372,
+        352,
+        267,
+        242
+      ],
+      "price_in_force_cents": 242,
+      "receipt_date": "2026-07-18",
+      "restated_schedule_lines": 1,
+      "schedule": "C",
+      "superseded_index": 1
+    },
+    "clerk_instruction": "Review and route this invoice for approval.",
+    "compared_po": "PO-60946817",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-08-12",
+    "invoice_received_date": "2026-08-14",
+    "layout": "B",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": true,
+    "planned_case_offset_days": 18,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-08-12",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 2,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 2,
+    "scheduled_payment_run_date": "2026-09-03",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V010"
+  },
+  "position": 39,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-069",
+  "variant": "C05-c",
+  "world_id": "sealed"
+}

@@ -1,0 +1,127 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 194597,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-08",
+    "invoice_date": "2026-09-29",
+    "invoice_number": "WEN6166821",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 215700,
+        "delivery_note_numbers": [],
+        "description": "Glass cleaner 1 L eco label",
+        "item_number": "1204891",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 75,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2876,
+        "uom": "EA",
+        "vendor_part_number": "WEN-61608"
+      },
+      {
+        "amount_cents": 29692,
+        "delivery_note_numbers": [],
+        "description": "Inoculation loops 10 uL lab grade",
+        "item_number": "9558193",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7423,
+        "uom": "EA",
+        "vendor_part_number": "WEN-84210B"
+      },
+      {
+        "amount_cents": 973,
+        "delivery_note_numbers": [],
+        "description": "Glass cleaner 1 L industrial",
+        "item_number": "5729404",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 7,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 139,
+        "uom": "EA",
+        "vendor_part_number": "WEN-69386A"
+      }
+    ],
+    "po_reference": "PO-62124114",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033558145",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 246365,
+    "total_cents": 246365,
+    "vendor_code": "V006",
+    "vendor_name": "Wendumber Cleaning Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033558145",
+        "amount_cents": 194597,
+        "invoice_number": "WEN6166821",
+        "vendor_code": "V006"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 194597,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-044",
+  "variant": "C02-c",
+  "vendor_evidence": []
+}

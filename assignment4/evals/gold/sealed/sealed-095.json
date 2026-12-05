@@ -1,0 +1,152 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3051537,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "2953c706-9971-53f0-b330-a36d20f37ad4",
+      "section_number": "2",
+      "version_hash": "705e972870f9e57d27c8b8fb05a24658d38c920d59c1250fe6634e86968ed4e9"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "2953c706-9971-53f0-b330-a36d20f37ad4",
+        "section_number": "2",
+        "version_hash": "705e972870f9e57d27c8b8fb05a24658d38c920d59c1250fe6634e86968ed4e9"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-03"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-07",
+    "invoice_date": "2026-07-03",
+    "invoice_number": "GRE-342550",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2800170,
+        "delivery_note_numbers": [
+          "DN-71358554"
+        ],
+        "description": "Coach screw M8 yellow zinc",
+        "item_number": "4230902",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 405,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6914,
+        "uom": "EA",
+        "vendor_part_number": "GRE-41395"
+      },
+      {
+        "amount_cents": 1988,
+        "delivery_note_numbers": [
+          "DN-71358554"
+        ],
+        "description": "Hex bolt M6 zinc plated",
+        "item_number": "9510029",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 142,
+        "uom": "EA",
+        "vendor_part_number": "GRE-52062C"
+      },
+      {
+        "amount_cents": 242658,
+        "delivery_note_numbers": [
+          "DN-71358554"
+        ],
+        "description": "Data cable Cat7 black",
+        "item_number": "8744774",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 793,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 306,
+        "uom": "M",
+        "vendor_part_number": "GRE-92015C"
+      },
+      {
+        "amount_cents": 6721,
+        "delivery_note_numbers": [
+          "DN-71358554"
+        ],
+        "description": "Nylon lock nut M4 black oxide",
+        "item_number": "3411505",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 517,
+        "uom": "EA",
+        "vendor_part_number": "GRE-43944A"
+      }
+    ],
+    "po_reference": "PO-54463661",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880077494558",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 3051537,
+    "total_cents": 3051537,
+    "vendor_code": "V033",
+    "vendor_name": "Greskystone Fixings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880077494558",
+        "amount_cents": 2990506,
+        "invoice_number": "GRE-342550",
+        "vendor_code": "V033"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2990506,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-095",
+  "variant": "C07-d",
+  "vendor_evidence": []
+}

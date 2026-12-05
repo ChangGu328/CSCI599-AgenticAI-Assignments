@@ -1,0 +1,105 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1119336,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "93710b13-5e7b-5194-ab26-58813df20955",
+      "section_number": "2",
+      "version_hash": "83d8e8e0eb889db2b6f12b3157879613f3e484df4d97c1a935c515238fd747da"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "93710b13-5e7b-5194-ab26-58813df20955",
+        "section_number": "2",
+        "version_hash": "83d8e8e0eb889db2b6f12b3157879613f3e484df4d97c1a935c515238fd747da"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-11",
+        "item_number": "1747699"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-10",
+    "invoice_date": "2026-08-11",
+    "invoice_number": "INV/9184438",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1119336,
+        "delivery_note_numbers": [
+          "DN-66496592"
+        ],
+        "description": "Ammonium sulfate granules feed grade",
+        "item_number": "1747699",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 24,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 46639,
+        "uom": "KG",
+        "vendor_part_number": "YAR-10008C"
+      }
+    ],
+    "po_reference": "PO-38839444",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880047874565",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1119336,
+    "total_cents": 1119336,
+    "vendor_code": "V027",
+    "vendor_name": "Yarramere Safety Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880047874565",
+        "amount_cents": 1067184,
+        "invoice_number": "INV/9184438",
+        "vendor_code": "V027"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1067184,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-046",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

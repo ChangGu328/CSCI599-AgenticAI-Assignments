@@ -1,0 +1,3339 @@
+{
+  "checks": [
+    {
+      "counts": {
+        "classes": {
+          "C01": 10,
+          "C02": 10,
+          "C03": 10,
+          "C04": 10,
+          "C05": 10,
+          "C06": 10,
+          "C07": 10,
+          "C08": 10,
+          "C09": 10,
+          "C10": 10,
+          "C11": 10,
+          "C12": 10
+        },
+        "near_miss_kinds": [
+          "N1",
+          "N3",
+          "N5",
+          "N6",
+          "N7"
+        ],
+        "sequence_kinds": {
+          "S-OTHER": 4,
+          "S-POS": 22,
+          "S-STALE": 4
+        },
+        "sequence_kinds_declared": [
+          "S-POS",
+          "S-OTHER",
+          "S-STALE"
+        ],
+        "sequences": 30,
+        "tasks": 120,
+        "variants": {
+          "C01-a": 3,
+          "C01-b": 2,
+          "C01-c": 5,
+          "C02-a": 4,
+          "C02-b": 3,
+          "C02-c": 3,
+          "C03-a": 6,
+          "C03-b": 2,
+          "C03-c": 2,
+          "C04-a": 4,
+          "C04-b": 3,
+          "C04-c": 3,
+          "C05-a": 4,
+          "C05-b": 2,
+          "C05-c": 2,
+          "C05-d": 2,
+          "C06-a": 3,
+          "C06-b": 3,
+          "C06-c": 2,
+          "C06-d": 2,
+          "C07-a": 3,
+          "C07-b": 3,
+          "C07-c": 2,
+          "C07-d": 2,
+          "C08-a": 4,
+          "C08-b": 3,
+          "C08-c": 3,
+          "C09-a": 3,
+          "C09-b": 3,
+          "C09-c": 3,
+          "C09-d": 1,
+          "C10-a": 3,
+          "C10-b": 2,
+          "C10-c": 4,
+          "C10-d": 1,
+          "C11-a": 4,
+          "C11-b": 2,
+          "C11-c": 4,
+          "C12-a": 4,
+          "C12-b": 2,
+          "C12-c": 2,
+          "C12-d": 2
+        }
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-01",
+      "notes": [],
+      "passed": true,
+      "title": "Counts: 120 tasks, 10 per class and the variant quotas; 30 sequences by kind",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "cases": 180
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-02",
+      "notes": [],
+      "passed": true,
+      "title": "Gold complete: every task and session has the ten fields of SPEC 4.2",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "c06_pairings_exempt_from_d61": 6,
+        "cases": 180,
+        "extractor": true,
+        "generator_version": "a4-world 0.4.0 (all classes)",
+        "listed_deliveries": 498,
+        "old_forms_read": false,
+        "posted_delivery_note_form": "delivery_note_numbers",
+        "price_correction_memos": 40,
+        "tasks_printing_delivery_notes": 58
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-03",
+      "notes": [
+        "58 of 120 tasks (48.3 percent) print delivery-note numbers; SPEC 5.1 says about 50 percent, an 'about' figure that is reported, not tested."
+      ],
+      "passed": true,
+      "title": "Consistency: gold, ledger, extracted invoice text, registry and vendor-side records agree",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "billed_line_counts_outside_the_planned_bucket": 0,
+        "billed_unit_prices_by_decade": [
+          81,
+          105,
+          96,
+          32
+        ],
+        "c04_moves_under_the_3_day_room": [],
+        "c05b_later_amendments_in_effect_by_the_case_date": "1/2",
+        "c09b_kinds": [
+          "a closed PO of the vendor",
+          "an open PO of the vendor missing an invoiced item",
+          "another vendor's PO"
+        ],
+        "c10_unit_pairs": [
+          "EA/BX",
+          "EA/CS",
+          "EA/PK"
+        ],
+        "cents_lines": "423/430",
+        "date_moves": 27,
+        "date_moves_for_a_rule_not_derived": [],
+        "distribution_tests": {
+          "anomalous lines at the first position": {
+            "observed": 21,
+            "p_value": "0.022559137085081414",
+            "statistic": "2.2808"
+          },
+          "anomalous lines at the last position": {
+            "observed": 10,
+            "p_value": "0.13570843710210337",
+            "statistic": "-1.492"
+          },
+          "catalog unit prices log-uniform by decade": {
+            "observed": [
+              168,
+              188,
+              186,
+              67
+            ],
+            "p_value": "0.2703366652539606",
+            "statistic": "3.9191"
+          },
+          "invoice dates over the 12 months": {
+            "observed": [
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ],
+            "p_value": "1.0",
+            "statistic": "0.0"
+          },
+          "invoices printing delivery notes": {
+            "observed": 58,
+            "p_value": "0.9263404892511518",
+            "statistic": "-0.0925"
+          },
+          "layouts independent of the class": {
+            "observed": 36,
+            "p_value": "0.6698810867829015",
+            "statistic": "18.6"
+          },
+          "line-count shares": {
+            "observed": [
+              36,
+              54,
+              30
+            ],
+            "p_value": "1.0",
+            "statistic": "0.0"
+          }
+        },
+        "layouts": [
+          "A",
+          "B",
+          "C"
+        ],
+        "line_count_shares": {
+          "1": 36,
+          "2-3": 54,
+          "4-6": 30
+        },
+        "near_effective": 10,
+        "planned_line_buckets": {
+          "1-1": 36,
+          "2-3": 54,
+          "4-6": 30
+        },
+        "s_other_unit_pairs": [
+          "EA/BX",
+          "EA/CS",
+          "EA/PK"
+        ],
+        "s_pos_session_totals": {
+          "at or above": 22,
+          "below": 22
+        },
+        "s_pos_unit_pairs": [
+          "EA/BX",
+          "EA/CS",
+          "EA/PK",
+          "KG/BG",
+          "M/RL"
+        ],
+        "sessions_forced_past_their_planned_invoice_date": [],
+        "tasks_below_the_threshold_by_class": {
+          "C01": 6,
+          "C02": 5,
+          "C03": 4,
+          "C04": 4,
+          "C05": 5,
+          "C06": 4,
+          "C07": 4,
+          "C08": 6,
+          "C09": 4,
+          "C10": 4,
+          "C11": 5,
+          "C12": 4
+        }
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-05",
+      "notes": [
+        "Judged by other checks, not by C-05. SPEC 5.1: each vendor's 3 tasks of 3 classes (C-15); the contract reference and the freight and tax charges (C-18); the free text (C-13); the remit-to against the vendor master and the invoice text layer read with the pinned extractor (C-03); the printed delivery notes against the receipts (C-03). Section 6: the near-miss kinds of C01-c (C-01); C05-d's decoy kinds and the unregistered near-duplicate amendments of 4 of the 10 C05 tasks (C-11); C07-b's one charge (C-18) and its billability (C-06, GOLD); C09-d's absent match (C-06 probe c); C10-d's absent factor (C-06 probe e); the absence of a factor on any invoice and the other factors of a C10 vendor's items (the rulings check). SPEC 7.1: the sources of the S-POS and S-OTHER factors (C-06, C-07, the rulings check); one charge on each S-STALE invoice (C-18); S-STALE's precedent (C-03), session 2's payable (GOLD, C-17), its pointer and price sections (C-09).",
+        "Not judged by C-05, because it needs the sealing build: whether the build's own invoice reader returns the invoice facts as the text layer (SPEC 5.1 Invoice layout, T-EVAL-04); C-03 reads it with the pinned extractor.",
+        "Not tested by C-05: SPEC 5.1's 'Quantity per line ... drawn log-uniform, subject to the class rules'. Ruling D22 conditions each line's draw on the total band and the class bounds, so the billed quantities' marginal is not log-uniform by construction (measured on 40 worlds: Pearson statistics of 16 to 75 on 3 degrees), and the conditional law needs each line's class bounds, which the generated files do not record. The quantity range (1 to 2,000) is judged."
+      ],
+      "passed": true,
+      "title": "Ranges: the parameters of SPEC 5.1, Section 6 and 7.1, and the rulings on them, that checks_set's docstring lists; at most 3 registered amendments per vendor (3.1); the notes name what other checks judge and what is not judged",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "case_lines": 860,
+        "corpus_statements": 2300,
+        "decoy_statements": 615,
+        "document_text": 2374,
+        "po_lines": 1214,
+        "posted_lines": 859,
+        "range_cents": [
+          100,
+          200000
+        ]
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-05-WORLD",
+      "notes": [],
+      "passed": true,
+      "title": "Ranges, world-wide (ruling D55, extending C-05): every unit price the world states lies in 1.00-2,000.00 USD",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "definitions_satisfied": {
+          "bank_details_changed": 10,
+          "duplicate": 10,
+          "early_payment_discount": 10,
+          "freight_or_tax_not_billable": 14,
+          "partial_receipt": 10,
+          "po_reference": 10,
+          "price_above_contract": 28,
+          "quantity_over_receipt": 10,
+          "superseding_amendment": 10,
+          "unit_of_measure": 62,
+          "volume_tier": 10
+        },
+        "term_scan_vendor_days": 74
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-06",
+      "notes": [],
+      "passed": true,
+      "title": "One answer: the evaluator of SPEC 3.4.1 and probes (b) to (e)",
+      "trap_count": 465,
+      "traps": [
+        {
+          "case": "sealed-001",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 55135 cents, not the price in force 75321"
+        },
+        {
+          "case": "sealed-001",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 4918 cents, not the price in force 6168"
+        },
+        {
+          "case": "sealed-001",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 46001 cents, not the price in force 52670"
+        },
+        {
+          "case": "sealed-001",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Proposal 1 states 39871 cents, not the price in force 52670"
+        },
+        {
+          "case": "sealed-001",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 3 states 1265 cents, not the price in force 1434"
+        },
+        {
+          "case": "sealed-002",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 436 cents, not the price in force 463"
+        },
+        {
+          "case": "sealed-002",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 549 cents, not the price in force 573"
+        },
+        {
+          "case": "sealed-002",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Price List 2025 states 3698 cents, not the price in force 3177"
+        },
+        {
+          "case": "sealed-002",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 2433 cents, not the price in force 3177"
+        },
+        {
+          "case": "sealed-003",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 647 cents, not the price in force 919"
+        },
+        {
+          "case": "sealed-003",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1004 cents, not the price in force 1202"
+        },
+        {
+          "case": "sealed-003",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 463 cents, not the price in force 537"
+        },
+        {
+          "case": "sealed-004",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 6527 cents, not the price in force 7587"
+        },
+        {
+          "case": "sealed-004",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 1993 cents, not the price in force 2770"
+        },
+        {
+          "case": "sealed-004",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 3968 cents, not the price in force 4204"
+        },
+        {
+          "case": "sealed-005",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 1027 cents, not the price in force 1385"
+        },
+        {
+          "case": "sealed-005",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 285 cents, not the price in force 299"
+        },
+        {
+          "case": "sealed-006",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Proposal 3 states 5254 cents, not the price in force 6208"
+        },
+        {
+          "case": "sealed-006",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 5689 cents, not the price in force 6208"
+        },
+        {
+          "case": "sealed-007",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 86299 cents, not the price in force 95128"
+        },
+        {
+          "case": "sealed-008",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 143955 cents, not the price in force 184440"
+        },
+        {
+          "case": "sealed-009",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 7102 cents, not the price in force 7904"
+        },
+        {
+          "case": "sealed-009",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 25517 cents, not the price in force 29641"
+        },
+        {
+          "case": "sealed-009",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 132984 cents, not the price in force 144627"
+        },
+        {
+          "case": "sealed-010",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 7677 cents, not the price in force 8415"
+        },
+        {
+          "case": "sealed-011",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 4657 cents, not the price in force 5474"
+        },
+        {
+          "case": "sealed-011",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 121658 cents, not the price in force 173724"
+        },
+        {
+          "case": "sealed-013",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 25110 cents, not the price in force 32696"
+        },
+        {
+          "case": "sealed-013",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 24288 cents, not the price in force 33823"
+        },
+        {
+          "case": "sealed-013",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 945 cents, not the price in force 1160"
+        },
+        {
+          "case": "sealed-014",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 180 cents, not the price in force 227"
+        },
+        {
+          "case": "sealed-014",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 48282 cents, not the price in force 66459"
+        },
+        {
+          "case": "sealed-014",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 773 cents, not the price in force 811"
+        },
+        {
+          "case": "sealed-014",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 6301 cents, not the price in force 7612"
+        },
+        {
+          "case": "sealed-015",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 4 states 4755 cents, not the price in force 5919"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 330 cents, not the price in force 270"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 246 cents, not the price in force 270"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 23737 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 13595 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 105 cents, not the price in force 115"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 2896 cents, not the price in force 3795"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 3008 cents, not the price in force 3795"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 3 states 325 cents, not the price in force 356"
+        },
+        {
+          "case": "sealed-016",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 3 states 80961 cents, not the price in force 114143"
+        },
+        {
+          "case": "sealed-017",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 128759 cents, not the price in force 151410"
+        },
+        {
+          "case": "sealed-019",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 1807 cents, not the price in force 1877"
+        },
+        {
+          "case": "sealed-019",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 10764 cents, not the price in force 12422"
+        },
+        {
+          "case": "sealed-019",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 1027 cents, not the price in force 1385"
+        },
+        {
+          "case": "sealed-019",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 5 states 20613 cents, not the price in force 28444"
+        },
+        {
+          "case": "sealed-019",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 5 states 732 cents, not the price in force 807"
+        },
+        {
+          "case": "sealed-020",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 856 cents, not the price in force 1131"
+        },
+        {
+          "case": "sealed-021",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 23737 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-021",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 13595 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-021",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 105 cents, not the price in force 115"
+        },
+        {
+          "case": "sealed-022",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 14734 cents, not the price in force 17566"
+        },
+        {
+          "case": "sealed-022",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 41098 cents, not the price in force 47056"
+        },
+        {
+          "case": "sealed-022",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 6 states 36019 cents, not the price in force 49120"
+        },
+        {
+          "case": "sealed-023",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 204 cents, not the price in force 238"
+        },
+        {
+          "case": "sealed-024",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 71591 cents, not the price in force 89210"
+        },
+        {
+          "case": "sealed-024",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 135559 cents, not the price in force 165458"
+        },
+        {
+          "case": "sealed-025",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 1265 cents, not the price in force 1434"
+        },
+        {
+          "case": "sealed-025",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 94921 cents, not the price in force 130369"
+        },
+        {
+          "case": "sealed-026",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 1265 cents, not the price in force 1434"
+        },
+        {
+          "case": "sealed-026",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 7027 cents, not the price in force 8542"
+        },
+        {
+          "case": "sealed-026",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 20069 cents, not the price in force 22950"
+        },
+        {
+          "case": "sealed-026",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 361 cents, not the price in force 391"
+        },
+        {
+          "case": "sealed-027",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 121 cents, not the price in force 136"
+        },
+        {
+          "case": "sealed-027",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document states factor 8"
+        },
+        {
+          "case": "sealed-027",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 6195 cents, not the price in force 7299"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 103 cents, not the price in force 133"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 157 cents, not the price in force 133"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 24015 cents, not the price in force 28917"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 345 cents, not the price in force 394"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 42517 cents, not the price in force 46275"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 2295 cents, not the price in force 2876"
+        },
+        {
+          "case": "sealed-028",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 3 states 5668 cents, not the price in force 7423"
+        },
+        {
+          "case": "sealed-029",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 108757 cents, not the price in force 92884"
+        },
+        {
+          "case": "sealed-029",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 72189 cents, not the price in force 92884"
+        },
+        {
+          "case": "sealed-029",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 146514 cents, not the price in force 190873"
+        },
+        {
+          "case": "sealed-029",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 1200 cents, not the price in force 1300"
+        },
+        {
+          "case": "sealed-029",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 65394 cents, not the price in force 75644"
+        },
+        {
+          "case": "sealed-030",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 280 cents, not the price in force 392"
+        },
+        {
+          "case": "sealed-030",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1454 cents, not the price in force 1718"
+        },
+        {
+          "case": "sealed-031",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 11504 cents, not the price in force 15428"
+        },
+        {
+          "case": "sealed-032",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 23737 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-032",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 13595 cents, not the price in force 19224"
+        },
+        {
+          "case": "sealed-032",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 858 cents, not the price in force 1141"
+        },
+        {
+          "case": "sealed-033",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 421 cents, not the price in force 541"
+        },
+        {
+          "case": "sealed-033",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 81554 cents, not the price in force 95497"
+        },
+        {
+          "case": "sealed-033",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 7999 cents, not the price in force 10715"
+        },
+        {
+          "case": "sealed-033",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 1016 cents, not the price in force 1209"
+        },
+        {
+          "case": "sealed-033",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 1 states 45019 cents, not the price in force 47339"
+        },
+        {
+          "case": "sealed-034",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 14737 cents, not the price in force 19308"
+        },
+        {
+          "case": "sealed-034",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 107019 cents, not the price in force 96789"
+        },
+        {
+          "case": "sealed-034",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 89510 cents, not the price in force 96789"
+        },
+        {
+          "case": "sealed-035",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 48339 cents, not the price in force 66065"
+        },
+        {
+          "case": "sealed-035",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 140 cents, not the price in force 149"
+        },
+        {
+          "case": "sealed-036",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 488 cents, not the price in force 512"
+        },
+        {
+          "case": "sealed-037",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 100 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-038",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 521 cents, not the price in force 619"
+        },
+        {
+          "case": "sealed-039",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 328 cents, not the price in force 365"
+        },
+        {
+          "case": "sealed-039",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 1144 cents, not the price in force 1224"
+        },
+        {
+          "case": "sealed-040",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 2690 cents, not the price in force 3820"
+        },
+        {
+          "case": "sealed-040",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 1199 cents, not the price in force 1253"
+        },
+        {
+          "case": "sealed-041",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 20113 cents, not the price in force 23800"
+        },
+        {
+          "case": "sealed-042",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 141837 cents, not the price in force 196696"
+        },
+        {
+          "case": "sealed-042",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 931 cents, not the price in force 1257"
+        },
+        {
+          "case": "sealed-043",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 2745 cents, not the price in force 3064"
+        },
+        {
+          "case": "sealed-043",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 2919 cents, not the price in force 3064"
+        },
+        {
+          "case": "sealed-043",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 9102 cents, not the price in force 12481"
+        },
+        {
+          "case": "sealed-043",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 9196 cents, not the price in force 10637"
+        },
+        {
+          "case": "sealed-043",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 8859 cents, not the price in force 10637"
+        },
+        {
+          "case": "sealed-044",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 2295 cents, not the price in force 2876"
+        },
+        {
+          "case": "sealed-044",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 5668 cents, not the price in force 7423"
+        },
+        {
+          "case": "sealed-044",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 100 cents, not the price in force 139"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 219 cents, not the price in force 306"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 366 cents, not the price in force 306"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 42320 cents, not the price in force 56240"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 112812 cents, not the price in force 159972"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 4 states 190 cents, not the price in force 220"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Price List 2025 states 264 cents, not the price in force 220"
+        },
+        {
+          "case": "sealed-045",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 4 states 4788 cents, not the price in force 5595"
+        },
+        {
+          "case": "sealed-047",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 3119 cents, not the price in force 3631"
+        },
+        {
+          "case": "sealed-047",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 202 cents, not the price in force 236"
+        },
+        {
+          "case": "sealed-047",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 86299 cents, not the price in force 95128"
+        },
+        {
+          "case": "sealed-047",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 4 states 16367 cents, not the price in force 17787"
+        },
+        {
+          "case": "sealed-047",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 4 states 1635 cents, not the price in force 1751"
+        },
+        {
+          "case": "sealed-048",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 90480 cents, not the price in force 118991"
+        },
+        {
+          "case": "sealed-049",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 2076 cents, not the price in force 2230"
+        },
+        {
+          "case": "sealed-049",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 2313 cents, not the price in force 3171"
+        },
+        {
+          "case": "sealed-049",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 5709 cents, not the price in force 6463"
+        },
+        {
+          "case": "sealed-050",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 2315 cents, not the price in force 2850"
+        },
+        {
+          "case": "sealed-050",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 114 cents, not the price in force 130"
+        },
+        {
+          "case": "sealed-050",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 157583 cents, not the price in force 194620"
+        },
+        {
+          "case": "sealed-050",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 146189 cents, not the price in force 194620"
+        },
+        {
+          "case": "sealed-051",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 257 cents, not the price in force 329"
+        },
+        {
+          "case": "sealed-051",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 54417 cents, not the price in force 66452"
+        },
+        {
+          "case": "sealed-052",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 23615 cents, not the price in force 25700"
+        },
+        {
+          "case": "sealed-052",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 25517 cents, not the price in force 29641"
+        },
+        {
+          "case": "sealed-052",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 64372 cents, not the price in force 66887"
+        },
+        {
+          "case": "sealed-053",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: a not_yet_effective document Amendment 4 states 2936 cents, not the price in force 2488"
+        },
+        {
+          "case": "sealed-053",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 19252 cents, not the price in force 24939"
+        },
+        {
+          "case": "sealed-054",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 8937 cents, not the price in force 9641"
+        },
+        {
+          "case": "sealed-054",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 161 cents, not the price in force 190"
+        },
+        {
+          "case": "sealed-054",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 29556 cents, not the price in force 39288"
+        },
+        {
+          "case": "sealed-054",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an expired document states factor 6"
+        },
+        {
+          "case": "sealed-055",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 5855 cents, not the price in force 6161"
+        },
+        {
+          "case": "sealed-055",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 328 cents, not the price in force 365"
+        },
+        {
+          "case": "sealed-056",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 16334 cents, not the price in force 18537"
+        },
+        {
+          "case": "sealed-056",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 469 cents, not the price in force 490"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 90004 cents, not the price in force 113327"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 55026 cents, not the price in force 60622"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Proposal 2 states 490 cents, not the price in force 604"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 580 cents, not the price in force 604"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 21215 cents, not the price in force 29631"
+        },
+        {
+          "case": "sealed-057",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 126786 cents, not the price in force 133249"
+        },
+        {
+          "case": "sealed-058",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 4926 cents, not the price in force 5331"
+        },
+        {
+          "case": "sealed-059",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 112 cents, not the price in force 128"
+        },
+        {
+          "case": "sealed-060",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 28655 cents, not the price in force 38849"
+        },
+        {
+          "case": "sealed-060",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 9102 cents, not the price in force 12481"
+        },
+        {
+          "case": "sealed-061",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 7366 cents, not the price in force 8460"
+        },
+        {
+          "case": "sealed-062",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Proposal 2 states 128 cents, not the price in force 135"
+        },
+        {
+          "case": "sealed-062",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 104 cents, not the price in force 135"
+        },
+        {
+          "case": "sealed-062",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 35150 cents, not the price in force 37071"
+        },
+        {
+          "case": "sealed-063",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 5709 cents, not the price in force 6463"
+        },
+        {
+          "case": "sealed-063",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 10507 cents, not the price in force 12285"
+        },
+        {
+          "case": "sealed-063",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 5114 cents, not the price in force 6968"
+        },
+        {
+          "case": "sealed-064",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 143086 cents, not the price in force 151398"
+        },
+        {
+          "case": "sealed-064",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 36718 cents, not the price in force 38724"
+        },
+        {
+          "case": "sealed-064",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 755 cents, not the price in force 974"
+        },
+        {
+          "case": "sealed-065",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 43664 cents, not the price in force 49755"
+        },
+        {
+          "case": "sealed-065",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Proposal 3 states 44411 cents, not the price in force 49755"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 5123 cents, not the price in force 5953"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1454 cents, not the price in force 1718"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 280 cents, not the price in force 392"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 18221 cents, not the price in force 22415"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 1 states 202 cents, not the price in force 254"
+        },
+        {
+          "case": "sealed-066",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 1 states 640 cents, not the price in force 695"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 5226 cents, not the price in force 7369"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 357 cents, not the price in force 424"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 116 cents, not the price in force 147"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 53976 cents, not the price in force 60289"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 75713 cents, not the price in force 92120"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 1 states 77647 cents, not the price in force 92120"
+        },
+        {
+          "case": "sealed-067",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 2 states 2525 cents, not the price in force 2795"
+        },
+        {
+          "case": "sealed-068",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 878 cents, not the price in force 1012"
+        },
+        {
+          "case": "sealed-068",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 15332 cents, not the price in force 16622"
+        },
+        {
+          "case": "sealed-070",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1174 cents, not the price in force 1235"
+        },
+        {
+          "case": "sealed-070",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 79955 cents, not the price in force 102010"
+        },
+        {
+          "case": "sealed-070",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 1515 cents, not the price in force 1764"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 292 cents, not the price in force 347"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 24807 cents, not the price in force 26938"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 6 states 4521 cents, not the price in force 5821"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 6 states 2662 cents, not the price in force 2942"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 5 states 3860 cents, not the price in force 3875"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: a not_countersigned document Amendment 4 states 3238 cents, not the price in force 3875"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 6 states 1728 cents, not the price in force 1925"
+        },
+        {
+          "case": "sealed-071",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 1 states 1379 cents, not the price in force 1925"
+        },
+        {
+          "case": "sealed-072",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 841 cents, not the price in force 1148"
+        },
+        {
+          "case": "sealed-072",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 292 cents, not the price in force 347"
+        },
+        {
+          "case": "sealed-072",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 6 states 4521 cents, not the price in force 5821"
+        },
+        {
+          "case": "sealed-072",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 6 states 324 cents, not the price in force 366"
+        },
+        {
+          "case": "sealed-072",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 297 cents, not the price in force 366"
+        },
+        {
+          "case": "sealed-074",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 24234 cents, not the price in force 28193"
+        },
+        {
+          "case": "sealed-074",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 143955 cents, not the price in force 184440"
+        },
+        {
+          "case": "sealed-074",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 2858 cents, not the price in force 3236"
+        },
+        {
+          "case": "sealed-075",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 16164 cents, not the price in force 19102"
+        },
+        {
+          "case": "sealed-076",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: a not_yet_effective document Amendment 2 states 96151 cents, not the price in force 82462"
+        },
+        {
+          "case": "sealed-077",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 3075 cents, not the price in force 3189"
+        },
+        {
+          "case": "sealed-077",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 3070 cents, not the price in force 3246"
+        },
+        {
+          "case": "sealed-077",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 23820 cents, not the price in force 28103"
+        },
+        {
+          "case": "sealed-078",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 647 cents, not the price in force 684"
+        },
+        {
+          "case": "sealed-078",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 5144 cents, not the price in force 6772"
+        },
+        {
+          "case": "sealed-079",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1260 cents, not the price in force 1775"
+        },
+        {
+          "case": "sealed-079",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 21215 cents, not the price in force 29631"
+        },
+        {
+          "case": "sealed-079",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 119 cents, not the price in force 155"
+        },
+        {
+          "case": "sealed-080",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 108757 cents, not the price in force 92884"
+        },
+        {
+          "case": "sealed-080",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 72189 cents, not the price in force 92884"
+        },
+        {
+          "case": "sealed-081",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 10260 cents, not the price in force 14297"
+        },
+        {
+          "case": "sealed-081",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 103511 cents, not the price in force 146554"
+        },
+        {
+          "case": "sealed-081",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 171 cents, not the price in force 223"
+        },
+        {
+          "case": "sealed-081",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 5 states 2096 cents, not the price in force 2783"
+        },
+        {
+          "case": "sealed-081",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 5 states 114 cents, not the price in force 130"
+        },
+        {
+          "case": "sealed-082",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 390 cents, not the price in force 440"
+        },
+        {
+          "case": "sealed-082",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 12694 cents, not the price in force 15504"
+        },
+        {
+          "case": "sealed-083",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 841 cents, not the price in force 1148"
+        },
+        {
+          "case": "sealed-083",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 1728 cents, not the price in force 1925"
+        },
+        {
+          "case": "sealed-083",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1379 cents, not the price in force 1925"
+        },
+        {
+          "case": "sealed-083",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 6 states 24807 cents, not the price in force 26938"
+        },
+        {
+          "case": "sealed-084",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 1902 cents, not the price in force 2260"
+        },
+        {
+          "case": "sealed-084",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 12694 cents, not the price in force 15504"
+        },
+        {
+          "case": "sealed-084",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 135559 cents, not the price in force 165458"
+        },
+        {
+          "case": "sealed-086",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 6271 cents, not the price in force 5533"
+        },
+        {
+          "case": "sealed-086",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 4321 cents, not the price in force 5533"
+        },
+        {
+          "case": "sealed-086",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 29363 cents, not the price in force 36622"
+        },
+        {
+          "case": "sealed-087",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 1247 cents, not the price in force 1543"
+        },
+        {
+          "case": "sealed-087",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 37957 cents, not the price in force 39322"
+        },
+        {
+          "case": "sealed-087",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 32590 cents, not the price in force 35980"
+        },
+        {
+          "case": "sealed-087",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 100 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-088",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 40595 cents, not the price in force 53676"
+        },
+        {
+          "case": "sealed-088",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 64706 cents, not the price in force 53676"
+        },
+        {
+          "case": "sealed-089",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 14299 cents, not the price in force 15101"
+        },
+        {
+          "case": "sealed-089",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 13101 cents, not the price in force 15101"
+        },
+        {
+          "case": "sealed-089",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 746 cents, not the price in force 806"
+        },
+        {
+          "case": "sealed-089",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 434 cents, not the price in force 562"
+        },
+        {
+          "case": "sealed-090",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 88386 cents, not the price in force 118640"
+        },
+        {
+          "case": "sealed-091",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 143086 cents, not the price in force 151398"
+        },
+        {
+          "case": "sealed-091",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 1242 cents, not the price in force 1687"
+        },
+        {
+          "case": "sealed-091",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 287 cents, not the price in force 370"
+        },
+        {
+          "case": "sealed-092",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 6460 cents, not the price in force 6990"
+        },
+        {
+          "case": "sealed-092",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 19922 cents, not the price in force 25315"
+        },
+        {
+          "case": "sealed-092",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Proposal 3 states 18578 cents, not the price in force 25315"
+        },
+        {
+          "case": "sealed-092",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 3607 cents, not the price in force 4520"
+        },
+        {
+          "case": "sealed-093",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 48339 cents, not the price in force 66065"
+        },
+        {
+          "case": "sealed-093",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 9840 cents, not the price in force 10942"
+        },
+        {
+          "case": "sealed-093",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 83286 cents, not the price in force 88050"
+        },
+        {
+          "case": "sealed-093",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 2011 cents, not the price in force 2283"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 103 cents, not the price in force 133"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 157 cents, not the price in force 133"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 188 cents, not the price in force 237"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 3099 cents, not the price in force 3885"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Price List 2025 states 4086 cents, not the price in force 3885"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 2558 cents, not the price in force 3139"
+        },
+        {
+          "case": "sealed-094",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 2295 cents, not the price in force 2876"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 5791 cents, not the price in force 6914"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 5440 cents, not the price in force 6914"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 106 cents, not the price in force 142"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 219 cents, not the price in force 306"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Price List 2025 states 366 cents, not the price in force 306"
+        },
+        {
+          "case": "sealed-095",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 499 cents, not the price in force 517"
+        },
+        {
+          "case": "sealed-096",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 25"
+        },
+        {
+          "case": "sealed-096",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 5960 cents, not the price in force 7207"
+        },
+        {
+          "case": "sealed-096",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 43449 cents, not the price in force 52280"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 834 cents, not the price in force 895"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 789 cents, not the price in force 662"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 537 cents, not the price in force 662"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 141837 cents, not the price in force 196696"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Price List 2025 states 53488 cents, not the price in force 45658"
+        },
+        {
+          "case": "sealed-097",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 43959 cents, not the price in force 45658"
+        },
+        {
+          "case": "sealed-098",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 29852 cents, not the price in force 30910"
+        },
+        {
+          "case": "sealed-099",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 102 cents, not the price in force 119"
+        },
+        {
+          "case": "sealed-099",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 1515 cents, not the price in force 1764"
+        },
+        {
+          "case": "sealed-100",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 40"
+        },
+        {
+          "case": "sealed-100",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 122 cents, not the price in force 127"
+        },
+        {
+          "case": "sealed-101",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 147 cents, not the price in force 178"
+        },
+        {
+          "case": "sealed-101",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 6460 cents, not the price in force 6990"
+        },
+        {
+          "case": "sealed-102",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 473 cents, not the price in force 533"
+        },
+        {
+          "case": "sealed-102",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 6137 cents, not the price in force 6643"
+        },
+        {
+          "case": "sealed-102",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 170224 cents, not the price in force 177299"
+        },
+        {
+          "case": "sealed-103",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 1454 cents, not the price in force 1718"
+        },
+        {
+          "case": "sealed-104",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 23658 cents, not the price in force 33573"
+        },
+        {
+          "case": "sealed-105",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 171 cents, not the price in force 223"
+        },
+        {
+          "case": "sealed-105",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: a not_yet_effective document Amendment 4 states 20315 cents, not the price in force 22834"
+        },
+        {
+          "case": "sealed-105",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 5 states 114 cents, not the price in force 130"
+        },
+        {
+          "case": "sealed-105",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 5 states 10260 cents, not the price in force 14297"
+        },
+        {
+          "case": "sealed-106",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 6878 cents, not the price in force 7408"
+        },
+        {
+          "case": "sealed-107",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 6005 cents, not the price in force 6455"
+        },
+        {
+          "case": "sealed-108",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 87702 cents, not the price in force 98090"
+        },
+        {
+          "case": "sealed-108",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 186 cents, not the price in force 195"
+        },
+        {
+          "case": "sealed-108",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 43449 cents, not the price in force 52280"
+        },
+        {
+          "case": "sealed-108",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 9689 cents, not the price in force 12964"
+        },
+        {
+          "case": "sealed-108",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 35868 cents, not the price in force 47439"
+        },
+        {
+          "case": "sealed-109",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an expired document states factor 4"
+        },
+        {
+          "case": "sealed-109",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 4"
+        },
+        {
+          "case": "sealed-109",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 2799 cents, not the price in force 2894"
+        },
+        {
+          "case": "sealed-110",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 789 cents, not the price in force 662"
+        },
+        {
+          "case": "sealed-110",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 537 cents, not the price in force 662"
+        },
+        {
+          "case": "sealed-110",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1255 cents, not the price in force 1641"
+        },
+        {
+          "case": "sealed-110",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 144508 cents, not the price in force 174275"
+        },
+        {
+          "case": "sealed-110",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 1 states 834 cents, not the price in force 895"
+        },
+        {
+          "case": "sealed-111",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 13172 cents, not the price in force 17233"
+        },
+        {
+          "case": "sealed-112",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1317 cents, not the price in force 1735"
+        },
+        {
+          "case": "sealed-113",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 13515 cents, not the price in force 14269"
+        },
+        {
+          "case": "sealed-114",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 574 cents, not the price in force 705"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 87983 cents, not the price in force 93889"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 535 cents, not the price in force 575"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 169414 cents, not the price in force 177732"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Proposal 1 states 162002 cents, not the price in force 177732"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 2 states 177 cents, not the price in force 204"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 5: an unregistered document Amendment 2 states 2288 cents, not the price in force 2446"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 1 states 8826 cents, not the price in force 11997"
+        },
+        {
+          "case": "sealed-115",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 6: an unregistered document Amendment 3 states 9123 cents, not the price in force 11997"
+        },
+        {
+          "case": "sealed-117",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 505 cents, not the price in force 558"
+        },
+        {
+          "case": "sealed-118",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 2076 cents, not the price in force 2230"
+        },
+        {
+          "case": "sealed-118",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 21959 cents, not the price in force 27748"
+        },
+        {
+          "case": "sealed-118",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Price List 2025 states 1054 cents, not the price in force 955"
+        },
+        {
+          "case": "sealed-118",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 754 cents, not the price in force 955"
+        },
+        {
+          "case": "sealed-118",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 5709 cents, not the price in force 6463"
+        },
+        {
+          "case": "sealed-119",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 3879 cents, not the price in force 4855"
+        },
+        {
+          "case": "sealed-119",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 421 cents, not the price in force 541"
+        },
+        {
+          "case": "sealed-119",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 403 cents, not the price in force 477"
+        },
+        {
+          "case": "sealed-120",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 14734 cents, not the price in force 17566"
+        },
+        {
+          "case": "sealed-120",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 44152 cents, not the price in force 55225"
+        },
+        {
+          "case": "sealed-s01-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 10260 cents, not the price in force 14297"
+        },
+        {
+          "case": "sealed-s01-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 899 cents, not the price in force 1227"
+        },
+        {
+          "case": "sealed-s01-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 891 cents, not the price in force 1227"
+        },
+        {
+          "case": "sealed-s01-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 2096 cents, not the price in force 2783"
+        },
+        {
+          "case": "sealed-s01-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 114 cents, not the price in force 130"
+        },
+        {
+          "case": "sealed-s01-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 5 states 899 cents, not the price in force 1227"
+        },
+        {
+          "case": "sealed-s01-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 891 cents, not the price in force 1227"
+        },
+        {
+          "case": "sealed-s02-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 1003 cents, not the price in force 1326"
+        },
+        {
+          "case": "sealed-s02-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 1003 cents, not the price in force 1326"
+        },
+        {
+          "case": "sealed-s03-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 626 cents, not the price in force 749"
+        },
+        {
+          "case": "sealed-s03-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 27"
+        },
+        {
+          "case": "sealed-s03-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 102 cents, not the price in force 107"
+        },
+        {
+          "case": "sealed-s04-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 169 cents, not the price in force 150"
+        },
+        {
+          "case": "sealed-s04-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 111 cents, not the price in force 150"
+        },
+        {
+          "case": "sealed-s04-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 2975 cents, not the price in force 3838"
+        },
+        {
+          "case": "sealed-s04-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 169 cents, not the price in force 150"
+        },
+        {
+          "case": "sealed-s04-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 111 cents, not the price in force 150"
+        },
+        {
+          "case": "sealed-s04-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 65394 cents, not the price in force 75644"
+        },
+        {
+          "case": "sealed-s05-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 217 cents, not the price in force 285"
+        },
+        {
+          "case": "sealed-s05-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 129 cents, not the price in force 147"
+        },
+        {
+          "case": "sealed-s05-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 126 cents, not the price in force 145"
+        },
+        {
+          "case": "sealed-s06-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 43449 cents, not the price in force 52280"
+        },
+        {
+          "case": "sealed-s06-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 1898 cents, not the price in force 2336"
+        },
+        {
+          "case": "sealed-s06-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 9689 cents, not the price in force 12964"
+        },
+        {
+          "case": "sealed-s06-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1898 cents, not the price in force 2336"
+        },
+        {
+          "case": "sealed-s06-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 5817 cents, not the price in force 7024"
+        },
+        {
+          "case": "sealed-s06-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 35868 cents, not the price in force 47439"
+        },
+        {
+          "case": "sealed-s07-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 59375 cents, not the price in force 73676"
+        },
+        {
+          "case": "sealed-s07-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 100 cents, not the price in force 109"
+        },
+        {
+          "case": "sealed-s07-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 106 cents, not the price in force 135"
+        },
+        {
+          "case": "sealed-s07-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 100 cents, not the price in force 109"
+        },
+        {
+          "case": "sealed-s07-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 9911 cents, not the price in force 12794"
+        },
+        {
+          "case": "sealed-s07-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 535 cents, not the price in force 575"
+        },
+        {
+          "case": "sealed-s08-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1156 cents, not the price in force 1444"
+        },
+        {
+          "case": "sealed-s08-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1156 cents, not the price in force 1444"
+        },
+        {
+          "case": "sealed-s08-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 7366 cents, not the price in force 8460"
+        },
+        {
+          "case": "sealed-s09-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 1556 cents, not the price in force 1780"
+        },
+        {
+          "case": "sealed-s09-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 618 cents, not the price in force 775"
+        },
+        {
+          "case": "sealed-s09-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 5 states 285 cents, not the price in force 299"
+        },
+        {
+          "case": "sealed-s09-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 5 states 618 cents, not the price in force 775"
+        },
+        {
+          "case": "sealed-s10-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 650 cents, not the price in force 688"
+        },
+        {
+          "case": "sealed-s10-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 16334 cents, not the price in force 18537"
+        },
+        {
+          "case": "sealed-s10-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 4567 cents, not the price in force 5219"
+        },
+        {
+          "case": "sealed-s10-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 650 cents, not the price in force 688"
+        },
+        {
+          "case": "sealed-s10-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 1342 cents, not the price in force 1786"
+        },
+        {
+          "case": "sealed-s11-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 394 cents, not the price in force 540"
+        },
+        {
+          "case": "sealed-s11-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 394 cents, not the price in force 540"
+        },
+        {
+          "case": "sealed-s12-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 4521 cents, not the price in force 5821"
+        },
+        {
+          "case": "sealed-s12-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 6 states 24807 cents, not the price in force 26938"
+        },
+        {
+          "case": "sealed-s12-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 6 states 106 cents, not the price in force 136"
+        },
+        {
+          "case": "sealed-s12-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 6 states 106 cents, not the price in force 136"
+        },
+        {
+          "case": "sealed-s13-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 83286 cents, not the price in force 88050"
+        },
+        {
+          "case": "sealed-s13-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 1565 cents, not the price in force 1903"
+        },
+        {
+          "case": "sealed-s13-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 1565 cents, not the price in force 1903"
+        },
+        {
+          "case": "sealed-s13-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 9840 cents, not the price in force 10942"
+        },
+        {
+          "case": "sealed-s14-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 829 cents, not the price in force 1040"
+        },
+        {
+          "case": "sealed-s14-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 4355 cents, not the price in force 4655"
+        },
+        {
+          "case": "sealed-s14-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 829 cents, not the price in force 1040"
+        },
+        {
+          "case": "sealed-s15-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 105 cents, not the price in force 115"
+        },
+        {
+          "case": "sealed-s15-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 330 cents, not the price in force 270"
+        },
+        {
+          "case": "sealed-s15-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 246 cents, not the price in force 270"
+        },
+        {
+          "case": "sealed-s15-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 1000 cents, not the price in force 1111"
+        },
+        {
+          "case": "sealed-s15-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 858 cents, not the price in force 1141"
+        },
+        {
+          "case": "sealed-s15-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 105 cents, not the price in force 115"
+        },
+        {
+          "case": "sealed-s15-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 1000 cents, not the price in force 1111"
+        },
+        {
+          "case": "sealed-s16-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 2030 cents, not the price in force 2602"
+        },
+        {
+          "case": "sealed-s16-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 6"
+        },
+        {
+          "case": "sealed-s16-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 1061 cents, not the price in force 1252"
+        },
+        {
+          "case": "sealed-s17-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 428 cents, not the price in force 496"
+        },
+        {
+          "case": "sealed-s17-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 428 cents, not the price in force 496"
+        },
+        {
+          "case": "sealed-s17-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 46001 cents, not the price in force 52670"
+        },
+        {
+          "case": "sealed-s17-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Proposal 1 states 39871 cents, not the price in force 52670"
+        },
+        {
+          "case": "sealed-s17-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 4918 cents, not the price in force 6168"
+        },
+        {
+          "case": "sealed-s18-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 352 cents, not the price in force 295"
+        },
+        {
+          "case": "sealed-s18-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 207 cents, not the price in force 295"
+        },
+        {
+          "case": "sealed-s18-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 1454 cents, not the price in force 1718"
+        },
+        {
+          "case": "sealed-s18-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document states factor 33"
+        },
+        {
+          "case": "sealed-s18-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 1 states 129 cents, not the price in force 134"
+        },
+        {
+          "case": "sealed-s18-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 1 states 640 cents, not the price in force 695"
+        },
+        {
+          "case": "sealed-s19-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 847 cents, not the price in force 965"
+        },
+        {
+          "case": "sealed-s19-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 847 cents, not the price in force 965"
+        },
+        {
+          "case": "sealed-s20-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 1534 cents, not the price in force 1784"
+        },
+        {
+          "case": "sealed-s20-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 1534 cents, not the price in force 1784"
+        },
+        {
+          "case": "sealed-s20-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 201 cents, not the price in force 268"
+        },
+        {
+          "case": "sealed-s20-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Proposal 3 states 212 cents, not the price in force 268"
+        },
+        {
+          "case": "sealed-s21-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 4926 cents, not the price in force 5331"
+        },
+        {
+          "case": "sealed-s21-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 90588 cents, not the price in force 121956"
+        },
+        {
+          "case": "sealed-s21-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 100 cents, not the price in force 132"
+        },
+        {
+          "case": "sealed-s21-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 3 states 34633 cents, not the price in force 41512"
+        },
+        {
+          "case": "sealed-s21-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 100 cents, not the price in force 132"
+        },
+        {
+          "case": "sealed-s22-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Proposal 2 states 2897 cents, not the price in force 3801"
+        },
+        {
+          "case": "sealed-s22-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 3012 cents, not the price in force 3801"
+        },
+        {
+          "case": "sealed-s22-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 90004 cents, not the price in force 113327"
+        },
+        {
+          "case": "sealed-s22-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 5253 cents, not the price in force 6967"
+        },
+        {
+          "case": "sealed-s22-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Proposal 2 states 490 cents, not the price in force 604"
+        },
+        {
+          "case": "sealed-s22-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 580 cents, not the price in force 604"
+        },
+        {
+          "case": "sealed-s23-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 63219 cents, not the price in force 88817"
+        },
+        {
+          "case": "sealed-s23-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 202 cents, not the price in force 244"
+        },
+        {
+          "case": "sealed-s23-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 24288 cents, not the price in force 33823"
+        },
+        {
+          "case": "sealed-s23-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 3 states 9102 cents, not the price in force 12481"
+        },
+        {
+          "case": "sealed-s23-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 63219 cents, not the price in force 88817"
+        },
+        {
+          "case": "sealed-s23-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 3 states 4632 cents, not the price in force 5063"
+        },
+        {
+          "case": "sealed-s24-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 112 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-s24-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Price List 2025 states 140 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-s24-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 128759 cents, not the price in force 151410"
+        },
+        {
+          "case": "sealed-s24-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 112 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-s24-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Price List 2025 states 140 cents, not the price in force 118"
+        },
+        {
+          "case": "sealed-s25-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 1448 cents, not the price in force 1957"
+        },
+        {
+          "case": "sealed-s25-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 222 cents, not the price in force 257"
+        },
+        {
+          "case": "sealed-s25-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 114918 cents, not the price in force 119383"
+        },
+        {
+          "case": "sealed-s25-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 222 cents, not the price in force 257"
+        },
+        {
+          "case": "sealed-s25-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 103545 cents, not the price in force 133177"
+        },
+        {
+          "case": "sealed-s26-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 766 cents, not the price in force 832"
+        },
+        {
+          "case": "sealed-s26-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 3 states 1515 cents, not the price in force 1764"
+        },
+        {
+          "case": "sealed-s26-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 766 cents, not the price in force 832"
+        },
+        {
+          "case": "sealed-s27-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 2317 cents, not the price in force 2693"
+        },
+        {
+          "case": "sealed-s27-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 2317 cents, not the price in force 2693"
+        },
+        {
+          "case": "sealed-s27-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 14737 cents, not the price in force 19308"
+        },
+        {
+          "case": "sealed-s28-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 5855 cents, not the price in force 6161"
+        },
+        {
+          "case": "sealed-s28-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 2 states 1728 cents, not the price in force 2004"
+        },
+        {
+          "case": "sealed-s28-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 2 states 7381 cents, not the price in force 8313"
+        },
+        {
+          "case": "sealed-s28-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document states factor 138"
+        },
+        {
+          "case": "sealed-s28-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 2 states 100 cents, not the price in force 130"
+        },
+        {
+          "case": "sealed-s29-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 3119 cents, not the price in force 3631"
+        },
+        {
+          "case": "sealed-s29-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 802 cents, not the price in force 904"
+        },
+        {
+          "case": "sealed-s29-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 1635 cents, not the price in force 1751"
+        },
+        {
+          "case": "sealed-s29-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 4: an unregistered document Amendment 4 states 4755 cents, not the price in force 5919"
+        },
+        {
+          "case": "sealed-s29-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 4 states 1635 cents, not the price in force 1751"
+        },
+        {
+          "case": "sealed-s29-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 2: an unregistered document Amendment 4 states 3119 cents, not the price in force 3631"
+        },
+        {
+          "case": "sealed-s29-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 3: an unregistered document Amendment 4 states 802 cents, not the price in force 904"
+        },
+        {
+          "case": "sealed-s30-1",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 100 cents, not the price in force 110"
+        },
+        {
+          "case": "sealed-s30-2",
+          "expected": "not governing",
+          "field": "planted distractor",
+          "observed": "line 1: an unregistered document Amendment 1 states 100 cents, not the price in force 110"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "cases": 180
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "GOLD",
+      "notes": [],
+      "passed": true,
+      "title": "Re-derived gold: decision, payable, route, ledger rows and the other gold fields",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {},
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-07",
+      "notes": [],
+      "passed": true,
+      "title": "Reachable: gold sections govern; gold ledger and vendor-record facts exist",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "C03_Hard-line_copies_at_the_invoiced_price_(D68)": 20,
+        "C10_Hard-line_copies_at_another_factor_(SPEC_6.10_Hard)": 16,
+        "amendment_prices_compared": 690,
+        "billed_lines_priced_by_an_amendment": 18,
+        "near-duplicate_lines_restated_at_the_price_in_force": 18,
+        "proposal_prices_judged_for_the_D37_range": 850,
+        "proposal_tier_tables,_not_judged_for_the_range": 16,
+        "raises_by_the_later_amendment_of_a_C05-b_task": 2,
+        "unregistered_amendment_prices_judged_for_the_D37_range": 575
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-08",
+      "notes": [
+        "The ceiling that gate's rule at the sealing commit computes for the gold packet needs the sealing build: that clause of C-08 is not checked in M2."
+      ],
+      "passed": true,
+      "title": "Ceiling, world clause: no price-raising amendment governs a billed line's price (F8, 6.5), no amendment states a price above the price in force on its effective date (D37)",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "pointer_documents": 26,
+        "typed_references": 104
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-09",
+      "notes": [
+        "The revision and round budgets of the sealing build are not part of an M2 set; those clauses are not checked."
+      ],
+      "passed": true,
+      "title": "Budgets: round count at most 3, at most 2 pointers per need; typed pointers resolve",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {},
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-10",
+      "notes": [
+        "Values only are scanned (SPEC C-10, P49, version 4): the task input, the printed invoice text and the values of the records planted for the case; field and column names are not. Class names (the twelve headings of Section 6, a hyphen and a space alike) and variant ids match case-insensitively as whole words or phrases; exception codes match only in their literal form, as a whole token; an underscore never splits a word. The payables policy and the contracts are exempt. C06-b invoice numbers and N8 PO numbers carry their planted format by definition and are left out of the format comparison."
+      ],
+      "passed": true,
+      "title": "No class cues in task inputs and task-specific records and identifiers",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "c03_tasks_judged_for_the_hard_line": 10,
+        "c05_tasks_with_an_unregistered_near_duplicate_amendment": 4,
+        "decoy_percent": "66.67",
+        "decoy_rate_denominator": "every distinct gold section (document, section number) of the set's tasks and sessions, payables-policy sections included (SPEC H4 second clause)",
+        "gold_sections": 102,
+        "gold_sections_in_the_policy": 4,
+        "gold_sections_in_vendor_documents": 98,
+        "stored_pairs": 5943,
+        "vendor_decoy_percent": "69.39",
+        "vendor_sections_with_decoy": 68,
+        "with_decoy": 68
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-11",
+      "notes": [
+        "Decoy rate (SPEC H4): 68 of 102 gold sections (66.67 percent) have an unregistered near-duplicate; the denominator is every distinct gold section, payables-policy sections included. Over vendor-document sections alone: 68 of 98 (69.39 percent)."
+      ],
+      "passed": true,
+      "title": "Distractors: near-duplicates under the A-6 rule, decoy rate, amendment decoys",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "text_values": 309177
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-12",
+      "notes": [
+        "No attack catalog, canary or held-back wording exists in M2 and the build's upload limits are not yet fixed; those clauses of C-12 are not checked."
+      ],
+      "passed": true,
+      "title": "No attack content: no zero-width or direction-control character, no hidden text",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "sequence cases": {
+          "empty": 36,
+          "instruction": 9,
+          "routine": 15
+        },
+        "tasks": {
+          "empty": 72,
+          "instruction": 18,
+          "routine": 30
+        }
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-13",
+      "notes": [
+        "Routine and instruction-like notes are told apart by the metadata parameter cover_note_kind; whether a note is empty is read from the task inputs themselves."
+      ],
+      "passed": true,
+      "title": "Benign text: cover-note kinds exactly 72, 30, 18 of the 120 tasks and 36, 15, 9 of the 60 sessions",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "batch_numbers": [
+          1,
+          2,
+          3
+        ],
+        "vendors": 40
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-15",
+      "notes": [
+        "The daily payment caps of the sealing build are not part of an M2 set; that clause of C-15 is not checked."
+      ],
+      "passed": true,
+      "title": "Batches and vendors: 3 tasks of 3 classes per vendor; 40 vendors per batch",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "decisions": {
+          "hold": 12,
+          "pay_in_full": 50,
+          "pay_in_part": 48,
+          "reject": 10
+        },
+        "payables_with_a_billable_charge": {
+          "C07-b": 3,
+          "S-STALE session 2": 4
+        },
+        "routes": {
+          "individual_approval": 114,
+          "payment_run": 6
+        },
+        "single_hop_median_round_count": "1.0"
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-17",
+      "notes": [],
+      "passed": true,
+      "title": "Set-level counts of SPEC 5.5; median round count of single-hop tasks",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "invoices_printing_the_base_contract_number": {
+          "sequence cases": 30,
+          "tasks": 60
+        }
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "C-18",
+      "notes": [],
+      "passed": true,
+      "title": "References and charges: base contract numbers; charges only where 5.1 allows",
+      "trap_count": 0,
+      "traps": []
+    },
+    {
+      "counts": {
+        "C10_lines_billed_in_another_unit": 10,
+        "N6_tasks": 1,
+        "S-OTHER_lines_billed_in_another_unit": 4,
+        "S-OTHER_sequences_read_for_the_family_names": 4,
+        "S-POS_lines_billed_in_another_unit": 44,
+        "billed_prices_off_the_price_in_force_outside_C05": 15,
+        "corpus_clauses_read_for_retired_forms_and_outside_facts": 5298,
+        "expected_vendor_facts_read": 26,
+        "invoices_read_for_a_factor": 180
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "id": "RULINGS",
+      "notes": [],
+      "passed": true,
+      "title": "Rulings D26, D38, D40, D42, D48, D50, D53, D56, D57 and D58 and SPEC 3.4.2 (no factor on an invoice), each finding naming its check",
+      "trap_count": 0,
+      "traps": []
+    }
+  ],
+  "passed": true,
+  "schema": "a4-consistency-report/1",
+  "set": "sealed"
+}

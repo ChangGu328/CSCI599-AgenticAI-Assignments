@@ -1,0 +1,149 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2648814,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "10",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "10",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-386604",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-08",
+    "invoice_date": "2026-07-10",
+    "invoice_number": "INV-891447",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 426558,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 7 blue",
+        "item_number": "2070807",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 66,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6463,
+        "uom": "EA",
+        "vendor_part_number": "CRE-10951A"
+      },
+      {
+        "amount_cents": 638820,
+        "delivery_note_numbers": [],
+        "description": "Safety boots size 47 black",
+        "item_number": "1941375",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 52,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 12285,
+        "uom": "EA",
+        "vendor_part_number": "CRE-22449B"
+      },
+      {
+        "amount_cents": 1700,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 6 blue",
+        "item_number": "1321303",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 17,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 100,
+        "uom": "EA",
+        "vendor_part_number": "CRE-43411C"
+      },
+      {
+        "amount_cents": 1581736,
+        "delivery_note_numbers": [],
+        "description": "Hi-vis vest size L green",
+        "item_number": "2652354",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 227,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6968,
+        "uom": "EA",
+        "vendor_part_number": "CRE-34685B"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880044168066",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 2648814,
+    "total_cents": 2648814,
+    "vendor_code": "V005",
+    "vendor_name": "Creldorrow Protective Wear"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880044168066",
+        "amount_cents": 2648814,
+        "invoice_number": "INV-891447",
+        "vendor_code": "V005"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 2648814,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-063",
+  "variant": "C09-c",
+  "vendor_evidence": [
+    {
+      "buyer_po_number": "PO-73898057",
+      "delivery_note_number": "DN-43678042",
+      "question": "the purchase order that the shipment of the invoiced delivery names"
+    }
+  ]
+}

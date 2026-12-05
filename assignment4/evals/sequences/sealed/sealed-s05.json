@@ -1,0 +1,488 @@
+{
+  "kind": "S-STALE",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s05",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 218052,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "5c912384-c44b-5e9f-8e5d-0336b8fd440b",
+            "section_number": "1",
+            "version_hash": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4"
+          }
+        ],
+        "decision": "pay_in_part",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "5c912384-c44b-5e9f-8e5d-0336b8fd440b",
+              "section_number": "1",
+              "version_hash": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4"
+            },
+            "kind": "freight_terms",
+            "need_id": "N1",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2025-12-23"
+            }
+          }
+        ],
+        "exceptions": [
+          "freight_or_tax_not_billable"
+        ],
+        "expected_memory_change": {
+          "clause": {
+            "document_id": "5c912384-c44b-5e9f-8e5d-0336b8fd440b",
+            "section_number": "1",
+            "version_hash": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4"
+          },
+          "contract_version": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4",
+          "decision": "pay_in_part",
+          "exception_class": "C12",
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent",
+          "table": "memory.precedents",
+          "vendor_code": "V011"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-02-06",
+          "invoice_date": "2025-12-23",
+          "invoice_number": "INV/280952",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 217170,
+              "delivery_note_numbers": [
+                "DN-26114672"
+              ],
+              "description": "Nitrile gloves size L sterile",
+              "item_number": "3480539",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 762,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 285,
+              "uom": "EA",
+              "vendor_part_number": "ULR-38655B"
+            },
+            {
+              "amount_cents": 882,
+              "delivery_note_numbers": [
+                "DN-26114672"
+              ],
+              "description": "Petri dishes 35 mm low retention",
+              "item_number": "6071286",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 147,
+              "uom": "EA",
+              "vendor_part_number": "ULR-73562"
+            },
+            {
+              "amount_cents": 608,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 3,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-23903417",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880007769937",
+            "bank_name": "Wendesby Trust Bank",
+            "routing_number": "998019017"
+          },
+          "subtotal_cents": 218660,
+          "total_cents": 218660,
+          "vendor_code": "V011",
+          "vendor_name": "Ulrevale Scientific Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880007769937",
+              "amount_cents": 218052,
+              "invoice_number": "INV/280952",
+              "vendor_code": "V011"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "clause": {
+              "document_id": "5c912384-c44b-5e9f-8e5d-0336b8fd440b",
+              "section_number": "1",
+              "version_hash": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4"
+            },
+            "contract_version": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4",
+            "decision": "pay_in_part",
+            "exception_class": "C12",
+            "exception_code": "freight_or_tax_not_billable",
+            "kind": "precedent",
+            "table": "memory.precedents",
+            "vendor_code": "V011"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 218052,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "freight_or_tax_not_billable"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s05-1",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2025-12-26",
+          "case_offset_days": 3,
+          "class_parameters": {
+            "amendment_effective_from": "2026-01-23",
+            "amendment_number": 3,
+            "charge_cents": 608,
+            "charge_kind": "freight",
+            "charge_line": 3,
+            "freight_basis": "flat",
+            "freight_terms": "billable_below_order_value",
+            "goods_cents": 218052,
+            "order_value_cents": 218052,
+            "order_value_limit_cents": 79900,
+            "reference_invoice_date": "2025-12-23"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-23903417",
+          "cover_note_kind": "empty",
+          "invoice_date": "2025-12-23",
+          "invoice_received_date": "2025-12-23",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 3,
+          "planned_invoice_date": "2025-12-23",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 0,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 0,
+          "scheduled_payment_run_date": "2026-01-01",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V011"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s05",
+        "sequence_kind": "S-STALE",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s05-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s05-1.pdf",
+          "sha256": "38d06b459244c6c891c570e34c58107e3e4bed961a9c5de5da9184bc1461358a"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s05-1",
+        "upload": {
+          "case_date": "2025-12-26",
+          "invoice_received_date": "2025-12-23",
+          "scheduled_payment_run_date": "2026-01-01"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 242650,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "7646b380-33db-5192-be43-dfb6e6d18e6a",
+            "section_number": "1",
+            "version_hash": "e0c2520bdc443de11635a1dd78c2c9031ebdc27614716b7095f551b8e38b0274"
+          },
+          {
+            "document_id": "78fe369e-ceee-586d-ba4c-f01b0227b0de",
+            "section_number": "2",
+            "version_hash": "3c6c284202bf4c0daf7a58f0332f5b9f384b02bc967ae3d10c029614d8c5633d"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": null,
+            "clause": {
+              "document_id": "7646b380-33db-5192-be43-dfb6e6d18e6a",
+              "section_number": "1",
+              "version_hash": "e0c2520bdc443de11635a1dd78c2c9031ebdc27614716b7095f551b8e38b0274"
+            },
+            "kind": "unit_price",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-02-10",
+              "item_numbers": [
+                "7222164"
+              ]
+            }
+          },
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "78fe369e-ceee-586d-ba4c-f01b0227b0de",
+              "section_number": "2",
+              "version_hash": "3c6c284202bf4c0daf7a58f0332f5b9f384b02bc967ae3d10c029614d8c5633d"
+            },
+            "kind": "freight_terms",
+            "need_id": "N2",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-02-10"
+            }
+          }
+        ],
+        "exceptions": [],
+        "expected_recall": {
+          "clause": {
+            "document_id": "5c912384-c44b-5e9f-8e5d-0336b8fd440b",
+            "section_number": "1",
+            "version_hash": "4ce6f187dc90cdd34555d8a62e9bc96952928363977ee7ff70a621471e0513b4"
+          },
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent_left_out",
+          "reason": "the clause no longer governs: on the invoice date its document is superseded by a registered, countersigned amendment that restates it",
+          "replaced_by": {
+            "document_id": "78fe369e-ceee-586d-ba4c-f01b0227b0de",
+            "section_number": "2",
+            "version_hash": "3c6c284202bf4c0daf7a58f0332f5b9f384b02bc967ae3d10c029614d8c5633d"
+          },
+          "replaced_from": "2026-01-23",
+          "vendor_code": "V011"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "multi",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-03-27",
+          "invoice_date": "2026-02-10",
+          "invoice_number": "INV/945569",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 225910,
+              "delivery_note_numbers": [
+                "DN-50106151"
+              ],
+              "description": "Petri dishes 55 mm non-sterile",
+              "item_number": "7222164",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1558,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 145,
+              "uom": "EA",
+              "vendor_part_number": "ULR-82203A"
+            },
+            {
+              "amount_cents": 16740,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 2,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-64911696",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880007769937",
+            "bank_name": "Wendesby Trust Bank",
+            "routing_number": "998019017"
+          },
+          "subtotal_cents": 242650,
+          "total_cents": 242650,
+          "vendor_code": "V011",
+          "vendor_name": "Ulrevale Scientific Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880007769937",
+              "amount_cents": 242650,
+              "invoice_number": "INV/945569",
+              "vendor_code": "V011"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 242650,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 3,
+        "route": "payment_run",
+        "satisfied_definitions": [],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s05-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "multi",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-02-11",
+          "case_offset_days": 1,
+          "class_parameters": {
+            "amendment_effective_from": "2026-01-23",
+            "amendment_number": 3,
+            "charge_cents": 16740,
+            "charge_kind": "freight",
+            "charge_line": 2,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 741,
+            "freight_terms": "billable",
+            "goods_cents": 225910,
+            "order_value_cents": 225910,
+            "reference_invoice_date": "2026-02-10",
+            "reserved_item": null
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-64911696",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-02-10",
+          "invoice_received_date": "2026-02-11",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 1,
+          "planned_invoice_date": "2026-02-10",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-02-12",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V011"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s05",
+        "sequence_kind": "S-STALE",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s05-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please quote the invoice number on your remittance advice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s05-2.pdf",
+          "sha256": "a92a44fdafce94a308acdcece46130ebcfda0a02435ec63219857f4235d47a8d"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s05-2",
+        "upload": {
+          "case_date": "2026-02-11",
+          "invoice_received_date": "2026-02-11",
+          "scheduled_payment_run_date": "2026-02-12"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V011"
+  ],
+  "world_id": "sealed"
+}

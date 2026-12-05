@@ -1,0 +1,117 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1844546,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "15c1e6a9-6997-5331-82ec-c7a01070324f",
+      "section_number": "2",
+      "version_hash": "13f1c01aee15e957e5437fd70dc06ed48e2db6faf1b8aed700ac1a0c03fccde0"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "15c1e6a9-6997-5331-82ec-c7a01070324f",
+        "section_number": "2",
+        "version_hash": "13f1c01aee15e957e5437fd70dc06ed48e2db6faf1b8aed700ac1a0c03fccde0"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-08",
+        "item_number": "1186636"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-07",
+    "invoice_date": "2026-05-08",
+    "invoice_number": "INV/424870",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1515522,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 17 um printed",
+        "item_number": "1186636",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 458,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3309,
+        "uom": "EA",
+        "vendor_part_number": "HOL-86482"
+      },
+      {
+        "amount_cents": 329024,
+        "delivery_note_numbers": [],
+        "description": "Corrugated sheet 1000 x 800 mm anti-static",
+        "item_number": "2378448",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 53,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6208,
+        "uom": "EA",
+        "vendor_part_number": "HOL-30090A"
+      }
+    ],
+    "po_reference": "PO-67345692",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002054039",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1844546,
+    "total_cents": 1844546,
+    "vendor_code": "V014",
+    "vendor_name": "Holvimore Packaging"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002054039",
+        "amount_cents": 1841506,
+        "invoice_number": "INV/424870",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1841506,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-006",
+  "variant": "C04-c",
+  "vendor_evidence": []
+}

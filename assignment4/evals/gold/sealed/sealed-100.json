@@ -1,0 +1,104 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 563880,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+      "section_number": "1",
+      "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+        "section_number": "1",
+        "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-27",
+        "item_number": "7111900"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-13",
+    "invoice_date": "2026-01-27",
+    "invoice_number": "GAL884511",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 563880,
+        "delivery_note_numbers": [
+          "DN-26297798"
+        ],
+        "description": "Wire connector 2.5 mm2 green",
+        "item_number": "7111900",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 111,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5080,
+        "uom": "CS",
+        "vendor_part_number": "GAL-81095B"
+      }
+    ],
+    "po_reference": "PO-43584191",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880010615625",
+      "bank_name": "Maldeford Trust Bank",
+      "routing_number": "994978704"
+    },
+    "subtotal_cents": 563880,
+    "total_cents": 563880,
+    "vendor_code": "V015",
+    "vendor_name": "Galdanor Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880010615625",
+        "amount_cents": 563880,
+        "invoice_number": "GAL884511",
+        "vendor_code": "V015"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 563880,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-100",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

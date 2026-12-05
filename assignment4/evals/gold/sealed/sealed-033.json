@@ -1,0 +1,180 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 681005,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "51752cbe-e9dc-55a0-8e19-98ef9bc1a877",
+      "section_number": "6",
+      "version_hash": "c6ae99269caba256bc4c68a4c699c57733b39ff88b188eb9b4789d3367c99785"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 6,
+      "clause": {
+        "document_id": "51752cbe-e9dc-55a0-8e19-98ef9bc1a877",
+        "section_number": "6",
+        "version_hash": "c6ae99269caba256bc4c68a4c699c57733b39ff88b188eb9b4789d3367c99785"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2025-12-23"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-06",
+    "invoice_date": "2025-12-23",
+    "invoice_number": "INV626211",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 129840,
+        "delivery_note_numbers": [
+          "DN-94824341"
+        ],
+        "description": "Cutting wheel 100 mm P180",
+        "item_number": "6644516",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 240,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 541,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-85956C"
+      },
+      {
+        "amount_cents": 95497,
+        "delivery_note_numbers": [
+          "DN-94824341"
+        ],
+        "description": "Sanding belt 75 x 533 mm fine",
+        "item_number": "9004992",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 95497,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-54213"
+      },
+      {
+        "amount_cents": 278590,
+        "delivery_note_numbers": [
+          "DN-94824341"
+        ],
+        "description": "Flap disc 125 mm P320",
+        "item_number": "2806092",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 26,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 10715,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-75612C"
+      },
+      {
+        "amount_cents": 35061,
+        "delivery_note_numbers": [
+          "DN-94824341"
+        ],
+        "description": "Floor cleaner 5 L citrus",
+        "item_number": "9897822",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 29,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1209,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-66253A"
+      },
+      {
+        "amount_cents": 142017,
+        "delivery_note_numbers": [
+          "DN-94824341"
+        ],
+        "description": "Cutting wheel 230 mm P180",
+        "item_number": "8859040",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 47339,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-65648C"
+      },
+      {
+        "amount_cents": 28057,
+        "delivery_note_numbers": [],
+        "description": "Freight and delivery",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 6,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-63220747",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880024569535",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 709062,
+    "total_cents": 709062,
+    "vendor_code": "V002",
+    "vendor_name": "Zellendale Abrasives"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880024569535",
+        "amount_cents": 681005,
+        "invoice_number": "INV626211",
+        "vendor_code": "V002"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 681005,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-033",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

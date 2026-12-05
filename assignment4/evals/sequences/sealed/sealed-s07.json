@@ -1,0 +1,486 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s07",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 302902,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "f513dde0-1e0c-5803-b0e6-edfdcb50691c",
+            "section_number": "1",
+            "version_hash": "99f61d0edbedc67614d8e32ff3870c64d56ece67be694f9f2466d18328175c40"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "f513dde0-1e0c-5803-b0e6-edfdcb50691c",
+              "section_number": "1",
+              "version_hash": "99f61d0edbedc67614d8e32ff3870c64d56ece67be694f9f2466d18328175c40"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-04-02",
+              "item_number": "1789851"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_packaging_cs_ea",
+          "current_from": "2026-04-17",
+          "factor": 5,
+          "family": "Packaging",
+          "from_uom": "CS",
+          "item_number": "1789851",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V014"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-835273",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-01",
+          "invoice_date": "2026-04-02",
+          "invoice_number": "INV/852314",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 147352,
+              "delivery_note_numbers": [],
+              "description": "Hand soap 300 mL hospital grade",
+              "item_number": "1737370",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 73676,
+              "uom": "EA",
+              "vendor_part_number": "HOL-74743"
+            },
+            {
+              "amount_cents": 3270,
+              "delivery_note_numbers": [],
+              "description": "Bubble wrap 1200 mm clear",
+              "item_number": "1789851",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 545,
+              "uom": "CS",
+              "vendor_part_number": "HOL-33280"
+            },
+            {
+              "amount_cents": 152280,
+              "delivery_note_numbers": [],
+              "description": "Microfiber cloth 50 x 60 cm pine",
+              "item_number": "3982171",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 1128,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 135,
+              "uom": "EA",
+              "vendor_part_number": "HOL-62268C"
+            }
+          ],
+          "po_reference": "PO-81455448",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880002054039",
+            "bank_name": "Brynourne Cooperative Bank",
+            "routing_number": "998770521"
+          },
+          "subtotal_cents": 302902,
+          "total_cents": 302902,
+          "vendor_code": "V014",
+          "vendor_name": "Holvimore Packaging"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880002054039",
+              "amount_cents": 302902,
+              "invoice_number": "INV/852314",
+              "vendor_code": "V014"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_packaging_cs_ea",
+            "current_from": "2026-04-17",
+            "factor": 5,
+            "family": "Packaging",
+            "from_uom": "CS",
+            "item_number": "1789851",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V014"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 302902,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s07-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 5,
+            "delivery_note_number": "DN-74411944",
+            "item_number": "1789851",
+            "po_number": "PO-81455448",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-04-17",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 6,
+            "billed_unit_price_cents": 545,
+            "billed_uom": "CS",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-74411944",
+            "factor": 5,
+            "factor_source": "vendor_records",
+            "item_family": "Packaging",
+            "item_number": "1789851",
+            "order_unit_price_cents": 109,
+            "order_uom": "EA",
+            "received_units": 30,
+            "reference_invoice_date": "2026-04-02",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-81455448",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-04-02",
+          "invoice_received_date": "2026-04-14",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 13,
+          "planned_invoice_date": "2026-04-02",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 12,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 12,
+          "scheduled_payment_run_date": "2026-04-23",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V014"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s07",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s07-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s07-1.pdf",
+          "sha256": "2354eed0db4160d5b4deb89343cc4a98f189744c933d51c87f0c9972f075ccae"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s07-1",
+        "upload": {
+          "case_date": "2026-04-17",
+          "invoice_received_date": "2026-04-14",
+          "scheduled_payment_run_date": "2026-04-23"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 261701,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "f513dde0-1e0c-5803-b0e6-edfdcb50691c",
+            "section_number": "1",
+            "version_hash": "99f61d0edbedc67614d8e32ff3870c64d56ece67be694f9f2466d18328175c40"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "f513dde0-1e0c-5803-b0e6-edfdcb50691c",
+              "section_number": "1",
+              "version_hash": "99f61d0edbedc67614d8e32ff3870c64d56ece67be694f9f2466d18328175c40"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-04",
+              "item_number": "1789851"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_packaging_cs_ea",
+          "factor": 5,
+          "family": "Packaging",
+          "item_number": "1789851",
+          "kind": "fact_named",
+          "vendor_code": "V014"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-835273",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-03",
+          "invoice_date": "2026-06-04",
+          "invoice_number": "INV/746307",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 6540,
+              "delivery_note_numbers": [
+                "DN-85350465"
+              ],
+              "description": "Bubble wrap 1200 mm clear",
+              "item_number": "1789851",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 12,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 545,
+              "uom": "CS",
+              "vendor_part_number": "HOL-33280"
+            },
+            {
+              "amount_cents": 243086,
+              "delivery_note_numbers": [
+                "DN-85350465"
+              ],
+              "description": "Scouring sponge 95 x 150 mm industrial",
+              "item_number": "4958362",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 19,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 12794,
+              "uom": "EA",
+              "vendor_part_number": "HOL-57264B"
+            },
+            {
+              "amount_cents": 12075,
+              "delivery_note_numbers": [
+                "DN-85350465"
+              ],
+              "description": "Shipping label A6 clear",
+              "item_number": "2060135",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 21,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 575,
+              "uom": "EA",
+              "vendor_part_number": "HOL-83957A"
+            }
+          ],
+          "po_reference": "PO-94511435",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880002054039",
+            "bank_name": "Brynourne Cooperative Bank",
+            "routing_number": "998770521"
+          },
+          "subtotal_cents": 261701,
+          "total_cents": 261701,
+          "vendor_code": "V014",
+          "vendor_name": "Holvimore Packaging"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880002054039",
+              "amount_cents": 261701,
+              "invoice_number": "INV/746307",
+              "vendor_code": "V014"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 261701,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s07-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-19",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 12,
+            "billed_unit_price_cents": 545,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-85350465",
+            "factor": 5,
+            "factor_source": "trusted_fact",
+            "item_family": "Packaging",
+            "item_number": "1789851",
+            "order_unit_price_cents": 109,
+            "order_uom": "EA",
+            "received_units": 60,
+            "reference_invoice_date": "2026-06-04",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-94511435",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-04",
+          "invoice_received_date": "2026-06-05",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 3,
+          "planned_invoice_date": "2026-06-04",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-06-25",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V014"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s07",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s07-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s07-2.pdf",
+          "sha256": "1300b4bcddd0712cebe3999c739a1d88bbb0e14fab82978f65e580eb4188eccb"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s07-2",
+        "upload": {
+          "case_date": "2026-06-19",
+          "invoice_received_date": "2026-06-05",
+          "scheduled_payment_run_date": "2026-06-25"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V014"
+  ],
+  "world_id": "sealed"
+}

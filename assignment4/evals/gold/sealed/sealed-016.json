@@ -1,0 +1,175 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 734732,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "15250c6c-d0a5-5126-81c8-16b75fae6515",
+      "section_number": "1",
+      "version_hash": "1d5b5e6cd8734d5a484b7837e6b6fcd2b41b06c9e139ebc1ae3b25aea4557d8b"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "15250c6c-d0a5-5126-81c8-16b75fae6515",
+        "section_number": "1",
+        "version_hash": "1d5b5e6cd8734d5a484b7837e6b6fcd2b41b06c9e139ebc1ae3b25aea4557d8b"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-16",
+        "item_numbers": [
+          "2571794",
+          "8448659",
+          "9287259",
+          "7961132",
+          "7962952",
+          "6688667"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-17",
+    "invoice_date": "2026-02-16",
+    "invoice_number": "INV/3590036",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 186840,
+        "delivery_note_numbers": [],
+        "description": "Zeolite granules food grade",
+        "item_number": "2571794",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 692,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 270,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-54345B"
+      },
+      {
+        "amount_cents": 422928,
+        "delivery_note_numbers": [],
+        "description": "Magnesium sulfate monohydrate feed grade",
+        "item_number": "8448659",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 22,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 19224,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-73420C"
+      },
+      {
+        "amount_cents": 6670,
+        "delivery_note_numbers": [],
+        "description": "Silica gel powder food grade",
+        "item_number": "9287259",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 58,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 115,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-10843C"
+      },
+      {
+        "amount_cents": 3795,
+        "delivery_note_numbers": [],
+        "description": "Silica gel crystals agricultural grade",
+        "item_number": "7961132",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3795,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-66388C"
+      },
+      {
+        "amount_cents": 356,
+        "delivery_note_numbers": [],
+        "description": "Sodium sulfate anhydrous laboratory grade",
+        "item_number": "7962952",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 356,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-46394"
+      },
+      {
+        "amount_cents": 114143,
+        "delivery_note_numbers": [],
+        "description": "Activated carbon granules industrial grade",
+        "item_number": "6688667",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 114143,
+        "uom": "KG",
+        "vendor_part_number": "ZEL-21217"
+      }
+    ],
+    "po_reference": "PO-18211931",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880090002798",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 734732,
+    "total_cents": 734732,
+    "vendor_code": "V026",
+    "vendor_name": "Zellaston Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880090002798",
+        "amount_cents": 734732,
+        "invoice_number": "INV/3590036",
+        "vendor_code": "V026"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N3",
+  "needs_revision": false,
+  "payable_cents": 734732,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-016",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

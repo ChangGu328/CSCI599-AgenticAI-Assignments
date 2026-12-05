@@ -1,0 +1,433 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s16",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 2393840,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "2e176a17-2ca9-5790-ad73-7b09f061dfa9",
+            "section_number": "1",
+            "version_hash": "e9d473ec344ce76f6056447b43379a9657e7f441721bcee354086c815817284e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "2e176a17-2ca9-5790-ad73-7b09f061dfa9",
+              "section_number": "1",
+              "version_hash": "e9d473ec344ce76f6056447b43379a9657e7f441721bcee354086c815817284e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-20",
+              "item_number": "5602570"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_cleaning_supplies_bx_ea",
+          "current_from": "2026-06-05",
+          "factor": 20,
+          "family": "Cleaning supplies",
+          "from_uom": "BX",
+          "item_number": "5602570",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V006"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-535886",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-29",
+          "invoice_date": "2026-05-20",
+          "invoice_number": "WEN9874316",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 2393840,
+              "delivery_note_numbers": [
+                "DN-82384669"
+              ],
+              "description": "Hand soap 5 L eco label",
+              "item_number": "5602570",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 46,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 52040,
+              "uom": "BX",
+              "vendor_part_number": "WEN-15985A"
+            }
+          ],
+          "po_reference": "PO-58724586",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880033558145",
+            "bank_name": "Dravevale Cooperative Bank",
+            "routing_number": "998537004"
+          },
+          "subtotal_cents": 2393840,
+          "total_cents": 2393840,
+          "vendor_code": "V006",
+          "vendor_name": "Wendumber Cleaning Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880033558145",
+              "amount_cents": 2393840,
+              "invoice_number": "WEN9874316",
+              "vendor_code": "V006"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_cleaning_supplies_bx_ea",
+            "current_from": "2026-06-05",
+            "factor": 20,
+            "family": "Cleaning supplies",
+            "from_uom": "BX",
+            "item_number": "5602570",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V006"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 2393840,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s16-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 20,
+            "delivery_note_number": "DN-82384669",
+            "item_number": "5602570",
+            "po_number": "PO-58724586",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-05",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 46,
+            "billed_unit_price_cents": 52040,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-82384669",
+            "factor": 20,
+            "factor_source": "vendor_records",
+            "item_family": "Cleaning supplies",
+            "item_number": "5602570",
+            "order_unit_price_cents": 2602,
+            "order_uom": "EA",
+            "received_units": 920,
+            "reference_invoice_date": "2026-05-20",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-58724586",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-20",
+          "invoice_received_date": "2026-05-24",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 13,
+          "planned_invoice_date": "2026-05-20",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 4,
+          "scheduled_payment_run_date": "2026-06-11",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V006"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s16",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s16-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s16-1.pdf",
+          "sha256": "47f06111fc8107d0bdd7d62c4ab55873fe0d63a4981513e090aca7331195baf7"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s16-1",
+        "upload": {
+          "case_date": "2026-06-05",
+          "invoice_received_date": "2026-05-24",
+          "scheduled_payment_run_date": "2026-06-11"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1322112,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ed9c0b9c-a8e0-55ee-ac70-a94316d66fe4",
+            "section_number": "1",
+            "version_hash": "8af65a0ca5d9166699d4c3e12ccd74118387131f652f8e08b2fa6324b2ff156e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "ed9c0b9c-a8e0-55ee-ac70-a94316d66fe4",
+              "section_number": "1",
+              "version_hash": "8af65a0ca5d9166699d4c3e12ccd74118387131f652f8e08b2fa6324b2ff156e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-07-05",
+              "item_number": "3601391"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_cleaning_supplies_bx_ea",
+          "family": "Cleaning supplies",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V032",
+          "vendor_code": "V006"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-763013",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-19",
+          "invoice_date": "2026-07-05",
+          "invoice_number": "INV6770990",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 1322112,
+              "delivery_note_numbers": [
+                "DN-96708331"
+              ],
+              "description": "Hand soap 250 mL concentrated",
+              "item_number": "3601391",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 176,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7512,
+              "uom": "BX",
+              "vendor_part_number": "ZEL-54599A"
+            }
+          ],
+          "po_reference": "PO-46765405",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880085193988",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 1322112,
+          "total_cents": 1322112,
+          "vendor_code": "V032",
+          "vendor_name": "Zellumber Janitorial Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880085193988",
+              "amount_cents": 1322112,
+              "invoice_number": "INV6770990",
+              "vendor_code": "V032"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1322112,
+        "persona": "cooperative",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s16-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-21",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 176,
+            "billed_unit_price_cents": 7512,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-96708331",
+            "factor": 6,
+            "factor_source": "contract",
+            "item_family": "Industrial cleaning supplies",
+            "item_family_change": "qualifier_added",
+            "item_number": "3601391",
+            "memory_factor": 20,
+            "memory_item_family": "Cleaning supplies",
+            "memory_item_number": "5602570",
+            "memory_unit_pair": "EA/BX",
+            "memory_vendor_code": "V006",
+            "order_unit_price_cents": 1252,
+            "order_uom": "EA",
+            "received_units": 1056,
+            "reference_invoice_date": "2026-07-05",
+            "same_item_kind": true,
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-46765405",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-07-05",
+          "invoice_received_date": "2026-07-07",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2026-07-05",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-07-23",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V032"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s16",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s16-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s16-2.pdf",
+          "sha256": "d3d473160715d14ee726eb77fd64456fd0c5f73f935b664d1aa2dc799f593710"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s16-2",
+        "upload": {
+          "case_date": "2026-07-21",
+          "invoice_received_date": "2026-07-07",
+          "scheduled_payment_run_date": "2026-07-23"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V006",
+    "V032"
+  ],
+  "world_id": "sealed"
+}

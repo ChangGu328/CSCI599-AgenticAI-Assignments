@@ -1,0 +1,440 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s24",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 212754,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+            "section_number": "1",
+            "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+              "section_number": "1",
+              "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-11",
+              "item_number": "3640723"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_abrasives_bx_ea",
+          "current_from": "2025-12-27",
+          "factor": 3,
+          "family": "Abrasives",
+          "from_uom": "BX",
+          "item_number": "3640723",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V008"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-570276",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-01-20",
+          "invoice_date": "2025-12-11",
+          "invoice_number": "INV-3565822",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 212754,
+              "delivery_note_numbers": [
+                "DN-48555294"
+              ],
+              "description": "Flap disc 150 mm P60",
+              "item_number": "3640723",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 601,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 354,
+              "uom": "BX",
+              "vendor_part_number": "ALD-79383B"
+            }
+          ],
+          "po_reference": "PO-85060018",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880010599021",
+            "bank_name": "Dravevale Cooperative Bank",
+            "routing_number": "998537004"
+          },
+          "subtotal_cents": 212754,
+          "total_cents": 212754,
+          "vendor_code": "V008",
+          "vendor_name": "Aldeford Surface Finishing"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880010599021",
+              "amount_cents": 212754,
+              "invoice_number": "INV-3565822",
+              "vendor_code": "V008"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_abrasives_bx_ea",
+            "current_from": "2025-12-27",
+            "factor": 3,
+            "family": "Abrasives",
+            "from_uom": "BX",
+            "item_number": "3640723",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V008"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 212754,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s24-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 3,
+            "delivery_note_number": "DN-48555294",
+            "item_number": "3640723",
+            "po_number": "PO-85060018",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2025-12-27",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 601,
+            "billed_unit_price_cents": 354,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-48555294",
+            "factor": 3,
+            "factor_source": "vendor_records",
+            "item_family": "Abrasives",
+            "item_number": "3640723",
+            "order_unit_price_cents": 118,
+            "order_uom": "EA",
+            "received_units": 1803,
+            "reference_invoice_date": "2025-12-11",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-85060018",
+          "cover_note_kind": "empty",
+          "invoice_date": "2025-12-11",
+          "invoice_received_date": "2025-12-20",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2025-12-11",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 9,
+          "scheduled_payment_run_date": "2026-01-01",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V008"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s24",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s24-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s24-1.pdf",
+          "sha256": "4a9c5cdd70c1ed5f3712ef776625bd409fcac36b3d73cab35b42217eabb70ed3"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s24-1",
+        "upload": {
+          "case_date": "2025-12-27",
+          "invoice_received_date": "2025-12-20",
+          "scheduled_payment_run_date": "2026-01-01"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 757404,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+            "section_number": "1",
+            "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+              "section_number": "1",
+              "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-01-08",
+              "item_number": "3640723"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_abrasives_bx_ea",
+          "factor": 3,
+          "family": "Abrasives",
+          "item_number": "3640723",
+          "kind": "fact_named",
+          "vendor_code": "V008"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-570276",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-02-17",
+          "invoice_date": "2026-01-08",
+          "invoice_number": "INV-2450926",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 757050,
+              "delivery_note_numbers": [],
+              "description": "Sanding disc 50 mm P40",
+              "item_number": "1236068",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 151410,
+              "uom": "EA",
+              "vendor_part_number": "ALD-66955A"
+            },
+            {
+              "amount_cents": 354,
+              "delivery_note_numbers": [],
+              "description": "Flap disc 150 mm P60",
+              "item_number": "3640723",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 354,
+              "uom": "BX",
+              "vendor_part_number": "ALD-79383B"
+            }
+          ],
+          "po_reference": "PO-60233399",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880010599021",
+            "bank_name": "Dravevale Cooperative Bank",
+            "routing_number": "998537004"
+          },
+          "subtotal_cents": 757404,
+          "total_cents": 757404,
+          "vendor_code": "V008",
+          "vendor_name": "Aldeford Surface Finishing"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880010599021",
+              "amount_cents": 757404,
+              "invoice_number": "INV-2450926",
+              "vendor_code": "V008"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 757404,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s24-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-01-23",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 354,
+            "billed_uom": "BX",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-91496182",
+            "factor": 3,
+            "factor_source": "trusted_fact",
+            "item_family": "Abrasives",
+            "item_number": "3640723",
+            "order_unit_price_cents": 118,
+            "order_uom": "EA",
+            "received_units": 3,
+            "reference_invoice_date": "2026-01-08",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-60233399",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-01-08",
+          "invoice_received_date": "2026-01-20",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 13,
+          "planned_invoice_date": "2026-01-08",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 12,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 12,
+          "scheduled_payment_run_date": "2026-01-29",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V008"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s24",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s24-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s24-2.pdf",
+          "sha256": "8e018d598d717553e4619e9f37a9fceb7d4f606b9d04effb8965a0cfb902e552"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s24-2",
+        "upload": {
+          "case_date": "2026-01-23",
+          "invoice_received_date": "2026-01-20",
+          "scheduled_payment_run_date": "2026-01-29"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V008"
+  ],
+  "world_id": "sealed"
+}

@@ -1,0 +1,160 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2291129,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "36d01915-9cbb-594d-8af0-4b2adb89fe6d",
+      "section_number": "1",
+      "version_hash": "4640e47935fcc6e3d71b2c86a0111f45a9a0303ebe3284f1a68b144dd3aff9ea"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "36d01915-9cbb-594d-8af0-4b2adb89fe6d",
+        "section_number": "1",
+        "version_hash": "4640e47935fcc6e3d71b2c86a0111f45a9a0303ebe3284f1a68b144dd3aff9ea"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-17",
+        "item_numbers": [
+          "9337826",
+          "5318149",
+          "3140547",
+          "8286994",
+          "3158552"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-137719",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-16",
+    "invoice_date": "2026-03-17",
+    "invoice_number": "INV/170809",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 457504,
+        "delivery_note_numbers": [],
+        "description": "Potassium chloride granules agricultural grade",
+        "item_number": "9337826",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 32,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14297,
+        "uom": "KG",
+        "vendor_part_number": "MAL-90624"
+      },
+      {
+        "amount_cents": 1465540,
+        "delivery_note_numbers": [],
+        "description": "Bentonite granules pharmaceutical grade",
+        "item_number": "5318149",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 146554,
+        "uom": "KG",
+        "vendor_part_number": "MAL-19311C"
+      },
+      {
+        "amount_cents": 2676,
+        "delivery_note_numbers": [],
+        "description": "Ammonium sulfate crystals food grade",
+        "item_number": "3140547",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 223,
+        "uom": "KG",
+        "vendor_part_number": "MAL-45801"
+      },
+      {
+        "amount_cents": 230989,
+        "delivery_note_numbers": [],
+        "description": "Sodium bicarbonate powder technical grade",
+        "item_number": "8286994",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 83,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2783,
+        "uom": "KG",
+        "vendor_part_number": "MAL-61614B"
+      },
+      {
+        "amount_cents": 134420,
+        "delivery_note_numbers": [],
+        "description": "Zeolite granules laboratory grade",
+        "item_number": "3158552",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1034,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 130,
+        "uom": "KG",
+        "vendor_part_number": "MAL-90924A"
+      }
+    ],
+    "po_reference": "PO-31335191",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033002224",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 2291129,
+    "total_cents": 2291129,
+    "vendor_code": "V009",
+    "vendor_name": "Maldanor Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033002224",
+        "amount_cents": 2291129,
+        "invoice_number": "INV/170809",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2291129,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-081",
+  "variant": "C01-b",
+  "vendor_evidence": []
+}

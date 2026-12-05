@@ -1,0 +1,166 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 394189,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+      "section_number": "1",
+      "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+        "section_number": "1",
+        "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-26",
+        "item_number": "5147407"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-12",
+    "invoice_date": "2026-02-26",
+    "invoice_number": "YAR/180556",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3631,
+        "delivery_note_numbers": [
+          "DN-45418713"
+        ],
+        "description": "Sodium sulfate anhydrous technical grade",
+        "item_number": "7864525",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3631,
+        "uom": "KG",
+        "vendor_part_number": "YAR-64757C"
+      },
+      {
+        "amount_cents": 129165,
+        "delivery_note_numbers": [
+          "DN-45418713"
+        ],
+        "description": "Urea crystals pharmaceutical grade",
+        "item_number": "5147407",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 545,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 237,
+        "uom": "KG",
+        "vendor_part_number": "YAR-41096"
+      },
+      {
+        "amount_cents": 95128,
+        "delivery_note_numbers": [
+          "DN-45418713"
+        ],
+        "description": "Zeolite powder technical grade",
+        "item_number": "1483389",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 95128,
+        "uom": "KG",
+        "vendor_part_number": "YAR-81410"
+      },
+      {
+        "amount_cents": 142296,
+        "delivery_note_numbers": [
+          "DN-45418713"
+        ],
+        "description": "Zeolite beads food grade",
+        "item_number": "7522518",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 8,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 17787,
+        "uom": "KG",
+        "vendor_part_number": "YAR-93639A"
+      },
+      {
+        "amount_cents": 24514,
+        "delivery_note_numbers": [
+          "DN-45418713"
+        ],
+        "description": "Calcium chloride flakes feed grade",
+        "item_number": "1834052",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1751,
+        "uom": "KG",
+        "vendor_part_number": "YAR-61069"
+      }
+    ],
+    "po_reference": "PO-77016611",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880009234799",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 394734,
+    "total_cents": 394734,
+    "vendor_code": "V039",
+    "vendor_name": "Yarreford Chemical Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880009234799",
+        "amount_cents": 394189,
+        "invoice_number": "YAR/180556",
+        "vendor_code": "V039"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 394189,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-047",
+  "variant": "C03-c",
+  "vendor_evidence": []
+}

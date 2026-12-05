@@ -1,0 +1,105 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 2928527,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "9e50475f-8c18-5b11-af0f-a899d8063ed7",
+      "section_number": "4.3",
+      "version_hash": "2dc5db2b44878abad74ab045537c759fd17027c545ffb5d8afccc9f5409718a5"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "9e50475f-8c18-5b11-af0f-a899d8063ed7",
+        "section_number": "4.3",
+        "version_hash": "2dc5db2b44878abad74ab045537c759fd17027c545ffb5d8afccc9f5409718a5"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-07",
+        "item_number": "5088489"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-781179",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-21",
+    "invoice_date": "2026-01-07",
+    "invoice_number": "GRE-300884",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2928527,
+        "delivery_note_numbers": [
+          "DN-57156482"
+        ],
+        "description": "PVC tubing 25 mm yellow",
+        "item_number": "5088489",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 19,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 154133,
+        "uom": "M",
+        "vendor_part_number": "GRE-44620A"
+      }
+    ],
+    "po_reference": "PO-77991250",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880077494558",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 2928527,
+    "total_cents": 2928527,
+    "vendor_code": "V033",
+    "vendor_name": "Greskystone Fixings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880077494558",
+        "amount_cents": 2731682,
+        "invoice_number": "GRE-300884",
+        "vendor_code": "V033"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2731682,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-073",
+  "variant": "C04-c",
+  "vendor_evidence": []
+}

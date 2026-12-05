@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0120-section-10-resolved-to-variant-a-at-sealing.md",
+      "sha256": "cd54659f182234cfd0eacbbbea1ce9f68b55b8705666ae17113f77cc98441a92"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823141065Z-decision-707e92d554",
+  "kind": "decision",
+  "previous": [
+    "20261205T191814045426Z-change-2f688a3fc9"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.141065Z",
+  "schema": "a4-ledger/1",
+  "seal": "3b6b91737528c54ac8954f4f853aec74492b08590656827948cd69237f7dafe1",
+  "summary": "ADR 0120: Section 10 Resolved to Variant A at Sealing"
+}

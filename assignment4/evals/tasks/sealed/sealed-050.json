@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please review this invoice for payment.",
+  "cover_note": "Please quote the invoice number on your remittance advice.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-050.pdf",
+    "sha256": "a3e4eaa7e6e5a53c9b03f73930d607b6f0ed0c9bce9262d248f9ee7725e1cd0c"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-050",
+  "upload": {
+    "case_date": "2026-06-14",
+    "invoice_received_date": "2026-06-13",
+    "scheduled_payment_run_date": "2026-06-18"
+  },
+  "world_id": "sealed"
+}

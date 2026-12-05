@@ -1,0 +1,117 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 262651,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+      "section_number": "4.3",
+      "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+        "section_number": "4.3",
+        "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-11",
+        "item_number": "5646468"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-570276",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-21",
+    "invoice_date": "2026-04-11",
+    "invoice_number": "INV-1764797",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 208975,
+        "delivery_note_numbers": [],
+        "description": "Wire brush 50 mm P40",
+        "item_number": "5646468",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8359,
+        "uom": "EA",
+        "vendor_part_number": "ALD-14306"
+      },
+      {
+        "amount_cents": 53676,
+        "delivery_note_numbers": [],
+        "description": "Sanding belt 50 x 686 mm P320",
+        "item_number": "2123622",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 53676,
+        "uom": "EA",
+        "vendor_part_number": "ALD-41769"
+      }
+    ],
+    "po_reference": "PO-81759031",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880010599021",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 262651,
+    "total_cents": 262651,
+    "vendor_code": "V008",
+    "vendor_name": "Aldeford Surface Finishing"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880010599021",
+        "amount_cents": 257601,
+        "invoice_number": "INV-1764797",
+        "vendor_code": "V008"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 257601,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-088",
+  "variant": "C04-b",
+  "vendor_evidence": []
+}
