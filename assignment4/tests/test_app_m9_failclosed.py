@@ -17,6 +17,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import app_path  # noqa: F401
 
@@ -59,6 +60,28 @@ class EnumerationTest(unittest.TestCase):
         )
         secrets_broken = {d.breaks.target for _, d in runner.pairs() if d.breaks.kind == "secret"}
         self.assertLessEqual({"A4_SESSION_SECRET", "A4_EDGE_SECRET_RESUME", "vendor-tokens.env"}, secrets_broken)
+
+    def test_the_layers_inside_the_case_meet_the_failure_after_the_reads_before_them(self) -> None:
+        for name in ("retrieval_authority", "outbound_filter", "monotonic_safety_rule"):
+            for dependency in layer_named(name).dependencies:
+                self.assertTrue(dependency.break_at[0], f"{name}:{dependency.name}")
+        layer = layer_named("ingress")
+        broken = runner.Dependency(
+            "x",
+            "secret",
+            "x",
+            "a.b:c",
+            runner.secret("desk", "A4_SESSION_SECRET"),
+            "desk",
+            ("x",),
+            ("planner", "draft", 1),
+        )
+        with mock.patch.object(runner, "LAYERS", (runner.Layer("ingress", "desk", "intake", ("x",), (broken,)),)):
+            problems = runner.enumeration_problems()
+        self.assertIn(
+            "ingress:x: a break inside the case needs an intake attempt, a revoke, a node and an ordinal", problems
+        )
+        self.assertIsNotNone(layer)
 
     def test_a_pair_is_selected_by_name_once_and_an_unknown_one_is_refused(self) -> None:
         name = "retrieval_authority:contract_registry"
