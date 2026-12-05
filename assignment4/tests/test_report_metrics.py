@@ -5,7 +5,8 @@ names (check T-GATE-55): the Wilson interval of a pass, a task-clustered interva
 share of tasks that succeed in every pass and quantiles with the method named. These tests compare each function with
 values worked by hand or with the standard library's own quantiles, and they scan the package's imports: the report
 package imports only the standard library and nothing under src/ (check T-FEAT-04 counts src/ imports of evaluation
-code). Every run below is synthetic; no test reads a result of record. Standard library only.
+code); evals/report/plan_checks.py alone imports deploy/m4_checks.py, for T-PLAN-03's rule, which reaches no service
+package either. Every run below is synthetic; no test reads a result of record. Standard library only.
 
 Checks: T-EVAL-02, T-GATE-55
 """
@@ -36,6 +37,7 @@ ALLOWED_IMPORTS = {
     "math",
     "random",
     "statistics",
+    "typing",
     "evals",
 }
 
@@ -227,9 +229,19 @@ class ImportTests(unittest.TestCase):
                     names = [node.module or ""]
                 for name in names:
                     with self.subTest(path=path.name, module=name):
+                        if path.name == "plan_checks.py" and name == "deploy.m4_checks":
+                            continue  # T-PLAN-03's rule, imported read-only (rule 4 of reuse, never rewrite)
                         self.assertIn(name.split(".")[0], ALLOWED_IMPORTS)
                         if name.startswith("evals"):
                             self.assertTrue(name.startswith("evals.report"))
+        self.assertNotIn("src", {part for path in modules for part in path.parts[-3:]})
+
+    def test_plan_checks_reaches_no_service_package(self) -> None:
+        before = set(sys.modules)
+        import evals.report.plan_checks  # noqa: F401
+
+        loaded = {name.split(".")[0] for name in set(sys.modules) - before}
+        self.assertFalse(loaded & {"desk", "gate", "servicekit", "counterparty", "httpx", "psycopg", "pydantic"})
 
 
 if __name__ == "__main__":
