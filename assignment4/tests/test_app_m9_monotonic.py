@@ -193,7 +193,7 @@ class FailClosedTest(unittest.TestCase):
         out = self.decide_with(StubDecisionMaker(), sink)["proposal"]
         self.assertEqual(out.decision, ProposedDecision.PAY_IN_FULL)
         self.assertEqual([event for event in sink.events if isinstance(event, GuardrailEvent)], [])
-        from desk.baseline import RulesDecisionMaker
+        from wiring.baseline import RulesDecisionMaker
 
         self.assertTrue(nodes.code_only(RulesDecisionMaker.__new__(RulesDecisionMaker)))
         self.assertEqual(len(nodes.CODE_ONLY_DECISION_MAKERS), 2)

@@ -6,9 +6,32 @@
 # The password comes from deploy/compose/local-secrets/db_eval_ro_password through the PGPASSWORD
 # environment variable of the harness process; it is never written into a connection string.
 #
+# It builds desk from the evaluation context, build/deploy-images/desk-eval, which
+# deploy/build_context.py stages beside the production context: the same files plus the test-only
+# wiring package tests/wiring and the M2 layout extractor (ADR 0008, item 13; check T-SAFE-15). Only
+# that image reads the variables of the test-only wiring, which this override passes to desk:
+# A4_CASE_WIRING (default baseline, the rules-only baseline; agent, agent-no-replan and skeleton are the
+# others) and A4_READER (default layout, the layout reader; model is the other). A4_VENDOR_CONTACT is
+# a2a unless a run of the A2A ablation sets it to disabled (check T-A2A-14); A4_PLANNER_DOUBLE is empty
+# unless an M7 Compose check sets it to credit-memo-topic, which replaces the topic of a dispute for
+# check T-A2A-07; A4_A2A_KILL_POINT is empty unless the drill of check T-A2A-08 sets it to exit desk at
+# one point of a send; A4_MEMORY_ABLATION is 1 only for the memory ablation of T-MEM-02. The images are
+# built with the files of the run: `python3 -m deploy.compose_up --build --eval` builds the evaluation
+# image of desk, `python3 -m deploy.compose_up --build` the production image.
+#
 #   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval.yaml up -d
 
 services:
   db:
     ports:
       - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"
+  desk:
+    build:
+      context: ../../build/deploy-images/desk-eval
+    environment:
+      A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
+      A4_READER: "${A4_READER:-layout}"
+      A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
+      A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
+      A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
+      A4_MEMORY_ABLATION: "${A4_MEMORY_ABLATION:-}"

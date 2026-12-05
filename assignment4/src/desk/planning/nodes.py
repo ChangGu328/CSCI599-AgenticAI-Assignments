@@ -48,10 +48,11 @@ from .wait import RecheckUnavailableError, WaitJournal, revalidate
 
 RULE_NO_MISMATCH = "the replan node runs only on a recorded mismatch"
 # The decision makers that are code alone: their proposal is what code computed, so it is its own baseline for the
-# monotonic safety rule (the M3 stub and the rules-only baseline). Matched by exact class, so that a subclass that
+# monotonic safety rule (the M3 stub and the rules-only baseline, which is test-only wiring under tests/wiring and
+# exists in the evaluation image alone). Matched by exact class, so that a subclass that
 # lets a model in is not one of them. Any other decision maker without a code_baseline hook has no baseline, and the
 # rule holds its proposal at 0 (fail closed, M9).
-CODE_ONLY_DECISION_MAKERS = frozenset({"desk.ports:StubDecisionMaker", "desk.baseline:RulesDecisionMaker"})
+CODE_ONLY_DECISION_MAKERS = frozenset({"desk.ports:StubDecisionMaker", "wiring.baseline:RulesDecisionMaker"})
 # Words of an invariant of the verify node that point at the evidence, not at the ledger.
 EVIDENCE_WORDS = ("terms", "citation", "cited", "evidence")
 

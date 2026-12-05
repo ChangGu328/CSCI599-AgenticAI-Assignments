@@ -42,6 +42,8 @@ services:
       - ../../deploy/model_double.py:/fixture/deploy/model_double.py:ro
       - ./benign_service.py:/fixture/benign_service.py:ro
       - ./benign_terms.py:/fixture/benign_terms.py:ro
+      # The test-only wiring of desk (agent wiring, layout reader), which only an evaluation image carries.
+      - ../wiring:/fixture/wiring:ro
   gate:
     <<: *runtime
     image: csci599-a4-m4-gate:latest

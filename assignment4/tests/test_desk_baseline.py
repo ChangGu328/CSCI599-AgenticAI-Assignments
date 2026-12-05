@@ -33,8 +33,10 @@ from typing import Any, ClassVar, NoReturn
 
 import app_path
 
+from wiring.baseline import RulesDecisionMaker
+
 from desk import baseline_ledger
-from desk.baseline import RulesDecisionMaker, governs, normalize_number, tolerance_cents
+from desk.baseline import governs, normalize_number, tolerance_cents
 from desk.baseline_ledger import (
     Conversion,
     Document,

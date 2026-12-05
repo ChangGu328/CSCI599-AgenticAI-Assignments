@@ -51,11 +51,15 @@
 # (ADR 0091) at http://counterparty:8080 with one bearer token per vendor. Both read the tokens from
 # the vendor_tokens secret, a dotenv-format file of A4_VENDOR_TOKEN_<vendor code> lines that
 # deploy/local_secrets.py writes (the local .env form of ADR 0014). counterparty's vendor agents read
-# the same owner's model key file as desk, for their own model calls. A4_VENDOR_CONTACT of desk is
-# a2a unless a run of the A2A ablation sets it to disabled (test-only wiring, check T-A2A-14);
-# A4_PLANNER_DOUBLE of desk is empty unless an M7 Compose check sets it to credit-memo-topic, the test-only
-# wiring that replaces the topic of a dispute for check T-A2A-07; A4_A2A_KILL_POINT of desk is empty unless
-# the drill of check T-A2A-08 sets it to exit desk at one point of a send.
+# the same owner's model key file as desk, for their own model calls.
+#
+# Production images (ADR 0008, item 13; check T-SAFE-15). This file builds the production image of
+# every service: desk from build/deploy-images/desk, which holds no test-tree code, so desk runs its
+# one wiring, the agent with the model reader, whatever its configuration says. The test-only wiring
+# (the baseline, the ablations, the layout reader, the planner double and the kill points, with the
+# variables A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT and
+# A4_MEMORY_ABLATION that select it) belongs to the evaluation image of desk, which compose.eval.yaml
+# builds and configures; every evaluation harness uses that override.
 #
 # Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
 # A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
@@ -149,18 +153,12 @@ services:
       A4_DB_PORT: "5432"
       A4_IDENTITY_MODE: shared-secret
       A4_GATE_URL: "http://gate:8080"
-      A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
-      A4_READER: "${A4_READER:-layout}"
       A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
       A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_DESK:-}"
       A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
       A4_FAULTS: "${A4_FAULTS_DESK:-}"
       A4_VENDOR_BASE_URL: "http://counterparty:8080"
       A4_VENDOR_TOKEN_FILE: /run/secrets/vendor-tokens.env
-      A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
-      A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
-      A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
-      A4_MEMORY_ABLATION: "${A4_MEMORY_ABLATION:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD

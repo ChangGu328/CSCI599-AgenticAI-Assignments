@@ -6,6 +6,12 @@ provider answering 429 or 5xx; for those, and for the offline tests, A4_FAULTS n
 dependency, for example `database=refuse,model_provider=http_429,gate=hang`. The plan is read once
 at start-up, is shown on the health endpoint whenever it is not empty, and is never set by the
 deploy scripts. With A4_FAULTS unset nothing here changes any behavior.
+
+The plan stays in the production images, for the failure drills on them, because no value of it can
+disable a guardrail (ADR 0008, item 13; check T-SAFE-15): it names only the dependencies a service
+declares (the database, the model provider, the peer service, a secret), and a fault only makes that
+dependency fail. The health probe then reports the dependency degraded, and the model factory fails the
+call without asking a provider; the guards answer a failing dependency by failing closed.
 """
 
 from __future__ import annotations

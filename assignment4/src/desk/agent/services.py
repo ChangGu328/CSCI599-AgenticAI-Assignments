@@ -253,6 +253,7 @@ class AgentContext:
         trace: TraceWriter,
         budget: Budget | None = None,
         vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
+        case_budget: CaseBudget | None = None,
     ) -> None:
         self.source = source
         # M7: the facts vendor agents gave over A2A and desk accepted (desk.vendors); none without a loader.
@@ -260,7 +261,7 @@ class AgentContext:
         self.models = models
         self.trace = trace
         self.budget = budget or Budget()
-        self.case_budget = CaseBudget()
+        self.case_budget = case_budget or CaseBudget()
         self.reader = ClauseReader(models) if models is not None else None
         self.planner = CasePlanner(models, trace, self)
         self._work: dict[uuid.UUID, CaseWork] = {}
@@ -1316,6 +1317,7 @@ def agent_services(
     *,
     vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
     vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
+    case_budget: CaseBudget | None = None,
 ) -> CaseServices:
     """The case services of the agent wiring, on top of the given services' approval store and case recorder.
 
@@ -1323,7 +1325,7 @@ def agent_services(
     loads the vendor facts a case accepted over A2A, and vendor_contact builds the vendor contact over this wiring's
     context (desk.vendors); without them the M3 vendor stub stays."""
     budget = Budget()
-    context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts)
+    context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts, case_budget=case_budget)
     context.remembered = getattr(services.memory, "remembered_conversions", None)
     context.precedents = getattr(services.memory, "planning_precedents", None)
     proposer = getattr(services.memory, "proposer", None)
@@ -1354,8 +1356,10 @@ def database_agent_services(
     *,
     vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
     vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
+    case_budget: CaseBudget | None = None,
 ) -> CaseServices:
-    """The agent wiring over desk's database, with the service's own model factory (None without keys)."""
+    """The agent wiring over desk's database, with the service's own model factory (None without keys) and the
+    configured per-case budget (desk.safety.tool_policy.CaseBudget.from_env; the defaults when None)."""
     return agent_services(
         services,
         PostgresAgentSource(database),
@@ -1364,6 +1368,7 @@ def database_agent_services(
         after_screen,
         vendor_facts=vendor_facts,
         vendor_contact=vendor_contact,
+        case_budget=case_budget,
     )
 
 

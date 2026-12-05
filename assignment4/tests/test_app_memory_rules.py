@@ -830,16 +830,18 @@ class WiringTests(Memory):
 
     def test_the_ablation_switches_memory_off_and_health_reports_it(self) -> None:
         """Checks: T-MEM-02"""
+        from wiring.desk import named
+
         from desk import app as desk_app
-        from desk.memory.service import memory_ablated
         from desk.ports import StubMemoryRecall
         from desk.store import Ledger
 
         trace, _ = self.trace()
-        ports = desk_app.DeskPorts(wiring="agent", ledger=Ledger(self.roles["desk_rw"]), memory_ablated=True)
+        selection = named("agent", A4_MEMORY_ABLATION="1")
+        ports = desk_app.DeskPorts(wiring="agent", ledger=Ledger(self.roles["desk_rw"]), test_wiring=selection)
         self.assertIsInstance(desk_app.case_services(ports, trace).memory, StubMemoryRecall)
-        self.assertTrue(memory_ablated({"A4_MEMORY_ABLATION": "1"}))
-        self.assertFalse(memory_ablated({}))
+        self.assertTrue(selection.memory_ablated)
+        self.assertFalse(named("agent").memory_ablated)
         with base_clients() as desk_client:
             for ablated, shown in ((True, "ablated (test-only wiring)"), (False, "on")):
                 with self.subTest(ablated=ablated):
@@ -1276,6 +1278,8 @@ class MergedRuleTests(unittest.TestCase):
 
         Targets: desk.app:memory_state
         """
+        from wiring.desk import named
+
         from desk import app as desk_app
 
         ledger: Any = mock.Mock()
@@ -1287,13 +1291,17 @@ class MergedRuleTests(unittest.TestCase):
             (None, ledger, "not wired"),
         ):
             with self.subTest(wiring=wiring):
-                self.assertEqual(desk_app.memory_state(desk_app.DeskPorts(wiring=wiring, ledger=given)), expected)
+                ports = desk_app.DeskPorts(wiring=wiring, ledger=given, test_wiring=named(wiring))
+                self.assertEqual(desk_app.memory_state(ports), expected)
+        # The production wiring, without the test-only package's selection: the agent with memory.
+        self.assertEqual(desk_app.memory_state(desk_app.DeskPorts(wiring="agent", ledger=ledger)), "on")
 
 
 def base_clients() -> Any:
     from contextlib import contextmanager
 
     from starlette.testclient import TestClient
+    from wiring.desk import named
 
     from app_clients import healthy_network
     from app_doubles import MemorySink, service_env
@@ -1306,7 +1314,10 @@ def base_clients() -> Any:
                 desk_app.create_app(
                     service_env(),
                     desk_app.DeskPorts(
-                        trace_sink=MemorySink(), memory_ablated=ablated, wiring="agent", ledger=mock.Mock()
+                        trace_sink=MemorySink(),
+                        wiring="agent",
+                        ledger=mock.Mock(),
+                        test_wiring=named("agent", A4_MEMORY_ABLATION="1" if ablated else ""),
                     ),
                 )
             )

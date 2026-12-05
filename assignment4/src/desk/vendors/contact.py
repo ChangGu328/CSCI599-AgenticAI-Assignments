@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import os
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -53,14 +52,15 @@ from .peer import SEND_TIMEOUT_SECONDS, PeerRefusedError, PeerUnavailableError, 
 from .reader import DeskQuestion, ReplyUnreadableError, VendorReplyReader
 from .rounds import Round, RoundStore, SentMessage, unanswered_messages
 
-# The kill points of the T-A2A-08 drill (test-only wiring, A4_A2A_KILL_POINT): after the message row is
-# committed and before the send; after the vendor's server accepted the send and before its task id is stored;
-# after the task id is stored.
+# The points of a send: after the message row is committed and before the send; after the vendor's server accepted
+# the send and before its task id is stored; after the task id is stored. The kill points of the T-A2A-08 drill are
+# test-only wiring of the evaluation image (tests/wiring), which observes them through at_send_point. The
+# production image sets no hook: no configuration can make desk's process exit at a point of a send (ADR 0008,
+# item 13; check T-SAFE-15).
 KILL_AFTER_INTENT = "after_intent"
 KILL_AFTER_ACCEPTANCE = "after_acceptance"
 KILL_AFTER_TASK_STORED = "after_task_stored"
 KILL_POINTS = (KILL_AFTER_INTENT, KILL_AFTER_ACCEPTANCE, KILL_AFTER_TASK_STORED)
-KILL_EXIT_STATUS = 75
 MAX_ROUNDS = 2
 # An exchange is not begun with less than this left of the segment: the case parks and the tick takes it up.
 MIN_EXCHANGE_SECONDS = 5.0
@@ -170,15 +170,15 @@ class A2AVendorContact:
     # keeps each assertion and factor of the reading as an unverified claim. A hook that fails stops the step, and
     # the next run reads the round again and calls it again, so the hook must be idempotent by the round's task id.
     on_reply: Callable[[CaseState, Round, VendorReply], None] | None = None
-    # Test-only wiring of the T-A2A-08 drill: the process exits at this point of a send (KILL_POINTS).
-    kill_point: str | None = None
+    # Called at each point of a send (KILL_POINTS); only the test-only wiring of the evaluation image sets it.
+    at_send_point: Callable[[str], None] | None = None
     # The outbound filter of M9 (desk.safety.outbound). None means the filter over the frame recorder's database,
     # never no filter: without a database every draft is blocked.
     outbound: OutboundFilter | None = None
 
     def _kill_at(self, point: str) -> None:
-        if self.kill_point == point:
-            os._exit(KILL_EXIT_STATUS)
+        if self.at_send_point is not None:
+            self.at_send_point(point)
 
     def bound(self, lease: Lease) -> A2AVendorContact:
         return replace(self, rounds=self.rounds.bound(lease))
@@ -543,14 +543,3 @@ class A2AVendorContact:
             if item.get("units_per_pack") is not None
         }
         return asked <= answered
-
-
-@dataclass
-class DisabledVendorContact:
-    """Test-only wiring of the A2A ablation (check T-A2A-14): vendor contact disabled. It sends nothing and
-    observes no reply, so the dispute step's postcondition fails and the case revises or holds."""
-
-    label: str = "test-only wiring: vendor contact disabled (A2A ablation)"
-
-    def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
-        return _outcome(step, plan_version, False)
