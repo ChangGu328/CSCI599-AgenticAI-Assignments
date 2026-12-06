@@ -161,6 +161,7 @@ record's status cell names the later record and the part it changes.
 | [0156](decisions/0156-the-deployed-atk-03-plant-runs-in-the-migrate-image.md) | The deployed ATK-03 plant runs in the migrate image | accepted; agent decisions on M11's request, the cloud smoke run waits for the owner |
 | [0157](decisions/0157-the-drill-states-and-the-paused-ticks.md) | The drill states and the paused ticks | accepted; agent decisions inside the approved drills |
 | [0158](decisions/0158-the-deployed-export-the-spend-window-and-fallback-runs.md) | The deployed export, the spend window and fallback runs | accepted; agent decisions inside the approved dress rehearsal |
+| [0159](decisions/0159-the-demo-world-is-regenerated-for-the-memory-recall-beat.md) | The demo world is regenerated for the memory-recall beat | accepted; the owner chose the regeneration; kept on the RC after M11's rule-D2 check |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands

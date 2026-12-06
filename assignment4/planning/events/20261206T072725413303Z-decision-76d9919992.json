@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0159-the-demo-world-is-regenerated-for-the-memory-recall-beat.md",
+      "sha256": "89f2a9e9b53eafa2539dcd5e34a6ca8a3511410ab009e657498edf3876d4a56e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "39af19f101ddd136532a7f922ac098c96ffca16e"
+  },
+  "id": "20261206T072725413303Z-decision-76d9919992",
+  "kind": "decision",
+  "previous": [
+    "20261206T072149599850Z-prompt-603feaea51"
+  ],
+  "recorded_at_utc": "2026-12-06T07:27:25.413303Z",
+  "schema": "a4-ledger/1",
+  "seal": "45a7fef7eec9e28320c2f21ebb0ce20d2f75eec524900ec7db125ca56ac4fb61",
+  "summary": "ADR 0159: case 3 of the demo constraints becomes V001 dated after case 1 and the demo world is regenerated from its recorded seed; the M11 session checks rule D2 before the RC keeps it"
+}
