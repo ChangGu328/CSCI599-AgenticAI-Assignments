@@ -236,15 +236,14 @@ def pairs(values: Mapping[str, str]) -> str:
     return ",".join(joined)
 
 
-# The case wirings of desk on Cloud Run (ADR 0054): the rules-only baseline or the thin agent, both with the
-# production reader, the model (A4_READER model); the layout reader of the test wiring is never deployed.
-CASE_WIRINGS = ("baseline", "agent")
+# The case wiring of desk on Cloud Run: the agent with the production reader, the model (A4_READER model). The
+# production image runs no other wiring (ADR 0116, item 7): the rules-only baseline and the layout reader are
+# test-only wiring of the evaluation image, which is never deployed, so the deploy offers the agent alone.
+CASE_WIRINGS = ("agent",)
 COMMIT = build_context.COMMIT
 
 
-def service_environment(
-    project: str, service: str, *, case_wiring: str = "baseline", commit: str = ""
-) -> dict[str, str]:
+def service_environment(project: str, service: str, *, case_wiring: str = "agent", commit: str = "") -> dict[str, str]:
     """The plain environment of a service at deploy time; the URLs follow once they are known.
 
     commit is the Git commit the images were built from (40 hexadecimal characters), or empty when
@@ -594,7 +593,7 @@ def access_flags(service: str) -> Argv:
 
 
 def deploy_service(
-    project: str, service: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = ""
+    project: str, service: str, *, model_keys: bool = True, case_wiring: str = "agent", commit: str = ""
 ) -> Argv:
     spec = SERVICE_SPECS[service]
     # One flag sets both kinds: KEY=secret:latest for a variable, /path=secret:latest for a mounted file.
@@ -680,18 +679,19 @@ def delete_service(project: str, service: str) -> Argv:
 # Cloud Run jobs.
 
 
-def migrate_environment(project: str) -> dict[str, str]:
+def migrate_environment(project: str, world: str = names.WORLD) -> dict[str, str]:
+    """The migration job's plain environment; world is the world package it loads (names.WORLD_CHOICES)."""
     return {
         "A4_IMAGE_DIGEST": digest_ref("migrate"),
         "A4_DB_ADMIN_USER": names.ROLE_ADMIN,
         "A4_DB_NAME": names.DATABASE,
         "A4_DB_INSTANCE": names.instance_connection_name(project),
-        "A4_WORLD": names.WORLD,
+        "A4_WORLD": names.check_world(world),
     }
 
 
-def deploy_migrate_job(project: str) -> Argv:
-    """The image's entry point runs python -m migrate (deploy/migrate.py)."""
+def deploy_migrate_job(project: str, world: str = names.WORLD) -> Argv:
+    """The image's entry point runs python -m migrate (deploy/migrate.py), which loads the world package named."""
     return (
         "gcloud",
         "run",
@@ -702,7 +702,7 @@ def deploy_migrate_job(project: str) -> Argv:
         f"--service-account={names.service_account_email(names.MIGRATE, project)}",
         f"--set-cloudsql-instances={names.instance_connection_name(project)}",
         f"--set-secrets={pairs({key: f'{value}:latest' for key, value in MIGRATE_SECRET_ENV.items()})}",
-        f"--set-env-vars={pairs(migrate_environment(project))}",
+        f"--set-env-vars={pairs(migrate_environment(project, world))}",
         *JOB_COST_FLAGS,
         "--task-timeout=900s",
         _labels(),

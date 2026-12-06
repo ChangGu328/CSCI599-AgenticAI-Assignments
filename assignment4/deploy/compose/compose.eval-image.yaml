@@ -1,0 +1,28 @@
+# The evaluation image of desk alone, without the database port (ADR 0116, Consequences; M10).
+#
+# It is the desk half of compose.eval.yaml: desk is built from the evaluation context,
+# build/deploy-images/desk-eval, which deploy/build_context.py stages with test_wiring=True (the
+# production files plus the test-only wiring package tests/wiring and the M2 layout extractor; ADR
+# 0008, item 13; check T-SAFE-15), and desk receives the variables of the test-only wiring with the
+# defaults of compose.eval.yaml. It publishes no port of the database, so the evaluation image can be
+# built, or a stack started with it, without the database on the host:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval-image.yaml build desk
+#
+# compose.db-port.yaml is the other half (the database on 127.0.0.1 for the eval_ro reads, with any
+# image). compose.eval.yaml stays the union of the two for every existing harness command; the test
+# tests/test_m10_rc_wiring.py checks that it equals this file merged with compose.db-port.yaml.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses.
+
+services:
+  desk:
+    build:
+      context: ../../build/deploy-images/desk-eval
+    environment:
+      A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
+      A4_READER: "${A4_READER:-layout}"
+      A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
+      A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
+      A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
+      A4_MEMORY_ABLATION: "${A4_MEMORY_ABLATION:-}"

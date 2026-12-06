@@ -41,8 +41,12 @@ IMAGES = ("desk", "gate", "counterparty", "migrate")
 # deploy never creates it; the teardown deletes it when a stopped check left it behind.
 PROBE_DESK = f"{PREFIX}-probe-desk"
 TRANSIENT_JOBS = (PROBE_DESK,)
-# The world package that the migration job loads (deploy/migrate.py; the image carries dev and demo).
+# The world package that the migration job loads (deploy/migrate.py) by default, and the ones a deploy may name
+# instead (deploy.py --world): the worlds that the migrate image can carry (deploy/build_context.py WORLDS). The
+# sealed world is staged only from a tree that holds it (M11's campaign on the release candidate); a deploy that
+# names it from a tree without it stops before anything is built.
 WORLD = "dev"
+WORLD_CHOICES = ("dev", "demo", "sealed")
 
 # Service accounts: one per service, the scheduler's and the migration job's.
 SCHED = f"{PREFIX}-sched"
@@ -128,6 +132,13 @@ def check_project_id(project: str) -> str:
             "starts with a letter and does not end with a hyphen"
         )
     return project
+
+
+def check_world(world: str) -> str:
+    """Returns the world name unchanged, or raises ValueError when the migrate image cannot carry it."""
+    if world not in WORLD_CHOICES:
+        raise ValueError(f"the world must be one of {', '.join(WORLD_CHOICES)}")
+    return world
 
 
 def labels_flag() -> str:

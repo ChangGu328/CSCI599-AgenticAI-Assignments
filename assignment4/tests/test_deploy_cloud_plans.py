@@ -748,8 +748,14 @@ class DeskConfigurationTests(unittest.TestCase):
                 self.assertEqual((environment["A4_CASE_WIRING"], environment["A4_READER"]), (wiring, "model"))
         for service in (names.GATE, names.COUNTERPARTY):
             self.assertNotIn("A4_CASE_WIRING", commands.service_environment(PROJECT, service))
-        with self.assertRaises(ValueError):
-            commands.service_environment(PROJECT, names.DESK, case_wiring="skeleton")
+        # The production image ignores any other wiring (ADR 0116, item 7): the deploy offers the agent alone.
+        self.assertEqual(commands.CASE_WIRINGS, ("agent",))
+        for refused in ("skeleton", "baseline"):
+            with self.subTest(refused=refused), self.assertRaises(ValueError):
+                commands.service_environment(PROJECT, names.DESK, case_wiring=refused)
+            with self.subTest(refused=refused), self.assertRaises(ValueError):
+                deploy.build_plan(PROJECT, case_wiring=refused)
+        self.assertEqual(commands.service_environment(PROJECT, names.DESK)["A4_CASE_WIRING"], "agent")
         argvs = command_argvs(deploy.build_plan(PROJECT, case_wiring="agent"))
         desk = next(argv for argv in argvs if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
         self.assertIn("A4_CASE_WIRING=agent", next(arg for arg in desk if arg.startswith("--set-env-vars=")))
