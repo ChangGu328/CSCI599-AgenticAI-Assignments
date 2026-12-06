@@ -2,10 +2,11 @@
 
 The page shows the cited document (title, number, kind), its version hash, the section (number, heading) and the
 registry's facts about the document, then the stored section body with the quoted span marked, and the case's
-retrieval rounds: each action, the sections it returned, the verdicts on the proposed citations and the gap list
-after them. Everything is read again from the database as desk_rw: the citation row, kb.documents, kb.sections,
-kb.registry and cases.retrieval_rounds. The span is located in the stored body by code; when it is not there the
-page says so and marks nothing.
+retrieval rounds: each action, the sections it returned, the verdicts on the proposed citations, the gap list
+after them and the evidence needs the loop held at that round (stored with each round in its needs column).
+Everything is read again from the database as desk_rw: the citation row, kb.documents, kb.sections, kb.registry
+and cases.retrieval_rounds. The span is located in the stored body by code; when it is not there the page says so
+and marks nothing.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ _CITATION = (
     " WHERE c.case_id = %s AND c.citation_id = %s"
 )
 _ROUNDS = (
-    "SELECT loop_id, output_index, round_number, action_kind, action, action_result, verdicts, gaps_after,"
+    "SELECT loop_id, output_index, round_number, action_kind, action, action_result, verdicts, gaps_after, needs,"
     " stop_reason, chooser, created_at FROM cases.retrieval_rounds WHERE case_id = %s"
     " ORDER BY created_at, loop_id, output_index"
 )
@@ -51,9 +52,21 @@ def highlight(body: str, span: str) -> Highlight:
     return Highlight(body[:at], body[at : at + len(span)], body[at + len(span) :], True)
 
 
+def need_labels(needs: Sequence[Any]) -> list[str]:
+    """The stored needs of a round as the page names them: the need id and its kind, for example "N1 unit_price"."""
+    labels = []
+    for need in needs:
+        if isinstance(need, dict):
+            label = " ".join(str(need[key]) for key in ("need_id", "kind") if need.get(key))
+            if label:
+                labels.append(label)
+    return labels
+
+
 def round_lines(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Each stored answer of the retrieval chooser as a line of the page: what it did, what it returned, the
-    verdicts on its proposed citations and the gap list after them (code text from stored closed values)."""
+    verdicts on its proposed citations, the gap list after them and the needs the loop held (code text from stored
+    closed values)."""
     lines = []
     for row in rows:
         action = row.get("action") or {}
@@ -82,6 +95,7 @@ def round_lines(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "returned": returned,
                 "verdicts": verdicts,
                 "gaps": gaps,
+                "needs": need_labels(row.get("needs") or []),
                 "stop": row.get("stop_reason") or "",
                 "chooser": row.get("chooser"),
             }

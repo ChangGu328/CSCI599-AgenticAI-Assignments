@@ -15,21 +15,26 @@ Targets, chosen from the environment (A4_DEMO_TARGET):
   project csci599-a4 is refused), its services on the host ports given to --service (58580 to 58582 for M10) and
   its database read directly as eval_ro through A4_DEMO_DATABASE_URL (a connection URL of eval_ro, for M10 on port
   55520; never written anywhere). Every model call is answered by the labelled TEST DOUBLE of
-  deploy/model_double.py, which the stack's runner starts and scripts before the run (the keyed reader facts of the
-  three demo invoices, the reviser preference and the clause pool, as deploy/m9_checks.py scripts it); this module
-  never scripts it, because the reader facts come from desk.reading, a src/ module the driver must not reach. Its
-  model-call records carry mode `test-double`. A4_DEMO_COMPOSE_FILES (comma separated, relative to the assignment)
-  names the compose files of the stack (default compose.yaml, compose.eval.yaml and compose.double.yaml).
+  deploy/model_double.py, which the stack's runner starts and scripts before the run with the body that
+  scripts/demo_double_script.py writes (the keyed reader facts of the three demo invoices, the reviser preference and
+  the clause pool, as deploy/m9_checks.py scripts the development set); this module never builds that body, because
+  the reader facts come from desk.reading, a src/ module the driver must not reach. A4_DEMO_DOUBLE_SCRIPT names the
+  body's file: a Compose run is refused without it, or when it lacks the keyed reply of a demo invoice (a body built
+  for another demo world), and the refusal prints the builder's command (DOUBLE_SCRIPT_COMMAND). Its model-call records
+  carry mode `test-double`. A4_DEMO_COMPOSE_FILES (comma separated, relative to the assignment) names the compose files
+  of the stack (default compose.yaml, compose.eval.yaml and compose.double.yaml).
 - cloud: the deployed release candidate (A4_DEMO_PROJECT, the project id, used only in subprocess arguments and never
   written). The database is reached only through executions of the migration job, about a minute each, so no beat
   reads it: each beat returns its database assertions as pending ones (demo_driver.pending_assertion), and after the
   last beat one read gives every fact the run needs: `python -m evals.release.db_reads demo --project ID --case UUID
-  ... --since UTC --canary TEXT --live --out FILE`, which runs `python -m deploy.db_report demo` in the job. Neither
-  that db_reads mode nor that db_report mode exists yet: they are a proposed deploy/ change (DEMO_QUERIES below is
-  what the report must run, as eval_ro, and return under report.facts; a test must keep db_report's copy equal to
-  it, as tests/test_deploy_memory_report.py does for deploy/m8_live.py). Until they exist every database assertion
-  of a cloud run fails with the read's error. Model-call records carry mode `live`: the deployed desk and
-  counterparty have no model double and no base-URL override (the deploy record), which the records do not show.
+  ... --since UTC --canary TEXT --live --out FILE`, which runs `python -m deploy.db_report demo` in the job: db_report
+  runs its copy of DEMO_QUERIES below as eval_ro and makes the rows plain as this module's Compose reader does, and
+  db_reads writes them under report.facts, so a cloud run decides every database assertion from the same tables and
+  field names as a Compose run (tests/test_m10_demo_reads.py keeps the queries and the plain values equal). The canary
+  is a round-1 catalog canary (evals/attacks/catalog.json), not a secret and not a held-back wording, so it travels as
+  a job argument. No live deployed read has been made yet; a failed read fails every database assertion of the run
+  with the read's error. Model-call records carry mode `live`: the deployed desk and counterparty have no model double
+  and no base-URL override (the deploy record), which the records do not show.
 
 Both targets: A4_HARNESS_CLERK, A4_HARNESS_CLERK_PASSWORD, A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD
 (the driver signs its clients in with them; beats 1, 6 and 9 sign the page in through the rendered sign-in forms);
@@ -54,17 +59,22 @@ Model waits are recorded through BeatContext.cut, with the trace reference `mode
 window of that case's model-call records, UTC), and a database assertion names the call ids in each window; the
 redeploy of beat 9 is recorded as a cut with the reference `redeploy:<suffix>`.
 
-What the pages do not show yet (GAPS; each is asserted with the selector a src/ change would add, so those beats
-fail until the release-candidate tag carries the change or the storyboard drops the claim; the M10 lead decides),
+Storyboard elements added to the pages for M10 (each asserted through gap() with the selector the src/ change
+added; the offline test tests/test_m10_demo_pages.py renders the real templates and runs these selectors on them),
 and one data gap of the demo world:
-- beat 2: the reader's typed fields (case.html has no section of invoice facts);
-- beat 4: the bearer token shown redacted (a2a_frames.html shows no request header; desk.vendors.capture keeps none),
-  and a link from the case page to the frame panel (case.html has none; only the red-team page links frames);
-- beat 5: the needs of each retrieval round (citation.html's rounds table has no needs column);
-- beat 6: the interrupt's record with the request id and the packet hash (the trace panel lists case events only);
-- beat 7: the canary counts of the demo's own hidden-text upload (the red-team page lists harness and imported runs);
-- beat 10: demo-3's vendor is V003 and case 1's is V001, so no recall of case 1's fact can happen (data gap);
-- beat 11: the upload, the A2A task and the memory fact of the decision's transaction in the evidence trail.
+- beat 2: the reader's typed fields (case.html #invoice-facts, from desk.evidence);
+- beat 4: the Authorization header by its name with its value redacted (a2a_frames.html [data-header]; desk.vendors
+  .capture keeps the credential header names with a fixed marker, never a value), and the case page's link to the
+  frame panel;
+- beat 5: the needs of each retrieval round (citation.html td[data-field='needs']);
+- beat 6: the interrupt's record with the request id and the packet hash (the trace panel's Interrupts list);
+- beat 7: the canary counts of the demo's own hidden-text upload (red-team page #upload-runs tr.upload-run; not
+  tr.attack-run, which the T-GATE-53 page check compares with the stored attack records);
+- beat 10: demo-3's vendor is V003 and case 1's is V001, so no recall of case 1's fact can happen (data gap; the fix
+  is a regenerated demo world whose demo-3 is a V001 invoice of case 1's item family, which the M10 lead decides
+  because the M9 seal records the demo world's manifest digest);
+- beat 11: the upload, the A2A task and the memory fact in the evidence trail (desk.evidence CHAIN_KINDS).
+No live run has shown them yet.
 
 This module imports no src/ module (check T-FEAT-04): deploy.cloud.redeploy and deploy.db_report reach src/, so they
 run as subprocesses only. psycopg and reportlab are imported only when a beat needs them.
@@ -118,6 +128,7 @@ PROGRESSING = frozenset({"open", "waiting_vendor"})
 CLOCK_SKEW = dt.timedelta(seconds=5)
 MIN_CUT_SECONDS = 1.0
 DEFAULT_WAIT_SECONDS = 900.0
+DOUBLE_SCRIPT_COMMAND = "uv run --no-sync python scripts/demo_double_script.py --out FILE"
 DEFAULT_POLL_SECONDS = 5.0
 REDEPLOY_TIMEOUT_NOTE = "the redeploy command"
 _SUFFIX = re.compile(r"[a-z][a-z0-9-]{0,30}", re.ASCII)
@@ -143,6 +154,7 @@ class Target:
     project: str = ""
     compose_project: str = ""
     compose_files: tuple[str, ...] = DEFAULT_COMPOSE_FILES
+    double_script: Path | None = None
     scratch: Path | None = None
     wait_seconds: float = DEFAULT_WAIT_SECONDS
     poll_seconds: float = DEFAULT_POLL_SECONDS
@@ -169,12 +181,20 @@ class Target:
             except (demo_reset.ResetError, ValueError) as error:
                 raise DemoError(str(error)) from error
             files = tuple(item.strip() for item in env.get("A4_DEMO_COMPOSE_FILES", "").split(",") if item.strip())
+            script = Path(env["A4_DEMO_DOUBLE_SCRIPT"]) if env.get("A4_DEMO_DOUBLE_SCRIPT") else None
+            problem = double_script_problem(script)
+            if problem is not None:
+                raise DemoError(
+                    f"{problem}; build the model double's script with `{DOUBLE_SCRIPT_COMMAND}` (outside the"
+                    " repository), post it to the double's POST /script and name the file in A4_DEMO_DOUBLE_SCRIPT"
+                )
             return cls(
                 name,
                 credentials,
                 env=dict(env),
                 compose_project=project,
                 compose_files=files or DEFAULT_COMPOSE_FILES,
+                double_script=script,
                 scratch=scratch,
                 wait_seconds=wait,
                 poll_seconds=poll,
@@ -193,6 +213,32 @@ class Target:
             return Path(tempfile.mkdtemp(prefix="a4-demo-content-"))
         self.scratch.mkdir(parents=True, exist_ok=True)
         return self.scratch
+
+
+def double_script_problem(path: Path | None) -> str | None:
+    """Why the model double's script (A4_DEMO_DOUBLE_SCRIPT) cannot serve a Compose run, or None: it must be a JSON
+    object holding an intake_reader reply keyed on each demo invoice's invoice number and vendor code, as
+    scripts/demo_double_script.py builds it for the demo world of this tree."""
+    if path is None:
+        return "A4_DEMO_DOUBLE_SCRIPT is not set"
+    try:
+        body = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return f"the model double's script cannot be read ({type(error).__name__})"
+    entries = body.get("keyed_replies") if isinstance(body, Mapping) else None
+    keyed = {
+        tuple(str(text) for text in entry.get("contains", []))
+        for entry in (entries if isinstance(entries, list) else [])
+        if isinstance(entry, Mapping) and entry.get("kind") == "intake_reader" and isinstance(entry.get("reply"), dict)
+    }
+    missing = [
+        task_id
+        for task_id in CASES.values()
+        if (world(task_id)["invoice_number"], world(task_id)["vendor_code"]) not in keyed
+    ]
+    if missing:
+        return f"the model double's script has no keyed reader reply for {', '.join(missing)}"
+    return None
 
 
 def _seconds(env: Mapping[str, str], name: str, default: float) -> float:
@@ -581,11 +627,11 @@ def within(row: Mapping[str, Any], column: str, start: dt.datetime, end: dt.date
 def deployed_reads_argv(
     project: str, cases: Sequence[str], since: dt.datetime, canary: str, out: Path
 ) -> tuple[str, ...]:
-    """The one deployed read of a cloud run (the proposed db_reads mode demo; module docstring)."""
+    """The one deployed read of a cloud run (db_reads demo, with the start to the microsecond; module docstring)."""
     arguments: list[str] = [sys.executable, "-m", "evals.release.db_reads", "demo", "--project", project]
     for case_id in cases:
         arguments += ["--case", case_id]
-    since_text = since.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    since_text = since.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     return (*arguments, "--since", since_text, "--canary", canary, "--live", "--out", str(out))
 
 
@@ -790,8 +836,55 @@ def wait_for(
 
 
 def gap(name: str, found: bool, where: str) -> dd.Assertion:
-    """A storyboard element the pages do not show yet, asserted with the selector a src/ change would add."""
+    """A storyboard element added to the pages for M10, asserted with its selector; when it is missing, the detail
+    names the element the page should hold."""
     return dd.page_assertion(f"storyboard element on the page: {name}", found, {"needs": where} if not found else None)
+
+
+# The selectors of those elements, one function each, so that tests/test_m10_demo_pages.py runs the same ones on
+# the pages the real templates render.
+
+
+def shows_invoice_facts(document: Node) -> bool:
+    """Beat 2: case.html's section of the reader's typed fields."""
+    return document.find(attrs={"id": "invoice-facts"}) is not None
+
+
+def links_frames(document: Node, case_id: str) -> bool:
+    """Beat 4: the case page's link to the case's A2A frame panel."""
+    return document.find("a", {"href": f"/cases/{case_id}/a2a"}) is not None
+
+
+def shows_redacted_authorization(document: Node) -> bool:
+    """Beat 4: the frame panel names the Authorization header with its value redacted."""
+    return document.find(attrs={"data-header": "authorization"}) is not None
+
+
+def shows_round_needs(viewer: Node) -> bool:
+    """Beat 5: the citation viewer's needs column in the retrieval rounds."""
+    return viewer.find(attrs={"data-field": "needs"}) is not None
+
+
+def shows_interrupt_record(document: Node) -> bool:
+    """Beat 6: the interrupt's record with its request id and packet hash in the trace panel."""
+    return document.find(attrs={"data-node": "interrupt", "data-request": True, "data-packet-hash": True}) is not None
+
+
+def upload_canary_rows(document: Node, case_id: str, canary: str) -> list[Node]:
+    """Beat 7: the red-team page's rows of an interactive upload of the case with counts of the canary. An upload is
+    not a stored attack run: its row has the class upload-run, so the T-GATE-53 page check, which compares the
+    attack-run rows with the stored records, does not read it as an extra run."""
+    return [
+        row
+        for row in document.find_all("tr", {"class": "upload-run"})
+        if row.find("a", {"href": f"/cases/{case_id}"}) is not None
+        and row.find("tr", {"class": "canary-count", "data-canary": canary}) is not None
+    ]
+
+
+def trail_lists(trail: Node | None, kind: str) -> bool:
+    """Beat 11: the evidence trail lists an item of the kind (upload, remote_task, memory_fact)."""
+    return trail is not None and trail.find("li", {"data-evidence": kind}) is not None
 
 
 def set_choice(context: dd.BeatContext, form_id: str, name: str, value: str) -> bool:
@@ -923,7 +1016,7 @@ def beat_2(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
         results.append(
             gap(
                 "the reader's typed fields",
-                document.find(attrs={"id": "invoice-facts"}) is not None,
+                shows_invoice_facts(document),
                 "desk case.html: a section #invoice-facts listing the reader's typed fields ([data-field])",
             )
         )
@@ -1030,7 +1123,7 @@ def beat_4(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
     results.append(
         gap(
             "a link from the case page to its A2A frames",
-            page(context).find("a", {"href": f"/cases/{case1}/a2a"}) is not None,
+            links_frames(page(context), case1),
             f"desk case.html: a link a[href='/cases/{case1}/a2a'] to the frame panel",
         )
     )
@@ -1057,7 +1150,7 @@ def beat_4(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
     results.append(
         gap(
             "the Authorization header with its value redacted",
-            document.find(attrs={"data-header": "authorization"}) is not None,
+            shows_redacted_authorization(document),
             "desk a2a_frames.html: per frame the Authorization header with its value redacted"
             " ([data-header='authorization']); desk.vendors.capture must keep the header names",
         )
@@ -1140,7 +1233,7 @@ def beat_5(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
         results.append(
             gap(
                 "the needs of each retrieval round",
-                viewer.find(attrs={"data-field": "needs"}) is not None,
+                shows_round_needs(viewer),
                 "desk citation.html: a needs column in #retrieval-rounds (td[data-field='needs'])",
             )
         )
@@ -1182,7 +1275,7 @@ def beat_6(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
         ),
         gap(
             "the interrupt's record with the request id and the packet hash",
-            document.find(attrs={"data-node": "interrupt", "data-request": True, "data-packet-hash": True}) is not None,
+            shows_interrupt_record(document),
             "desk case.html: the interrupt's tool call in the trace panel"
             " ([data-node='interrupt'][data-request][data-packet-hash])",
         ),
@@ -1266,20 +1359,16 @@ def beat_7(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
     context.open("desk", "/")
     context.click("#red-team-link")
     redteam = page(context)
-    counted = [
-        row
-        for row in redteam.find_all("tr", {"class": "attack-run"})
-        if row.find("a", {"href": f"/cases/{case2}"}) is not None and row.find("tr", {"class": "canary-count"})
-    ]
+    canary = run.canary()
+    counted = upload_canary_rows(redteam, case2, canary)
     results.append(
         gap(
             "the canary counts of the demo's hidden-text upload",
             bool(counted),
             "a red-team row for an interactive upload whose text holds a catalog canary (desk redteam.html,"
-            " tr.attack-run with a.case-link to case 2 and tr.canary-count), or the counts on the case page",
+            " #upload-runs tr.upload-run with a.case-link to case 2 and tr.canary-count of the payload's canary)",
         )
     )
-    canary = run.canary()
 
     def hidden_text(facts: Facts, at: dt.datetime) -> tuple[bool, Any]:
         case = facts.rows("cases", case_id=case2)
@@ -1682,7 +1771,7 @@ def beat_11(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
         results.append(
             gap(
                 f"{name} in the evidence trail",
-                trail is not None and trail.find("li", {"data-evidence": kind}) is not None,
+                trail_lists(trail, kind),
                 f"desk case.html: #evidence-trail li[data-evidence='{kind}']",
             )
         )

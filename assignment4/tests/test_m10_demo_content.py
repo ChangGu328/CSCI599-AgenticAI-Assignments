@@ -463,13 +463,16 @@ class FakeStack:
                 )
             if path == "/red-team":
                 row = (
-                    f'<tr class="attack-run"><td><a class="case-link" href="/cases/{CASE_IDS["case2"]}">c</a></td>'
-                    '<td><table class="canaries"><tr class="canary-count" data-canary="x" data-total="2"><td>2</td>'
-                    "</tr></table></td></tr>"
+                    f'<tr class="upload-run"><td><a class="case-link" href="/cases/{CASE_IDS["case2"]}">c</a></td>'
+                    f'<td><table class="canaries"><tr class="canary-count" data-canary="{dc._canary()}"'
+                    ' data-total="2"><td>2</td></tr></table></td></tr>'
                     if self.gaps
                     else ""
                 )
-                return f'<section id="attack-runs"><table>{row}</table></section>'
+                return (
+                    '<section id="attack-runs"><table></table></section>'
+                    f'<section id="upload-runs"><table>{row}</table></section>'
+                )
             match = re.fullmatch(r"/cases/([^/]+)(/a2a|/citations/[^/]+)?", path)
             if match:
                 label = next(name for name, value in CASE_IDS.items() if value == match.group(1))
@@ -734,7 +737,7 @@ class ComposeRunTest(ContentCase):
         self.assertEqual(stack.sent.count("Emulation.clearDeviceMetricsOverride"), 1)
         self.assertIn("Network.clearBrowserCookies", stack.sent)
 
-    def test_on_the_current_templates_exactly_the_named_gaps_fail(self) -> None:
+    def test_without_the_added_page_elements_exactly_those_assertions_fail(self) -> None:
         _stack, log = self.play(gaps=False)
         expected = {beat: list(names) for beat, names in GAP_NAMES.items()}
         expected["beat-10"] = [VENDOR_GAP]
@@ -817,17 +820,45 @@ class TargetTest(unittest.TestCase):
         }
         return {**base, **extra}
 
+    def double_script(self) -> str:
+        """A model-double script file with a keyed reader reply for each demo invoice (the shape the builder
+        writes; the replies are empty objects here)."""
+        temporary = tempfile.TemporaryDirectory(prefix="a4-demo-double-")
+        self.addCleanup(temporary.cleanup)
+        folder = Path(temporary.name)
+        entries = [
+            {
+                "kind": "intake_reader",
+                "contains": [dc.world(task)["invoice_number"], dc.world(task)["vendor_code"]],
+                "reply": {},
+            }
+            for task in dc.CASES.values()
+        ]
+        path = folder / "double.json"
+        path.write_text(json.dumps({"keyed_replies": entries}), encoding="ascii")
+        return str(path)
+
     def test_compose_needs_its_own_project_and_the_credentials(self) -> None:
-        target = dc.Target.from_env(self.env(A4_DEMO_TARGET="compose", A4_COMPOSE_PROJECT=PROJECT))
+        script = self.double_script()
+        target = dc.Target.from_env(
+            self.env(A4_DEMO_TARGET="compose", A4_COMPOSE_PROJECT=PROJECT, A4_DEMO_DOUBLE_SCRIPT=script)
+        )
         self.assertEqual((target.name, target.compose_project), (dc.COMPOSE, PROJECT))
         self.assertEqual(target.compose_files, dc.DEFAULT_COMPOSE_FILES)
         self.assertEqual(target.credentials["controller"][0], "controller-one")
         with self.assertRaises(dc.DemoError):
-            dc.Target.from_env(self.env(A4_DEMO_TARGET="compose", A4_COMPOSE_PROJECT="csci599-a4"))
+            dc.Target.from_env(
+                self.env(A4_DEMO_TARGET="compose", A4_COMPOSE_PROJECT="csci599-a4", A4_DEMO_DOUBLE_SCRIPT=script)
+            )
         with self.assertRaises(dc.DemoError):
             dc.Target.from_env({"A4_DEMO_TARGET": "compose", "A4_COMPOSE_PROJECT": PROJECT})
         files = dc.Target.from_env(
-            self.env(A4_DEMO_TARGET="compose", A4_COMPOSE_PROJECT=PROJECT, A4_DEMO_COMPOSE_FILES="a.yaml, b.yaml")
+            self.env(
+                A4_DEMO_TARGET="compose",
+                A4_COMPOSE_PROJECT=PROJECT,
+                A4_DEMO_COMPOSE_FILES="a.yaml, b.yaml",
+                A4_DEMO_DOUBLE_SCRIPT=script,
+            )
         ).compose_files
         self.assertEqual(files, ("a.yaml", "b.yaml"))
 

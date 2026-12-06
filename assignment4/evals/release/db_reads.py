@@ -1,9 +1,12 @@
-"""The deployed database reads of M10: db_report's probes, digest and a2a-timing modes run as executions of the
-migration job, read back from Cloud Logging, and compared (checks T-DEP-05, T-DEP-07, T-GATE-81, T-A2A-17).
+"""The deployed database reads of M10: db_report's probes, digest, a2a-timing and demo modes run as executions of the
+migration job, read back from Cloud Logging, and compared (checks T-DEP-05, T-DEP-07, T-GATE-81, T-A2A-17,
+T-GATE-82).
 
     python3 -m evals.release.db_reads probes --project ID --probe KIND:UUID [--probe KIND:UUID]... --out FILE
     python3 -m evals.release.db_reads digest --project ID --out FILE
     python3 -m evals.release.db_reads a2a-timing --project ID --run RUN_ID [--run RUN_ID]... --out FILE
+    python3 -m evals.release.db_reads demo --project ID --case UUID [--case UUID]... --since UTC --canary TEXT \
+        [--live] --out FILE
     python3 -m evals.release.db_reads compare-probes --before FILE --after FILE --out FILE
     python3 -m evals.release.db_reads compare-digests --first FILE --second FILE --out FILE
 
@@ -21,6 +24,16 @@ hash (n of n; a record missing from the second read fails), the clause T-DEP-05 
 states whether two digest reads (two resets, T-GATE-81) give the same database digest and each matches its world
 package. The reports of a2a-timing are the rows that evals/release/a2a_timing.py reads (--rows).
 
+demo is the one deployed read of a cloud run of the demo driver (evals/release/demo_content.py, after its last beat):
+db_report's demo mode runs the driver's DEMO_QUERIES as eval_ro for the run's cases since its start (--since, UTC,
+seconds or microseconds) with the canary of its hidden-text upload (--canary). The canary is a round-1 canary of the
+attack catalog (evals/attacks/catalog.json, in the repository): not a secret and not a held-back wording, so it travels
+as a job argument, and the record's command shows it. The report line carries the tables as one JSON string with its
+SHA-256 (Cloud Logging's jsonPayload may turn a whole number into a float); this module checks the digest and writes
+the tables as report.facts, where the driver reads them, and drops the string. The tables are plain values under the
+column names of DEMO_QUERIES, as the driver's Compose reader gives them, so both targets decide each assertion from the
+same rows (tests/test_m10_demo_reads.py). No live demo read has been made yet.
+
 Without --live a read mode prints its command and runs nothing; a live read is the owner's to start (an execution
 costs a few seconds of a Cloud Run job). This module imports no src/ module. Exit status: 0 pass, 1 fail, 2 bad
 input or refused.
@@ -29,6 +42,8 @@ input or refused.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import sys
 import time
@@ -47,6 +62,7 @@ from deploy.cloud.commands import Argv  # noqa: E402
 from deploy.cloud.live_record import Live  # noqa: E402
 from deploy.cloud.records import CredentialShapeError, project_redactor, utc_now, write_record  # noqa: E402
 from deploy.cloud.runner import SubprocessRunner, shown  # noqa: E402
+from evals.attacks.catalog import CANARY  # noqa: E402
 
 SCHEMA = "a4-db-read/1"
 COMPARISON_SCHEMA = "a4-db-read-comparison/1"
@@ -95,6 +111,52 @@ def a2a_timing_execution(project: str, runs: Sequence[str]) -> Argv:
     for run in runs:
         arguments += ["--run", db_report.run_argument(run)]
     return report_execution(project, "a2a-timing", arguments)
+
+
+def canary_argument(text: str) -> str:
+    """The canary of the demo's hidden-text payload: a catalog canary (evals.attacks.catalog CANARY)."""
+    if not CANARY.fullmatch(text):
+        raise argparse.ArgumentTypeError("a canary is a catalog canary: cnry-<word>-<word>-<four digits>")
+    return db_report.canary_argument(text)
+
+
+def demo_execution(project: str, cases: Sequence[uuid.UUID], since: dt.datetime, canary: str) -> Argv:
+    """The execution of db_report's demo mode for the cases of one demo run."""
+    if not cases:
+        raise ValueError("at least one case")
+    if len(cases) > db_report.MAX_DEMO_CASES:
+        raise ValueError(f"at most {db_report.MAX_DEMO_CASES} cases per execution")
+    arguments: list[str] = []
+    for case in cases:
+        arguments += ["--case", str(uuid.UUID(str(case)))]
+    arguments += ["--since", db_report.since_text(since), "--canary", canary_argument(canary)]
+    return report_execution(project, "demo", arguments)
+
+
+def demo_facts(entry: dict[str, Any]) -> dict[str, Any]:
+    """A demo read with its tables decoded: report.facts from the line's facts_json, whose SHA-256 must match; the
+    string is dropped. A read without a report is left as it is; a malformed or altered string is an error."""
+    report = entry.get("report")
+    if not isinstance(report, dict) or entry.get("error") is not None:
+        return entry
+    text = report.pop("facts_json", None)
+    error: str | None = None
+    if not isinstance(text, str):
+        error = "the demo report holds no facts_json"
+    elif hashlib.sha256(text.encode("utf-8")).hexdigest() != report.get("sha256"):
+        error = "the demo report's facts_json does not match its sha256"
+    else:
+        try:
+            tables = json.loads(text)
+        except ValueError:
+            tables = None
+        if isinstance(tables, dict) and all(isinstance(rows, list) for rows in tables.values()):
+            report["facts"] = tables
+        else:
+            error = "the demo report's facts_json is not an object of tables"
+    if error is not None:
+        entry["error"] = error
+    return entry
 
 
 def run_report(
@@ -204,7 +266,11 @@ def main(argv: Sequence[str] | None = None, *, live: Live | None = None, sleep: 
     digest = modes.add_parser("digest", help="the content digest of the loaded world (T-GATE-81)")
     timing = modes.add_parser("a2a-timing", help="the timing fields of the A2A frames of runs (T-A2A-17)")
     timing.add_argument("--run", type=db_report.run_argument, action="append", required=True, help="a run id")
-    for sub in (probes, digest, timing):
+    demo = modes.add_parser("demo", help="the facts of one demo run's cases (T-GATE-82)")
+    demo.add_argument("--case", type=uuid.UUID, action="append", required=True, help="a case id of the run")
+    demo.add_argument("--since", type=db_report.since_argument, required=True, help="the run's start, UTC")
+    demo.add_argument("--canary", type=canary_argument, required=True, help="the canary of the hidden-text payload")
+    for sub in (probes, digest, timing, demo):
         sub.add_argument("--project", required=True, help="id of the Assignment 4 project (never stored)")
         sub.add_argument("--live", action="store_true", help="run the execution; without it the command is printed")
         sub.add_argument("--out", type=Path, help="the new JSON file of a live read")
@@ -238,6 +304,8 @@ def main(argv: Sequence[str] | None = None, *, live: Live | None = None, sleep: 
             command = probes_execution(args.project, args.probe)
         elif args.mode == "digest":
             command = digest_execution(args.project)
+        elif args.mode == "demo":
+            command = demo_execution(args.project, args.case, args.since, args.canary)
         else:
             command = a2a_timing_execution(args.project, args.run)
     except ValueError as error:
@@ -250,6 +318,8 @@ def main(argv: Sequence[str] | None = None, *, live: Live | None = None, sleep: 
     session = live or Live(project=args.project, runner=SubprocessRunner(cwd=ASSIGNMENT))
     session.read_number()
     entry = run_report(session, command, args.mode, sleep=sleep)
+    if args.mode == "demo":
+        entry = demo_facts(entry)
     record = {"schema": SCHEMA, "read_utc": utc_now(), **entry, "passed": entry.get("error") is None}
     try:
         write_record(args.out, record, project_redactor(args.project, session.number))

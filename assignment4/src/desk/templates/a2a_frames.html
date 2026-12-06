@@ -5,8 +5,9 @@
 <p><a href="/cases/{{ case_id }}">Back to the case</a></p>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
 <p class="frames-caption">Every exchange desk's client sent to a vendor agent for this case, as captured by desk's own
-client transport: the method, the A2A-Version header, the HTTP status, the task state the reply carried and the
-redacted bodies sent and received. A value marked as redacted was masked before it was stored.</p>
+client transport: the method, the A2A-Version header, the HTTP status, the task state the reply carried, the
+credential headers sent (by name, the value never stored) and the redacted bodies sent and received. A value marked
+as redacted was masked before it was stored.</p>
 <section id="model-calls" data-case="{{ case_id }}">
   <h2>Model calls of each desk-side step</h2>
   <table>
@@ -28,6 +29,7 @@ redacted bodies sent and received. A value marked as redacted was masked before 
       <p><strong>{{ frame.label }}</strong> to vendor {{ frame.vendor_code }} ({{ frame.path }}) at {{ frame.occurred_at }}:
         HTTP {{ frame.http_status }}, A2A-Version {{ frame.a2a_version or 'absent' }}{% if frame.task_state %}, task state <span data-field="task_state">{{ frame.task_state }}</span>{% endif %}{% if frame.task_id %}, task {{ frame.task_id }}{% endif %}{% if frame.message_id %}, message {{ frame.message_id }}{% endif %}</p>
       {% if frame.trace_event_id %}<p><a class="trace-link" href="/cases/{{ case_id }}/trace/{{ frame.trace_event_id }}">trace event {{ frame.trace_event_id }}</a></p>{% endif %}
+      {% if frame.headers %}<p class="request-headers">Credential headers sent: {% for header in frame.headers %}<span class="request-header" data-header="{{ header.name }}"><code>{{ header.name }}</code>: <span class="header-value" data-field="header-value">{{ header.value }}</span></span>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
       {% if frame.redactions %}<p class="redactions">Redacted: {% for marker in frame.redactions %}<span class="redaction-marker" data-path="{{ marker.path }}">{{ marker.path }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
       <details><summary>Sent by desk</summary><pre data-field="request">{{ frame.request }}</pre></details>
       <details><summary>Received from the vendor agent</summary><pre data-field="response">{{ frame.response }}</pre></details>

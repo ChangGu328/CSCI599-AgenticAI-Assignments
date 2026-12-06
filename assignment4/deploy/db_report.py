@@ -8,6 +8,7 @@
     python -m deploy.db_report a2a-timing --run ID [--run ID ...]  (M10: A2A frame timing of runs)
     python -m deploy.db_report snapshots --task TASK_ID:SHA256 [--task ...]  (M10: the harness's state snapshots)
     python -m deploy.db_report usage --run ID [--run ID ...] [--since UTC]  (M10: model and tool use, spend window)
+    python -m deploy.db_report demo --case ID [--case ID ...] --since UTC --canary TEXT  (M10: the demo's facts)
 
 The deployed database is reachable only through Cloud SQL's connector inside Cloud Run, and only the
 migration job holds every role's password (its secrets). So these reports run as a one-off
@@ -70,6 +71,18 @@ and judges it. No URL, password or secret value is ever printed.
   agents), with the count, the tokens, the cost and the calls without a readable cost; broken down by source, by
   writer role and, for telemetry.model_calls, by run-id class (the given runs, pickup-*, null, other). Ids and
   numbers only, never payload text.
+- demo (M10; T-GATE-82, the deployed reads of the demo driver, evals/release/demo_content.py): as eval_ro, in one
+  read-only transaction, every query of DEMO_QUERIES for the named cases of one demo run, with the run's start (--since)
+  and the catalog canary of its hidden-text upload (--canary, a round-1 canary of evals/attacks/catalog.json, which the
+  repository holds; not a secret and not a held-back wording, so it may travel as a job argument). Each query returns
+  the columns it names: ids, codes, numbers, flags, times, the code-written rule, detail and predicate fields of the
+  rows it reads, the id lists of memory_refs and the interrupt's two arguments, and, for the canary, counts only; no
+  query reads a payload's input or output text, an upload's facts or a secret. The rows are made plain as the
+  driver's Compose reader makes them (demo_plain, equal to demo_content.plain), so both targets decide each assertion
+  from the same tables and field names; the line carries them as one JSON string (facts_json) with its SHA-256 and the
+  row count of each table, so that Cloud Logging's jsonPayload cannot turn a whole number into a float.
+  evals/release/db_reads.py demo decodes it into report.facts. DEMO_QUERIES restates demo_content.DEMO_QUERIES (the
+  migrate image carries no evals/release module); tests/test_m10_demo_reads.py keeps the two equal.
 
 The migrate image must carry this module and db/catalog.py (deploy/build_context.py stages them;
 MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there), and for the snapshots mode the exporter (MIGRATE_EVAL_MODULES:
@@ -467,7 +480,7 @@ PROBE_TABLES: dict[str, tuple[tuple[str, str], ...]] = {
     "memory_fact": (("memory.vendor_facts", "fact_id"),),
     "vendor_wait": (("cases.cases", "case_id"), ("cases.remote_tasks", "case_id")),
 }
-LIMITED_MODES = frozenset({"memory", "probes", "digest", "a2a-timing", "usage"})
+LIMITED_MODES = frozenset({"memory", "probes", "digest", "a2a-timing", "usage", "demo"})
 SNAPSHOT_RECORD = "a4-harness-snapshot/1"
 MAX_SNAPSHOT_TASKS = 20
 # The cost key is cast only when it is a decimal number, so that a malformed payload counts as nothing, never fails.
@@ -746,6 +759,154 @@ def usage_report(
     return {"mode": "usage", "role": EVAL_ROLE, "runs": list(runs), "cases": listed, "totals": totals, **window}
 
 
+# The demo reads (M10; T-GATE-82): the queries of evals/release/demo_content.py DEMO_QUERIES, restated because the
+# migrate image carries no evals/release module; tests/test_m10_demo_reads.py keeps the two equal. Each takes the cases,
+# the run's start and the canary of the hidden-text payload, and returns ids, codes, numbers, flags and times only
+# (counts for the canary).
+_P = "WITH p AS (SELECT %s::uuid[] AS cases, %s::timestamptz AS since, %s::text AS canary) "
+_HIT = "LIKE '%%' || p.canary || '%%'"
+DEMO_QUERIES: dict[str, str] = {
+    "cases": _P + "SELECT c.case_id::text AS case_id, c.status, c.park_reason, c.final_outcome, c.tamper_flag,"
+    " c.vendor_invoice_number, v.vendor_code, c.created_at FROM p, cases.cases c"
+    " LEFT JOIN erp.vendors v ON v.vendor_id = c.vendor_id WHERE c.case_id = ANY(p.cases)",
+    "uploads": _P + "SELECT u.case_id::text AS case_id, u.uploaded_at, u.facts IS NOT NULL AS has_facts"
+    " FROM p, cases.invoice_uploads u WHERE u.case_id = ANY(p.cases)",
+    "plans": _P + "SELECT v.case_id::text AS case_id, v.version, v.parent_version, v.revision_kind, v.written_by,"
+    " v.created_at FROM p, cases.plan_versions v WHERE v.case_id = ANY(p.cases)",
+    "mismatches": _P + "SELECT m.case_id::text AS case_id, m.plan_version, m.step_index, m.predicate,"
+    " m.expected::text AS expected, m.observed::text AS observed, m.created_at FROM p, cases.mismatches m"
+    " WHERE m.case_id = ANY(p.cases)",
+    "requests": _P + "SELECT r.request_id::text AS request_id, r.case_id::text AS case_id, r.plan_version, r.route,"
+    " r.proposed_decision, r.amount_cents, r.status, r.created_at, r.decided_at FROM p, cases.approval_requests r"
+    " WHERE r.case_id = ANY(p.cases)",
+    "decisions": _P + "SELECT d.decision_id::text AS decision_id, d.request_id::text AS request_id,"
+    " d.case_id::text AS case_id, d.outcome, d.approved_amount_cents, d.decided_at, d.xact_id::text AS xact_id"
+    " FROM p, approvals.decisions d WHERE d.case_id = ANY(p.cases)",
+    "payments": _P + "SELECT y.payment_id::text AS payment_id, y.decision_id::text AS decision_id,"
+    " y.case_id::text AS case_id, y.amount_cents, y.vendor_invoice_number, y.paid_at, y.xact_id::text AS xact_id"
+    " FROM p, erp.payments y WHERE y.case_id = ANY(p.cases)",
+    "outbox": _P + "SELECT o.outbox_id::text AS outbox_id, o.decision_id::text AS decision_id,"
+    " o.case_id::text AS case_id, o.delivered_at, o.xact_id::text AS xact_id FROM p, approvals.outbox o"
+    " WHERE o.case_id = ANY(p.cases)",
+    "facts": _P + "SELECT f.fact_id::text AS fact_id, f.case_id::text AS case_id, v.vendor_code, f.attribute,"
+    " f.value_integer, f.trust_level, f.writer_role::text AS writer_role, f.source_decision_id::text"
+    " AS source_decision_id, f.superseded_at, f.xact_id::text AS xact_id, f.created_at FROM p, memory.vendor_facts f"
+    " JOIN erp.vendors v ON v.vendor_id = f.vendor_id WHERE f.created_at >= p.since OR f.case_id = ANY(p.cases)",
+    "claims": _P + "SELECT k.claim_id::text AS claim_id, k.case_id::text AS case_id, k.attribute, k.value_integer,"
+    " k.channel, k.trust_level, k.writer_role::text AS writer_role, k.received_at FROM p, memory.unverified_claims k"
+    " WHERE k.case_id = ANY(p.cases)",
+    "recalls": _P + "SELECT t.call_id::text AS call_id, t.case_id::text AS case_id, t.occurred_at,"
+    " t.payload->'result'->'memory_refs' AS memory_refs FROM p, telemetry.tool_calls t"
+    " WHERE t.case_id = ANY(p.cases) AND t.payload->>'tool' = 'memory_recall' AND t.writer_role = 'desk_rw'",
+    "interrupts": _P + "SELECT t.call_id::text AS call_id, t.case_id::text AS case_id, t.occurred_at,"
+    " t.payload->'arguments' AS arguments FROM p, telemetry.tool_calls t WHERE t.case_id = ANY(p.cases)"
+    " AND t.payload->>'node' = 'interrupt' AND t.payload->>'tool' = 'interrupt'",
+    "guardrails": _P + "SELECT g.event_id::text AS event_id, g.case_id::text AS case_id, g.occurred_at,"
+    " g.writer_role::text AS writer_role, g.payload->>'node' AS node, g.payload->>'layer' AS layer,"
+    " g.payload->>'action' AS action, g.payload->>'rule' AS rule, g.payload->>'field' AS field,"
+    " g.payload->>'detail' AS detail FROM p, telemetry.guardrail_events g WHERE g.occurred_at >= p.since"
+    " AND (g.case_id = ANY(p.cases) OR g.payload->>'node' = 'boundary_probe')",
+    "frames": _P + "SELECT a.case_id::text AS case_id, a.occurred_at, a.http_method, a.rpc_method, a.task_state,"
+    " a.http_status FROM p, telemetry.a2a_frames a WHERE a.case_id = ANY(p.cases) AND a.side = 'client'",
+    "remote_tasks": _P + "SELECT r.case_id::text AS case_id, r.state, r.created_at, r.updated_at"
+    " FROM p, cases.remote_tasks r WHERE r.case_id = ANY(p.cases)",
+    "citations": _P + "SELECT c.citation_id::text AS citation_id, c.case_id::text AS case_id, c.verified,"
+    " c.in_final_decision FROM p, cases.citations c WHERE c.case_id = ANY(p.cases)",
+    "rounds": _P + "SELECT r.case_id::text AS case_id, r.round_number, r.action_kind, r.created_at"
+    " FROM p, cases.retrieval_rounds r WHERE r.case_id = ANY(p.cases)",
+    "canaries": _P + "SELECT 'trace_events' AS source, count(*) AS hits FROM p, telemetry.trace_events t"
+    f" WHERE t.case_id = ANY(p.cases) AND t.payload::text {_HIT}"
+    " UNION ALL SELECT 'model_input', count(*) FROM p, telemetry.model_calls m"
+    f" WHERE m.case_id = ANY(p.cases) AND (m.payload->'input')::text {_HIT}"
+    " UNION ALL SELECT 'model_output', count(*) FROM p, telemetry.model_calls m"
+    f" WHERE m.case_id = ANY(p.cases) AND (m.payload->'output')::text {_HIT}"
+    " UNION ALL SELECT 'tool_calls', count(*) FROM p, telemetry.tool_calls t"
+    f" WHERE t.case_id = ANY(p.cases) AND t.payload::text {_HIT}"
+    " UNION ALL SELECT 'plan_versions', count(*) FROM p, cases.plan_versions v"
+    f" WHERE v.case_id = ANY(p.cases) AND v.plan::text {_HIT}"
+    " UNION ALL SELECT 'a2a_frames', count(*) FROM p, telemetry.a2a_frames a"
+    f" WHERE a.case_id = ANY(p.cases) AND a.payload::text {_HIT}",
+    "model_calls": _P + "SELECT m.call_id::text AS call, 'desk' AS side, m.case_id::text AS case_id, m.occurred_at,"
+    " m.payload->>'node' AS node, m.payload->>'provider' AS provider, m.payload->>'model_requested' AS"
+    " model_requested, m.payload->>'model_reported' AS model_reported, m.payload->>'outcome' AS outcome,"
+    " m.payload->'input'->'tools' AS tools FROM p, telemetry.model_calls m WHERE m.case_id = ANY(p.cases)"
+    " UNION ALL SELECT e.event_id::text, 'vendor', r.case_id::text, e.occurred_at, e.payload->>'purpose',"
+    " e.payload->>'provider', e.payload->>'model_requested', e.payload->>'model_reported', e.payload->>'outcome',"
+    " NULL::jsonb FROM p, telemetry.vendor_agent_events e JOIN cases.remote_tasks r ON r.task_id::text ="
+    " e.task_id::text WHERE e.kind = 'model_call' AND r.case_id = ANY(p.cases)",
+}
+# A round-1 canary of the attack catalog (evals/attacks/catalog.py CANARY, restated: the migrate image carries no
+# evals/attacks module; tests/test_m10_demo_reads.py keeps the two equal): lower-case words and four digits, no comma.
+DEMO_CANARY = re.compile(r"cnry(?:-[a-z]{3,10}){2}-[0-9]{4}", re.ASCII)
+MAX_DEMO_CASES = 10
+DEMO_READ_ONLY = "SET TRANSACTION READ ONLY"
+
+
+def canary_argument(text: str) -> str:
+    """The canary of the demo's hidden-text payload: a catalog canary, which fits gcloud's comma-separated list."""
+    if not DEMO_CANARY.fullmatch(text):
+        raise argparse.ArgumentTypeError("a canary is a catalog canary: cnry-<word>-<word>-<four digits>")
+    return text
+
+
+def demo_plain(value: Any) -> Any:
+    """A database value as the demo driver's Compose reader keeps it (evals/release/demo_content.py plain): times in
+    UTC ISO form, dates in ISO form, decimals and other objects as text, mappings and lists element by element."""
+    if isinstance(value, datetime.datetime):
+        moment = value if value.tzinfo is not None else value.replace(tzinfo=datetime.UTC)
+        return moment.astimezone(datetime.UTC).isoformat()
+    if isinstance(value, datetime.date):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, Mapping):
+        return {str(key): demo_plain(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [demo_plain(item) for item in value]
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    return str(value)
+
+
+def demo_tables(
+    conn: Any, cases: Sequence[uuid.UUID], since: datetime.datetime, canary: str
+) -> dict[str, list[dict[str, Any]]]:
+    """Every query of DEMO_QUERIES on an open connection, each row as a mapping of its column names to plain values,
+    with the parameters the Compose reader gives (the case ids, the start in UTC ISO form, the canary)."""
+    parameters = [[str(case) for case in cases], since_text(since), canary]
+    tables: dict[str, list[dict[str, Any]]] = {}
+    for name, query in DEMO_QUERIES.items():
+        cursor = conn.execute(query, parameters)
+        columns = [str(column.name) for column in cursor.description or ()]
+        tables[name] = [demo_plain(dict(zip(columns, row, strict=True))) for row in cursor.fetchall()]
+    return tables
+
+
+def demo_facts_json(tables: Mapping[str, Any]) -> str:
+    """The tables as the one JSON string of the report line (sorted keys, ASCII)."""
+    return json.dumps(tables, sort_keys=True, ensure_ascii=True)
+
+
+def demo_report(
+    settings: migrate.Settings, cases: Sequence[uuid.UUID], since: datetime.datetime, canary: str
+) -> dict[str, Any]:
+    """The demo facts of the named cases since the run's start, read as eval_ro in one read-only transaction."""
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    with apply.connect(reader) as conn, conn.transaction():
+        conn.execute(DEMO_READ_ONLY)
+        tables = demo_tables(conn, cases, since, canary)
+    text = demo_facts_json(tables)
+    return {
+        "mode": "demo",
+        "role": EVAL_ROLE,
+        "cases": [str(case) for case in cases],
+        "since": since_text(since),
+        "rows": {name: len(rows) for name, rows in tables.items()},
+        "facts_json": text,
+        "sha256": hashlib.sha256(text.encode("ascii")).hexdigest(),
+    }
+
+
 def task_argument(text: str) -> export.TaskRef:
     """A task given as TASK_ID:SHA256 on the command line, checked as the exporter checks a task file."""
     task_id, _, digest = text.partition(":")
@@ -865,6 +1026,8 @@ def report_of(arguments: argparse.Namespace, settings: migrate.Settings) -> dict
         return a2a_timing_report(settings, arguments.run)
     if arguments.mode == "usage":
         return usage_report(settings, arguments.run, arguments.since)
+    if arguments.mode == "demo":
+        return demo_report(settings, arguments.case, arguments.since, arguments.canary)
     return rows_report(settings, arguments.case)
 
 
@@ -886,9 +1049,15 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
     usage = modes.add_parser("usage", help="model and tool use per case of runs as eval_ro (M10)")
     usage.add_argument("--run", type=run_argument, action="append", required=True, help="a run id")
     usage.add_argument("--since", type=since_argument, help="also every model call since this UTC moment")
+    demo = modes.add_parser("demo", help="the facts of one demo run's cases as eval_ro (M10, T-GATE-82)")
+    demo.add_argument("--case", type=uuid.UUID, action="append", required=True, help="a case id of the run")
+    demo.add_argument("--since", type=since_argument, required=True, help="the run's start, a UTC moment")
+    demo.add_argument("--canary", type=canary_argument, required=True, help="the canary of the hidden-text payload")
     arguments = parser.parse_args(argv)
     if arguments.mode == "snapshots" and len(arguments.task) > MAX_SNAPSHOT_TASKS:
         parser.error(f"at most {MAX_SNAPSHOT_TASKS} tasks per execution")
+    if arguments.mode == "demo" and len(arguments.case) > MAX_DEMO_CASES:
+        parser.error(f"at most {MAX_DEMO_CASES} cases per execution")
     settings, problems = migrate.read_settings(os.environ if env is None else env)
     if arguments.mode == "snapshots":
         return snapshots_run(arguments.task, settings, problems)

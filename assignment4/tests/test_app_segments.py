@@ -612,9 +612,11 @@ class SegmentTest(unittest.TestCase):
 
     def evidence_on_page(self, client: TestClient, case_id: str) -> dict[str, set[str]]:
         page = client.get(f"/cases/{case_id}").text
+        # The four kinds of check T-GATE-95; the trail's other items (desk.evidence.CHAIN_KINDS) are not counted here.
         found: dict[str, set[str]] = {"plan_version": set(), "citation": set(), "decision": set(), "payment": set()}
         for kind, identifier in re.findall(r'data-evidence="([a-z_]+)" data-id="([^"]+)"', page):
-            found.setdefault(kind, set()).add(identifier)
+            if kind in found:
+                found[kind].add(identifier)
         return found
 
     def test_the_case_page_lists_every_plan_version_citation_decision_and_payment_of_the_case(self) -> None:
