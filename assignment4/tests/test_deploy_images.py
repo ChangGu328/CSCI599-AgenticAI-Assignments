@@ -8,6 +8,7 @@ Checks: T-DEP-13
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import re
@@ -116,6 +117,14 @@ class FakeTree:
             self.write(f"db/{name}", f'"""Synthetic {name}."""\n')
         self.write("db/erp.sql", "-- synthetic\n")
         self.write("db/grants.sql", "-- synthetic\n")
+        # The single exporter of the state snapshot the migrate image runs (db_report snapshots), and harness code
+        # the image must not carry.
+        for name in build_context.MIGRATE_EVAL_MODULES:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ASSIGNMENT_ROOT / name, self.root / name)
+        self.write("evals/harness/__init__.py", '"""Harness, never in an image."""\n')
+        self.write("evals/harness/deployed.py", '"""Harness, never in an image."""\n')
+        self.write("evals/oracles/strict.py", '"""Oracle, not in the migrate image."""\n')
         for world in ("dev", "demo"):
             self.write(f"evals/worlds/{world}/manifest.json", "{}\n")
             self.write(f"evals/worlds/{world}/tables/erp.vendors.jsonl", "{}\n")
@@ -228,6 +237,9 @@ class StagingTests(unittest.TestCase):
                 "src/desk/embedding/__init__.py",
                 "src/desk/embedding/onnx_embedder.py",
                 "src/desk/embedding/pins.py",
+                "src/evals/__init__.py",
+                "src/evals/oracles/__init__.py",
+                "src/evals/oracles/export.py",
                 "src/migrate/__init__.py",
                 "src/migrate/__main__.py",
                 "src/migrate/worlds/demo/manifest.json",
@@ -250,6 +262,21 @@ class StagingTests(unittest.TestCase):
         )
         self.assertIn("from deploy.migrate import main", (staged / "migrate/__main__.py").read_text(encoding="ascii"))
         compile((staged / "migrate/__main__.py").read_text(encoding="ascii"), "__main__.py", "exec")
+        # The exporter travels byte for byte, and no harness code or other oracle comes with it.
+        self.assertEqual(
+            (staged / "evals/oracles/export.py").read_bytes(),
+            (ASSIGNMENT_ROOT / "evals/oracles/export.py").read_bytes(),
+        )
+        self.assertFalse((staged / "evals/harness").exists())
+        self.assertFalse((staged / "evals/oracles/strict.py").exists())
+
+    def test_the_packages_staged_beside_the_exporter_import_nothing(self) -> None:
+        for name in build_context.MIGRATE_EVAL_MODULES:
+            if not name.endswith("__init__.py"):
+                continue
+            with self.subTest(name=name):
+                tree = ast.parse((ASSIGNMENT_ROOT / name).read_text(encoding="ascii"))
+                self.assertEqual([node for node in ast.walk(tree) if isinstance(node, ast.Import | ast.ImportFrom)], [])
 
     def test_the_tick_image_carries_its_module_as_main_and_nothing_else(self) -> None:
         (image,) = self.stage("tick").images

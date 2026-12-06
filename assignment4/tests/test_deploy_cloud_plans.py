@@ -163,6 +163,9 @@ def fake_tree(root: Path) -> None:
     for name in ("__init__.py", "apply.py", "grants.py", "catalog.py", "embed.py"):
         (root / "db" / name).write_text('"""Synthetic."""\n', encoding="ascii")
     (root / "db" / "erp.sql").write_text("-- synthetic\n", encoding="ascii")
+    for relative in build_context.MIGRATE_EVAL_MODULES:
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ASSIGNMENT_ROOT / relative, root / relative)
     for world in ("dev", "demo"):
         (root / "evals" / "worlds" / world / "tables").mkdir(parents=True)
         (root / "evals" / "worlds" / world / "manifest.json").write_text("{}\n", encoding="ascii")

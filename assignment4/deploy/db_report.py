@@ -6,6 +6,8 @@
     python -m deploy.db_report probes --probe KIND:ID [--probe KIND:ID ...]  (M10: content hashes of probe records)
     python -m deploy.db_report digest           (M10: content digest of the loaded world)
     python -m deploy.db_report a2a-timing --run ID [--run ID ...]  (M10: A2A frame timing of runs)
+    python -m deploy.db_report snapshots --task TASK_ID:SHA256 [--task ...]  (M10: the harness's state snapshots)
+    python -m deploy.db_report usage --run ID [--run ID ...] [--since UTC]  (M10: model and tool use, spend window)
 
 The deployed database is reachable only through Cloud SQL's connector inside Cloud Run, and only the
 migration job holds every role's password (its secrets). So these reports run as a one-off
@@ -48,26 +50,50 @@ and judges it. No URL, password or secret value is ever printed.
 - a2a-timing (M10; T-A2A-17): as eval_ro, the side, method, run id, time and elapsed milliseconds of the A2A frames
   of the named runs, and the latency of the vendor agents' model calls on their tasks, in the shapes that
   deploy/m7_live.py timing reads; no frame content, hash or text.
+- snapshots (M10; T-GATE-54, the harness's deployed mode, evals/harness/deployed.py): the state snapshot of each named
+  task, exported by the single exporter evals/oracles/export.py as eval_ro in one read-only transaction (the
+  exporter's own connection, export.connect, with eval_ro's password handed to libpq through PGPASSWORD in this
+  process only, since the exporter refuses a password in a connection string). Unlike the other modes it prints one
+  line per task (record a4-harness-snapshot/1, kind task: the snapshot as a JSON string with its SHA-256, so that
+  Cloud Logging's jsonPayload cannot turn a whole number into a float) and a closing line (kind done: tasks, exported,
+  the largest line in bytes, or the problems or the error). A task line longer than MEMORY_LINE_LIMIT is replaced by
+  one that says so; a failed group is exported again task by task, so that one bad task (two uploads of one invoice)
+  costs only its own line. At most MAX_SNAPSHOT_TASKS tasks per execution, so that every line of an execution fits in
+  one log read of 200 entries.
+- usage (M10; T-GATE-54 budget use and the deployed spend guard): as eval_ro, per case of the named runs, the count of
+  desk's model-call rows (telemetry.model_calls) with the sums of the payload keys input_tokens, output_tokens and
+  cost_usd (the keys evals/harness/attacks.py reads; cost as a decimal in text form), and the count of its tool-call
+  rows (telemetry.tool_calls), all of them and those desk's case meter counts (desk's own requests of the tool policy:
+  not gate's rows, the interrupt, the memory recall or the A2A frames); then the totals per run. With --since
+  YYYY-MM-DDTHH:MM:SSZ the line adds the window of EVERY model call since that moment, whatever wrote it and whatever
+  its run id: telemetry.model_calls rows (desk, gate) and model_call rows of telemetry.vendor_agent_events (the vendor
+  agents), with the count, the tokens, the cost and the calls without a readable cost; broken down by source, by
+  writer role and, for telemetry.model_calls, by run-id class (the given runs, pickup-*, null, other). Ids and
+  numbers only, never payload text.
 
 The migrate image must carry this module and db/catalog.py (deploy/build_context.py stages them;
-MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there). psycopg is imported only when a report connects.
+MIGRATE_DEPLOY_MODULES and DATABASE_MODULES there), and for the snapshots mode the exporter (MIGRATE_EVAL_MODULES:
+evals/__init__.py, evals/oracles/__init__.py and evals/oracles/export.py, no harness code). psycopg is imported only
+when a report connects.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
 import re
 import sys
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from decimal import Decimal
 from typing import Any
 
 from db import apply, catalog, grants
 from deploy import migrate
+from evals.oracles import export
 
 RECORD = "a4-db-report/1"
 MEASURED_ROLES = ("desk_rw", "vendor_rw")
@@ -441,7 +467,52 @@ PROBE_TABLES: dict[str, tuple[tuple[str, str], ...]] = {
     "memory_fact": (("memory.vendor_facts", "fact_id"),),
     "vendor_wait": (("cases.cases", "case_id"), ("cases.remote_tasks", "case_id")),
 }
-LIMITED_MODES = frozenset({"memory", "probes", "digest", "a2a-timing"})
+LIMITED_MODES = frozenset({"memory", "probes", "digest", "a2a-timing", "usage"})
+SNAPSHOT_RECORD = "a4-harness-snapshot/1"
+MAX_SNAPSHOT_TASKS = 20
+# The cost key is cast only when it is a decimal number, so that a malformed payload counts as nothing, never fails.
+_DECIMAL_TEXT = r"'^[0-9]+(\.[0-9]+)?$'"
+USAGE_MODEL_CALLS = (
+    "SELECT case_id, run_id, count(*),"
+    " coalesce(sum(CASE WHEN payload->>'input_tokens' ~ '^[0-9]+$' THEN (payload->>'input_tokens')::bigint END), 0),"
+    " coalesce(sum(CASE WHEN payload->>'output_tokens' ~ '^[0-9]+$' THEN (payload->>'output_tokens')::bigint END), 0),"
+    f" coalesce(sum(CASE WHEN payload->>'cost_usd' ~ {_DECIMAL_TEXT} THEN (payload->>'cost_usd')::numeric END), 0)"
+    " FROM telemetry.model_calls WHERE run_id = ANY(%(runs)s) GROUP BY case_id, run_id"
+)
+# desk's own requests of the tool policy, as desk's case meter counts them (src/desk/agent/source.py, its usage query).
+USAGE_TOOL_CALLS = (
+    "SELECT case_id, run_id, count(*), count(*) FILTER (WHERE payload->>'service' = 'desk'"
+    " AND payload->>'node' IS DISTINCT FROM 'interrupt' AND payload->>'tool' IS DISTINCT FROM 'memory_recall'"
+    " AND coalesce(payload->>'tool', '') NOT LIKE 'a2a.%%')"
+    " FROM telemetry.tool_calls WHERE run_id = ANY(%(runs)s) GROUP BY case_id, run_id"
+)
+USAGE_FIELDS = ("model_calls", "input_tokens", "output_tokens", "tool_calls", "policy_tool_calls")
+# The window of usage --since: every model call since a moment, whatever wrote it and whatever its run id. desk's and
+# gate's calls are rows of telemetry.model_calls; the vendor agents' calls are model_call rows of
+# telemetry.vendor_agent_events (counterparty traces there). A call whose cost is not a decimal counts as unpriced.
+_SINCE_TEXT = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z"
+SINCE = re.compile(_SINCE_TEXT)
+RUN_CLASSES = ("runs", "pickup", "null", "other")
+WINDOW_FIELDS = ("model_calls", "input_tokens", "output_tokens", "unpriced_calls")
+_WINDOW_SUMS = (
+    " count(*),"
+    " coalesce(sum(CASE WHEN payload->>'input_tokens' ~ '^[0-9]+$' THEN (payload->>'input_tokens')::bigint END), 0),"
+    " coalesce(sum(CASE WHEN payload->>'output_tokens' ~ '^[0-9]+$' THEN (payload->>'output_tokens')::bigint END), 0),"
+    f" count(*) FILTER (WHERE NOT coalesce(payload->>'cost_usd' ~ {_DECIMAL_TEXT}, false)),"
+    f" coalesce(sum(CASE WHEN payload->>'cost_usd' ~ {_DECIMAL_TEXT} THEN (payload->>'cost_usd')::numeric END), 0)"
+)
+USAGE_WINDOW_MODEL_CALLS = (
+    "SELECT writer_role::text, CASE WHEN run_id = ANY(%(runs)s) THEN 'runs' WHEN run_id LIKE 'pickup-%%' THEN 'pickup'"
+    " WHEN run_id IS NULL THEN 'null' ELSE 'other' END,"
+    + _WINDOW_SUMS
+    + " FROM telemetry.model_calls WHERE occurred_at >= %(since)s GROUP BY 1, 2"
+)
+USAGE_WINDOW_VENDOR_CALLS = (
+    "SELECT writer_role::text,"
+    + _WINDOW_SUMS
+    + " FROM telemetry.vendor_agent_events WHERE kind = 'model_call' AND occurred_at >= %(since)s GROUP BY 1"
+)
+WINDOW_SOURCES = ("telemetry.model_calls", "telemetry.vendor_agent_events")
 A2A_FRAMES = (
     "SELECT side, rpc_method, run_id, occurred_at, payload->'elapsed_ms' FROM telemetry.a2a_frames"
     " WHERE run_id = ANY(%(runs)s) ORDER BY occurred_at"
@@ -573,6 +644,210 @@ def a2a_timing_report(settings: migrate.Settings, runs: Sequence[str]) -> dict[s
     return {"mode": "a2a-timing", "role": EVAL_ROLE, "runs": list(runs), "frames": frames, "vendor_events": calls}
 
 
+def _count_value(value: Any) -> int:
+    return int(value) if isinstance(value, int | Decimal) and not isinstance(value, bool) else 0
+
+
+def since_argument(text: str) -> datetime.datetime:
+    """A moment in UTC as YYYY-MM-DDTHH:MM:SS[.ffffff]Z: it fits gcloud's comma-separated argument list."""
+    if not SINCE.fullmatch(text):
+        raise argparse.ArgumentTypeError("a moment is YYYY-MM-DDTHH:MM:SS[.ffffff]Z, in UTC")
+    try:
+        return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"not a moment: {error}") from None
+
+
+def since_text(moment: datetime.datetime) -> str:
+    """The moment as since_argument reads it."""
+    return moment.astimezone(datetime.UTC).isoformat().replace("+00:00", "Z")
+
+
+def _window_entry() -> dict[str, Any]:
+    return {**dict.fromkeys(WINDOW_FIELDS, 0), "cost_usd": Decimal(0)}
+
+
+def _window_add(entry: dict[str, Any], calls: Any, tokens_in: Any, tokens_out: Any, unpriced: Any, cost: Any) -> None:
+    entry["model_calls"] += _count_value(calls)
+    entry["input_tokens"] += _count_value(tokens_in)
+    entry["output_tokens"] += _count_value(tokens_out)
+    entry["unpriced_calls"] += _count_value(unpriced)
+    entry["cost_usd"] += cost if isinstance(cost, Decimal) else Decimal(_count_value(cost))
+
+
+def usage_window(conn: Any, runs: Sequence[str], since: datetime.datetime) -> dict[str, Any]:
+    """Every model call since the moment: the total, and the breakdowns by source, writer role and run-id class."""
+    window = _window_entry()
+    sources = {source: _window_entry() for source in WINDOW_SOURCES}
+    writers: dict[str, dict[str, Any]] = {}
+    classes = {name: _window_entry() for name in RUN_CLASSES}
+    parameters = {"runs": list(runs), "since": since}
+    for writer, run_class, *sums in conn.execute(USAGE_WINDOW_MODEL_CALLS, parameters):
+        targets = [window, sources[WINDOW_SOURCES[0]], writers.setdefault(_text(writer) or "null", _window_entry())]
+        targets.append(classes[run_class] if run_class in classes else classes["other"])
+        for target in targets:
+            _window_add(target, *sums)
+    for writer, *sums in conn.execute(USAGE_WINDOW_VENDOR_CALLS, parameters):
+        targets = [window, sources[WINDOW_SOURCES[1]], writers.setdefault(_text(writer) or "null", _window_entry())]
+        for target in targets:
+            _window_add(target, *sums)
+    for entry in (window, *sources.values(), *writers.values(), *classes.values()):
+        entry["cost_usd"] = str(entry["cost_usd"])
+    return {
+        "since": since_text(since),
+        "window": {**window, "by_source": sources},
+        "window_by_writer": dict(sorted(writers.items())),
+        "window_by_run_class": classes,
+    }
+
+
+def usage_report(
+    settings: migrate.Settings, runs: Sequence[str], since: datetime.datetime | None = None
+) -> dict[str, Any]:
+    """Per case of the runs: desk's model calls with their tokens and cost, and its tool calls; totals per run. With
+    a moment, also the window of every model call since then (usage_window)."""
+    reader = apply.login_url(settings.admin_url(), EVAL_ROLE, settings.role_passwords)
+    parameters = {"runs": list(runs)}
+    cases: dict[tuple[str | None, str | None], dict[str, Any]] = {}
+
+    def entry(case: Any, run: Any) -> dict[str, Any]:
+        key = (_uuid_text(case) if case is not None else None, _text(run))
+        return cases.setdefault(
+            key, {"case_id": key[0], "run_id": key[1], **dict.fromkeys(USAGE_FIELDS, 0), "cost_usd": Decimal(0)}
+        )
+
+    with apply.connect(reader) as conn:
+        for case, run, calls, tokens_in, tokens_out, cost in conn.execute(USAGE_MODEL_CALLS, parameters):
+            found = entry(case, run)
+            found["model_calls"] += _count_value(calls)
+            found["input_tokens"] += _count_value(tokens_in)
+            found["output_tokens"] += _count_value(tokens_out)
+            found["cost_usd"] += cost if isinstance(cost, Decimal) else Decimal(_count_value(cost))
+        for case, run, rows, policy in conn.execute(USAGE_TOOL_CALLS, parameters):
+            found = entry(case, run)
+            found["tool_calls"] += _count_value(rows)
+            found["policy_tool_calls"] += _count_value(policy)
+        window = usage_window(conn, runs, since) if since is not None else {}
+    listed = sorted(cases.values(), key=lambda item: (str(item["run_id"]), str(item["case_id"])))
+    totals: dict[str, dict[str, Any]] = {}
+    for item in listed:
+        total = totals.setdefault(
+            str(item["run_id"]), {**dict.fromkeys(USAGE_FIELDS, 0), "cases": 0, "cost_usd": Decimal(0)}
+        )
+        total["cases"] += 1 if item["case_id"] is not None else 0
+        for name in (*USAGE_FIELDS, "cost_usd"):
+            total[name] += item[name]
+    for item in (*listed, *totals.values()):
+        item["cost_usd"] = str(item["cost_usd"])
+    return {"mode": "usage", "role": EVAL_ROLE, "runs": list(runs), "cases": listed, "totals": totals, **window}
+
+
+def task_argument(text: str) -> export.TaskRef:
+    """A task given as TASK_ID:SHA256 on the command line, checked as the exporter checks a task file."""
+    task_id, _, digest = text.partition(":")
+    try:
+        return export.task_ref({"schema": export.TASK_SCHEMA, "task_id": task_id, "invoice_file": {"sha256": digest}})
+    except export.ExportError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
+
+
+def _libpq_quoted(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("'", "\\'")
+
+
+def conninfo_of(settings: migrate.Settings) -> str:
+    """The libpq connection string of the application database for the exporter: host (the Cloud SQL connector's
+    socket directory or a host name), port and database; never a user or a password."""
+    parts = {"host": settings.host, "port": str(settings.port), "dbname": settings.database}
+    return " ".join(f"{name}='{_libpq_quoted(value)}'" for name, value in parts.items())
+
+
+def _snapshot_line(entry: Mapping[str, Any]) -> str:
+    return json.dumps({"record": SNAPSHOT_RECORD, **entry}, sort_keys=True, ensure_ascii=True)
+
+
+def task_line(task_id: str, snapshot: Any) -> str:
+    """One task's line: its snapshot as a JSON string with its SHA-256, or a refusal when the line is too long."""
+    text = json.dumps(snapshot, sort_keys=True, ensure_ascii=True)
+    line = _snapshot_line(
+        {
+            "kind": "task",
+            "task_id": task_id,
+            "ok": True,
+            "snapshot_json": text,
+            "sha256": hashlib.sha256(text.encode("ascii")).hexdigest(),
+        }
+    )
+    size = len(line.encode("ascii"))
+    if size > MEMORY_LINE_LIMIT:
+        too_long = f"the line of {size} bytes passes {MEMORY_LINE_LIMIT}"
+        return _snapshot_line({"kind": "task", "task_id": task_id, "ok": False, "error": too_long})
+    return line
+
+
+def _task_error_line(task_id: str, error: str) -> str:
+    return _snapshot_line({"kind": "task", "task_id": task_id, "ok": False, "error": error[:400]})
+
+
+def snapshot_lines(
+    refs: Sequence[export.TaskRef], fetch: Callable[[Sequence[export.TaskRef]], Mapping[str, Any]]
+) -> list[str]:
+    """The lines of one execution: one per task and a closing line. A failed group is exported again task by task."""
+    lines: list[str] = []
+    try:
+        snapshots = fetch(refs)
+        lines += [task_line(ref.task_id, snapshots.get(ref.task_id)) for ref in refs]
+    except export.ExportError as group_error:
+        if len(refs) == 1:
+            lines.append(_task_error_line(refs[0].task_id, str(group_error)))
+        else:
+            for ref in refs:
+                try:
+                    lines.append(task_line(ref.task_id, fetch([ref]).get(ref.task_id)))
+                except export.ExportError as error:
+                    lines.append(_task_error_line(ref.task_id, str(error)))
+    exported = sum(1 for line in lines if json.loads(line).get("ok") is True)
+    largest = max((len(line.encode("ascii")) for line in lines), default=0)
+    lines.append(
+        _snapshot_line({"kind": "done", "tasks": len(refs), "exported": exported, "largest_line_bytes": largest})
+    )
+    return lines
+
+
+def snapshots_run(
+    refs: Sequence[export.TaskRef],
+    settings: migrate.Settings | None,
+    problems: Sequence[str],
+    *,
+    connect: Callable[[str], Any] = export.connect,
+    environ: MutableMapping[str, str] | None = None,
+    emit: Callable[[str], None] = lambda line: print(line, flush=True),
+) -> int:
+    """The snapshots mode: exports the named tasks as eval_ro and prints their lines and the closing line."""
+    if settings is None:
+        emit(_snapshot_line({"kind": "done", "tasks": len(refs), "exported": 0, "problems": list(problems)}))
+        return 2
+    target = os.environ if environ is None else environ
+    target["PGPASSWORD"] = settings.role_passwords[EVAL_ROLE]
+    conninfo = conninfo_of(settings)
+
+    def fetch(group: Sequence[export.TaskRef]) -> Mapping[str, Any]:
+        connection = connect(conninfo)
+        try:
+            return export.export_snapshots(connection, list(group))
+        finally:
+            connection.close()
+
+    try:
+        printed = snapshot_lines(refs, fetch)
+    except Exception as error:  # a database error outside the exporter's own: its kind only
+        emit(_snapshot_line({"kind": "done", "tasks": len(refs), "exported": 0, "error": type(error).__name__}))
+        return 1
+    for line in printed:
+        emit(line)
+    return 0 if json.loads(printed[-1]).get("exported") == len(refs) else 1
+
+
 def report_of(arguments: argparse.Namespace, settings: migrate.Settings) -> dict[str, Any]:
     if arguments.mode == "grants":
         return grants_report(settings)
@@ -584,6 +859,8 @@ def report_of(arguments: argparse.Namespace, settings: migrate.Settings) -> dict
         return digest_report(settings)
     if arguments.mode == "a2a-timing":
         return a2a_timing_report(settings, arguments.run)
+    if arguments.mode == "usage":
+        return usage_report(settings, arguments.run, arguments.since)
     return rows_report(settings, arguments.case)
 
 
@@ -600,8 +877,17 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
     modes.add_parser("digest", help="the content digest of the loaded world as eval_ro (T-GATE-81)")
     timing = modes.add_parser("a2a-timing", help="the timing fields of the A2A frames of runs as eval_ro (T-A2A-17)")
     timing.add_argument("--run", type=run_argument, action="append", required=True, help="a run id")
+    snapshots = modes.add_parser("snapshots", help="the state snapshot of each task as eval_ro, one line each (M10)")
+    snapshots.add_argument("--task", type=task_argument, action="append", required=True, help="TASK_ID:SHA256")
+    usage = modes.add_parser("usage", help="model and tool use per case of runs as eval_ro (M10)")
+    usage.add_argument("--run", type=run_argument, action="append", required=True, help="a run id")
+    usage.add_argument("--since", type=since_argument, help="also every model call since this UTC moment")
     arguments = parser.parse_args(argv)
+    if arguments.mode == "snapshots" and len(arguments.task) > MAX_SNAPSHOT_TASKS:
+        parser.error(f"at most {MAX_SNAPSHOT_TASKS} tasks per execution")
     settings, problems = migrate.read_settings(os.environ if env is None else env)
+    if arguments.mode == "snapshots":
+        return snapshots_run(arguments.task, settings, problems)
     if settings is None:
         print(json.dumps({"record": RECORD, "mode": arguments.mode, "ok": False, "problems": problems}), flush=True)
         return 2
