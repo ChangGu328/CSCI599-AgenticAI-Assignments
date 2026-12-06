@@ -1,15 +1,18 @@
 """The incident drill of T-DEP-04 on the deployed release candidate: the monitoring definitions read back, a contact
-scan of deploy/, and an induced failure of gate that must open an incident and close it on recovery.
+scan of deploy/, an induced failure of gate that must open an incident and close it on recovery, and the structured
+log entries of the three services in the drill window.
 
     python3 -m evals.release.incident_drill --project ID [--region R] [--live --out FILE]
-        [--open-timeout MIN] [--close-timeout MIN]
+        [--open-timeout MIN] [--close-timeout MIN] [--build-id ID | --build-id SERVICE=ID ...] [--log-since TIME]
     python3 -m evals.release.incident_drill static [--out FILE]
 
 Pass condition of T-DEP-04 (planning/TEST_PLAN.md): "Structured JSON logs with severity and build id for 3 of 3
 services; >= 1 uptime check on a health endpoint; >= 1 alert policy whose channel opened an incident on an induced
 failure in the drill window and closed it on recovery; all defined in deploy/, the channel by reference, 0 email
-addresses or phone numbers there." This module covers the monitoring half. The structured-log half (severity and
-build id for 3 of 3 services) is out of scope here: it waits for another milestone's logging change.
+addresses or phone numbers there." This module covers both halves: the monitoring half (criteria 1 to 6 below) and
+the structured-log half (criterion 7). What stays out of scope here: whether every line a service writes is JSON
+(the drill needs at least one structured entry per service; tests/test_app_m10_structured_logs.py checks every line
+offline).
 
 Method (the owner's choice; prompt record
 planning/prompts/2026-12-06T013452Z-owner-chooses-the-public-access-toggle-as-the-induced-failure.md): the uptime
@@ -42,8 +45,14 @@ ever recorded), then read the IAM policy again (expected: not public); (5) poll 
 opened at or after the removal (--open-timeout, 40 minutes by default); (6) add the binding back inside a `finally`,
 so on every path (error, timeout, interrupt), with up to 3 attempts, then read the IAM policy again (expected:
 public); (7) poll until that incident is CLOSED with a closeTime after the restore (--close-timeout, 60 minutes by
-default); (8) read gate's revisions and image again. A timeout leaves the incident criterion failed with a note; an
-interrupt (Ctrl-C) stops the waiting, restores public access and still writes the result.
+default); (8) read gate's revisions and image again; (9) read the structured log entries of desk, gate and
+counterparty in the window, one `gcloud logging read` per service with the filter resource.type="cloud_run_revision",
+resource.labels.service_name, jsonPayload.build_id:* and the window's timestamps, and the value-free format
+json(severity,timestamp,resource.labels.service_name,resource.labels.revision_name,jsonPayload.build_id,
+jsonPayload.service), so no message text is ever read. The window starts when the drill starts, or at --log-since (an
+RFC 3339 time up to 24 hours earlier: the services scale to zero, so counterparty, which only desk calls during a case,
+may write nothing while no case runs) and ends after step 8. A timeout leaves the incident criterion failed with a
+note; an interrupt (Ctrl-C) stops the waiting, restores public access and still writes the result.
 
 Criteria: uptime_check_defined (an uptime check of the deployment on a /health path whose listed path, period,
 regions and matcher equal the file), alert_policy_with_channel (an enabled alert policy of the file's display name
@@ -54,7 +63,13 @@ finding is reported by file and line only, never by the matched text; a service-
 latest ready and latest created revision and the same image before and after), public_access_restored (gate public
 before, not public after the removal, public after the restore), incident_opened_and_closed (an alert of the policy
 with openTime at or after the moment the binding was removed, state CLOSED and closeTime after the moment it was
-added back).
+added back), structured_logs (for each of desk, gate and counterparty, at least 1 entry in the window whose severity is
+set, neither empty nor DEFAULT, and whose jsonPayload.build_id equals the expected build id: the release-candidate
+record's build id given with --build-id, one for all three services or SERVICE=ID per image name; without it the
+entries are read and reported and the criterion is not measured). The services write one JSON object per line with
+severity, message, time, logger, service, build_id and revision (src/servicekit/logjson.py for desk and gate,
+src/counterparty/__main__.py for counterparty); that Cloud Run parses such a line into jsonPayload with the severity is
+what this criterion confirms live.
 
 The result has the form of deploy/cloud/live_record.result and goes through write_result to a new file, with the
 project id and every run of 10 or more digits redacted (the project number is not read). Without --live the plan is
@@ -120,9 +135,25 @@ LOCAL_SECRETS = "deploy/compose/local-secrets/"
 SERVICE_IDENTITY_SUFFIX = ".gserviceaccount.com"
 UPTIME_KEYS = ("path", "period", "regions", "matcher")
 OUT_OF_SCOPE = (
-    "the structured-log half of T-DEP-04 (structured JSON logs with severity and build id for 3 of 3 services) "
-    "waits for another milestone's logging change"
+    "whether every line a service writes is JSON: the drill needs at least 1 structured entry per service in the "
+    "window; tests/test_app_m10_structured_logs.py checks every line offline"
 )
+STATIC_OUT_OF_SCOPE = "every live criterion (the monitoring half and the structured logs): they need a live run"
+LOG_FIELDS = (
+    "severity",
+    "timestamp",
+    "resource.labels.service_name",
+    "resource.labels.revision_name",
+    "jsonPayload.build_id",
+    "jsonPayload.service",
+)
+LOG_FORMAT = f"json({','.join(LOG_FIELDS)})"
+LOG_LIMIT = 200
+MAX_LOG_LOOKBACK = timedelta(hours=24)
+# A severity Cloud Logging sets from a structured line; DEFAULT (or none) means the line was not read as one.
+SET_SEVERITIES = frozenset({"DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "CRITICAL", "ALERT", "EMERGENCY"})
+_BUILD_ID = re.compile(r"[A-Za-z0-9._:+-]{1,80}", re.ASCII)
+_OFFSET_END = re.compile(r"(?:Z|[+-][0-9]{2}:?[0-9]{2})$", re.ASCII)
 PRECONDITION = "no case is running during the drill: the owner's word before the start; the drill does not measure it"
 
 # Conservative shapes for a scan of code and configuration: an address with a dotted domain that ends in letters (an
@@ -219,6 +250,30 @@ def list_alerts(project: str, display_name: str) -> Argv:
         f"--filter={alert_filter(display_name)}",
         f"--project={project}",
         f"--format={ALERT_FORMAT}",
+    )
+
+
+def log_filter(service: str, start: str, end: str) -> str:
+    """The structured entries (those with a jsonPayload.build_id) of one service's revisions in the window."""
+    return (
+        f'resource.type="cloud_run_revision" AND resource.labels.service_name="{service}" '
+        f'AND jsonPayload.build_id:* AND timestamp>="{start}" AND timestamp<="{end}"'
+    )
+
+
+def read_logs(project: str, service: str, start: str, end: str) -> Argv:
+    """The structured log entries of one service in the window, value-free: only the named fields, never message
+    text; the newest LOG_LIMIT entries."""
+    if service not in names.SERVICES:
+        raise ValueError(f"not a service of the deployment: {service}")
+    return (
+        "gcloud",
+        "logging",
+        "read",
+        log_filter(service, start, end),
+        f"--project={project}",
+        f"--limit={LOG_LIMIT}",
+        f"--format={LOG_FORMAT}",
     )
 
 
@@ -725,6 +780,98 @@ def induce_and_recover(
     return window
 
 
+# Criterion 7: the structured logs of the three services.
+
+
+def log_row(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """The value-free view of one log entry: the named fields only."""
+    return {
+        "severity": entry.get("severity"),
+        "timestamp": entry.get("timestamp"),
+        "service_name": dig(entry, "resource", "labels", "service_name"),
+        "revision": dig(entry, "resource", "labels", "revision_name"),
+        "build_id": dig(entry, "jsonPayload", "build_id"),
+        "service_field": dig(entry, "jsonPayload", "service"),
+    }
+
+
+def read_service_logs(session: Live, service: str, start: str, end: str) -> dict[str, Any]:
+    """The rows of one service's structured entries in the window, or the reason they could not be read."""
+    data, error = session.json(read_logs(session.project, service, start, end))
+    if error is not None:
+        return {"rows": [], "error": error}
+    if not isinstance(data, list):
+        return {"rows": [], "error": "the log listing is not a JSON list"}
+    return {"rows": [log_row(entry) for entry in items(data)], "error": None}
+
+
+def _distinct(rows: Sequence[Mapping[str, Any]], key: str) -> list[str]:
+    return sorted({str(row[key]) for row in rows if row.get(key) is not None})
+
+
+def logs_criterion(
+    logs: Mapping[str, Mapping[str, Any]], expected: Mapping[str, str], window: Mapping[str, Any]
+) -> Criterion:
+    clause = (
+        "for each of desk, gate and counterparty, at least 1 log entry in the drill window whose severity is set and "
+        "whose jsonPayload.build_id equals the release-candidate build id"
+    )
+    per_service: dict[str, Any] = {}
+    unread: list[str] = []
+    for service in names.SERVICES:
+        image = names.IMAGE_OF_SERVICE[service]
+        read = logs.get(service) or {"rows": [], "error": "not read"}
+        rows = [row for row in read.get("rows") or [] if row.get("service_name") == service]
+        wanted = expected.get(image)
+        matching = [
+            row
+            for row in rows
+            if row.get("severity") in SET_SEVERITIES and wanted is not None and row.get("build_id") == wanted
+        ]
+        if read.get("error"):
+            unread.append(image)
+        per_service[image] = {
+            "error": read.get("error"),
+            "entries_read": len(rows),
+            "matching": len(matching),
+            "expected_build_id": wanted,
+            "build_ids_seen": _distinct(rows, "build_id"),
+            "severities_seen": _distinct(rows, "severity"),
+            "revisions_seen": _distinct(rows, "revision"),
+            "service_fields_seen": _distinct(rows, "service_field"),
+            "earliest_matching": matching[-1]["timestamp"] if matching else None,
+        }
+    measured = {"window": dict(window), "services": per_service}
+    missing = [image for image in names.IMAGE_OF_SERVICE.values() if image not in expected]
+    if missing:
+        absent = f"no expected build id was given for {', '.join(missing)} (--build-id): the entries are only reported"
+        return Criterion("structured_logs", clause, None, measured, absent)
+    if unread:
+        return Criterion("structured_logs", clause, None, measured, f"the logs of {', '.join(unread)} were not read")
+    short = [image for image, row in per_service.items() if row["matching"] < 1]
+    note = f"no matching structured entry for {', '.join(short)}" if short else None
+    return Criterion("structured_logs", clause, not short, measured, note)
+
+
+def parse_build_ids(values: Sequence[str]) -> dict[str, str]:
+    """The expected build id per image name from --build-id values: one ID for all three services, or SERVICE=ID per
+    image name (desk, gate, counterparty), not both. Raises ValueError on a malformed or repeated value."""
+    images = tuple(names.IMAGE_OF_SERVICE.values())
+    found: dict[str, str] = {}
+    for value in values:
+        image, sep, build_id = value.rpartition("=")
+        if not _BUILD_ID.fullmatch(build_id):
+            raise ValueError("a build id is 1 to 80 characters of letters, digits and ._:+-")
+        targets = (image,) if sep else images
+        if sep and image not in images:
+            raise ValueError(f"--build-id SERVICE=ID names one of {', '.join(images)}")
+        for target in targets:
+            if target in found:
+                raise ValueError(f"the build id of {target} is given twice")
+            found[target] = build_id
+    return found
+
+
 def precondition_failures(
     uptime: Criterion,
     policy: Criterion,
@@ -760,10 +907,14 @@ def run_drill(
     sleep: Sleep,
     clock: Clock,
     poll_seconds: float = POLL_SECONDS,
+    build_ids: Mapping[str, str] | None = None,
+    log_since: datetime | None = None,
 ) -> tuple[list[Criterion], dict[str, Any]]:
-    """The live drill: the reads, the induced failure when the preconditions hold, and the six criteria."""
+    """The live drill: the reads, the induced failure when the preconditions hold, the structured log entries of the
+    window, and the seven criteria."""
     project = session.project
     display_name = str(policy["displayName"])
+    drill_start = clock()
     observations: dict[str, Any] = {"region": region, "poll_seconds": poll_seconds}
     observations["uptime_checks"] = read_listing(
         session, monitoring.list_uptime_checks(project), monitoring.uptime_view
@@ -797,6 +948,15 @@ def run_drill(
         )
     observations["window"] = window
     after = gate_snapshot(*session.json(gate_state(project, region)))
+    log_window = {
+        "start": iso(log_since or drill_start),
+        "end": iso(clock()),
+        "starts_at": "--log-since" if log_since is not None else "the drill's start",
+    }
+    logs = {
+        service: read_service_logs(session, service, log_window["start"], log_window["end"])
+        for service in names.SERVICES
+    }
     criteria = [
         uptime,
         alert_policy,
@@ -804,6 +964,7 @@ def run_drill(
         gate_criterion(before, after),
         public_criterion(public_before, window),
         incident_criterion(window),
+        logs_criterion(logs, build_ids or {}, log_window),
     ]
     return criteria, observations
 
@@ -817,7 +978,7 @@ def plan_lines(project: str, region: str, display_name: str, open_minutes: float
     alerts = shown(list_alerts(project, display_name))
     policy = shown(gate_policy(project, region))
     return [
-        "# T-DEP-04 incident drill, monitoring half (dry run: nothing runs). Precondition: no case is running.",
+        "# T-DEP-04 incident drill (dry run: nothing runs). Precondition: no case is running.",
         "# 1. scan the git-tracked text files under deploy/ for email addresses and phone numbers (offline):",
         "python3 -m evals.release.incident_drill static",
         "# 2. read the uptime checks and the alert policies (value-free formats):",
@@ -841,7 +1002,20 @@ def plan_lines(project: str, region: str, display_name: str, open_minutes: float
         alerts,
         "# 8. read gate's revisions and image again:",
         shown(gate_state(project, region)),
+        "# 9. read the structured log entries of each service in the window (value-free format, no message text):",
+        *(shown(read_logs(project, service, "<t-start>", "<t-end>")) for service in names.SERVICES),
     ]
+
+
+def check_log_since(text: str, now: datetime) -> datetime:
+    """The start of the log window from --log-since: an RFC 3339 time with its offset, not in the future and at most
+    MAX_LOG_LOOKBACK before now."""
+    moment = parse_time(text)
+    if moment is None or not _OFFSET_END.search(text.strip()):
+        raise ValueError("--log-since is an RFC 3339 time with its offset, such as 2026-12-05T18:00:00Z")
+    if moment > now or now - moment > MAX_LOG_LOOKBACK:
+        raise ValueError("--log-since lies in the past, at most 24 hours before now")
+    return moment
 
 
 def _minutes(text: str) -> float:
@@ -869,12 +1043,22 @@ def main(
     parser.add_argument("--out", type=Path, help="the new JSON file of the result (with --live)")
     parser.add_argument("--open-timeout", type=_minutes, default=OPEN_TIMEOUT_MINUTES, metavar="MIN")
     parser.add_argument("--close-timeout", type=_minutes, default=CLOSE_TIMEOUT_MINUTES, metavar="MIN")
+    parser.add_argument(
+        "--build-id",
+        action="append",
+        default=[],
+        metavar="[SERVICE=]ID",
+        help="the release-candidate record's build id, for all three services or per image name (repeatable)",
+    )
+    parser.add_argument("--log-since", metavar="TIME", help="start the log window earlier: an RFC 3339 time (UTC)")
     args = parser.parse_args(arguments)
     try:
         names.check_project_id(args.project)
         check_region(args.region)
         check = monitoring.load_uptime_check()
         policy = monitoring.load_alert_policy(check=check)
+        build_ids = parse_build_ids(args.build_id)
+        log_since = check_log_since(args.log_since, clock()) if args.log_since is not None else None
     except ValueError as error:
         parser.error(str(error))
     if args.out is not None and not args.live:
@@ -896,6 +1080,8 @@ def main(
         close_timeout=timedelta(minutes=args.close_timeout),
         sleep=sleep,
         clock=clock,
+        build_ids=build_ids,
+        log_since=log_since,
     )
     outcome = result(
         CHECK,
@@ -904,7 +1090,8 @@ def main(
         method=(
             "drill: value-free listings of the uptime checks, the alert policies and the alerts of the policy; gate's "
             "allUsers binding of roles/run.invoker removed and added back; whether gate is public read before, during "
-            "and after; gate's revisions and image before and after"
+            "and after; gate's revisions and image before and after; the structured log entries of the three services "
+            "in the window, value-free (no message text)"
         ),
         out_of_scope=OUT_OF_SCOPE,
         precondition=PRECONDITION,
@@ -916,7 +1103,7 @@ def main(
     except (OSError, CredentialShapeError, LiveCheckError) as error:
         print(f"the result could not be written: {type(error).__name__}", file=sys.stderr)
         return 1
-    print(f"{CHECK} (monitoring half): {'passed' if outcome['passed'] else 'did not pass'}")
+    print(f"{CHECK}: {'passed' if outcome['passed'] else 'did not pass'}")
     return 0 if outcome["passed"] else 1
 
 
@@ -944,7 +1131,7 @@ def static_main(argv: Sequence[str]) -> int:
             STATIC_SUBCOMMAND,
             [criterion],
             method="static scan of the git-tracked text files under deploy/; findings by file and line only",
-            out_of_scope=OUT_OF_SCOPE,
+            out_of_scope=STATIC_OUT_OF_SCOPE,
         )
         try:
             write_record(args.out, record, project_redactor("<no-project>", None))

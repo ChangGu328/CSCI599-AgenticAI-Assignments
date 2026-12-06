@@ -1,11 +1,11 @@
 """Tests of the incident drill of T-DEP-04 (evals/release/incident_drill.py), offline. Standard library only.
 
 Every gcloud command goes to a recording fake runner, a test double that keeps the uptime check, the alert policy, the
-alerts of the policy and gate's revision, image and IAM policy in memory, and opens and closes an incident a few polls
-after gate's public access is removed and added back; the clock is a test double too, moved on by the sleeps. The
-project id, the check and policy ids, the channel id, the service-account addresses, the revisions and the digests
-are synthetic. Nothing here is evidence of a live run: the drill on the release candidate keeps its own evidence (ADR
-0040, item 5).
+alerts of the policy, gate's revision, image and IAM policy and synthetic structured log entries of the three services
+in memory, and opens and closes an incident a few polls after gate's public access is removed and added back; the
+clock is a test double too, moved on by the sleeps. The project id, the check and policy ids, the channel id, the
+service-account addresses, the revisions, the build ids and the digests are synthetic. Nothing here is evidence of a
+live run: the drill on the release candidate keeps its own evidence (ADR 0040, item 5).
 
 Checks: T-DEP-04
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import sys
@@ -23,7 +24,7 @@ import unittest
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT))
@@ -51,6 +52,21 @@ CHECK = monitoring.load_uptime_check()
 POLICY = monitoring.load_alert_policy(check=CHECK)
 DISPLAY_NAME = str(POLICY["displayName"])
 WRITES = ("remove-iam-policy-binding", "add-iam-policy-binding")
+BUILD = "rc-" + hashlib.sha1(b"release-candidate").hexdigest()[:12]
+OLD_BUILD = "rc-" + hashlib.sha1(b"earlier-build").hexdigest()[:12]
+LOG_MESSAGE = "a log message the drill must never read"
+
+
+def log_entry(service: str, severity: str | None = "INFO", build_id: str = BUILD) -> dict[str, Any]:
+    """A structured log entry as Cloud Logging stores a JSON line of a service; the message is never asked for."""
+    entry: dict[str, Any] = {
+        "timestamp": iso(START + timedelta(minutes=1)),
+        "resource": {"labels": {"service_name": service, "revision_name": f"{service}-00007-abc"}},
+        "jsonPayload": {"build_id": build_id, "service": names.IMAGE_OF_SERVICE[service], "message": LOG_MESSAGE},
+    }
+    if severity is not None:
+        entry["severity"] = severity
+    return entry
 
 
 def check_item() -> dict[str, Any]:
@@ -151,6 +167,8 @@ class FakeCloud:
         self.describe_answer: Outcome | None = None
         self.policy_answer: Outcome | None = None
         self.error_while_closed: Exception | None = None
+        self.logs: dict[str, list[dict[str, Any]]] = {service: [log_entry(service)] for service in names.SERVICES}
+        self.log_answer: Outcome | None = None
 
     def run(self, argv: Sequence[str], *, stdin: str | None = None) -> Outcome:
         a = tuple(argv)
@@ -170,6 +188,9 @@ class FakeCloud:
             return self.policy_answer or Outcome(0, json.dumps(iam_policy(self.public)), "")
         if a[:3] == ("gcloud", "run", "services") and a[3] in WRITES:
             return self.write(a[3].split("-", 1)[0])
+        if a[:3] == ("gcloud", "logging", "read"):
+            service = next(name for name in names.SERVICES if f'service_name="{name}"' in a[3])
+            return self.log_answer or Outcome(0, json.dumps(self.logs[service]), "")
         return Outcome(2, "", "unexpected command")
 
     def write(self, verb: str) -> Outcome:
@@ -279,8 +300,9 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(cloud.calls, [])
         printed = out.getvalue()
-        for text in (*WRITES, "get-iam-policy", "<t-removed>", "<t-restored>", "no case is running"):
+        for text in (*WRITES, "get-iam-policy", "<t-removed>", "<t-restored>", "no case is running", "<t-start>"):
             self.assertIn(text, printed)
+        self.assertEqual(printed.count("gcloud logging read"), 3)
         self.assertNotIn("ingress", printed)
         self.assertLess(printed.index(WRITES[0]), printed.index(WRITES[1]))
 
@@ -482,12 +504,18 @@ class CriterionTests(unittest.TestCase):
 
 class DrillTests(unittest.TestCase):
     def drill(
-        self, cloud: FakeCloud, *extra: str, sleep: incident_drill.Sleep | None = None
+        self,
+        cloud: FakeCloud,
+        *extra: str,
+        sleep: incident_drill.Sleep | None = None,
+        build_ids: Sequence[str] = (BUILD,),
     ) -> tuple[int, dict[str, Any], str, str]:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "drill.json"
             arguments = ["--project", PROJECT, "--live", "--out", str(path), "--open-timeout", "10"]
             arguments += ["--close-timeout", "10", *extra]
+            for build_id in build_ids:
+                arguments += ["--build-id", build_id]
             errors = io.StringIO()
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
                 status = incident_drill.main(
@@ -516,6 +544,7 @@ class DrillTests(unittest.TestCase):
                 "gate_unchanged",
                 "public_access_restored",
                 "incident_opened_and_closed",
+                "structured_logs",
             ],
         )
         self.assertEqual(cloud.writes(), ["remove", "add"])
@@ -525,13 +554,19 @@ class DrillTests(unittest.TestCase):
         self.assertEqual(kinds[removal - 2 : removal], ["describe", "get-iam-policy"])
         self.assertEqual(kinds[removal + 1 : restore], ["get-iam-policy", "list", "list"])
         self.assertEqual(kinds[restore + 1], "get-iam-policy")
-        self.assertEqual(kinds[-1], "describe")
+        self.assertEqual(kinds[-4], "describe")
+        self.assertEqual([call[:3] for call in cloud.calls[-3:]], [("gcloud", "logging", "read")] * 3)
         self.assertEqual(
             criteria["public_access_restored"]["measured"], {"before": True, "during": False, "after": True}
         )
         self.assertEqual(criteria["incident_opened_and_closed"]["measured"]["alert"]["state"], "CLOSED")
         self.assertIn("ab" * 32, text)
-        self.assertIn("structured-log half", record["out_of_scope"])
+        self.assertIn("every line", record["out_of_scope"])
+        logs = criteria["structured_logs"]
+        self.assertTrue(logs["passed"])
+        self.assertEqual(logs["measured"]["window"]["start"], iso(START))
+        self.assertEqual({row["matching"] for row in logs["measured"]["services"].values()}, {1})
+        self.assertNotIn(LOG_MESSAGE, text)
 
     def test_a_policy_with_service_account_addresses_leaves_no_address_or_project_id_in_the_record(self) -> None:
         cloud = FakeCloud(FakeClock())
@@ -674,6 +709,152 @@ class DrillTests(unittest.TestCase):
                 self.assertNotIn(AT, text)
 
 
+class StructuredLogTests(unittest.TestCase):
+    """Criterion 7, structured_logs: severity set and the release-candidate build id in jsonPayload, 3 of 3 services."""
+
+    WINDOW: ClassVar[dict[str, str]] = {
+        "start": iso(START),
+        "end": iso(START + timedelta(hours=1)),
+        "starts_at": "the drill's start",
+    }
+
+    def logs(self, **entries: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """The read logs per service; a service named in entries gets those entries, every other one a good entry."""
+        rows = {service: [log_entry(service)] for service in names.SERVICES}
+        for image, listed in entries.items():
+            rows[f"{names.PREFIX}-{image}"] = listed
+        return {
+            service: {"rows": [incident_drill.log_row(entry) for entry in listed], "error": None}
+            for service, listed in rows.items()
+        }
+
+    def criterion(self, logs: dict[str, dict[str, Any]], expected: dict[str, str] | None = None) -> Criterion:
+        wanted = expected if expected is not None else incident_drill.parse_build_ids([BUILD])
+        return incident_drill.logs_criterion(logs, wanted, self.WINDOW)
+
+    def test_the_read_is_value_free_and_filtered_to_one_service_and_the_window(self) -> None:
+        argv = incident_drill.read_logs(PROJECT, names.COUNTERPARTY, "<t-start>", "<t-end>")
+        self.assertEqual(argv[:3], ("gcloud", "logging", "read"))
+        query = argv[3]
+        for part in (
+            'resource.type="cloud_run_revision"',
+            f'resource.labels.service_name="{names.COUNTERPARTY}"',
+            "jsonPayload.build_id:*",
+            'timestamp>="<t-start>"',
+            'timestamp<="<t-end>"',
+        ):
+            self.assertIn(part, query)
+        self.assertIn(f"--project={PROJECT}", argv)
+        fields = argv[-1].removeprefix("--format=json(").removesuffix(")").split(",")
+        self.assertEqual(
+            fields,
+            [
+                "severity",
+                "timestamp",
+                "resource.labels.service_name",
+                "resource.labels.revision_name",
+                "jsonPayload.build_id",
+                "jsonPayload.service",
+            ],
+        )
+        for value in ("message", "textPayload", "jsonPayload,", "jsonPayload)"):
+            self.assertNotIn(value, argv[-1])
+        with self.assertRaises(ValueError):
+            incident_drill.read_logs(PROJECT, "csci599-a4-billing", "<t-start>", "<t-end>")
+
+    def test_one_matching_entry_per_service_passes(self) -> None:
+        criterion = self.criterion(self.logs())
+        self.assertIs(criterion.passed, True, criterion.measured)
+        desk = criterion.measured["services"]["desk"]
+        self.assertEqual(desk["build_ids_seen"], [BUILD])
+        self.assertEqual(desk["service_fields_seen"], ["desk"])
+        self.assertEqual(desk["revisions_seen"], [f"{names.DESK}-00007-abc"])
+
+    def test_an_entry_without_a_severity_or_with_default_does_not_count(self) -> None:
+        for severity in (None, "DEFAULT", ""):
+            with self.subTest(severity=severity):
+                criterion = self.criterion(self.logs(gate=[log_entry(names.GATE, severity)]))
+                self.assertIs(criterion.passed, False)
+                self.assertIn("gate", str(criterion.note))
+                self.assertEqual(criterion.measured["services"]["gate"]["entries_read"], 1)
+
+    def test_another_build_or_another_service_does_not_count(self) -> None:
+        criterion = self.criterion(self.logs(desk=[log_entry(names.DESK, build_id=OLD_BUILD)]))
+        self.assertIs(criterion.passed, False)
+        self.assertEqual(criterion.measured["services"]["desk"]["build_ids_seen"], [OLD_BUILD])
+        foreign = self.criterion(self.logs(counterparty=[log_entry(names.GATE)]))
+        self.assertIs(foreign.passed, False)
+        self.assertEqual(foreign.measured["services"]["counterparty"]["entries_read"], 0)
+        self.assertIn("counterparty", str(foreign.note))
+
+    def test_a_service_without_entries_fails_and_one_unread_is_not_measured(self) -> None:
+        self.assertIs(self.criterion(self.logs(counterparty=[])).passed, False)
+        logs = self.logs()
+        logs[names.GATE] = {"rows": [], "error": "exit status 1: PERMISSION_DENIED"}
+        unread = self.criterion(logs)
+        self.assertIsNone(unread.passed)
+        self.assertIn("gate", str(unread.note))
+
+    def test_without_an_expected_build_id_the_entries_are_reported_and_not_measured(self) -> None:
+        criterion = self.criterion(self.logs(), {})
+        self.assertIsNone(criterion.passed)
+        self.assertIn("--build-id", str(criterion.note))
+        self.assertEqual(criterion.measured["services"]["gate"]["build_ids_seen"], [BUILD])
+
+    def test_build_ids_for_all_services_or_per_image(self) -> None:
+        self.assertEqual(incident_drill.parse_build_ids([BUILD]), {"desk": BUILD, "gate": BUILD, "counterparty": BUILD})
+        per_image = incident_drill.parse_build_ids(["desk=" + BUILD, "gate=" + OLD_BUILD, "counterparty=" + BUILD])
+        self.assertEqual(per_image["gate"], OLD_BUILD)
+        self.assertIs(
+            self.criterion(self.logs(gate=[log_entry(names.GATE, build_id=OLD_BUILD)]), per_image).passed, True
+        )
+        self.assertEqual(incident_drill.parse_build_ids([]), {})
+        for values in (["desk=a b"], ["vendor=" + BUILD], ["desk=" + BUILD, "desk=" + BUILD], [""]):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                incident_drill.parse_build_ids(values)
+
+    def test_the_log_window_can_start_earlier_within_a_day(self) -> None:
+        now = START + timedelta(hours=2)
+        self.assertEqual(incident_drill.check_log_since("2026-12-05T18:30:00Z", now), START + timedelta(minutes=30))
+        self.assertEqual(
+            incident_drill.check_log_since("2026-12-05T10:30:00-08:00", now), START + timedelta(minutes=30)
+        )
+        for text in ("2026-12-05T18:30:00", "2026-12-03T18:00:00Z", "2026-12-05T21:00:00Z", "soon"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                incident_drill.check_log_since(text, now)
+
+    def test_a_drill_with_log_since_reads_from_then_and_keeps_no_message(self) -> None:
+        clock = FakeClock()
+        clock.now = START + timedelta(hours=1)
+        cloud = FakeCloud(clock)
+        status, record, text, _ = DrillTests().drill(cloud, "--log-since", iso(START))
+        criteria = by_id(record)
+        self.assertEqual(status, 0, criteria)
+        window = criteria["structured_logs"]["measured"]["window"]
+        self.assertEqual((window["start"], window["starts_at"]), (iso(START), "--log-since"))
+        reads = [call for call in cloud.calls if call[:3] == ("gcloud", "logging", "read")]
+        self.assertEqual(len(reads), 3)
+        self.assertTrue(all(f'timestamp>="{iso(START)}"' in call[3] for call in reads))
+        self.assertNotIn(LOG_MESSAGE, text)
+        self.assertNotIn(PROJECT, text)
+
+    def test_a_drill_whose_logs_are_unstructured_fails_only_that_criterion(self) -> None:
+        cloud = FakeCloud(FakeClock())
+        cloud.logs = {service: [] for service in names.SERVICES}
+        status, record, _, _ = DrillTests().drill(cloud)
+        criteria = by_id(record)
+        self.assertEqual(status, 1)
+        self.assertIs(criteria["structured_logs"]["passed"], False)
+        self.assertTrue(all(criteria[name]["passed"] for name in criteria if name != "structured_logs"))
+        unread = FakeCloud(FakeClock())
+        unread.log_answer = Outcome(1, "", "ERROR: PERMISSION_DENIED on project 424242424242")
+        status, record, text, _ = DrillTests().drill(unread)
+        self.assertEqual(status, 1)
+        self.assertIsNone(by_id(record)["structured_logs"]["passed"])
+        self.assertFalse(record["complete"])
+        self.assertNotIn("424242424242", text)
+
+
 class UsageTests(unittest.TestCase):
     def test_bad_arguments_are_refused(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -688,6 +869,11 @@ class UsageTests(unittest.TestCase):
                 ["--project", PROJECT, "--open-timeout", "0"],
                 ["--project", PROJECT, "--close-timeout", "-5"],
                 ["--project", PROJECT, "--close-timeout", "soon"],
+                ["--project", PROJECT, "--build-id", "has space"],
+                ["--project", PROJECT, "--build-id", "billing=" + BUILD],
+                ["--project", PROJECT, "--build-id", BUILD, "--build-id", "gate=" + BUILD],
+                ["--project", PROJECT, "--log-since", "yesterday"],
+                ["--project", PROJECT, "--log-since", "2026-12-05T18:00:00"],
             ):
                 cloud = FakeCloud(FakeClock())
                 with self.subTest(arguments=arguments), contextlib.redirect_stderr(io.StringIO()):
