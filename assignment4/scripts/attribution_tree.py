@@ -46,6 +46,14 @@ Output: JSON of schema a4-attribution-tree/1 (check) or a4-template-corpus/1 (ma
 corpus root, digests, line numbers and URLs, never template text. Exit status 0 when every criterion passes, 1 when
 one fails, 2 when an input cannot be read. Standard library only; nothing under src/ is imported.
 
+Generator output (the owner's decision of 2026-12-06, a decision record of the M10 block): a JSON file holds no
+attribution line, and the schema files that pydantic writes (GENERATOR_OUTPUT, a subset of
+module_compare.GENERATED_SCHEMAS) share structural lines, such as a null type and a null default, with the JSON samples
+of pydantic's own docs. A run in such a file passes as generator output, never silently: only when the template
+belongs to the generating dependency in the corpus, the generator script and its equality test are in the tree and
+name each other and the file, and the module that builds the schema calls the dependency's schema generator
+(GENERATOR_CALL). Each such run stays in the report with generator_output set; the criterion counts them apart.
+
 Known limits: a run is found only when 6 consecutive normalized lines are equal after white space is collapsed, so a
 renamed variable breaks it; two matches that touch are merged into one run; a template whose source names no URL
 cannot be attributed, so any run with it fails (the report says so); dependency names are compared after PEP 503
@@ -76,6 +84,23 @@ import sample_scan  # noqa: E402
 import build_release  # noqa: E402
 
 SCHEMA = "a4-attribution-tree/1"
+# The generated schema files that pydantic writes: the generator script, its equality test, the module that builds
+# the schema, and the dependency whose generator writes the lines.
+GENERATOR_OUTPUT: dict[str, dict[str, str]] = {
+    "src/desk/schemas/case_state.schema.json": {
+        "generator": "scripts/fixed_schemas.py",
+        "test": "tests/test_app_graph.py",
+        "builder": "src/desk/state.py",
+        "dependency": "pydantic",
+    },
+    "src/servicekit/schemas/trace_event.schema.json": {
+        "generator": "scripts/fixed_schemas.py",
+        "test": "tests/test_app_graph.py",
+        "builder": "src/servicekit/trace_schema.py",
+        "dependency": "pydantic",
+    },
+}
+GENERATOR_CALL = re.compile(r"\.(?:json_schema|model_json_schema)\(")
 CHECK_ID = "T-SRC-08"
 MIN_RUN = module_compare.MIN_RUN
 PYPROJECT = "pyproject.toml"
@@ -382,6 +407,34 @@ def criterion(name: str, problems: Sequence[str], **detail: Any) -> dict[str, An
     return {"name": name, "passed": not problems, "detail": {"problems": list(problems), **detail}}
 
 
+def generator_evidence(tree: feature_reach.Tree, path: str) -> dict[str, Any] | None:
+    """The generator, test and builder of a generated file when all are in the tree and name each other, else None."""
+    entry = GENERATOR_OUTPUT.get(path)
+    if entry is None or path not in module_compare.GENERATED_SCHEMAS:
+        return None
+    if not all(entry[name] in tree for name in ("generator", "test", "builder")):
+        return None
+    generator = tree.read(entry["generator"]).decode("utf-8", errors="replace")
+    test = tree.read(entry["test"]).decode("utf-8", errors="replace")
+    builder = tree.read(entry["builder"]).decode("utf-8", errors="replace")
+    generator_module = Path(entry["generator"]).stem
+    if Path(path).name not in generator or generator_module not in test or not GENERATOR_CALL.search(builder):
+        return None
+    return dict(entry)
+
+
+def mark_generator_output(tree: feature_reach.Tree, path: str, runs: Sequence[dict[str, Any]], corpus: Corpus) -> None:
+    """Sets generator_output on each unattributed run of a generated file whose template is the generator's own."""
+    evidence = generator_evidence(tree, path)
+    for run in runs:
+        run["generator_output"] = None
+        if evidence is None or run["attributed_at_point_of_use"]:
+            continue
+        owned = corpus.dependency_templates.get(normalized_name(evidence["dependency"]), [])
+        if run["template"] in owned:
+            run["generator_output"] = evidence
+
+
 def check(tree: feature_reach.Tree, pairs: Sequence[tuple[Path, Path]], recorded: Sequence[Path]) -> dict[str, Any]:
     corpus = load_corpora(pairs)
     index = CorpusIndex.build(corpus.templates)
@@ -399,6 +452,7 @@ def check(tree: feature_reach.Tree, pairs: Sequence[tuple[Path, Path]], recorded
             continue
         compared.append({"path": path, "sha256": hashlib.sha256(data).hexdigest()})
         if runs:
+            mark_generator_output(tree, path, runs, corpus)
             with_runs.append({"path": path, "generated": path in module_compare.GENERATED_SCHEMAS, "runs": runs})
     dependencies, dependency_problems = dependency_report(tree, corpus)
     recorded_rows, recorded_problems = recorded_report(tree, recorded, corpus)
@@ -409,8 +463,9 @@ def check(tree: feature_reach.Tree, pairs: Sequence[tuple[Path, Path]], recorded
         + (" (attributed elsewhere in the module only)" if run["attributed_elsewhere_in_module"] else "")
         for module in with_runs
         for run in module["runs"]
-        if not run["attributed_at_point_of_use"]
+        if not run["attributed_at_point_of_use"] and not run["generator_output"]
     ]
+    generator_runs = sum(1 for module in with_runs for run in module["runs"] if run["generator_output"])
     coverage = list(corpus.problems) + drift
     if not compared:
         coverage.append("no module in scope was found in the tree")
@@ -442,6 +497,7 @@ def check(tree: feature_reach.Tree, pairs: Sequence[tuple[Path, Path]], recorded
             " in or directly above them",
             unattributed + ([] if corpus.templates else ["the comparison did not run: no usable template"]),
             runs=sum(len(module["runs"]) for module in with_runs),
+            generator_output_runs=generator_runs,
         ),
     ]
     return {

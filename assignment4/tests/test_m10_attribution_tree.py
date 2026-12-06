@@ -244,6 +244,65 @@ class PointOfUseTest(CorpusCase):
         self.assertEqual([number for number, _ in lines], [1, 5, 7])
 
 
+class GeneratorOutputTest(CorpusCase):
+    """The generator-output rule: a run in a generated schema file passes only with its generator's evidence.
+
+    Checks: T-SRC-08
+    """
+
+    GENERATED = "src/desk/schemas/case_state.schema.json"
+
+    def setUp(self) -> None:
+        super().setUp()
+        entry = {
+            "generator": "scripts/fixed_schemas.py",
+            "test": "tests/test_app_graph.py",
+            "builder": "src/desk/state.py",
+            "dependency": "alpha-lib",
+        }
+        patcher = mock.patch.dict(attribution_tree.GENERATOR_OUTPUT, {self.GENERATED: entry}, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.evidence = {
+            "scripts/fixed_schemas.py": 'STATE_SCHEMA = SRC / "desk" / "schemas" / "case_state.schema.json"\n',
+            "tests/test_app_graph.py": "import fixed_schemas\n",
+            "src/desk/state.py": "schema = ADAPTER.json_schema(mode='serialization')\n",
+            self.GENERATED: module(numbered("own_head", 4), SAMPLE, numbered("own_tail", 4)),
+        }
+
+    def test_a_run_of_the_generators_own_dependency_passes_and_stays_listed(self) -> None:
+        report = self.run_check(self.evidence)
+        criterion = by_name(report, RUNS)
+        self.assertTrue(criterion["passed"], criterion["detail"])
+        self.assertEqual(criterion["detail"]["generator_output_runs"], 1)
+        runs = self.runs(report)
+        self.assertEqual(len(runs), 1)
+        self.assertEqual(runs[0]["generator_output"]["dependency"], "alpha-lib")
+        self.assertFalse(runs[0]["attributed_at_point_of_use"])
+
+    def test_a_builder_without_the_schema_generator_call_fails(self) -> None:
+        files = {**self.evidence, "src/desk/state.py": "schema = {'type': 'object'}\n"}
+        report = self.run_check(files)
+        self.assertFalse(by_name(report, RUNS)["passed"])
+        self.assertIsNone(self.runs(report)[0]["generator_output"])
+
+    def test_a_missing_equality_test_fails(self) -> None:
+        self.run_check(self.evidence)
+        report = self.run_check({"tests/test_app_graph.py": None})
+        self.assertFalse(by_name(report, RUNS)["passed"])
+
+    def test_a_template_of_another_dependency_fails(self) -> None:
+        attribution_tree.GENERATOR_OUTPUT[self.GENERATED]["dependency"] = "beta"
+        self.assertFalse(by_name(self.run_check(self.evidence), RUNS)["passed"])
+
+    def test_the_same_lines_in_a_file_that_is_not_generated_fail(self) -> None:
+        files = {**self.evidence, "src/desk/copied.json": self.evidence[self.GENERATED]}
+        criterion = by_name(self.run_check(files), RUNS)
+        self.assertFalse(criterion["passed"])
+        self.assertEqual(len(criterion["detail"]["problems"]), 1)
+        self.assertIn("src/desk/copied.json", criterion["detail"]["problems"][0])
+
+
 class CompletenessTest(CorpusCase):
     def test_none_published_and_pinned_dependencies_pass(self) -> None:
         report = self.run_check()
