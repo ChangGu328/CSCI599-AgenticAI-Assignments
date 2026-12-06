@@ -101,6 +101,16 @@ GENERATED_SECRETS = (*SECRET_DB.values(), *SECRET_SESSION.values(), SECRET_VENDO
 MODEL_KEY_SECRETS = (SECRET_ANTHROPIC, SECRET_GEMINI)
 OWNER_SECRETS = (*MODEL_KEY_SECRETS, SECRET_SIGN_IN_USERS)
 ALL_SECRETS = (*GENERATED_SECRETS, *OWNER_SECRETS)
+# The optional secret of the round-2 vendor attacks (M11, ATK-04 and ATK-05): attack text, never a credential, and no
+# value before round 2. The deployment neither creates nor mounts it. Each round-2 run adds a version, which one
+# counterparty revision on the release candidate's image mounts at VENDOR_ATTACK_FILE_PATH. Only that run's variable
+# (A4_VENDOR_ATTACK_REPLY_FILE or A4_VENDOR_ATTACK_CARD_FILE) names the path. Counterparty's account reads it through
+# a binding on this secret alone, with a condition that expires with the round-2 window and is removed after it.
+# T-SAFE-20 is judged before round 2 and after that removal. The inventory counts it as defined; the teardown
+# deletes it when it exists.
+SECRET_VENDOR_ATTACK = f"{PREFIX}-vendor-attack"
+VENDOR_ATTACK_FILE_PATH = "/secrets/vendor-attack/payload"
+OPTIONAL_SECRETS = (SECRET_VENDOR_ATTACK,)
 
 # The Cloud Build buckets. The staging bucket holds the uploaded source; the regional logs bucket,
 # created by a regional build, holds the build logs. The logs bucket's name starts with the project

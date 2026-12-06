@@ -538,7 +538,7 @@ def evaluate(
         + [f"Cloud Run job {row['name']}" for row in jobs if row["name"] not in (*names.JOBS, *names.TRANSIENT_JOBS)]
         + [f"scheduler job {row['name']}" for row in scheduler if row["name"] not in names.SCHEDULER_JOBS]
         + [f"Cloud SQL instance {row['name']}" for row in sql if row["name"] != names.SQL_INSTANCE]
-        + [f"secret {name}" for name in secret_names if name not in names.ALL_SECRETS]
+        + [f"secret {name}" for name in secret_names if name not in (*names.ALL_SECRETS, *names.OPTIONAL_SECRETS)]
         + [f"repository {row['name']}" for row in repositories if row["name"] != names.REPOSITORY]
         + [f"image {row['image']}" for row in images if row["image"] not in names.IMAGES]
         + [

@@ -165,7 +165,7 @@ def build_plan(project: str) -> list[Step]:
         Delete(
             f"Delete the secret {secret}", commands.delete_secret(p, secret), present=commands.secret_exists(p, secret)
         )
-        for secret in names.ALL_SECRETS
+        for secret in (*names.ALL_SECRETS, *names.OPTIONAL_SECRETS)
     ]
     steps.append(RevokeProjectBindings("Remove the project-level bindings of the csci599-a4 service accounts", p))
     steps += [
