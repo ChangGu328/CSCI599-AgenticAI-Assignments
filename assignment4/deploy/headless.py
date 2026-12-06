@@ -100,7 +100,9 @@ class Session:
         )
         try:
             url = page_socket(devtools_port(self.profile))
-            self._socket = connect(url, max_size=None, open_timeout=15)
+            # No keepalive pings on this local socket: during a long wait of the caller (a redeploy of every service,
+            # minutes) a missed pong closed the session with 1011 (ADR 0169); each command keeps its own timeout.
+            self._socket = connect(url, max_size=None, open_timeout=15, ping_interval=None)
             self.send("Page.enable")
             self.send("Network.enable")
             self.send("Runtime.enable")
