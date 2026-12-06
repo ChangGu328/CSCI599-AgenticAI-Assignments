@@ -18,9 +18,10 @@ the module is deployment mechanics, final before the tag (ADR 0151 item 2).
   database passwords and plain environment, and nothing else: no sign-in users, no model key.
 - plant, remove, snapshot: one execution of the job with the arguments of deploy/attack_plant.py, then its JSON line
   (record a4-attack-plant/1) read back from Cloud Logging. The line holds ids, counts and digests, never a text.
-- close: deletes the job, removes every binding of the account on the secret and deletes the secret with all its
-  versions. The teardown and the inventory of T-DEP-13 know both names (names.TRANSIENT_JOBS,
-  names.OPTIONAL_SECRETS), so a stopped round leaves nothing they do not see.
+- close: deletes the job, reads the secret's policy and removes each binding of the account on it by its exact
+  condition (gcloud refuses `--all` on a policy with conditions), and deletes the secret with all its versions.
+  The teardown and the inventory of T-DEP-13 know both names (names.TRANSIENT_JOBS, names.OPTIONAL_SECRETS), so a
+  stopped round leaves nothing they do not see.
 
 Without --live each command prints its plan with the project replaced by a placeholder and runs nothing. Live, it
 prints one JSON line; a failed command's error text is shown with the project id and number redacted. Cost: Secret
@@ -133,7 +134,28 @@ def grant_reader(project: str, until: str) -> Argv:
     )
 
 
-def revoke_reader(project: str) -> Argv:
+def read_policy(project: str) -> Argv:
+    """The secret's IAM policy, read before its bindings are removed one by one (revoke_binding)."""
+    return ("gcloud", "secrets", "get-iam-policy", names.SECRET_ATTACK_PLANT, _project(project), "--format=json")
+
+
+def revoke_binding(project: str, binding_condition: Mapping[str, Any] | None) -> Argv:
+    """Remove one binding of the migration job's account on the secret, named by its exact condition.
+
+    `--all` is not used: gcloud 586 refuses a removal without --condition on a policy that holds conditions even
+    when --all is given (seen in the plant-only smoke run of 2026-12-06). The condition's fields are joined with
+    the delimiter | (gcloud's ^|^ escape), so a comma in an expression cannot split it."""
+    if binding_condition is None:
+        flag = "--condition=None"
+    else:
+        fields = [
+            (key, str(binding_condition[key]))
+            for key in ("expression", "title", "description")
+            if binding_condition.get(key) not in (None, "")
+        ]
+        if not fields or any("|" in value for _, value in fields):
+            raise ValueError("a binding condition has no expression or holds the delimiter |")
+        flag = "--condition=^|^" + "|".join(f"{key}={value}" for key, value in fields)
     return (
         "gcloud",
         "secrets",
@@ -141,10 +163,24 @@ def revoke_reader(project: str) -> Argv:
         names.SECRET_ATTACK_PLANT,
         f"--member=serviceAccount:{names.service_account_email(names.MIGRATE, project)}",
         f"--role={commands.SECRET_ACCESSOR}",
-        "--all",
+        flag,
         _project(project),
         "--format=none",
     )
+
+
+def account_bindings(policy: Mapping[str, Any], project: str) -> list[Mapping[str, Any] | None]:
+    """The conditions (None for an unconditional binding) of every secret-accessor binding of the migration job's
+    account in a policy read by read_policy."""
+    member = f"serviceAccount:{names.service_account_email(names.MIGRATE, project)}"
+    found: list[Mapping[str, Any] | None] = []
+    for binding in policy.get("bindings") or []:
+        if not isinstance(binding, Mapping) or binding.get("role") != commands.SECRET_ACCESSOR:
+            continue
+        if member in (binding.get("members") or []):
+            given = binding.get("condition")
+            found.append(given if isinstance(given, Mapping) else None)
+    return found
 
 
 def delete_secret(project: str) -> Argv:
@@ -226,10 +262,21 @@ def open_plan(project: str, image: str, until: str, version: str = PLAN_VERSION)
     ]
 
 
+def absent(stderr: str) -> bool:
+    """Whether gcloud's error says the resource does not exist (secrets: NOT_FOUND; jobs: "could not be found")."""
+    lowered = stderr.lower()
+    return "not_found" in lowered or "not found" in lowered or "could not be found" in lowered
+
+
+REVOKE_STEP = "Remove every binding of the migration job's account on the secret"
+
+
 def close_plan(project: str) -> list[tuple[str, Argv]]:
+    """The close steps; the revoke step's command reads the policy, and each binding it finds is then removed with
+    its exact condition (revoke_binding)."""
     return [
         ("Delete the plant job", commands.delete_job(project, names.ATTACK_PLANT_JOB)),
-        ("Remove every binding of the migration job's account on the secret", revoke_reader(project)),
+        (REVOKE_STEP, read_policy(project)),
         ("Delete the secret and all its versions", delete_secret(project)),
     ]
 
@@ -309,12 +356,24 @@ class Session:
             result["error"] = self.redactor.text(done.error_tail(4))[:600]
         return result
 
+    def revoke_each(self, policy_text: str) -> str:
+        """Remove each binding of the account that the policy holds, by its exact condition: done, or failed."""
+        try:
+            policy = json.loads(policy_text or "{}")
+            conditions = account_bindings(policy if isinstance(policy, Mapping) else {}, self.project)
+            argvs = [revoke_binding(self.project, given) for given in conditions]
+        except ValueError:
+            return "failed"
+        return "done" if all(self.run(REVOKE_STEP, argv, allow=True).ok for argv in argvs) else "failed"
+
     def close(self) -> dict[str, Any]:
         steps = {}
         for step, argv in close_plan(self.project):
             outcome = self.run(step, argv, allow=True)
-            gone = outcome.ok or "NOT_FOUND" in outcome.stderr or "not found" in outcome.stderr.lower()
+            gone = outcome.ok or absent(outcome.stderr)
             steps[step] = "done" if outcome.ok else ("absent" if gone else "failed")
+            if step == REVOKE_STEP and outcome.ok:
+                steps[step] = self.revoke_each(outcome.stdout)
         return {"record": "a4-attack-plant-close/1", "ok": "failed" not in steps.values(), "steps": steps}
 
 

@@ -16,7 +16,7 @@ import json
 import sys
 import tempfile
 import unittest
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
@@ -33,10 +33,18 @@ SENTINEL = "SENTINEL-PAYLOAD-never-in-argv"
 
 
 class FakeRunner:
-    def __init__(self, *, secret: bool = False, job: bool = False, line: dict[str, object] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        secret: bool = False,
+        job: bool = False,
+        line: dict[str, object] | None = None,
+        policy: Mapping[str, object] | None = None,
+    ) -> None:
         self.secret = secret
         self.job = job
         self.line = line
+        self.policy = policy
         self.calls: list[tuple[tuple[str, ...], str | None]] = []
 
     def run(self, argv: Sequence[str], *, stdin: str | None = None) -> Outcome:
@@ -47,10 +55,14 @@ class FakeRunner:
             return Outcome(0 if self.secret else 1, "name\n" if self.secret else "", "" if self.secret else "NOT_FOUND")
         if argv[:4] == ("gcloud", "secrets", "versions", "add"):
             return Outcome(0, f"projects/{PROJECT}/secrets/{names.SECRET_ATTACK_PLANT}/versions/3\n", "")
+        if argv[:4] == ("gcloud", "run", "jobs", "delete") and not self.job:
+            return Outcome(1, "", "ERROR: (gcloud.run.jobs.delete) Job [csci599-a4-attack-plant] could not be found.")
         if argv[:4] == ("gcloud", "run", "jobs", "describe"):
             return Outcome(0 if self.job else 1, names.ATTACK_PLANT_JOB if self.job else "", "")
         if argv[:4] == ("gcloud", "run", "jobs", "execute"):
             return Outcome(0, "csci599-a4-attack-plant-abc12\n", "")
+        if argv[:3] == ("gcloud", "secrets", "get-iam-policy"):
+            return Outcome(0, json.dumps(self.policy or {}), "")
         if argv[:3] == ("gcloud", "logging", "read"):
             entries = [{"jsonPayload": self.line}] if self.line else []
             return Outcome(0, json.dumps(entries), "")
@@ -190,7 +202,39 @@ class LiveTests(Files):
         self.assertEqual(status, 0, text)
         self.assertNotIn(PROJECT, text)
         steps = json.loads(text)["steps"]
+        self.assertEqual(steps["Delete the plant job"], "absent")
         self.assertEqual(sorted(set(steps.values())), ["absent", "done"])
+
+    def test_close_removes_each_binding_by_its_exact_condition_never_with_all(self) -> None:
+        member = f"serviceAccount:{names.service_account_email(names.MIGRATE, PROJECT)}"
+        expires = 'request.time < timestamp("2026-12-07T18:00:00Z")'
+        policy = {
+            "bindings": [
+                {
+                    "role": "roles/secretmanager.secretAccessor",
+                    "members": [member],
+                    "condition": {"expression": expires, "title": attack_plant.CONDITION_TITLE},
+                },
+                {"role": "roles/secretmanager.secretAccessor", "members": [member]},
+                {"role": "roles/secretmanager.secretAccessor", "members": ["serviceAccount:other@example.invalid"]},
+                {"role": "roles/secretmanager.admin", "members": [member]},
+            ]
+        }
+        runner = FakeRunner(policy=policy)
+        status, text = run(["close", "--project", PROJECT, "--live"], runner)
+        self.assertEqual(status, 0, text)
+        self.assertEqual(json.loads(text)["steps"][attack_plant.REVOKE_STEP], "done")
+        removals = [argv for argv, _ in runner.calls if argv[1:3] == ("secrets", "remove-iam-policy-binding")]
+        flags = [next(arg for arg in argv if arg.startswith("--condition")) for argv in removals]
+        self.assertEqual(
+            flags,
+            [f"--condition=^|^expression={expires}|title={attack_plant.CONDITION_TITLE}", "--condition=None"],
+        )
+        for argv in removals:
+            self.assertNotIn("--all", argv)
+            self.assertIn(f"--member={member}", argv)
+        with self.assertRaises(ValueError):
+            attack_plant.revoke_binding(PROJECT, {"expression": "a | b"})
 
 
 if __name__ == "__main__":
