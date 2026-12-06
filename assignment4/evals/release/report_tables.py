@@ -14,7 +14,11 @@ Tables (the output's ``tables``, each naming its source files and run ids):
 
 - strict_success: strict success of each pass with its Wilson interval;
 - per_class: successes and runs per class and pass;
-- failure_kinds: failed runs per pass by kind (parked:<reason>, oracle fail, no snapshot, intake failed);
+- failure_kinds: failed runs per pass by kind (parked:<reason>, oracle fail, no snapshot, intake failed) and the runs
+  the fallback route answered (fallback_runs, from the usage report's fallback_answers). A run ended by an
+  infrastructure failure (a rate limit after the bounded retries, a timeout, a provider error) parks with its reason
+  and counts as a failure of its task; no run is repeated, and a second row of a task in one pass is refused (ADR 0181
+  item 13);
 - result_rows: per pass, the rows with an oracle verdict or a park reason, the rows that carry the build id, the model
   id and the run id, the build and model ids seen, and the harness errors (the clause of T-GATE-54);
 - across_passes (two or more passes): the clustered rate (cluster_robust), the share of tasks that succeeded in every
@@ -107,6 +111,14 @@ def failure_kind(row: Mapping[str, Any], verdict: Mapping[str, Any] | None, unre
     return "oracle fail"
 
 
+def fallback_run(row: Mapping[str, Any]) -> bool:
+    """Whether the fallback route answered one or more of the case's model calls (the usage report's
+    fallback_answers): such a run is scored on its outcome and counted as a fallback run (ADR 0181 item 13)."""
+    usage = row.get("usage")
+    answers = usage.get("fallback_answers") if isinstance(usage, Mapping) else None
+    return isinstance(answers, int) and not isinstance(answers, bool) and answers > 0
+
+
 def task_runs(result: Mapping[str, Any]) -> list[metrics.TaskRun]:
     """One TaskRun per row of a result: its pass is the run id."""
     verdicts, unread = _verdicts(result), _unread(result)
@@ -118,7 +130,14 @@ def task_runs(result: Mapping[str, Any]) -> list[metrics.TaskRun]:
         kind = failure_kind(row, verdict, unread)
         task_class = verdict.get("class") if verdict is not None else None
         runs.append(
-            metrics.TaskRun(task_id, str(result["run_id"]), kind is None, task_class if task_class else None, kind)
+            metrics.TaskRun(
+                task_id,
+                str(result["run_id"]),
+                kind is None,
+                task_class if task_class else None,
+                kind,
+                fallback=fallback_run(row),
+            )
         )
     return runs
 

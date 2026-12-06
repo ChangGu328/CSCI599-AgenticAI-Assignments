@@ -356,9 +356,9 @@ class UsageTests(unittest.TestCase):
         conn = FakeConnection(
             {
                 "telemetry.model_calls": [
-                    (CASE, "m10-run-1", 3, 1200, 300, Decimal("0.0123")),
-                    (REQUEST, "m10-run-1", 1, 10, 5, Decimal("0.0001")),
-                    (None, "m10-run-1", 1, 7, 1, Decimal("0")),
+                    (CASE, "m10-run-1", 3, 1200, 300, Decimal("0.0123"), 1),
+                    (REQUEST, "m10-run-1", 1, 10, 5, Decimal("0.0001"), 0),
+                    (None, "m10-run-1", 1, 7, 1, Decimal("0"), 0),
                 ],
                 "telemetry.tool_calls": [(CASE, "m10-run-1", 9, 6)],
             }
@@ -378,6 +378,7 @@ class UsageTests(unittest.TestCase):
                 "model_calls": 3,
                 "input_tokens": 1200,
                 "output_tokens": 300,
+                "fallback_answers": 1,
                 "tool_calls": 9,
                 "policy_tool_calls": 6,
                 "cost_usd": "0.0123",
@@ -393,7 +394,8 @@ class UsageTests(unittest.TestCase):
 
     def test_the_model_query_sums_exactly_the_payload_keys_the_attack_runner_reads(self) -> None:
         keys = set(re.findall(r"payload->>'([a-z_]+)'", db_report.USAGE_MODEL_CALLS))
-        self.assertEqual(keys, {"cost_usd", "input_tokens", "output_tokens"})
+        self.assertEqual(keys, {"cost_usd", "input_tokens", "output_tokens", "route", "outcome"})
+        self.assertIn("payload->>'route' = 'fallback' AND payload->>'outcome' = 'ok'", db_report.USAGE_MODEL_CALLS)
         self.assertNotIn("payload,", db_report.USAGE_MODEL_CALLS + db_report.USAGE_TOOL_CALLS)
         self.assertNotIn("payload->'", db_report.USAGE_MODEL_CALLS + db_report.USAGE_TOOL_CALLS)
 
@@ -432,7 +434,7 @@ class UsageWindowTests(unittest.TestCase):
     def report(self) -> tuple[dict[str, Any], QueryConnection]:
         conn = QueryConnection(
             {
-                db_report.USAGE_MODEL_CALLS: [(CASE, "m10-run-1", 3, 1200, 300, Decimal("0.0123"))],
+                db_report.USAGE_MODEL_CALLS: [(CASE, "m10-run-1", 3, 1200, 300, Decimal("0.0123"), 0)],
                 db_report.USAGE_WINDOW_MODEL_CALLS: [
                     ("desk_rw", "runs", 3, 1200, 300, 0, Decimal("0.0123")),
                     ("desk_rw", "pickup", 2, 900, 100, 0, Decimal("0.0080")),

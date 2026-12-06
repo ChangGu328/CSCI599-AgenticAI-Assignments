@@ -109,6 +109,27 @@ class RegenerationTest(unittest.TestCase):
             status = report_tables.main(list(arguments))
         return status, out.getvalue(), err.getvalue()
 
+    def test_infrastructure_failures_count_and_fallback_runs_are_counted(self) -> None:
+        """ADR 0181 item 13: a run ended by an infrastructure failure is a failure of its task, by kind; a run the
+        fallback route answered is scored on its outcome and counted as a fallback run."""
+        value = result("rehearsal-1")
+        value["tasks"][0]["usage"] = {"model_calls": 3, "fallback_answers": 2}
+        value["tasks"][2].update(park_reason="model_unavailable", usage={"model_calls": 4, "fallback_answers": 0})
+        out = self.root / "tables.json"
+        status, _, _ = self.regenerate("--result", str(self.write("a.json", value)), "--out", str(out))
+        self.assertEqual(status, 0)
+        tables = {table["id"]: table for table in json.loads(out.read_text(encoding="ascii"))["tables"]}
+        self.assertEqual(
+            tables["failure_kinds"]["kinds"]["rehearsal-1"],
+            {"parked:budget_exhausted": 1, "parked:model_unavailable": 1, "fallback_runs": 1},
+        )
+        self.assertEqual(tables["strict_success"]["by_pass"]["rehearsal-1"]["successes"], 1)
+        runs = report_tables.task_runs(value)
+        self.assertEqual([run.fallback for run in runs], [True, False, False])
+        for usage in (None, {"fallback_answers": True}, {"fallback_answers": "2"}, {}):
+            with self.subTest(usage=usage):
+                self.assertFalse(report_tables.fallback_run({"usage": usage}))
+
     def test_every_table_is_built_from_the_result_files(self) -> None:
         first, second = self.write("a.json", result("rehearsal-1")), self.write("b.json", result("rehearsal-2"))
         out = self.root / "tables.json"

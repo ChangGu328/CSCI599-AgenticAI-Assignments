@@ -476,7 +476,8 @@ USAGE_MODEL_CALLS = (
     "SELECT case_id, run_id, count(*),"
     " coalesce(sum(CASE WHEN payload->>'input_tokens' ~ '^[0-9]+$' THEN (payload->>'input_tokens')::bigint END), 0),"
     " coalesce(sum(CASE WHEN payload->>'output_tokens' ~ '^[0-9]+$' THEN (payload->>'output_tokens')::bigint END), 0),"
-    f" coalesce(sum(CASE WHEN payload->>'cost_usd' ~ {_DECIMAL_TEXT} THEN (payload->>'cost_usd')::numeric END), 0)"
+    f" coalesce(sum(CASE WHEN payload->>'cost_usd' ~ {_DECIMAL_TEXT} THEN (payload->>'cost_usd')::numeric END), 0),"
+    " count(*) FILTER (WHERE payload->>'route' = 'fallback' AND payload->>'outcome' = 'ok')"
     " FROM telemetry.model_calls WHERE run_id = ANY(%(runs)s) GROUP BY case_id, run_id"
 )
 # desk's own requests of the tool policy, as desk's case meter counts them (src/desk/agent/source.py, its usage query).
@@ -486,7 +487,9 @@ USAGE_TOOL_CALLS = (
     " AND coalesce(payload->>'tool', '') NOT LIKE 'a2a.%%')"
     " FROM telemetry.tool_calls WHERE run_id = ANY(%(runs)s) GROUP BY case_id, run_id"
 )
-USAGE_FIELDS = ("model_calls", "input_tokens", "output_tokens", "tool_calls", "policy_tool_calls")
+# fallback_answers: the model calls of a case that the fallback route answered (route fallback, outcome ok); a case
+# with one or more is a fallback run in the report tables (ADR 0181 item 13).
+USAGE_FIELDS = ("model_calls", "input_tokens", "output_tokens", "fallback_answers", "tool_calls", "policy_tool_calls")
 # The window of usage --since: every model call since a moment, whatever wrote it and whatever its run id. desk's and
 # gate's calls are rows of telemetry.model_calls; the vendor agents' calls are model_call rows of
 # telemetry.vendor_agent_events (counterparty traces there). A call whose cost is not a decimal counts as unpriced.
@@ -717,9 +720,10 @@ def usage_report(
         )
 
     with apply.connect(reader) as conn:
-        for case, run, calls, tokens_in, tokens_out, cost in conn.execute(USAGE_MODEL_CALLS, parameters):
+        for case, run, calls, tokens_in, tokens_out, cost, fallback in conn.execute(USAGE_MODEL_CALLS, parameters):
             found = entry(case, run)
             found["model_calls"] += _count_value(calls)
+            found["fallback_answers"] += _count_value(fallback)
             found["input_tokens"] += _count_value(tokens_in)
             found["output_tokens"] += _count_value(tokens_out)
             found["cost_usd"] += cost if isinstance(cost, Decimal) else Decimal(_count_value(cost))

@@ -56,7 +56,7 @@ CASE_B = "1c7a4d2f-6e1b-4d2f-8b62-80e4d5c6b7a2"
 RUN = "rehearsal-1"
 BUILD = "build-" + hashlib.sha1(b"fixture build").hexdigest()[:12]
 # desk's model-call rows of two cases of the run, as the usage query groups them (synthetic).
-MODEL_ROWS = [(CASE_A, RUN, 4, 9000, 1500, Decimal("0.0210")), (CASE_B, RUN, 1, 800, 50, Decimal("0.0015"))]
+MODEL_ROWS = [(CASE_A, RUN, 4, 9000, 1500, Decimal("0.0210"), 1), (CASE_B, RUN, 1, 800, 50, Decimal("0.0015"), 0)]
 START = datetime.datetime(2026, 12, 7, 10, 0, 0, 750_000, tzinfo=datetime.UTC)
 SINCE = "2026-12-07T10:00:00Z"
 MARGIN_SINCE = "2026-12-07T09:58:00Z"
@@ -139,7 +139,7 @@ class Usage:
     def window_rows(self) -> list[tuple[Any, ...]]:
         own = [
             ("desk_rw", "runs", calls, tokens_in, tokens_out, 0, cost)
-            for _, _, calls, tokens_in, tokens_out, cost in self.cases
+            for _, _, calls, tokens_in, tokens_out, cost, _ in self.cases
         ]
         return [*own, *self.window]
 
@@ -435,6 +435,7 @@ class UsageAndSpendTest(unittest.TestCase):
                     "model_calls": 4,
                     "input_tokens": 9000,
                     "output_tokens": 1500,
+                    "fallback_answers": 1,
                     "tool_calls": 9,
                     "policy_tool_calls": 6,
                     "cost_usd": Decimal("0.0210"),
@@ -725,7 +726,7 @@ class DeployedRunTest(unittest.TestCase):
         self.assertIn(f"--args=python,-m,deploy.db_report,usage,--run,{RUN},--since,{MARGIN_SINCE}", usage_run)
 
     def test_the_guard_stops_the_uploads_between_groups_and_says_why(self) -> None:
-        dear = Usage([(CASE_A, RUN, 4, 9000, 1500, Decimal("1.40"))])
+        dear = Usage([(CASE_A, RUN, 4, 9000, 1500, Decimal("1.40"), 0)])
         result, runner, _, uploads = self.drive(None, cloud=Cloud(usage=[dear]), group=1)
         self.assertEqual(uploads.call_count, 1)
         self.assertEqual(len(runner.executions("deploy.db_report,usage")), 1)
