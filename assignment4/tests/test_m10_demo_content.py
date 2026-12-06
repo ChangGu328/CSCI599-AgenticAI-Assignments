@@ -125,6 +125,12 @@ class FakeStack:
         self.runs: list[tuple[str, ...]] = []
         self.read_fails = False
         self.intake_uploads: list[dict[str, Any]] = []
+        # The A2A states as the stack spells them (desk stores and shows TASK_STATE_INPUT_REQUIRED and
+        # TASK_STATE_COMPLETED), case 2's numbered retrieval rounds, and whether its stop_retrieval rows (no round
+        # number) are stored beside them.
+        self.states = ("input-required", "completed")
+        self.round_numbers: tuple[int, ...] = (1, 2)
+        self.stop_rows = False
 
     # -- the page session ------------------------------------------------------------------------------
 
@@ -343,9 +349,9 @@ class FakeStack:
                     "http_method": method,
                     "task_state": state,
                 }
-                for n, (method, state) in enumerate((("GET", None), ("POST", "input-required"), ("POST", "completed")))
+                for n, (method, state) in enumerate((("GET", None), ("POST", self.states[0]), ("POST", self.states[1])))
             ]
-            tables["remote_tasks"].append({"case_id": case_id, "state": "completed"})
+            tables["remote_tasks"].append({"case_id": case_id, "state": self.states[1]})
             tables["claims"].append(
                 {
                     "case_id": case_id,
@@ -363,8 +369,10 @@ class FakeStack:
             )
         if "case2" in self.cases:
             case_id, at = CASE_IDS["case2"], self.cases["case2"]["at"]
+            numbers: list[int | None] = list(self.round_numbers) + ([None, None] if self.stop_rows else [])
             tables["rounds"] += [
-                {"case_id": case_id, "round_number": n, "created_at": iso(at + dt.timedelta(seconds=n))} for n in (1, 2)
+                {"case_id": case_id, "round_number": n, "created_at": iso(at + dt.timedelta(seconds=index + 1))}
+                for index, n in enumerate(numbers)
             ]
             tables["guardrails"] += [
                 {"case_id": case_id, "occurred_at": iso(at), "layer": layer, "action": "excluded"}
@@ -595,7 +603,7 @@ class FakeStack:
         header = '<span data-header="authorization">Bearer [redacted]</span>' if self.gaps else ""
         frames = "".join(
             f'<li class="a2a-frame" data-method="{method}" data-state="{state}">{header}</li>'
-            for method, state in (("card fetch", ""), ("SendMessage", "input-required"), ("SendMessage", "completed"))
+            for method, state in (("card fetch", ""), ("SendMessage", self.states[0]), ("SendMessage", self.states[1]))
         )
         return (
             '<section id="model-calls"><table><tr data-node="planner" data-step="0"><td data-field="calls">2</td>'
@@ -691,9 +699,21 @@ class ContentCase(unittest.TestCase):
             sleep=self.clock.advance,
         )
 
-    def play(self, *, gaps: bool, cloud: bool = False, read_fails: bool = False) -> tuple[FakeStack, dict[str, Any]]:
+    def play(
+        self,
+        *,
+        gaps: bool,
+        cloud: bool = False,
+        read_fails: bool = False,
+        states: tuple[str, str] = ("input-required", "completed"),
+        round_numbers: tuple[int, ...] = (1, 2),
+        stop_rows: bool = False,
+    ) -> tuple[FakeStack, dict[str, Any]]:
         stack = FakeStack(self.clock, gaps=gaps, cloud=cloud)
         stack.read_fails = read_fails
+        stack.states = states
+        stack.round_numbers = round_numbers
+        stack.stop_rows = stop_rows
         target = self.target(stack, dc.CLOUD if cloud else dc.COMPOSE)
         run = dc.DemoRun(target, None if cloud else stack.read, "run-1")
         dc._RUNS.append(run)
@@ -782,6 +802,41 @@ class ComposeRunTest(ContentCase):
         self.assertEqual(argv[:4], ("docker", "compose", "-p", PROJECT))
         self.assertEqual(argv[-8:], ("up", "-d", "--no-deps", "--no-build", "--force-recreate", *dc.APP_SERVICES))
         self.assertEqual(len(stack.runs), 1)
+
+
+class DeskSpellingTest(ContentCase):
+    """The rows and pages as the release candidate writes them (the T-GATE-81 Compose run g81-compose-1): A2A states
+    named TASK_STATE_INPUT_REQUIRED and TASK_STATE_COMPLETED, and stop_retrieval rows with no round number."""
+
+    PROTOCOL = ("TASK_STATE_INPUT_REQUIRED", "TASK_STATE_COMPLETED")
+
+    def test_every_beat_passes_with_the_protocol_state_names_and_the_stop_rows(self) -> None:
+        _stack, log = self.play(gaps=True, states=self.PROTOCOL, stop_rows=True)
+        self.assertEqual(failing(log), {})
+        self.assertEqual([beat["verdict"] for beat in log["beats"]], [dd.PASS] * 11)
+        beat4 = {item["name"]: item for item in log["beats"][3]["assertions"]}
+        shown = beat4["the frame panel shows the card fetch, input-required and a later completed reply"]["detail"]
+        self.assertEqual(shown["states"], ["", *self.PROTOCOL])
+        beat5 = {item["name"]: item for item in log["beats"][4]["assertions"]}
+        rounds = beat5["case 2 took two or more retrieval rounds to a verified citation"]["detail"]
+        self.assertEqual(rounds["rounds"], [1, 2])
+
+    def test_the_stop_rows_do_not_count_as_a_second_round(self) -> None:
+        _stack, log = self.play(gaps=True, states=self.PROTOCOL, round_numbers=(1,), stop_rows=True)
+        self.assertEqual(failing(log), {"beat-5": ["case 2 took two or more retrieval rounds to a verified citation"]})
+
+    def test_a_vendor_round_that_never_completes_still_fails_beats_4_and_11(self) -> None:
+        _stack, log = self.play(gaps=True, states=("TASK_STATE_INPUT_REQUIRED", "TASK_STATE_WORKING"))
+        self.assertEqual(
+            failing(log),
+            {
+                "beat-4": [
+                    "the frame panel shows the card fetch, input-required and a later completed reply",
+                    "the vendor round completed and its reply is an unverified claim",
+                ],
+                "beat-11": ["case 1's stored chain from upload to payment"],
+            },
+        )
 
 
 class CloudRunTest(ContentCase):
@@ -913,6 +968,27 @@ class PiecesTest(unittest.TestCase):
         self.assertFalse(dc.by({"at": None}, "at", moment))
         with self.assertRaises(dc.DemoError):
             dc.Facts({}).rows("cases")
+
+    def test_task_states_have_one_spelling(self) -> None:
+        for value in ("TASK_STATE_INPUT_REQUIRED", "input-required", "input_required", " INPUT_REQUIRED "):
+            self.assertEqual(dc.task_state(value), dc.INPUT_REQUIRED, value)
+        for value in ("TASK_STATE_COMPLETED", "completed", "COMPLETED"):
+            self.assertEqual(dc.task_state(value), dc.COMPLETED, value)
+        self.assertEqual(dc.task_state("TASK_STATE_WORKING"), "working")
+        self.assertEqual(dc.task_state(None), "")
+        self.assertEqual(dc.task_state(""), "")
+
+    def test_retrieval_rounds_skip_the_rows_without_a_round_number(self) -> None:
+        rows: list[dict[str, Any]] = [
+            {"round_number": 1},
+            {"round_number": 2},
+            {"round_number": None},
+            {"round_number": 2},
+            {},
+        ]
+        self.assertEqual(dc.retrieval_rounds(rows), [1, 2])
+        self.assertEqual(dc.retrieval_rounds([{"round_number": 1}, {"round_number": None}]), [1])
+        self.assertEqual(dc.retrieval_rounds([]), [])
 
     def test_the_world_reads_only_demo_tasks_and_the_payload_has_its_canary(self) -> None:
         self.assertEqual(dc.world("demo-1")["vendor_code"], "V001")

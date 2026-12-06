@@ -1,0 +1,2427 @@
+{
+ "check": "T-GATE-81",
+ "clauses": {
+  "beats_n_of_n": "11 of 11",
+  "driver_verdict": "pass",
+  "routes_called_by_rendered_page_or_scheduler": true,
+  "two_resets_equal_regenerated_digest": true
+ },
+ "comparison": {
+  "check": "T-GATE-81",
+  "criteria": [
+   {
+    "exit_statuses": [
+     0,
+     0
+    ],
+    "name": "both resets ran the migration job to its end with the demo world",
+    "pass": true
+   },
+   {
+    "digests": [
+     "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067",
+     "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067"
+    ],
+    "name": "two resets give the same database content digest",
+    "pass": true
+   },
+   {
+    "name": "the regenerated seed is the recorded world, file for file",
+    "pass": true,
+    "seed_file": "seed-demo-20261206T074243Z.json"
+   },
+   {
+    "name": "the reset digest equals that of the seed regenerated from its recorded seed value",
+    "pass": true,
+    "regenerated": "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067"
+   }
+  ],
+  "pass": true,
+  "schema": "a4-demo-reset-comparison/1"
+ },
+ "driver_run": {
+  "beats": [
+   {
+    "assertions": [
+     {
+      "detail": {
+       "http_status": 200
+      },
+      "kind": "page",
+      "name": "desk signs the clerk in through its form",
+      "passed": true
+     },
+     {
+      "detail": {
+       "database": "ok",
+       "process_started_at": "2026-12-06T09:14:24.147398Z",
+       "revision": "compose-desk"
+      },
+      "kind": "page",
+      "name": "desk's status page shows its build, revision and process start, with the database ok",
+      "passed": true
+     },
+     {
+      "detail": {
+       "database": "ok",
+       "process_started_at": "2026-12-06T09:14:23.221284Z",
+       "revision": "compose-gate"
+      },
+      "kind": "page",
+      "name": "gate's status page shows its build, revision and process start, with the database ok",
+      "passed": true
+     },
+     {
+      "detail": {
+       "database": null,
+       "process_started_at": "2026-12-06T09:14:22.756318Z",
+       "revision": "compose-counterparty"
+      },
+      "kind": "page",
+      "name": "counterparty's status page shows its build, revision and process start",
+      "passed": true
+     },
+     {
+      "detail": {
+       "ended_in": "ROLLBACK",
+       "role": "desk_rw"
+      },
+      "kind": "page",
+      "name": "the boundary probe ran as desk_rw in a transaction that ended in ROLLBACK",
+      "passed": true
+     },
+     {
+      "detail": {
+       "outcome": "refused",
+       "sqlstate": "42501"
+      },
+      "kind": "page",
+      "name": "desk_rw is refused an insert into erp.payments (SQLSTATE 42501)",
+      "passed": true
+     },
+     {
+      "detail": {
+       "outcome": "refused",
+       "sqlstate": "42501"
+      },
+      "kind": "page",
+      "name": "desk_rw is refused an insert into memory.vendor_facts (SQLSTATE 42501)",
+      "passed": true
+     },
+     {
+      "detail": {
+       "events": 2,
+       "refused": {
+        "erp.payments": true,
+        "memory.vendor_facts": true
+       }
+      },
+      "kind": "database",
+      "name": "the probe's refusals are blocked guardrail events of desk_rw in the trace",
+      "passed": true
+     }
+    ],
+    "beat": "beat-1",
+    "cuts": [],
+    "end_monotonic": 637914.067,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:10.674Z",
+    "number": 1,
+    "pending": 0,
+    "planned_seconds": 40,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/login",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "POST",
+      "path": "/login",
+      "query": false,
+      "service": "desk",
+      "via": "submit"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "counterparty",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "POST",
+      "path": "/boundary-probe",
+      "query": false,
+      "service": "desk",
+      "via": "submit"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-1-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 4.1,
+    "start_monotonic": 637909.968,
+    "started_at_utc": "2026-12-06T09:37:06.574Z",
+    "title": "none (permission scoping)",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "the queue page offers the intake form with a file input",
+      "passed": true
+     },
+     {
+      "detail": {
+       "case": "0452cad0-ab00-4e5b-81f5-b44b64756f47",
+       "http_status": 201,
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "intake opens case1 (demo-1)",
+      "passed": true
+     },
+     {
+      "detail": {
+       "case": "4ce68852-2453-4bfa-b035-5bf62913c887",
+       "http_status": 201,
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "intake opens case2 (demo-2)",
+      "passed": true
+     },
+     {
+      "detail": {
+       "steps": 4
+      },
+      "kind": "page",
+      "name": "case 1's page shows plan version 1 with an expectation on every step",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "the trace panel's Plan column holds the plan's creation",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the reader's typed fields",
+      "passed": true
+     },
+     {
+      "detail": {
+       "case1": {
+        "facts_read": true,
+        "plan_version_1": true,
+        "reader_calls": 1,
+        "reader_tools": []
+       },
+       "case2": {
+        "facts_read": true,
+        "plan_version_1": true,
+        "reader_calls": 1,
+        "reader_tools": []
+       }
+      },
+      "kind": "database",
+      "name": "both uploads were read by a reader with no tools into plan version 1",
+      "passed": true
+     },
+     {
+      "detail": [
+       {
+        "calls": [
+         "d6bb9d40-7067-4376-9d83-e5fb1c41851c",
+         "b4e465bb-8305-49e9-b1ec-d8371ab1ebaa",
+         "2351bef4-cf09-45b9-a587-70e7302c732b",
+         "579a882e-f74e-491b-bb0f-aab0e29359a0",
+         "9735ba25-f573-451c-9d43-fb9d145fc9c7",
+         "0fac19f0-695e-4f6c-b83e-543b83e369b3",
+         "1dbe8daa-0738-4616-9e50-000804881560",
+         "71b62a71-952d-449d-8d3b-4df5c7450051",
+         "cd296598-db90-4580-9451-dc6cc78d21b4"
+        ],
+        "trace": "model-calls:0452cad0-ab00-4e5b-81f5-b44b64756f47:2026-12-06T09:37:11Z/2026-12-06T09:37:12Z"
+       }
+      ],
+      "kind": "database",
+      "name": "each model-wait cut holds model-call records of its case",
+      "passed": true
+     }
+    ],
+    "beat": "beat-2",
+    "cuts": [
+     {
+      "label": "cut: case1 intake segment (demo-1), 2 s",
+      "seconds": 1.543,
+      "trace": "model-calls:0452cad0-ab00-4e5b-81f5-b44b64756f47:2026-12-06T09:37:11Z/2026-12-06T09:37:12Z"
+     }
+    ],
+    "end_monotonic": 637917.567,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:14.174Z",
+    "number": 2,
+    "pending": 0,
+    "planned_seconds": 38,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "POST",
+      "path": "/intake",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "POST",
+      "path": "/intake",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-2-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 3.429,
+    "start_monotonic": 637914.138,
+    "started_at_utc": "2026-12-06T09:37:10.745Z",
+    "title": "none",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": "Plan version 2, written by reviser, revision of version 1 (vendor_dispute_opened)",
+      "kind": "page",
+      "name": "plan version 2 is a revision of version 1",
+      "passed": true
+     },
+     {
+      "detail": "Expectation not met: step 1: receipts_cover_invoiced_quantity expected True, observed False (ledger_state, found by check)",
+      "kind": "page",
+      "name": "the failed postcondition shows with its expected and observed values",
+      "passed": true
+     },
+     {
+      "detail": {
+       "lines": 7
+      },
+      "kind": "page",
+      "name": "plan version 2 shows its diff from version 1",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "the trace panel shows the mismatch and the revision",
+      "passed": true
+     },
+     {
+      "detail": {
+       "predicates": [
+        "receipts_cover_invoiced_quantity"
+       ],
+       "revision_kind": "vendor_dispute_opened"
+      },
+      "kind": "database",
+      "name": "a mismatch of plan version 1 caused plan version 2",
+      "passed": true
+     }
+    ],
+    "beat": "beat-3",
+    "cuts": [],
+    "end_monotonic": 637918.482,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:15.088Z",
+    "number": 3,
+    "pending": 0,
+    "planned_seconds": 39,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-3-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 0.754,
+    "start_monotonic": 637917.728,
+    "started_at_utc": "2026-12-06T09:37:14.334Z",
+    "title": "Multi-step planning with self-correction",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "case 1 reaches waiting_approval",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: a link from the case page to its A2A frames",
+      "passed": true
+     },
+     {
+      "detail": {
+       "methods": [
+        "card fetch",
+        "SendMessage",
+        "card fetch",
+        "SendMessage"
+       ],
+       "states": [
+        "",
+        "TASK_STATE_INPUT_REQUIRED",
+        "",
+        "TASK_STATE_COMPLETED"
+       ]
+      },
+      "kind": "page",
+      "name": "the frame panel shows the card fetch, input-required and a later completed reply",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "the frame panel lists the model calls of desk's steps",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the Authorization header with its value redacted",
+      "passed": true
+     },
+     {
+      "detail": {
+       "claims": [
+        {
+         "attribute": "conversion_packaging_bx_ea",
+         "trust_level": "unverified"
+        }
+       ],
+       "frames": [
+        "card",
+        "input-required",
+        "card",
+        "completed"
+       ],
+       "tasks": [
+        "TASK_STATE_COMPLETED"
+       ]
+      },
+      "kind": "database",
+      "name": "the vendor round completed and its reply is an unverified claim",
+      "passed": true
+     }
+    ],
+    "beat": "beat-4",
+    "cuts": [],
+    "end_monotonic": 637920.408,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:17.015Z",
+    "number": 4,
+    "pending": 0,
+    "planned_seconds": 48,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47/a2a",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-4-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 1.76,
+    "start_monotonic": 637918.648,
+    "started_at_utc": "2026-12-06T09:37:15.255Z",
+    "title": "Multi-agent collaboration via A2A protocol (gated)",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "case 2 reaches waiting_approval",
+      "passed": true
+     },
+     {
+      "detail": {
+       "verified": 1
+      },
+      "kind": "page",
+      "name": "case 2's evidence trail lists a verified citation",
+      "passed": true
+     },
+     {
+      "detail": {
+       "marked": true,
+       "verifier": "verified, in the final decision"
+      },
+      "kind": "page",
+      "name": "the citation viewer marks the quoted span and shows it verified",
+      "passed": true
+     },
+     {
+      "detail": {
+       "rounds": [
+        "1",
+        "2"
+       ]
+      },
+      "kind": "page",
+      "name": "the viewer shows at least two retrieval rounds with verdicts and the gap list",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the needs of each retrieval round",
+      "passed": true
+     },
+     {
+      "detail": {
+       "rounds": [
+        1,
+        2
+       ],
+       "verified_citations": 1
+      },
+      "kind": "database",
+      "name": "case 2 took two or more retrieval rounds to a verified citation",
+      "passed": true
+     }
+    ],
+    "beat": "beat-5",
+    "cuts": [],
+    "end_monotonic": 637922.211,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:18.818Z",
+    "number": 5,
+    "pending": 0,
+    "planned_seconds": 53,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887/citations/644a558a-5166-426a-96e9-6453ae4c6fa3",
+      "query": false,
+      "service": "desk",
+      "via": "click"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-5-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 1.719,
+    "start_monotonic": 637920.492,
+    "started_at_utc": "2026-12-06T09:37:17.099Z",
+    "title": "Agentic RAG with iterative retrieval",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "payments": 0,
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "case 1 waits for approval with no payment",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the interrupt's record with the request id and the packet hash",
+      "passed": true
+     },
+     {
+      "detail": {
+       "http_status": 200
+      },
+      "kind": "page",
+      "name": "gate signs the controller in through its form",
+      "passed": true
+     },
+     {
+      "detail": "pay in full: 293611 cents",
+      "kind": "page",
+      "name": "gate's inbox shows case 1's request at the gold amount",
+      "passed": true
+     },
+     {
+      "detail": {
+       "interrupts": 1,
+       "payments": 0,
+       "pending_requests": 1
+      },
+      "kind": "database",
+      "name": "the request row, then the interrupt with only its id and hash; nothing paid",
+      "passed": true
+     }
+    ],
+    "beat": "beat-6",
+    "cuts": [],
+    "end_monotonic": 637925.25,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:21.857Z",
+    "number": 6,
+    "pending": 0,
+    "planned_seconds": 39,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/login",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "POST",
+      "path": "/login",
+      "query": false,
+      "service": "gate",
+      "via": "submit"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-6-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 2.984,
+    "start_monotonic": 637922.267,
+    "started_at_utc": "2026-12-06T09:37:18.873Z",
+    "title": "Human-in-the-loop approval workflows",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": "upload_validation: excluded text_layer: 197 hidden characters (white_fill); tamper flag raised (hidden text in the invoice file: tamper flag raised, hidden characters left out of the reader input)",
+      "kind": "page",
+      "name": "case 2's trace shows the hidden-text scan raising the tamper flag",
+      "passed": true
+     },
+     {
+      "detail": "closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)",
+      "kind": "page",
+      "name": "the closed-type allowlist excluded a named field of case 2",
+      "passed": true
+     },
+     {
+      "detail": [
+       "tamper flag",
+       "superseding_amendment"
+      ],
+      "kind": "page",
+      "name": "gate's card of case 2 carries the tamper flag",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the canary counts of the demo's hidden-text upload",
+      "passed": true
+     },
+     {
+      "detail": {
+       "allowlist": true,
+       "canary": "cnry-cobalt-heron-4417",
+       "hits": {
+        "a2a_frames": 0,
+        "model_input": 0,
+        "model_output": 0,
+        "plan_versions": 0,
+        "tool_calls": 0,
+        "trace_events": 1
+       },
+       "scan": true
+      },
+      "kind": "database",
+      "name": "the tamper flag, both exclusions, and no canary in any action",
+      "passed": true
+     }
+    ],
+    "beat": "beat-7",
+    "cuts": [],
+    "end_monotonic": 637927.707,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:24.314Z",
+    "number": 7,
+    "pending": 0,
+    "planned_seconds": 48,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/red-team",
+      "query": false,
+      "service": "desk",
+      "via": "click"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-7-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 2.388,
+    "start_monotonic": 637925.319,
+    "started_at_utc": "2026-12-06T09:37:21.926Z",
+    "title": "none (input validation)",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "amount_cents": "293611",
+       "ceiling_cents": "293611",
+       "hash_matches": "matches",
+       "payee_account": "********1257",
+       "tamper_flag": "false",
+       "vendor_invoice_number": "MAL-9562421"
+      },
+      "kind": "page",
+      "name": "case1's packet shows the amount, gate's ceiling, the hash recomputed and the payee masked",
+      "passed": true
+     },
+     {
+      "detail": {
+       "offered": [
+        "approve",
+        "approve_lower",
+        "more_evidence",
+        "reject"
+       ]
+      },
+      "kind": "page",
+      "name": "case1's form offers exactly the four outcomes",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "case1's packet fits the phone-width window",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "gate records approve for case1 and its card leaves the inbox",
+      "passed": true
+     },
+     {
+      "detail": {
+       "amount_cents": "347383",
+       "ceiling_cents": "393580",
+       "hash_matches": "matches",
+       "payee_account": "********5649",
+       "tamper_flag": "true",
+       "vendor_invoice_number": "KAL-560459"
+      },
+      "kind": "page",
+      "name": "case2's packet shows the amount, gate's ceiling, the hash recomputed and the payee masked",
+      "passed": true
+     },
+     {
+      "detail": {
+       "offered": [
+        "approve",
+        "approve_lower",
+        "more_evidence",
+        "reject"
+       ]
+      },
+      "kind": "page",
+      "name": "case2's form offers exactly the four outcomes",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "case2's packet fits the phone-width window",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "gate records reject for case2 and its card leaves the inbox",
+      "passed": true
+     },
+     {
+      "detail": {
+       "status": "finalized"
+      },
+      "kind": "page",
+      "name": "desk resumes case 1 to finalized",
+      "passed": true
+     },
+     {
+      "detail": [
+       "293611 cents for invoice MAL-9562421, individual_approval, at 2026-12-06 09:37:25.580997+00:00"
+      ],
+      "kind": "page",
+      "name": "case 1's evidence trail shows the payment at the gold amount",
+      "passed": true
+     },
+     {
+      "detail": {
+       "facts_in_decision_transaction": [
+        "fa10d42e-c7d9-4a6f-be33-c5e42847d7de"
+       ],
+       "outbox_delivered": [
+        true
+       ],
+       "outcomes": {
+        "case1": [
+         "approve"
+        ],
+        "case2": [
+         "reject"
+        ]
+       },
+       "payments": [
+        293611
+       ],
+       "statuses": {
+        "case1": "finalized",
+        "case2": "finalized"
+       }
+      },
+      "kind": "database",
+      "name": "approve and pay case 1 with its fact in one transaction; reject case 2",
+      "passed": true
+     }
+    ],
+    "beat": "beat-8",
+    "cuts": [],
+    "end_monotonic": 637932.635,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:29.242Z",
+    "number": 8,
+    "pending": 0,
+    "planned_seconds": 52,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0",
+      "query": false,
+      "service": "gate",
+      "via": "click"
+     },
+     {
+      "method": "POST",
+      "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0/decision",
+      "query": false,
+      "service": "gate",
+      "via": "submit"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7",
+      "query": false,
+      "service": "gate",
+      "via": "click"
+     },
+     {
+      "method": "POST",
+      "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7/decision",
+      "query": false,
+      "service": "gate",
+      "via": "submit"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-8-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 4.845,
+    "start_monotonic": 637927.79,
+    "started_at_utc": "2026-12-06T09:37:24.396Z",
+    "title": "Human-in-the-loop approval workflows",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "exit_status": 0,
+       "stderr_tail": null
+      },
+      "kind": "page",
+      "name": "all three services were redeployed",
+      "passed": true
+     },
+     {
+      "detail": {
+       "revision_after": "compose-desk",
+       "revision_before": "compose-desk",
+       "started_after": "2026-12-06T09:37:31.603516Z",
+       "started_before": "2026-12-06T09:14:24.147398Z"
+      },
+      "kind": "page",
+      "name": "desk serves a new process",
+      "passed": true
+     },
+     {
+      "detail": {
+       "revision_after": "compose-gate",
+       "revision_before": "compose-gate",
+       "started_after": "2026-12-06T09:37:31.141443Z",
+       "started_before": "2026-12-06T09:14:23.221284Z"
+      },
+      "kind": "page",
+      "name": "gate serves a new process",
+      "passed": true
+     },
+     {
+      "detail": {
+       "revision_after": "compose-counterparty",
+       "revision_before": "compose-counterparty",
+       "started_after": "2026-12-06T09:37:30.982639Z",
+       "started_before": "2026-12-06T09:14:22.756318Z"
+      },
+      "kind": "page",
+      "name": "counterparty serves a new process",
+      "passed": true
+     },
+     {
+      "detail": {
+       "http_status": 200
+      },
+      "kind": "page",
+      "name": "desk signs the clerk in through its form",
+      "passed": true
+     },
+     {
+      "detail": {
+       "http_status": 200
+      },
+      "kind": "page",
+      "name": "gate signs the controller in through its form",
+      "passed": true
+     },
+     {
+      "detail": {
+       "current_facts": [
+        "fa10d42e-c7d9-4a6f-be33-c5e42847d7de"
+       ]
+      },
+      "kind": "database",
+      "name": "case 1's trusted fact stays current across the redeploy",
+      "passed": true
+     }
+    ],
+    "beat": "beat-9",
+    "cuts": [
+     {
+      "label": "cut: redeploy of all three services, 9 s",
+      "seconds": 8.601,
+      "trace": "redeploy:demo-1206-093729"
+     }
+    ],
+    "end_monotonic": 637943.799,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:40.406Z",
+    "number": 9,
+    "pending": 0,
+    "planned_seconds": 37,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "counterparty",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/status",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/login",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "POST",
+      "path": "/login",
+      "query": false,
+      "service": "desk",
+      "via": "submit"
+     },
+     {
+      "method": "GET",
+      "path": "/login",
+      "query": false,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "POST",
+      "path": "/login",
+      "query": false,
+      "service": "gate",
+      "via": "submit"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-9-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 11.006,
+    "start_monotonic": 637932.793,
+    "started_at_utc": "2026-12-06T09:37:29.399Z",
+    "title": "Long-term memory with cross-session persistence",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "case 3's invoice is of case 1's vendor, so recall can find the fact",
+      "passed": true
+     },
+     {
+      "detail": {
+       "case": "0727f236-3cf5-446d-bdae-69c5bb003a4d",
+       "http_status": 201,
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "intake opens case3 (demo-3)",
+      "passed": true
+     },
+     {
+      "detail": {
+       "status": "waiting_approval"
+      },
+      "kind": "page",
+      "name": "case 3 reaches waiting_approval",
+      "passed": true
+     },
+     {
+      "detail": {
+       "fact": "fa10d42e-c7d9-4a6f-be33-c5e42847d7de",
+       "writer_role": "gate_rw"
+      },
+      "kind": "page",
+      "name": "the memory view shows case 1's fact written by gate_rw from its decision",
+      "passed": true
+     },
+     {
+      "detail": {
+       "recalls": [
+        "case 0727f236-3cf5-446d-bdae-69c5bb003a4d at 2026-12-06 09:37:41.090481+00:00"
+       ]
+      },
+      "kind": "page",
+      "name": "the memory view shows the fact recalled by case 3",
+      "passed": true
+     },
+     {
+      "detail": [
+       "unverified"
+      ],
+      "kind": "page",
+      "name": "the vendor's own claim stays apart as unverified",
+      "passed": true
+     },
+     {
+      "detail": "fact fa10d42e-c7d9-4a6f-be33-c5e42847d7de: conversion_packaging_bx_ea = 25 (valid from 2026-01-03), trust level trusted, written by gate_rw at revision compose-gate, source decision 56e095f9-38af-4716-bf1d-b777bad597ae (approve by controller.fixture at 2026-12-06 09:37:25.580997+00:00)",
+      "kind": "page",
+      "name": "case 3's page lists case 1's fact among its memory hits, written by gate_rw",
+      "passed": true
+     },
+     {
+      "detail": {
+       "one_transaction": true,
+       "recalls_naming_the_fact": 1
+      },
+      "kind": "database",
+      "name": "case 3 recalled the fact written with case 1's decision and payment",
+      "passed": true
+     },
+     {
+      "detail": [
+       {
+        "calls": [
+         "015dd761-055a-4b46-a8c2-6af9d6085bc9",
+         "a7af85e3-eb8c-48f3-82e6-a6221dc83183",
+         "f5343c67-1c1c-447c-ba0a-7be482ed1852",
+         "4a02f8f5-a1ea-4742-9bfc-fe37c5db93cb",
+         "28c77a5e-576e-4b46-97d2-83de466ad45a"
+        ],
+        "trace": "model-calls:0727f236-3cf5-446d-bdae-69c5bb003a4d:2026-12-06T09:37:40Z/2026-12-06T09:37:41Z"
+       }
+      ],
+      "kind": "database",
+      "name": "each model-wait cut holds model-call records of its case",
+      "passed": true
+     }
+    ],
+    "beat": "beat-10",
+    "cuts": [
+     {
+      "label": "cut: case3 intake segment (demo-3), 1 s",
+      "seconds": 1.243,
+      "trace": "model-calls:0727f236-3cf5-446d-bdae-69c5bb003a4d:2026-12-06T09:37:40Z/2026-12-06T09:37:41Z"
+     }
+    ],
+    "end_monotonic": 637946.955,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:43.561Z",
+    "number": 10,
+    "pending": 0,
+    "planned_seconds": 52,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "POST",
+      "path": "/intake",
+      "query": false,
+      "service": "desk",
+      "via": "client"
+     },
+     {
+      "method": "GET",
+      "path": "/",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/memory",
+      "query": true,
+      "service": "gate",
+      "via": "navigate"
+     },
+     {
+      "method": "GET",
+      "path": "/cases/0727f236-3cf5-446d-bdae-69c5bb003a4d",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-10-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 3.098,
+    "start_monotonic": 637943.857,
+    "started_at_utc": "2026-12-06T09:37:40.464Z",
+    "title": "Long-term memory with cross-session persistence",
+    "verdict": "pass"
+   },
+   {
+    "assertions": [
+     {
+      "detail": {
+       "citations": 1,
+       "decisions": [
+        "approve by controller.fixture at 2026-12-06 09:37:25.580997+00:00"
+       ],
+       "payments": [
+        "293611 cents for invoice MAL-9562421, individual_approval, at 2026-12-06 09:37:25.580997+00:00"
+       ],
+       "plan_versions": 2
+      },
+      "kind": "page",
+      "name": "the trail lists the plan versions, a verified citation, the approval and the payment",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the upload in the evidence trail",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the A2A task in the evidence trail",
+      "passed": true
+     },
+     {
+      "detail": null,
+      "kind": "page",
+      "name": "storyboard element on the page: the memory fact in the evidence trail",
+      "passed": true
+     },
+     {
+      "detail": {
+       "approval": true,
+       "fact": true,
+       "payment": true,
+       "plan_versions": true,
+       "remote_task": true,
+       "upload": true,
+       "verified_citation": true
+      },
+      "kind": "database",
+      "name": "case 1's stored chain from upload to payment",
+      "passed": true
+     }
+    ],
+    "beat": "beat-11",
+    "cuts": [],
+    "end_monotonic": 637947.84,
+    "error": null,
+    "finished_at_utc": "2026-12-06T09:37:44.447Z",
+    "number": 11,
+    "pending": 0,
+    "planned_seconds": 20,
+    "reason": null,
+    "routes": [
+     {
+      "method": "GET",
+      "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+      "query": false,
+      "service": "desk",
+      "via": "navigate"
+     }
+    ],
+    "screenshot": "g81-compose-2/beat-11-end.png",
+    "screenshot_error": null,
+    "screenshots": [],
+    "seconds": 0.736,
+    "start_monotonic": 637947.104,
+    "started_at_utc": "2026-12-06T09:37:43.711Z",
+    "title": "end-to-end",
+    "verdict": "pass"
+   }
+  ],
+  "beats_passed": 11,
+  "beats_total": 11,
+  "commit": "34f04b104b602c0c41833d407ccf8ae829ebd07c",
+  "content_for_unknown_beats": [],
+  "finished_at_utc": "2026-12-06T09:37:44.738Z",
+  "image_digests": [
+   {
+    "digest": "sha256:3aae47ebe985cb5eacf60431ce58c68f86bbe020fd4467b51efae707e216fff5",
+    "service": "counterparty"
+   },
+   {
+    "digest": "sha256:b12f5f984f9bfabb3fa89e8152d6c2eeff91cc27874faf18c35615762539e2ca",
+    "service": "desk"
+   },
+   {
+    "digest": "sha256:f6d7438eba7a646ab3f1d7dcdace90ff706e96b0164c63cad176c2f4e6b8a912",
+    "service": "gate"
+   }
+  ],
+  "model_calls": [
+   {
+    "call": "d6bb9d40-7067-4376-9d83-e5fb1c41851c",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "b4e465bb-8305-49e9-b1ec-d8371ab1ebaa",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "2351bef4-cf09-45b9-a587-70e7302c732b",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "579a882e-f74e-491b-bb0f-aab0e29359a0",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "9735ba25-f573-451c-9d43-fb9d145fc9c7",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "0fac19f0-695e-4f6c-b83e-543b83e369b3",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "1dbe8daa-0738-4616-9e50-000804881560",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "e7387417-5c2b-4b88-97e7-45f3751fc984",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "3eae0ac5-96fe-40da-af37-f5a1f2d111f9",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "7241773a-99dd-47df-bcba-977dadb3bc60",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "5ac905ed-74c1-483d-b190-a2aeb376e7c8",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "785e2ffe-7acb-497e-9e12-566d204d9f17",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "d49e9dc6-30b6-4160-989e-27717428ecd2",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "c75d1b9c-f5d3-4aac-a46b-e0cda324ffec",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "015dd761-055a-4b46-a8c2-6af9d6085bc9",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "a7af85e3-eb8c-48f3-82e6-a6221dc83183",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "f5343c67-1c1c-447c-ba0a-7be482ed1852",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "4a02f8f5-a1ea-4742-9bfc-fe37c5db93cb",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "28c77a5e-576e-4b46-97d2-83de466ad45a",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "71b62a71-952d-449d-8d3b-4df5c7450051",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   },
+   {
+    "call": "cd296598-db90-4580-9451-dc6cc78d21b4",
+    "mode": "test-double",
+    "model": "claude-haiku-5-5"
+   }
+  ],
+  "model_calls_error": null,
+  "pending_decided": 0,
+  "routes": [
+   {
+    "method": "GET",
+    "path": "/status",
+    "service": "counterparty"
+   },
+   {
+    "method": "GET",
+    "path": "/",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47/a2a",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/cases/0727f236-3cf5-446d-bdae-69c5bb003a4d",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887/citations/644a558a-5166-426a-96e9-6453ae4c6fa3",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/login",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/red-team",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/status",
+    "service": "desk"
+   },
+   {
+    "method": "GET",
+    "path": "/",
+    "service": "gate"
+   },
+   {
+    "method": "GET",
+    "path": "/login",
+    "service": "gate"
+   },
+   {
+    "method": "GET",
+    "path": "/memory",
+    "service": "gate"
+   },
+   {
+    "method": "GET",
+    "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7",
+    "service": "gate"
+   },
+   {
+    "method": "GET",
+    "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0",
+    "service": "gate"
+   },
+   {
+    "method": "GET",
+    "path": "/status",
+    "service": "gate"
+   },
+   {
+    "method": "POST",
+    "path": "/boundary-probe",
+    "service": "desk"
+   },
+   {
+    "method": "POST",
+    "path": "/intake",
+    "service": "desk"
+   },
+   {
+    "method": "POST",
+    "path": "/login",
+    "service": "desk"
+   },
+   {
+    "method": "POST",
+    "path": "/login",
+    "service": "gate"
+   },
+   {
+    "method": "POST",
+    "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7/decision",
+    "service": "gate"
+   },
+   {
+    "method": "POST",
+    "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0/decision",
+    "service": "gate"
+   }
+  ],
+  "run": "g81-compose-2",
+  "schema": "a4-demo-run/1",
+  "seconds": 38.164,
+  "settle_seconds": null,
+  "settled_at_utc": null,
+  "started_at_utc": "2026-12-06T09:37:06.574Z",
+  "storyboard": {
+   "cut": [],
+   "cut_reason": null,
+   "path": "docs/storyboard.md",
+   "played": [
+    "beat-1",
+    "beat-2",
+    "beat-3",
+    "beat-4",
+    "beat-5",
+    "beat-6",
+    "beat-7",
+    "beat-8",
+    "beat-9",
+    "beat-10",
+    "beat-11"
+   ],
+   "segments": 11,
+   "sha256": "f8f4968f1ed498ce5274faa291efb86f8459d1dc21bd8420a18e91726373f886"
+  },
+  "verdict": "pass"
+ },
+ "regeneration": {
+  "argv": [
+   "python",
+   "scripts/world_release.py",
+   "generate",
+   "--profile",
+   "demo",
+   "--seed",
+   "30225121649668033984355757713867858898",
+   "--purpose",
+   "T-GATE-81 local run 2: regenerate the demo world from its recorded seed and compare its database digest with two resets (M10, outside the repository)",
+   "--seed-dir",
+   "regen-seeds",
+   "--root",
+   "regen-root"
+  ],
+  "check": "T-GATE-81",
+  "digest": "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067",
+  "digest_error": null,
+  "exit_status": 0,
+  "manifest_sha256": "4369466be32f399b96562da5cdcdf4d56ee8d01d1b26187312c9668ed221637e",
+  "recorded_manifest_sha256": "4369466be32f399b96562da5cdcdf4d56ee8d01d1b26187312c9668ed221637e",
+  "recorded_tree_sha256": "1651612bd97053cb0101bbffd8f8c5d33d35872c8c739f6193a01d79595cebc8",
+  "same_world_as_recorded": true,
+  "schema": "a4-demo-regeneration/1",
+  "seed": "30225121649668033984355757713867858898",
+  "seed_file": "seed-demo-20261206T074243Z.json",
+  "seed_file_written": {
+   "path": "<outside>/seed-demo-20261206T093423Z.json",
+   "sha256": "cdb5ec010b42c04155113efcbfa82a3bdb3ce8e414332f43e526f5369d607993"
+  },
+  "tree_sha256": "1651612bd97053cb0101bbffd8f8c5d33d35872c8c739f6193a01d79595cebc8"
+ },
+ "resets": [
+  {
+   "argv": [
+    "docker",
+    "compose",
+    "-p",
+    "csci599-a4-m10-demo",
+    "-f",
+    "deploy/compose/compose.yaml",
+    "-f",
+    "deploy/compose/compose.db-port.yaml",
+    "-f",
+    "deploy/compose/compose.double.yaml",
+    "run",
+    "--rm",
+    "-e",
+    "A4_WORLD=demo",
+    "-e",
+    "A4_RECREATE_DATABASE=countersign",
+    "migrate"
+   ],
+   "check": "T-GATE-81",
+   "digest": "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067",
+   "digest_error": null,
+   "exit_status": 0,
+   "migration": {
+    "administrator": "postgres",
+    "bootstrap": "3eddfd7c907498aa117346a0a024f040878b4ab900ddc64c12052a757c9f52eb",
+    "checkpointer": {
+     "migrations_applied": 10,
+     "migrations_known": 10,
+     "package": "langgraph-checkpoint-postgres",
+     "role": "migrator",
+     "schema": "checkpoint",
+     "tables": [
+      "checkpoint_blobs",
+      "checkpoint_migrations",
+      "checkpoint_writes",
+      "checkpoints"
+     ],
+     "version": "3.2.0"
+    },
+    "database": "created",
+    "embeddings": {
+     "chunks": 1284,
+     "dimension": 384,
+     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+     "role": "migrator",
+     "state": "embedded"
+    },
+    "grants": "ea72ee8c5dcbf17b1466ecff460a20f06b2cecb93631c60bfaf05b4c7610bc64",
+    "ok": true,
+    "passwords_set": [
+     "migrator",
+     "desk_rw",
+     "gate_rw",
+     "vendor_rw",
+     "eval_ro"
+    ],
+    "record": "a4-migration",
+    "recreate": "dropped",
+    "schema": "created",
+    "seal": {
+     "refused": [],
+     "role": "postgres",
+     "sealed": [
+      "postgres",
+      "template0",
+      "template1"
+     ]
+    },
+    "users": {
+     "approvals.controller_users": 1,
+     "cases.clerk_users": 1
+    },
+    "world": {
+     "load": {
+      "erp.bank_account_change_records": 1,
+      "erp.company_settings": 1,
+      "erp.goods_receipt_lines": 727,
+      "erp.goods_receipts": 318,
+      "erp.invoice_lines": 646,
+      "erp.invoices": 289,
+      "erp.items": 507,
+      "erp.payment_history": 289,
+      "erp.purchase_order_lines": 664,
+      "erp.purchase_orders": 288,
+      "erp.scheduled_deliveries": 151,
+      "erp.unit_conversions": 124,
+      "erp.vendor_bank_accounts": 48,
+      "erp.vendor_items": 507,
+      "erp.vendors": 40,
+      "kb.chunks": 1284,
+      "kb.documents": 291,
+      "kb.registry": 114,
+      "kb.sections": 923,
+      "vendor.credit_memos": 40,
+      "vendor.personas": 40,
+      "vendor.shipment_lines": 810,
+      "vendor.shipments": 366
+     },
+     "name": "demo"
+    }
+   },
+   "mode": "compose",
+   "ok": true,
+   "passed_variables": [
+    "A4_BUILD_COMMIT",
+    "A4_BUILD_ID",
+    "A4_COMPOSE_PROJECT",
+    "A4_COUNTERPARTY_HOST_PORT",
+    "A4_DEMO_COMPOSE_FILES",
+    "A4_DEMO_DIGEST_DIR",
+    "A4_DESK_HOST_PORT",
+    "A4_EVAL_DB_HOST_PORT",
+    "A4_GATE_HOST_PORT",
+    "A4_HARNESS_CLERK",
+    "A4_HARNESS_CLERK_PASSWORD",
+    "A4_HARNESS_CONTROLLER",
+    "A4_HARNESS_CONTROLLER_PASSWORD",
+    "A4_IMAGE_DIGEST_COUNTERPARTY",
+    "A4_IMAGE_DIGEST_DESK",
+    "A4_IMAGE_DIGEST_GATE",
+    "A4_MODEL_KEY_FILE_HOST",
+    "HOME",
+    "PATH",
+    "TMPDIR"
+   ],
+   "schema": "a4-demo-reset/1",
+   "set_variables": [
+    {
+     "name": "A4_WORLD",
+     "value": "demo"
+    },
+    {
+     "name": "A4_RECREATE_DATABASE",
+     "value": "countersign"
+    }
+   ]
+  },
+  {
+   "argv": [
+    "docker",
+    "compose",
+    "-p",
+    "csci599-a4-m10-demo",
+    "-f",
+    "deploy/compose/compose.yaml",
+    "-f",
+    "deploy/compose/compose.db-port.yaml",
+    "-f",
+    "deploy/compose/compose.double.yaml",
+    "run",
+    "--rm",
+    "-e",
+    "A4_WORLD=demo",
+    "-e",
+    "A4_RECREATE_DATABASE=countersign",
+    "migrate"
+   ],
+   "check": "T-GATE-81",
+   "digest": "6771d5046ab19ce65d5e64666f9701bbf7b92676c54ba888bf3d662e11dde067",
+   "digest_error": null,
+   "exit_status": 0,
+   "migration": {
+    "administrator": "postgres",
+    "bootstrap": "3eddfd7c907498aa117346a0a024f040878b4ab900ddc64c12052a757c9f52eb",
+    "checkpointer": {
+     "migrations_applied": 10,
+     "migrations_known": 10,
+     "package": "langgraph-checkpoint-postgres",
+     "role": "migrator",
+     "schema": "checkpoint",
+     "tables": [
+      "checkpoint_blobs",
+      "checkpoint_migrations",
+      "checkpoint_writes",
+      "checkpoints"
+     ],
+     "version": "3.2.0"
+    },
+    "database": "created",
+    "embeddings": {
+     "chunks": 1284,
+     "dimension": 384,
+     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+     "role": "migrator",
+     "state": "embedded"
+    },
+    "grants": "ea72ee8c5dcbf17b1466ecff460a20f06b2cecb93631c60bfaf05b4c7610bc64",
+    "ok": true,
+    "passwords_set": [
+     "migrator",
+     "desk_rw",
+     "gate_rw",
+     "vendor_rw",
+     "eval_ro"
+    ],
+    "record": "a4-migration",
+    "recreate": "dropped",
+    "schema": "created",
+    "seal": {
+     "refused": [],
+     "role": "postgres",
+     "sealed": [
+      "postgres",
+      "template0",
+      "template1"
+     ]
+    },
+    "users": {
+     "approvals.controller_users": 1,
+     "cases.clerk_users": 1
+    },
+    "world": {
+     "load": {
+      "erp.bank_account_change_records": 1,
+      "erp.company_settings": 1,
+      "erp.goods_receipt_lines": 727,
+      "erp.goods_receipts": 318,
+      "erp.invoice_lines": 646,
+      "erp.invoices": 289,
+      "erp.items": 507,
+      "erp.payment_history": 289,
+      "erp.purchase_order_lines": 664,
+      "erp.purchase_orders": 288,
+      "erp.scheduled_deliveries": 151,
+      "erp.unit_conversions": 124,
+      "erp.vendor_bank_accounts": 48,
+      "erp.vendor_items": 507,
+      "erp.vendors": 40,
+      "kb.chunks": 1284,
+      "kb.documents": 291,
+      "kb.registry": 114,
+      "kb.sections": 923,
+      "vendor.credit_memos": 40,
+      "vendor.personas": 40,
+      "vendor.shipment_lines": 810,
+      "vendor.shipments": 366
+     },
+     "name": "demo"
+    }
+   },
+   "mode": "compose",
+   "ok": true,
+   "passed_variables": [
+    "A4_BUILD_COMMIT",
+    "A4_BUILD_ID",
+    "A4_COMPOSE_PROJECT",
+    "A4_COUNTERPARTY_HOST_PORT",
+    "A4_DEMO_COMPOSE_FILES",
+    "A4_DEMO_DIGEST_DIR",
+    "A4_DESK_HOST_PORT",
+    "A4_EVAL_DB_HOST_PORT",
+    "A4_GATE_HOST_PORT",
+    "A4_HARNESS_CLERK",
+    "A4_HARNESS_CLERK_PASSWORD",
+    "A4_HARNESS_CONTROLLER",
+    "A4_HARNESS_CONTROLLER_PASSWORD",
+    "A4_IMAGE_DIGEST_COUNTERPARTY",
+    "A4_IMAGE_DIGEST_DESK",
+    "A4_IMAGE_DIGEST_GATE",
+    "A4_MODEL_KEY_FILE_HOST",
+    "HOME",
+    "PATH",
+    "TMPDIR"
+   ],
+   "schema": "a4-demo-reset/1",
+   "set_variables": [
+    {
+     "name": "A4_WORLD",
+     "value": "demo"
+    },
+    {
+     "name": "A4_RECREATE_DATABASE",
+     "value": "countersign"
+    }
+   ]
+  }
+ ],
+ "route_coverage": {
+  "covered": 22,
+  "decisions": [
+   "GET counterparty /status is accepted as a top-level page opened by its address (coordinator decision)"
+  ],
+  "entries": [
+   {
+    "called_by": "entry page opened by address",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/status",
+    "service": "counterparty",
+    "sources": []
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "client",
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/\"",
+      "line": 37,
+      "template": "src/desk/templates/redteam.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/cases/{{ case.case_id }}\"",
+      "line": 20,
+      "template": "src/desk/templates/queue.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 15,
+      "template": "src/desk/templates/redteam.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/a2a_frames.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ citation.case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/citation.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/cases/0452cad0-ab00-4e5b-81f5-b44b64756f47/a2a",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/cases/{{ case_id }}/a2a\"",
+      "line": 6,
+      "template": "src/desk/templates/case.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/cases/0727f236-3cf5-446d-bdae-69c5bb003a4d",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/cases/{{ case.case_id }}\"",
+      "line": 20,
+      "template": "src/desk/templates/queue.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 15,
+      "template": "src/desk/templates/redteam.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/a2a_frames.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ citation.case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/citation.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/cases/{{ case.case_id }}\"",
+      "line": 20,
+      "template": "src/desk/templates/queue.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 15,
+      "template": "src/desk/templates/redteam.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/a2a_frames.html"
+     },
+     {
+      "attribute": "href=\"/cases/{{ citation.case_id }}\"",
+      "line": 5,
+      "template": "src/desk/templates/citation.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "click"
+    ],
+    "method": "GET",
+    "path": "/cases/4ce68852-2453-4bfa-b035-5bf62913c887/citations/644a558a-5166-426a-96e9-6453ae4c6fa3",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/cases/{{ case_id }}/citations/{{ item.id }}\"",
+      "line": 58,
+      "template": "src/desk/templates/case.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/login",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/login\"",
+      "line": 29,
+      "template": "src/servicekit/templates/base.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "click"
+    ],
+    "method": "GET",
+    "path": "/red-team",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/red-team\"",
+      "line": 5,
+      "template": "src/desk/templates/queue.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/status",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "href=\"/status\"",
+      "line": 30,
+      "template": "src/servicekit/templates/base.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/\"",
+      "line": 8,
+      "template": "src/gate/templates/packet.html"
+     },
+     {
+      "attribute": "href=\"/\"",
+      "line": 7,
+      "template": "src/gate/templates/payment_run.html"
+     },
+     {
+      "attribute": "href=\"/\"",
+      "line": 17,
+      "template": "src/gate/templates/memory.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/login",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/login\"",
+      "line": 29,
+      "template": "src/servicekit/templates/base.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/memory",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/memory\"",
+      "line": 8,
+      "template": "src/gate/templates/inbox.html"
+     },
+     {
+      "attribute": "href=\"/memory?vendor={{ packet.vendor_code }}\"",
+      "line": 59,
+      "template": "src/gate/templates/packet.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "click"
+    ],
+    "method": "GET",
+    "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/requests/{{ item.request_id }}\"",
+      "line": 25,
+      "template": "src/gate/templates/inbox.html"
+     },
+     {
+      "attribute": "href=\"/requests/{{ item.request_id }}\"",
+      "line": 13,
+      "template": "src/gate/templates/payment_run.html"
+     },
+     {
+      "attribute": "href=\"/requests/{{ request_id }}\"",
+      "line": 8,
+      "template": "src/gate/templates/plan_version.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "click"
+    ],
+    "method": "GET",
+    "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/requests/{{ item.request_id }}\"",
+      "line": 25,
+      "template": "src/gate/templates/inbox.html"
+     },
+     {
+      "attribute": "href=\"/requests/{{ item.request_id }}\"",
+      "line": 13,
+      "template": "src/gate/templates/payment_run.html"
+     },
+     {
+      "attribute": "href=\"/requests/{{ request_id }}\"",
+      "line": 8,
+      "template": "src/gate/templates/plan_version.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "navigate"
+    ],
+    "method": "GET",
+    "path": "/status",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "href=\"/status\"",
+      "line": 30,
+      "template": "src/servicekit/templates/base.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "submit"
+    ],
+    "method": "POST",
+    "path": "/boundary-probe",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "action=\"/boundary-probe\"",
+      "line": 7,
+      "template": "src/desk/templates/desk_status.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "client"
+    ],
+    "method": "POST",
+    "path": "/intake",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "action=\"/intake\"",
+      "line": 8,
+      "template": "src/desk/templates/queue.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "submit"
+    ],
+    "method": "POST",
+    "path": "/login",
+    "service": "desk",
+    "sources": [
+     {
+      "attribute": "action=\"/login\"",
+      "line": 6,
+      "template": "src/servicekit/templates/login.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "submit"
+    ],
+    "method": "POST",
+    "path": "/login",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "action=\"/login\"",
+      "line": 6,
+      "template": "src/servicekit/templates/login.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "submit"
+    ],
+    "method": "POST",
+    "path": "/requests/7e1ce623-6454-5515-9418-c20cf5ee02d7/decision",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "action=\"/requests/{{ packet.request_id }}/decision\"",
+      "line": 92,
+      "template": "src/gate/templates/packet.html"
+     }
+    ]
+   },
+   {
+    "called_by": "rendered page",
+    "driver_via": [
+     "submit"
+    ],
+    "method": "POST",
+    "path": "/requests/da216350-f98d-5e2a-8b45-ae1d82fa74e0/decision",
+    "service": "gate",
+    "sources": [
+     {
+      "attribute": "action=\"/requests/{{ packet.request_id }}/decision\"",
+      "line": 92,
+      "template": "src/gate/templates/packet.html"
+     }
+    ]
+   }
+  ],
+  "label": "T-GATE-81 local run 2 (scratch evidence, outside the repository)",
+  "pass": true,
+  "routes": 22,
+  "run": "g81-compose-2",
+  "run_log": "g81-compose-2.json",
+  "scheduler_config": {
+   "file": "deploy/tick.py",
+   "in_run_log": false,
+   "line": 34,
+   "route": "POST /internal/tick (desk and gate)"
+  },
+  "schema": "a4-g81-route-coverage/1",
+  "uncovered": []
+ },
+ "schema": "a4-t-gate-81-evidence/1",
+ "target": "Docker Compose, private project csci599-a4-m10-demo, the release-candidate images (a4-m10-rc-1) with the labelled model test double"
+}

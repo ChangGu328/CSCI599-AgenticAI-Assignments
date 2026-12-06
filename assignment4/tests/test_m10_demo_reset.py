@@ -25,7 +25,7 @@ ASSIGNMENT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT))
 
 from deploy import stackenv  # noqa: E402
-from evals.release import demo_reset  # noqa: E402
+from evals.release import demo_digest, demo_reset  # noqa: E402
 
 SENTINEL = "sentinel-value-must-not-appear"
 PROJECT = "csci599-a4-m10-test"
@@ -246,6 +246,167 @@ class SeedTest(unittest.TestCase):
             self.assertFalse(report["same_world_as_recorded"])
             self.assertIsNone(report["digest"])
             self.assertEqual(len(roots), 1)
+
+
+def report_line(**fields: Any) -> str:
+    return json.dumps(
+        {
+            "record": "a4-db-report/1",
+            "ok": True,
+            "mode": "digest",
+            "world": "demo",
+            "rows_match_package": True,
+            "sha256": "c" * 64,
+            **fields,
+        }
+    )
+
+
+class ScriptedRunner:
+    """Answers each call with the next scripted (status, stdout, stderr) and keeps the calls."""
+
+    def __init__(self, *answers: tuple[int, str, str]) -> None:
+        self.answers = list(answers)
+        self.calls: list[tuple[tuple[str, ...], dict[str, str]]] = []
+
+    def __call__(self, arguments: Sequence[str], env: Mapping[str, str]) -> tuple[int, str, str]:
+        self.calls.append((tuple(arguments), dict(env)))
+        return self.answers.pop(0)
+
+
+class DigestModuleTest(unittest.TestCase):
+    """evals/release/demo_digest.py, the digest module of a Compose reset, with a fake command runner."""
+
+    FILES = "deploy/compose/compose.yaml,deploy/compose/compose.db-port.yaml,deploy/compose/compose.double.yaml"
+
+    def env(self, **extra: str) -> dict[str, str]:
+        return environment(A4_DEMO_COMPOSE_FILES=self.FILES, **extra)
+
+    def test_the_digest_runs_db_report_in_the_migrate_service_of_the_session_stack(self) -> None:
+        run = ScriptedRunner((0, "loading\n" + report_line() + "\n", ""))
+        self.assertEqual(demo_digest.digest(self.env(), run), "c" * 64)
+        [(argv, child)] = run.calls
+        files = [part for name in self.FILES.split(",") for part in ("-f", name)]
+        self.assertEqual(
+            argv,
+            (
+                "docker",
+                "compose",
+                "-p",
+                PROJECT,
+                *files,
+                "run",
+                "--rm",
+                "-T",
+                "-e",
+                "A4_WORLD=demo",
+                "migrate",
+                "python",
+                "-m",
+                "deploy.db_report",
+                "digest",
+            ),
+        )
+        self.assertNotIn("A4_FAULTS", child)
+        self.assertNotIn("UNRELATED_VARIABLE", child)
+        self.assertEqual(child["A4_COMPOSE_PROJECT"], PROJECT)
+        self.assertFalse(any(SENTINEL in part for part in argv))
+
+    def test_the_default_files_are_the_demos_own(self) -> None:
+        from evals.release import demo_content
+
+        self.assertEqual(demo_digest.DEFAULT_FILES, demo_content.DEFAULT_COMPOSE_FILES)
+        self.assertEqual(demo_digest.compose_files(environment()), demo_digest.DEFAULT_FILES)
+
+    def test_the_default_project_is_refused_before_any_command(self) -> None:
+        for project in ("", stackenv.DEFAULT_PROJECT):
+            run = ScriptedRunner()
+            with self.assertRaises(demo_digest.DigestError):
+                demo_digest.digest(self.env(A4_COMPOSE_PROJECT=project), run)
+            self.assertEqual(run.calls, [])
+
+    def test_a_report_that_is_not_the_loaded_demo_world_fails_with_no_secret(self) -> None:
+        for answer in (
+            (1, "", f"connection failed for {SENTINEL}"),
+            (0, "no report line\n", ""),
+            (0, report_line(ok=False, error=f"SQLSTATE 28P01 {SENTINEL}"), ""),
+            (0, report_line(world="dev"), ""),
+            (0, report_line(rows_match_package=False), ""),
+            (0, report_line(sha256=""), ""),
+        ):
+            with self.subTest(answer=answer[1][:40] or answer[2][:20]):
+                with self.assertRaises(demo_digest.DigestError) as caught:
+                    demo_digest.digest(self.env(), ScriptedRunner(answer))
+                self.assertNotIn(SENTINEL, str(caught.exception))
+
+    def test_the_regenerated_world_is_mounted_read_only_loaded_and_digested_with_the_same_mount(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            world = Path(folder) / "evals" / "worlds" / "demo"
+            world.mkdir(parents=True)
+            (world / "manifest.json").write_text("{}\n", encoding="ascii")
+            keep = Path(folder) / "kept"
+            run = ScriptedRunner((0, migration_line() + "\n", ""), (0, report_line(sha256="d" * 64), ""))
+            digest = demo_digest.digest_world(Path(folder), self.env(A4_DEMO_DIGEST_DIR=str(keep)), run)
+            kept = sorted(path.name for path in keep.iterdir())
+            mount = f"{world.resolve()}:{demo_digest.IMAGE_WORLD}:ro"
+        self.assertEqual(digest, "d" * 64)
+        (load, _), (report, _) = run.calls
+        self.assertEqual(load[load.index("-v") + 1], mount)
+        self.assertEqual(load[-5:], ("-e", "A4_WORLD=demo", "-e", "A4_RECREATE_DATABASE=countersign", "migrate"))
+        self.assertEqual(report[report.index("-v") + 1], mount)
+        self.assertEqual(report[-4:], ("python", "-m", "deploy.db_report", "digest"))
+        self.assertEqual(kept, ["01-regenerated-load.json", "02-regenerated.json"])
+        self.assertEqual(demo_digest.IMAGE_WORLD, "/app/src/migrate/worlds/demo")
+
+    def test_a_root_without_a_regenerated_world_or_a_failed_load_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            run = ScriptedRunner()
+            with self.assertRaises(demo_digest.DigestError):
+                demo_digest.digest_world(Path(folder), self.env(), run)
+            self.assertEqual(run.calls, [])
+            world = Path(folder) / "evals" / "worlds" / "demo"
+            world.mkdir(parents=True)
+            (world / "manifest.json").write_text("{}\n", encoding="ascii")
+            for answer in ((1, "", "load failed"), (0, migration_line(ok=False), "")):
+                run = ScriptedRunner(answer)
+                with self.assertRaises(demo_digest.DigestError):
+                    demo_digest.digest_world(Path(folder), self.env(), run)
+                self.assertEqual(len(run.calls), 1)
+
+    def test_demo_reset_main_takes_it_as_its_digest_module(self) -> None:
+        run = FakeRunner(0, migration_line() + "\n")
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "reset.json"
+            calls: list[Mapping[str, str]] = []
+
+            def digest(env: Mapping[str, str]) -> str:
+                calls.append(env)
+                return "e" * 64
+
+            with (
+                mock.patch.dict(os.environ, self.env(), clear=True),
+                mock.patch.object(demo_digest, "digest", digest),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                status = demo_reset.main(
+                    ["reset", "--mode", "compose", "--digest-module", "evals.release.demo_digest", "--out", str(out)],
+                    run=run,
+                )
+            report = json.loads(out.read_text(encoding="ascii"))
+        self.assertEqual(status, 0)
+        self.assertEqual(report["digest"], "e" * 64)
+        self.assertEqual(len(calls), 1)
+
+    def test_the_module_imports_no_src_module(self) -> None:
+        code = (
+            "import sys; import evals.release.demo_digest;"
+            " print(sorted(m for m in sys.modules if m.split('.')[0] in ('desk', 'gate', 'counterparty', 'servicekit',"
+            " 'tick', 'migrate')))"
+        )
+        done = subprocess.run(
+            [sys.executable, "-c", code], cwd=ASSIGNMENT, capture_output=True, text=True, check=True, timeout=120
+        )
+        self.assertEqual(done.stdout.strip(), "[]")
 
 
 class CompareTest(unittest.TestCase):

@@ -90,7 +90,7 @@ import re
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from html.parser import HTMLParser
@@ -132,8 +132,22 @@ DOUBLE_SCRIPT_COMMAND = "uv run --no-sync python scripts/demo_double_script.py -
 DEFAULT_POLL_SECONDS = 5.0
 REDEPLOY_TIMEOUT_NOTE = "the redeploy command"
 _SUFFIX = re.compile(r"[a-z][a-z0-9-]{0,30}", re.ASCII)
+# A2A task states as the beats compare them; desk stores and shows the protocol's enum names (TASK_STATE_COMPLETED).
+INPUT_REQUIRED = "input-required"
+COMPLETED = "completed"
+_TASK_STATE_PREFIX = "TASK_STATE_"
 
 Runner = demo_reset.Runner
+
+
+def task_state(value: Any) -> str:
+    """An A2A task state in one spelling: the protocol's enum name (TASK_STATE_INPUT_REQUIRED), as desk's frame panel,
+    telemetry.a2a_frames.task_state and cases.remote_tasks.state hold it, or the lower-case wire form
+    (input-required, input_required), all become input-required; no state becomes the empty string."""
+    text = str(value or "").strip()
+    if text.upper().startswith(_TASK_STATE_PREFIX):
+        text = text[len(_TASK_STATE_PREFIX) :]
+    return text.lower().replace("_", "-")
 
 
 class DemoError(RuntimeError):
@@ -610,6 +624,13 @@ def by(row: Mapping[str, Any], column: str, at: dt.datetime) -> bool:
     """The row's time lies no later than the moment (with the clock skew allowed)."""
     when = moment(row.get(column))
     return when is not None and when <= at + CLOCK_SKEW
+
+
+def retrieval_rounds(rows: Iterable[Mapping[str, Any]]) -> list[int]:
+    """The distinct round numbers of a case's retrieval rows, sorted. A row without a round number (NULL: the
+    chooser's stop_retrieval answer, which reads nothing) is not a round, so two numbers mean two retrieval rounds."""
+    numbers = {row.get("round_number") for row in rows}
+    return sorted(int(number) for number in numbers if number is not None and not isinstance(number, bool))
 
 
 def before(row: Mapping[str, Any], column: str, at: dt.datetime) -> bool:
@@ -1130,14 +1151,15 @@ def beat_4(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
     context.open("desk", f"/cases/{case1}/a2a")
     document = page(context)
     frames = document.find_all("li", {"class": "a2a-frame"})
-    states = [frame.get("data-state") for frame in frames]
+    shown = [frame.get("data-state") for frame in frames]
+    states = [task_state(state) for state in shown]
     methods = [frame.get("data-method") for frame in frames]
-    asked = states.index("input-required") if "input-required" in states else -1
+    asked = states.index(INPUT_REQUIRED) if INPUT_REQUIRED in states else -1
     results.append(
         dd.page_assertion(
             "the frame panel shows the card fetch, input-required and a later completed reply",
-            "card fetch" in methods and asked >= 0 and "completed" in states[asked + 1 :],
-            {"methods": methods, "states": states},
+            "card fetch" in methods and asked >= 0 and COMPLETED in states[asked + 1 :],
+            {"methods": methods, "states": shown},
         )
     )
     calls = document.find("section", {"id": "model-calls"})
@@ -1161,15 +1183,15 @@ def beat_4(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
             (row for row in facts.rows("frames", case_id=case1) if by(row, "occurred_at", at)),
             key=lambda row: str(row.get("occurred_at")),
         )
-        order = [("card" if row.get("http_method") == "GET" else str(row.get("task_state"))) for row in frames_]
-        asked_ = order.index("input-required") if "input-required" in order else -1
+        order = [("card" if row.get("http_method") == "GET" else task_state(row.get("task_state"))) for row in frames_]
+        asked_ = order.index(INPUT_REQUIRED) if INPUT_REQUIRED in order else -1
         tasks = list(facts.rows("remote_tasks", case_id=case1))
         claims = [row for row in facts.rows("claims", case_id=case1) if by(row, "received_at", at)]
         passed = (
             "card" in order[: max(asked_, 0) + 1]
             and asked_ >= 0
-            and "completed" in order[asked_ + 1 :]
-            and any(row.get("state") == "completed" for row in tasks)
+            and COMPLETED in order[asked_ + 1 :]
+            and any(task_state(row.get("state")) == COMPLETED for row in tasks)
             and bool(claims)
         )
         return passed, {
@@ -1239,9 +1261,7 @@ def beat_5(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
         )
 
     def rounds_rows(facts: Facts, at: dt.datetime) -> tuple[bool, Any]:
-        numbers = sorted(
-            {int(row["round_number"]) for row in facts.rows("rounds", case_id=case2) if by(row, "created_at", at)}
-        )
+        numbers = retrieval_rounds(row for row in facts.rows("rounds", case_id=case2) if by(row, "created_at", at))
         cited = [row for row in facts.rows("citations", case_id=case2) if row.get("verified")]
         return (len(numbers) >= 2 and bool(cited)), {"rounds": numbers, "verified_citations": len(cited)}
 
@@ -1781,7 +1801,9 @@ def beat_11(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
             "upload": bool(facts.rows("uploads", case_id=case1)),
             "plan_versions": len(facts.rows("plans", case_id=case1)) >= 2,
             "verified_citation": any(row.get("verified") for row in facts.rows("citations", case_id=case1)),
-            "remote_task": any(row.get("state") == "completed" for row in facts.rows("remote_tasks", case_id=case1)),
+            "remote_task": any(
+                task_state(row.get("state")) == COMPLETED for row in facts.rows("remote_tasks", case_id=case1)
+            ),
             "approval": any(row.get("outcome") == "approve" for row in facts.rows("decisions", case_id=case1)),
             "payment": any(
                 row.get("amount_cents") == item["payable_cents"] for row in facts.rows("payments", case_id=case1)

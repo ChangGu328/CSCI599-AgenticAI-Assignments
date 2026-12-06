@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0164-the-demo-content-fixes-and-entry-pages-of-t-gate-81.md",
+      "sha256": "9d038ac31bb0c2549b3452ab66a78dd0bbd639c5d91b3c849d3774206aefc9cd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "4b0c437f3546f7f66ea6dfb367b586cdbc28c77b"
+  },
+  "id": "20261206T094011239260Z-decision-61a6fd0d5f",
+  "kind": "decision",
+  "previous": [
+    "20261206T085252383283Z-decision-d998acfe5c"
+  ],
+  "recorded_at_utc": "2026-12-06T09:40:11.239260Z",
+  "schema": "a4-ledger/1",
+  "seal": "7b7498c9a25381277cef114298bf8cda6ea0e4701ff92f2e69aa8dcc7eff64d5",
+  "summary": "ADR 0164: demo content fixes A-C, the Compose digest module, and entry pages for the T-GATE-81 route clause"
+}
