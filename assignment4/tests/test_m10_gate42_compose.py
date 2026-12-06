@@ -544,6 +544,28 @@ class MainTests(unittest.TestCase):
                 double = g.main(["--inventory", inventory, "--out", str(base / "r"), "--model", "double"])
         self.assertEqual([inside, missing, double], [2, 2, 2])
 
+    def test_model_double_names_the_builder_command_and_checks_the_script(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            inventory = str(self.write_inventory(base))
+            empty = base / "empty.json"
+            empty.write_text(json.dumps({"keyed_replies": [], "clause_pool": [{"item_prices": []}]}), encoding="ascii")
+            good = base / "good.json"
+            good.write_text(json.dumps({"keyed_replies": [{}], "clause_pool": [{}]}), encoding="ascii")
+            arguments = ["--inventory", inventory, "--out", str(base / "r"), "--model", "double"]
+            with redirect_stderr(io.StringIO()) as stderr, redirect_stdout(io.StringIO()):
+                absent = g.main(arguments)
+                bad = g.main([*arguments, "--double-script", str(empty)])
+            self.assertEqual(g.read_double_script(good), good.read_text(encoding="ascii"))
+            for broken in (base / "none.json", empty):
+                with self.subTest(script=broken.name), self.assertRaises(g.Gate42Error):
+                    g.read_double_script(broken)
+        self.assertEqual([absent, bad], [2, 2])
+        command = "uv run --no-sync python scripts/gate42_double_script.py --out "
+        self.assertIn("--model double needs --double-script", stderr.getvalue())
+        self.assertEqual(stderr.getvalue().count(command), 2)
+        self.assertIn("no keyed_replies or no clause_pool", stderr.getvalue())
+
     def test_a_refused_preflight_exits_2_before_any_docker_command(self) -> None:
         names = dict.fromkeys(g.HARNESS_VARIABLES, "fixture-name-only")
         with tempfile.TemporaryDirectory() as folder:

@@ -24,8 +24,11 @@ database on 127.0.0.1:55520 (deploy/stackenv.py variables, set for every command
 resolves the two provider hosts to the container's own loopback address in desk and in counterparty (as
 compose.drill.yaml does for desk), so no model call can leave. With --model double the guard is
 deploy/compose/compose.double.yaml instead and the labelled model double of deploy/model_double.py runs in a
-container of this project's tick image under the alias model-double, scripted with --double-script (posted to it with
-`docker exec`, no host port). The model key file is a placeholder for each provider (deploy/drills.py
+container of this project's tick image under the alias model-double, scripted with --double-script (posted to it on
+standard input with `docker exec -i`, no host port, and posted again whenever the double is started again). The
+script is built by scripts/gate42_double_script.py (`uv run --no-sync python scripts/gate42_double_script.py --out
+FILE`), which this module never imports: the builder reaches src/ through deploy/, and this module imports no src/
+module. The model key file is a placeholder for each provider (deploy/drills.py
 placeholder_key_text) unless --model-key-file names another.
 
 Before any Docker command the runner runs read-only checks (`docker ps -a` filtered on the project label, `lsof` on
@@ -101,10 +104,10 @@ cases of 3 to 5 minutes, background work about 20 cases of 2 to 4 minutes, shutd
 
 Known limits. desk's production image runs the agent with the model reader, so a case that must reach an approval
 request needs a working model path: with --model placeholder no intake gets past the model and the in-flight set-up of
-T-GATE-37 to 39 fails as a drill error; --model double needs a script that reads each development invoice
-(--double-script, a JSON body for the double's POST /script). Several cases are expected to fail the naming clause
-because the service as built does not report that dependency (NOTE of each entry); the runner judges them as the row
-states and never passes them by default.
+T-GATE-37 to 39 fails as a drill error; --model double (the M10 lead's choice for those phases) needs the builder's
+script (--double-script; without it the runner prints the builder command). Several cases are expected to fail the
+naming clause because the service as built does not report that dependency (NOTE of each entry); the runner judges
+them as the row states and never passes them by default.
 """
 
 from __future__ import annotations
@@ -1101,8 +1104,40 @@ class Gate42Stack(drills.Stack):
             DOUBLE_SOURCE.read_text(encoding="utf-8"),
             "8080",
         )
-        if self.double_script is not None:
-            self.docker("exec", self.double_container, "python", "-c", POST_SCRIPT, self.double_script, timeout=60)
+        self.post_double_script()
+
+    def post_double_script(self) -> None:
+        """The script, posted to the double from inside its container on standard input (the body is larger than
+        one command-line argument may be); retried while the double starts. A double that was stopped and started
+        again has lost its script, so every revival posts it again."""
+        if not self.double or self.double_script is None:
+            return
+        arguments = ["docker", "exec", "-i", self.double_container, "python", "-c", POST_SCRIPT]
+        refusal = refused_argument(arguments)
+        if refusal is not None:
+            raise drills.DrillError(f"refused by the guard ({refusal})")
+        for _ in range(30):
+            done = subprocess.run(
+                arguments,
+                input=self.double_script,
+                env=self.env,
+                cwd=ASSIGNMENT,
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+            if done.returncode == 0:
+                return
+            time.sleep(1.0)
+        raise drills.DrillError("the model double did not take its script")
+
+    def revive_double(self) -> None:
+        if not self.double:
+            return
+        self.docker("unpause", self.double_container, check=False)
+        self.docker("start", self.double_container, check=False)
+        self.post_double_script()
 
     def remove_double(self) -> None:
         self.docker("rm", "-f", self.double_container, check=False)
@@ -1118,9 +1153,7 @@ class Gate42Stack(drills.Stack):
         self.docker("exec", database, "psql", "-U", "postgres", "-d", "countersign", "-v", "ON_ERROR_STOP=1", "-c", sql)
 
     def heal(self) -> None:
-        if self.double:
-            self.docker("unpause", self.double_container, check=False)
-            self.docker("start", self.double_container, check=False)
+        self.revive_double()
         super().heal()
 
     def fresh(self) -> None:
@@ -1150,10 +1183,31 @@ class Gate42Stack(drills.Stack):
 
 POST_SCRIPT = (
     "import sys, urllib.request\n"
-    "request = urllib.request.Request('http://127.0.0.1:8080/script', data=sys.argv[1].encode(),"
+    "request = urllib.request.Request('http://127.0.0.1:8080/script', data=sys.stdin.read().encode(),"
     " headers={'content-type': 'application/json'})\n"
     "urllib.request.urlopen(request, timeout=30).read()\n"
 )
+DOUBLE_SCRIPT_COMMAND = "uv run --no-sync python scripts/gate42_double_script.py --out {out}"
+
+
+def double_script_command(out: Path) -> str:
+    """The command that builds the double's script (scripts/gate42_double_script.py), run from the assignment
+    directory; this module never imports the builder, which reaches src/."""
+    return DOUBLE_SCRIPT_COMMAND.format(out=shlex.quote((out / "gate42-double-script.json").as_posix()))
+
+
+def read_double_script(path: Path) -> str:
+    """The script's text when it is a body the builder writes (keyed replies and a clause pool); Gate42Error else."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        loaded = json.loads(text)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        raise Gate42Error(f"the double script cannot be read: {type(error).__name__}") from None
+    if not isinstance(loaded, dict) or not all(
+        isinstance(loaded.get(name), list) and loaded.get(name) for name in ("keyed_replies", "clause_pool")
+    ):
+        raise Gate42Error("the double script holds no keyed_replies or no clause_pool")
+    return text
 
 
 def poll_rich(service: str, started: float, within: float, test: Callable[[Any], bool]) -> list[dict[str, Any]]:
@@ -1223,9 +1277,7 @@ class Gate42Drill(drills.Drill):
 
     def restore_model(self) -> None:
         if self.double:
-            container = self.gstack.double_container
-            self.stack.docker("unpause", container, check=False)
-            self.stack.docker("start", container, check=False)
+            self.gstack.revive_double()
         super().restore_model()
 
     def write_plan(self, plan: BreakPlan, name: str) -> list[Path]:
@@ -1568,9 +1620,20 @@ def main(argv: Sequence[str] | None = None, run: Runner = subprocess_runner) -> 
     except Gate42Error as error:
         print(str(error), file=sys.stderr)
         return 2
+    double_text: str | None = None
     if arguments.model == MODEL_DOUBLE and arguments.double_script is None:
-        print("--model double needs --double-script", file=sys.stderr)
+        print(
+            "--model double needs --double-script; build it from the assignment directory with:\n  "
+            + double_script_command(out),
+            file=sys.stderr,
+        )
         return 2
+    if arguments.double_script is not None:
+        try:
+            double_text = read_double_script(arguments.double_script)
+        except Gate42Error as error:
+            print(f"{error}; build it with:\n  {double_script_command(out)}", file=sys.stderr)
+            return 2
     plan = build_cases(inventory)
     checks = list(arguments.check or CHECKS)
     cases = selected(plan.cases, checks, arguments.case)
@@ -1603,8 +1666,7 @@ def main(argv: Sequence[str] | None = None, run: Runner = subprocess_runner) -> 
         except (LookupError, ValueError, OSError) as error:
             print(f"the images of {PROJECT} cannot be read: {error}", file=sys.stderr)
             return 2
-        if arguments.double_script is not None:
-            stack.double_script = arguments.double_script.read_text(encoding="utf-8")
+        stack.double_script = double_text
         try:
             drill = Gate42Drill(
                 out=out,
