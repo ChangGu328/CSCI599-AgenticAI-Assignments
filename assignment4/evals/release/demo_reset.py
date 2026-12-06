@@ -42,6 +42,7 @@ file. This module imports no src/ module. Exit status: 0 pass, 1 fail, 2 bad inp
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import json
 import os
@@ -288,13 +289,30 @@ def reset(
 # The regenerated seed
 
 
+def _seed_manifest_sha256(path: Path) -> str | None:
+    """The manifest digest a seed file's run recorded, or None when the file does not hold one."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    output = document.get("output") if isinstance(document, dict) else None
+    manifest = output.get("manifest") if isinstance(output, dict) else None
+    value = manifest.get("sha256") if isinstance(manifest, dict) else None
+    return value if isinstance(value, str) else None
+
+
 def recorded_seed(seed_file: Path | None = None, manifest: Path = DEMO_MANIFEST) -> dict[str, Any]:
     """The recorded seed value of the demo world and the digests its run produced; the seed file and the world
     manifest must agree on the seed."""
     if seed_file is None:
-        found = sorted(ASSIGNMENT.glob(SEED_FILES))
+        # Each regeneration of record leaves its seed file (ADR 0159), so the one whose run produced the committed
+        # manifest is the world's: its recorded manifest digest equals the manifest's bytes.
+        digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        found = [path for path in sorted(ASSIGNMENT.glob(SEED_FILES)) if _seed_manifest_sha256(path) == digest]
         if len(found) != 1:
-            raise ResetError(f"{len(found)} demo seed files match {SEED_FILES}; name one with --seed-file")
+            raise ResetError(
+                f"{len(found)} demo seed files match {SEED_FILES} and the world's manifest; name one with --seed-file"
+            )
         seed_file = found[0]
     document = json.loads(seed_file.read_text(encoding="utf-8"))
     if not isinstance(document, dict) or document.get("schema") != SEED_FILE_SCHEMA or document.get("profile") != WORLD:

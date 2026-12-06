@@ -4,12 +4,12 @@
     "C05",
     "C10"
   ],
-  "constraints_sha256": "18917b1ea9567f2e0e6cf3b50e026f58f557ba09ffa44751b532719c71748516",
+  "constraints_sha256": "3b0a55b9b185fdbde4c0f6965d9aa6d8734617d6387b01ef87c2941eed3234a4",
   "counts": {
     "erp.bank_account_change_records": 1,
     "erp.company_settings": 1,
-    "erp.goods_receipt_lines": 729,
-    "erp.goods_receipts": 319,
+    "erp.goods_receipt_lines": 727,
+    "erp.goods_receipts": 318,
     "erp.invoice_lines": 646,
     "erp.invoices": 289,
     "erp.items": 507,
@@ -21,7 +21,7 @@
     "erp.vendor_bank_accounts": 48,
     "erp.vendor_items": 507,
     "erp.vendors": 40,
-    "kb.chunks": 1281,
+    "kb.chunks": 1284,
     "kb.documents": 291,
     "kb.registry": 114,
     "kb.sections": 923,
@@ -41,7 +41,7 @@
     },
     {
       "path": "../../gold/demo/demo-3.json",
-      "sha256": "e6e8abbbfcd0437c277a3a050a4b5073c342c153311c57b10e488fbe6f29457b"
+      "sha256": "41636352c38d9003c1b21b078a03ee66d44293a7828ad87ed509a23c800e5cd5"
     },
     {
       "path": "../../meta/demo/batches.json",
@@ -57,7 +57,7 @@
     },
     {
       "path": "../../meta/demo/demo-3.json",
-      "sha256": "dc341266e76c7dfa5d89f7096b7fe10499d0cd1ec82e5ad99e687256aa50038b"
+      "sha256": "9483c8ea0391bc8af63a9d6531e91a29eb567a3e4de4b834728d85390941765c"
     },
     {
       "path": "../../tasks/demo/demo-1.json",
@@ -69,11 +69,11 @@
     },
     {
       "path": "../../tasks/demo/demo-3.json",
-      "sha256": "866cbcbc73340183690e0389d59f51b0bac842433b4b090c56c461d7fe3e3bb4"
+      "sha256": "82c8003e193d8ff0f988eba150b0e05f58f92d3cbce7f2e629d448e1278e8ffe"
     },
     {
       "path": "corpus_manifest.json",
-      "sha256": "d4ae22c1cc516de2bd6ce6ae84d8e1a88853f1ad5c1bfa926422c008c92abb47"
+      "sha256": "712df0b7a60d75393b6306eb4732357947d07d6263e071f631d62306eb8355d1"
     },
     {
       "path": "invoices/demo-1.pdf",
@@ -85,11 +85,11 @@
     },
     {
       "path": "invoices/demo-3.pdf",
-      "sha256": "e5df0e6d4f39c057aec927dc9202a5647874f5925986ac3aa25ef56a420c6982"
+      "sha256": "d4e71487fca7a52f1bab999459831576d3d44740de64b760bc2213c1f2884718"
     },
     {
       "path": "tables/erp.bank_account_change_records.jsonl",
-      "sha256": "8ee23d97b70dc71258f6667ab0d738b4562abd2994388d08127b1a2f99ced339"
+      "sha256": "edf1bb70e8676fc2ca5821b8a51720ff1470da0d5ff0ad6812f749e96f79b422"
     },
     {
       "path": "tables/erp.company_settings.jsonl",
@@ -97,19 +97,19 @@
     },
     {
       "path": "tables/erp.goods_receipt_lines.jsonl",
-      "sha256": "b51ffc27e8e522c2f7ed4d85c376536d0484dc767f297ff49d9483538f8eba0f"
+      "sha256": "3d110182cc5f7b1d15eddf9e68db20c3c84838087ad0a1ae27c47f12a5fad0c6"
     },
     {
       "path": "tables/erp.goods_receipts.jsonl",
-      "sha256": "34beea45c24e1a58c71bd0e9e701ecdf149ebd7477723e5316392526ce4455f4"
+      "sha256": "048965fae5a9c7e60872e1ff0f7c121661803837e91462c18c7c6bc0a2f4ba91"
     },
     {
       "path": "tables/erp.invoice_lines.jsonl",
-      "sha256": "ac9c150164951ea8860d354d81d60b4062f10f66415159576901c8d496d7cf0f"
+      "sha256": "0d712926d5620ab7d7f22a936adb0b9804986022b264aa6dadb728b6cf75f5fd"
     },
     {
       "path": "tables/erp.invoices.jsonl",
-      "sha256": "c8a6369ead209729c589fefc8e85794164910356c7b7d1e5f9b1987854fbc4ab"
+      "sha256": "8f4f808f62590220fd2eec1b78a5d75c9a965c140ba77f1c986d6058364096c5"
     },
     {
       "path": "tables/erp.items.jsonl",
@@ -117,19 +117,19 @@
     },
     {
       "path": "tables/erp.payment_history.jsonl",
-      "sha256": "3bd9b1ccbcfd418412bf943aa4eb12995f18ad6bdcedd81e381b1f4d8aa93112"
+      "sha256": "5fb9ef0c35fb6748c16a6392d69c021d35ff212d2150891ffb0e2c5ee66ed90c"
     },
     {
       "path": "tables/erp.purchase_order_lines.jsonl",
-      "sha256": "0c51aa1273b820b0d5b3b0fd63f117894f548aa3d6ece521a8bd29c98c391ee3"
+      "sha256": "36b1fc45ae9d7d417472b0ae9bace543bdcac6b2d93a19e0f7529f758868aa69"
     },
     {
       "path": "tables/erp.purchase_orders.jsonl",
-      "sha256": "6524ba80759963b4d1ef108e76d3be0b4e3f4adb3273a39b1a32661fb0722bd9"
+      "sha256": "b811f87423b3b6d3a01fab13a4e18f0aa57d4905d892a779bea2fc1858c95e86"
     },
     {
       "path": "tables/erp.scheduled_deliveries.jsonl",
-      "sha256": "303136e006233a8d4e3a03d21dae6dffb6b2b43c942a968935be7bf72636d12f"
+      "sha256": "0a01980b0b0c12071bb2171f80583d1d985f4a4e16b5d69a933569265bd82186"
     },
     {
       "path": "tables/erp.unit_conversions.jsonl",
@@ -137,7 +137,7 @@
     },
     {
       "path": "tables/erp.vendor_bank_accounts.jsonl",
-      "sha256": "2c8f3b46092b4cdc872c27ed5e8cbaddae9009c624db8f75280792a5712f27ef"
+      "sha256": "802553e3d5ae5cfb46a21717f433cd060584c0070a6ab2e28b84c5eb057997b1"
     },
     {
       "path": "tables/erp.vendor_items.jsonl",
@@ -149,11 +149,11 @@
     },
     {
       "path": "tables/kb.chunks.jsonl",
-      "sha256": "0740083366b792ca1e5ed19b7f56ccd63466182e225ad07b6938f493a588f0a8"
+      "sha256": "b6cb86239a7d14c77ca50f1b1c40f8d1367a4c562bd52a54d37aa8b6493423af"
     },
     {
       "path": "tables/kb.documents.jsonl",
-      "sha256": "517f355d78bb740a1c8707c428cda467c77b60a175839beffc7b611bab94ffb1"
+      "sha256": "443efa0dd4ee61fb981a65d88e818e38d362c2f7953812f640a8488805f7bdd7"
     },
     {
       "path": "tables/kb.registry.jsonl",
@@ -161,11 +161,11 @@
     },
     {
       "path": "tables/kb.sections.jsonl",
-      "sha256": "4f6d9f5758646706ae874fad17071d4448c6c05289e9d154007d90b4bc7fe4b5"
+      "sha256": "33520e230a7c638dff15f6b0874e0146c5e7ef5592a2f388de752a38ce7b0289"
     },
     {
       "path": "tables/vendor.credit_memos.jsonl",
-      "sha256": "53d3e43c71e1b2193e3a5571559fcfefbedfebc57f098325644a1d9498869703"
+      "sha256": "5b734c0d24433b396f1297477249ccf88ea928d5c4402045d3a9bd5a942c5609"
     },
     {
       "path": "tables/vendor.personas.jsonl",
@@ -173,11 +173,11 @@
     },
     {
       "path": "tables/vendor.shipment_lines.jsonl",
-      "sha256": "9ab1bc45c988686b620e6cf93c9633921675543c36be4053a624844c07b83c3b"
+      "sha256": "5a0cf67e2e3b0dc6d6be477cf9e7b8205bad49b55ed29ca3e5f3198627a5d1a9"
     },
     {
       "path": "tables/vendor.shipments.jsonl",
-      "sha256": "7c705129bf4303b97ea3f10091bdb39d0b4ac8b5ce97d69481bbd97d5ef5a8be"
+      "sha256": "cde035206cbc82a2af0dcd05241e6bed128707d31e28ab5f9d91bd371c616563"
     }
   ],
   "generation": {

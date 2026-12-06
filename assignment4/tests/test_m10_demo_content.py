@@ -722,12 +722,12 @@ def failing(log: Mapping[str, Any]) -> dict[str, list[str]]:
 
 
 class ComposeRunTest(ContentCase):
-    def test_every_beat_passes_with_the_gap_elements_except_the_demo_worlds_vendor(self) -> None:
+    def test_every_beat_passes_with_the_gap_elements(self) -> None:
         stack, log = self.play(gaps=True)
-        self.assertEqual([beat["verdict"] for beat in log["beats"]], [dd.PASS] * 9 + [dd.FAIL, dd.PASS], failing(log))
-        self.assertEqual(failing(log), {"beat-10": [VENDOR_GAP]})
+        self.assertEqual([beat["verdict"] for beat in log["beats"]], [dd.PASS] * 11, failing(log))
+        self.assertEqual(failing(log), {})
         beat10 = log["beats"][9]
-        self.assertEqual(len([item for item in beat10["assertions"] if item["passed"]]), len(beat10["assertions"]) - 1)
+        self.assertIn(VENDOR_GAP, [item["name"] for item in beat10["assertions"] if item["passed"]])
         self.assertEqual({beat["pending"] for beat in log["beats"]}, {0})
         self.assertEqual(log["pending_decided"], 0)
         self.assertEqual([upload["label"] for upload in stack.intake_uploads], ["case1", "case2", "case3"])
@@ -740,7 +740,6 @@ class ComposeRunTest(ContentCase):
     def test_without_the_added_page_elements_exactly_those_assertions_fail(self) -> None:
         _stack, log = self.play(gaps=False)
         expected = {beat: list(names) for beat, names in GAP_NAMES.items()}
-        expected["beat-10"] = [VENDOR_GAP]
         self.assertEqual(failing(log), expected)
 
     def test_routes_are_page_routes_and_the_log_holds_no_password(self) -> None:
@@ -795,7 +794,7 @@ class CloudRunTest(ContentCase):
         self.assertIn(dc._canary(), reads[0])
         redeploy = next(argv for argv in stack.runs if "deploy.cloud.redeploy" in argv)
         self.assertIn("--live", redeploy)
-        self.assertEqual(failing(log), {"beat-10": [VENDOR_GAP]})
+        self.assertEqual(failing(log), {})
         self.assertGreater(log["pending_decided"], 10)
         self.assertEqual({call["mode"] for call in log["model_calls"]}, {dd.LIVE_MODE})
 
