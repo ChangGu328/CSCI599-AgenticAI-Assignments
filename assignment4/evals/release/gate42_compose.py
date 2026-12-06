@@ -293,8 +293,8 @@ _SCHEMA = (
 )
 _FORM_NOTE = (
     "desk and counterparty check a key's form at start-up (KEY_FORM of src/desk/model_factory.py and"
-    " src/counterparty/voice.py: one token of 20 to 512 letters, digits, '-' or '_') and name the variable, never the"
-    " value; the key is still used"
+    " src/counterparty/voice.py: one token of 20 to 512 letters, digits, '.', '-' or '_') and name the variable,"
+    " never the value; the key is still used"
 )
 _FILE_NOTE = (
     "the services check their packaged files at start-up and name a broken one as a configuration problem: every"

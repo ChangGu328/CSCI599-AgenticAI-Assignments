@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0166-a-gemini-key-holds-a-dot-and-the-second-release-candidate.md",
+      "sha256": "8f2aa91c1ed92b6ba033e5c4153ce291411442ab250b289c068e2462f54670ba"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "ed9a01e4629133540c766b15055e1dc4f4e98ca7"
+  },
+  "id": "20261206T102701337365Z-decision-fade36eb06",
+  "kind": "decision",
+  "previous": [
+    "20261206T100659381807Z-change-3a678c2177"
+  ],
+  "recorded_at_utc": "2026-12-06T10:27:01.337365Z",
+  "schema": "a4-ledger/1",
+  "seal": "a2bb14732fd14cd81ab6d0f25e3f2df518eff1c7bac2da39866f5068b89c7e60",
+  "summary": "ADR 0166: KEY_FORM allows '.', the newer Gemini key holds one; the release candidate moves to a4-m10-rc-2"
+}

@@ -291,7 +291,8 @@ class DeskModelKeyTest(unittest.TestCase):
         self.assertNotIn(MALFORMED, problems.items[0])
 
     def test_placeholders_and_key_shapes_are_well_formed(self) -> None:
-        for value in (drills.PLACEHOLDER, "sk-ant-" + "a1B2" * 20, "AIza" + "b3C4_" * 7):
+        # "AQ." and 50 more characters: the newer Gemini key holds a '.' (ADR 0166).
+        for value in (drills.PLACEHOLDER, "sk-ant-" + "a1B2" * 20, "AIza" + "b3C4_" * 7, "AQ." + "d5E6-" * 10):
             problems = Problems()
             load_keys({KEY_VARIABLES["claude_api"]: value, KEY_VARIABLES["gemini_api"]: value}, problems)
             self.assertEqual(problems.items, [], value)
@@ -972,6 +973,12 @@ class CounterpartyLinkTest(unittest.TestCase):
         self.assertEqual(counterparty_voice.key_problems({}), [])  # neither key: the link names both
         only = counterparty_voice.key_problems({"ANTHROPIC_API_KEY": drills.PLACEHOLDER})
         self.assertEqual(only, ["GEMINI_API_KEY is absent: the vendor agents have one provider only"])
+        # the newer Gemini key holds a '.' (ADR 0166); a short word stays malformed
+        dotted = {"ANTHROPIC_API_KEY": drills.PLACEHOLDER, "GEMINI_API_KEY": "AQ." + "d5E6-" * 10}
+        self.assertEqual(counterparty_voice.key_problems(dotted), [])
+        short = counterparty_voice.key_problems({**dotted, "GEMINI_API_KEY": drills.MALFORMED_VALUE})
+        self.assertEqual(len(short), 1)
+        self.assertTrue(short[0].startswith("GEMINI_API_KEY is not in the form of an API key"))
 
 
 if __name__ == "__main__":

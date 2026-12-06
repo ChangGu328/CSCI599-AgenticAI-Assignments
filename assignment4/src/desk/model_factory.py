@@ -49,10 +49,11 @@ from servicekit.trace_schema import ModelCallOutcome
 
 ROUTES_FILE = Path(__file__).resolve().parent / "model_routes.json"
 KEY_VARIABLES = {"claude_api": "ANTHROPIC_API_KEY", "gemini_api": "GEMINI_API_KEY"}
-# The form of an API key: one token of 20 to 512 letters, digits, '-' or '_'. The keys of both providers have it; a
-# value outside it (a short word, a value with spaces or quotes left in) is reported by its variable's name.
-KEY_FORM = re.compile(r"[A-Za-z0-9_-]{20,512}", re.ASCII)
-KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '-' or '_')"
+# The form of an API key: one token of 20 to 512 letters, digits, '.', '-' or '_'. The keys of both providers have it
+# (a Gemini API key of the newer kind holds a '.', ADR 0166); a value outside it (a short word, a value with spaces or
+# quotes left in) is reported by its variable's name.
+KEY_FORM = re.compile(r"[A-Za-z0-9._-]{20,512}", re.ASCII)
+KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '.', '-' or '_')"
 MILLION = Decimal(1_000_000)
 DEPENDENCY = "model_provider"
 # The longest one call may take, all its attempts and the fallback together, so that one intake (one reader

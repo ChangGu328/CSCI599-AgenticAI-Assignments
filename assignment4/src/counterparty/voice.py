@@ -38,8 +38,8 @@ ROUTES_FILE = Path(__file__).resolve().parent / "model_routes.json"
 KEY_VARIABLES = {"claude_api": "ANTHROPIC_API_KEY", "gemini_api": "GEMINI_API_KEY"}
 KEY_FILE_VARIABLE = "A4_MODEL_KEY_FILE"
 # The form of an API key: one token of 20 to 512 letters, digits, '-' or '_'. The keys of both providers have it.
-KEY_FORM = re.compile(r"[A-Za-z0-9_-]{20,512}", re.ASCII)
-KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '-' or '_')"
+KEY_FORM = re.compile(r"[A-Za-z0-9._-]{20,512}", re.ASCII)
+KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '.', '-' or '_')"
 MILLION = Decimal(1_000_000)
 
 PERSONA_STYLE = {
