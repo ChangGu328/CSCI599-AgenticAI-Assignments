@@ -36,7 +36,11 @@ drill tables are always this tree's modules):
   NETWORK_DEPENDENCIES, HEALTH_DEPENDENCIES and HTTP_DEPENDENCIES. A dependency is covered when a table names it: the
   database and peers by NETWORK_DEPENDENCIES and HEALTH_DEPENDENCIES, the model routes by their model_provider
   entry, a secret variable by a SERVICE_SECRETS target. OTHER_MOUNTS names mounts that are kept and not drilled; the
-  schema, the weights and the start-up files have no table.
+  schema, the weights and the start-up files have no table there.
+- the case tables of T-GATE-42's Compose runner, imported read-only from evals/release/gate42_compose.py
+  (NEW_DEPENDENCIES, read through its covers()): a dependency that no drill table names is covered when that table
+  names it (the schema, the weights, the start-up files, the model key and vendor token files, the model keys,
+  counterparty's model routes and counterparty as desk's peer). The drill tables are read first and kept as they are.
 
 Output: JSON (schema a4-dependency-inventory/1) written to a new file: per service each dependency with its id,
 kind, the places it was found and its drill coverage; the list of uncovered dependencies; the findings without a
@@ -69,6 +73,7 @@ if str(ASSIGNMENT) not in sys.path:
 
 from deploy import build_context, compose_subset, drills, stackenv  # noqa: E402
 from deploy.cloud import commands, names  # noqa: E402
+from evals.release import gate42_compose  # noqa: E402
 
 SCHEMA = "a4-dependency-inventory/1"
 KINDS: dict[str, str] = {
@@ -97,6 +102,7 @@ NOT_DEPENDENCY_KEYS = frozenset({"build", "image", "read_only", "tmpfs", "ports"
 NOT_DEPENDENCY_FIELDS = frozenset({"name", "image", "edge_callers", "serves_browsers", "memory"})
 DEPENDENCY_FIELDS = frozenset({"db_role", "secret_env", "model_secret_env", "peer_url_env", "secret_files"})
 PLAN_SOURCE = "deploy/cloud/commands.py"
+GATE42_SOURCE = "evals/release/gate42_compose.py"
 PLACEHOLDER_PROJECT = "example-project"
 _INTERPOLATED = re.compile(r"\$\{([A-Z0-9_]+)")
 
@@ -421,7 +427,8 @@ def schema_files(root: Path) -> list[dict[str, str]]:
 
 
 def coverage(short: str, dependency: str, detail: Mapping[str, Any]) -> dict[str, Any]:
-    """Whether the drill tables of deploy/drills.py name the dependency, and which entries do."""
+    """Whether the drill tables of deploy/drills.py, or else the case tables of T-GATE-42's Compose runner, name the
+    dependency, and which entries do."""
     health = drills.HEALTH_DEPENDENCIES.get(short, ())
     network = drills.NETWORK_DEPENDENCIES.get(short, ())
     by: list[str] = []
@@ -452,6 +459,10 @@ def coverage(short: str, dependency: str, detail: Mapping[str, Any]) -> dict[str
         ]
         if kept and not by:
             note = f"OTHER_MOUNTS[{short}] keeps it and does not drill it: {', '.join(kept)}"
+    if not by:
+        by += gate42_compose.covers(short, dependency)
+        if by:
+            note = None
     if not by and note is None:
         note = "no drill table names it"
     found: dict[str, Any] = {"covered": bool(by), "by": by}
@@ -547,7 +558,7 @@ def inventory(root: Path = ASSIGNMENT, specs: Mapping[str, Any] | None = None) -
             "not_dependencies": sorted(set(collected.configuration.get(short, []))),
             "drill_entries": drill_entries(short, set(dependencies)),
         }
-    for source in (PLAN_SOURCE, "deploy/stackenv.py", "deploy/drills.py", "deploy/build_context.py"):
+    for source in (PLAN_SOURCE, "deploy/stackenv.py", "deploy/drills.py", "deploy/build_context.py", GATE42_SOURCE):
         collected.sources[source] = sha256_of(ASSIGNMENT / source)
     if (root / PINS_FILE).is_file():
         collected.sources[PINS_FILE] = sha256_of(root / PINS_FILE)
@@ -590,8 +601,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     for item in found["unclassified"]:
         print(f"no kind: {item['service']} {item['id']} ({'; '.join(item['found_in'])})", file=sys.stderr)
     print(
-        f"{sum(found['kinds_found'].values())} dependencies, {len(found['uncovered'])} not covered by the drill tables,"
-        f" {len(found['unclassified'])} without a kind: wrote {arguments.out.name}"
+        f"{sum(found['kinds_found'].values())} dependencies, {len(found['uncovered'])} not covered by the drill or"
+        f" T-GATE-42 tables, {len(found['unclassified'])} without a kind: wrote {arguments.out.name}"
     )
     return 0 if found["passed"] else 1
 

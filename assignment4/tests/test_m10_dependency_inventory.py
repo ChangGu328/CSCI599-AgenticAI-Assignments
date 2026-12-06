@@ -155,16 +155,29 @@ class RealTreeTests(unittest.TestCase):
         )
         self.assertTrue(all(count > 0 for count in self.found["kinds_found"].values()))
 
-    def test_the_known_gaps_of_the_drill_tables_are_listed_as_uncovered(self) -> None:
-        uncovered = {(item["service"], item["id"]) for item in self.found["uncovered"]}
-        expected = {
+    def test_the_gaps_of_the_drill_tables_are_covered_by_the_gate42_tables(self) -> None:
+        self.assertEqual(self.found["uncovered"], [])
+        for service, dependency in (
             ("desk", "peer:counterparty"),
             ("desk", "secret:A4_VENDOR_TOKEN_FILE"),
             ("counterparty", "secret:A4_VENDOR_TOKEN_FILE"),
             ("counterparty", "model_routes"),
             ("desk", "weights"),
-        }
-        self.assertLessEqual(expected, uncovered)
+            ("gate", "schema"),
+            ("gate", "startup_files"),
+        ):
+            with self.subTest(service=service, dependency=dependency):
+                drills = by_id(self.found, service)[dependency]["drills"]
+                self.assertTrue(drills["covered"])
+                self.assertEqual(len(drills["by"]), 1)
+                self.assertTrue(
+                    drills["by"][0].startswith(
+                        f"evals/release/gate42_compose.py NEW_DEPENDENCIES[{service}, {dependency}]: T-GATE-36"
+                    )
+                )
+                self.assertNotIn("note", drills)
+        sources = {item["path"] for item in self.found["sources"]}
+        self.assertIn("evals/release/gate42_compose.py", sources)
 
     def test_the_drilled_dependencies_are_covered(self) -> None:
         for service, dependency in (
@@ -232,12 +245,41 @@ class SyntheticTreeTests(unittest.TestCase):
             "A4_SELF_URL: the service's own address, not a dependency", found["services"]["desk"]["not_dependencies"]
         )
 
-    def test_the_vendor_token_file_is_noted_as_kept_and_not_drilled(self) -> None:
+    def test_the_vendor_token_file_is_covered_by_the_gate42_table_not_the_drills(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             found = dependency_inventory.inventory(synthetic_root(Path(folder)), specs={})
         drills = by_id(found, "desk")["secret:A4_VENDOR_TOKEN_FILE"]["drills"]
-        self.assertFalse(drills["covered"])
-        self.assertIn("OTHER_MOUNTS[desk]", drills["note"])
+        self.assertTrue(drills["covered"])
+        self.assertEqual(
+            drills["by"],
+            [
+                "evals/release/gate42_compose.py NEW_DEPENDENCIES[desk, secret:A4_VENDOR_TOKEN_FILE]:"
+                " T-GATE-36 absent/malformed"
+            ],
+        )
+        self.assertNotIn("note", drills)
+        self.assertEqual(found["uncovered"], [])
+
+    def test_a_dependency_in_neither_table_is_uncovered(self) -> None:
+        stack = STACK.replace(
+            "      - source: vendor_db_login\n        target: A4_DB_PASSWORD\n",
+            "      - source: vendor_db_login\n        target: A4_DB_PASSWORD\n"
+            "      - source: extra_login\n        target: A4_EXTRA_LOGIN\n",
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            found = dependency_inventory.inventory(synthetic_root(Path(folder), stack), specs={})
+        self.assertEqual(
+            found["uncovered"],
+            [
+                {
+                    "service": "counterparty",
+                    "id": "secret:A4_EXTRA_LOGIN",
+                    "kind": "secret",
+                    "note": "no drill table names it",
+                }
+            ],
+        )
+        self.assertTrue(found["passed"])
 
     def test_an_unknown_mount_has_no_kind_and_fails_the_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
