@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T013452Z-owner-chooses-the-public-access-toggle-as-the-induced-failure.md",
+      "sha256": "923d9c66e9a089203f8f2a52fb86566add65a0a15c88e2587378a0ba00b63f8f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "bd75171f00502751d73052e1b229f0425072545e"
+  },
+  "id": "20261206T013508594014Z-prompt-85ed3ef2d7",
+  "kind": "prompt",
+  "previous": [
+    "20261206T012917740133Z-prompt-0ba0c21540"
+  ],
+  "recorded_at_utc": "2026-12-06T01:35:08.594014Z",
+  "schema": "a4-ledger/1",
+  "seal": "fef4f5832b386a6cb9101bb890df8c956f08cc41d23d18784484ce2122dc95c6",
+  "summary": "Owner replaces the T-DEP-04 induced failure: remove gate's allUsers run.invoker binding and add it back, since internal ingress still admits same-project uptime checks (faithful English translation, agent interpretation)"
+}
