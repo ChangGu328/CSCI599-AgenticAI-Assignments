@@ -775,18 +775,75 @@ class WritePhaseTest(unittest.TestCase):
 
 class FakeGcloud:
     """A recording test double for gcloud: desk's revisions under --update-env-vars and --remove-env-vars (the fake
-    provider fails while A4_FAULTS is set) and the two scheduler jobs."""
+    provider fails while A4_FAULTS is set), counterparty's ingress (desk's calls refused while it is internal, unless
+    the change is slow), its describe, the migration job's db_report probes executions with their log lines, and the
+    two scheduler jobs. events, when given, is a shared journal of the gcloud commands, the sleeps and the uploads."""
 
-    def __init__(self, stack: FakeStack, *, paused: set[str] | None = None, refuse: str = "") -> None:
+    def __init__(
+        self,
+        stack: FakeStack,
+        *,
+        paused: set[str] | None = None,
+        refuse: str = "",
+        events: list[tuple[str, str]] | None = None,
+        slow_ingress: bool = False,
+        failed_restores: int = 0,
+        ingress_revision: bool = False,
+    ) -> None:
         self.stack = stack
         self.calls: list[tuple[str, ...]] = []
         self.revision = 7
         self.paused: set[str] = set(paused or ())
         self.refuse = refuse
+        self.events = events if events is not None else []
+        self.slow_ingress, self.failed_restores, self.ingress_revision = slow_ingress, failed_restores, ingress_revision
+        self.ingress = pr.INGRESS_OPEN
+        self.counterparty_revision = 3
+        self.executed: list[str] = []
+
+    def describe(self) -> str:
+        image = "us-central1-docker.pkg.dev/p/a4/counterparty@sha256:" + "d" * 64
+        return json.dumps(
+            {
+                "metadata": {"annotations": {pr.INGRESS_ANNOTATION: self.ingress}},
+                "spec": {"template": {"spec": {"containers": [{"image": image}]}}},
+                "status": {"latestReadyRevisionName": f"{names.COUNTERPARTY}-{self.counterparty_revision:05d}-xyz"},
+            }
+        )
 
     def run(self, argv: Any, *, stdin: str | None = None) -> Outcome:
         a = tuple(argv)
         self.calls.append(a)
+        if a[:5] == ("gcloud", "run", "services", "update", names.COUNTERPARTY):
+            value = a[5].removeprefix("--ingress=")
+            self.events.append(("gcloud", f"ingress {value}"))
+            if value == pr.INGRESS_OPEN and self.failed_restores > 0:
+                self.failed_restores -= 1
+                return Outcome(1, "", "ERROR: try again")
+            self.ingress = value
+            self.counterparty_revision += 1 if self.ingress_revision else 0
+            self.stack.counterparty_down = value == pr.INGRESS_CLOSED and not self.slow_ingress
+            return Outcome(0, "", "")
+        if a[:5] == ("gcloud", "run", "services", "describe", names.COUNTERPARTY):
+            return Outcome(0, self.describe(), "")
+        if a[:4] == ("gcloud", "run", "jobs", "execute"):
+            case = a[5].rsplit(":", 1)[1]
+            self.executed.append(case)
+            self.events.append(("gcloud", "probes read"))
+            return Outcome(0, f"{names.MIGRATE}-r{len(self.executed)}\n", "")
+        if a[:3] == ("gcloud", "logging", "read"):
+            case = self.executed[-1]
+            tables = [
+                {"table": "cases.cases", "rows": 1, "sha256": "e" * 64},
+                {"table": pr.REMOTE_TASKS, "rows": self.stack.open_rounds.get(case, 0), "sha256": "f" * 64},
+            ]
+            line = {
+                "record": db_report.RECORD,
+                "mode": "probes",
+                "ok": True,
+                "probes": [{"kind": pr.A2A_KIND, "id": case, "found": True, "tables": tables}],
+            }
+            return Outcome(0, json.dumps([{"jsonPayload": line}]), "")
         if a[:4] == ("gcloud", "run", "services", "update"):
             self.revision += 1
             self.stack.provider_broken = f"--update-env-vars={pr.FAULT_VARIABLE}={pr.PARKED_FAULT}" in a
@@ -799,6 +856,7 @@ class FakeGcloud:
             if a[3] == self.refuse or (a[3] == "pause" and a[4] in self.paused):
                 return Outcome(1, "", "ERROR: refused")
             (self.paused.add if a[3] == "pause" else self.paused.discard)(a[4])
+            self.events.append(("gcloud", f"scheduler {a[3]}"))
             return Outcome(0, "", "")
         return Outcome(2, "", "unexpected command")
 
@@ -812,7 +870,7 @@ class CloudPhaseTest(unittest.TestCase):
         live = Live("csci599-a4-tests", cloud)
         session = compose(stack).session
         switches = pr.cloud_switches(live, session)
-        self.assertEqual(set(switches), {"parked_case"})
+        self.assertEqual(set(switches), {"parked_case", pr.A2A_KIND})
         with contextlib.redirect_stderr(io.StringIO()):
             record = pr.write(
                 session, ["parked_case"], a2a_claimed=False, switches=switches, ticks=pr.cloud_ticks(live), partial=True
@@ -850,6 +908,200 @@ class CloudPhaseTest(unittest.TestCase):
                 pr.scheduler_job("csci599-a4-tests", verb, job)
         with self.assertRaises(ValueError):
             pr.scheduler_state("csci599-a4-tests", "another-job")
+
+
+CLOUD_PROJECT = "csci599-a4-tests"
+
+
+class Journaled:
+    """The fake stack as a transport that notes each intake upload in the shared journal."""
+
+    def __init__(self, stack: FakeStack, events: list[tuple[str, str]]) -> None:
+        self.stack, self.events = stack, events
+
+    def send(self, method: str, url: str, headers: Mapping[str, str], body: bytes | None, timeout: float) -> Response:
+        if url.endswith("/intake") and method == "POST":
+            self.events.append(("http", "intake"))
+        return self.stack.send(method, url, headers, body, timeout)
+
+
+class CloudVendorWaitTest(unittest.TestCase):
+    """The vendor wait on Cloud Run: counterparty's ingress set to internal around the vendor upload, restored in a
+    finally, with the same revision and image digest.
+
+    Checks: T-DEP-05, T-DEP-07"""
+
+    def phase(self, **fake: Any) -> tuple[FakeStack, FakeGcloud, Any, list[tuple[str, str]], Any]:
+        events: list[tuple[str, str]] = []
+        stack = FakeStack()
+        cloud = FakeGcloud(stack, events=events, **fake)
+        live = Live(CLOUD_PROJECT, cloud)
+        session = pr.open_compose(
+            ENV,
+            transport=Journaled(stack, events),
+            read_secret=lambda name: TICK_SECRET,
+            sleep=lambda seconds: events.append(("sleep", str(seconds))),
+            clock=Clock(),
+        ).session
+        session.remote_open = pr.cloud_open_rounds(live, lambda: session.clerk, sleep=lambda seconds: None)
+        return stack, cloud, session, events, live
+
+    def write(
+        self, session: Any, live: Live, kinds: Any = (pr.A2A_KIND,), **options: Any
+    ) -> tuple[dict[str, Any], str]:
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            record = pr.write(
+                session,
+                kinds,
+                a2a_claimed=True,
+                switches=pr.cloud_switches(live, session),
+                ticks=pr.cloud_ticks(live),
+                partial=kinds != (*pr.BASE_KINDS, pr.A2A_KIND),
+                **options,
+            )
+        return record, printed.getvalue()
+
+    def test_the_order_pause_close_wait_upload_confirm_restore_and_the_ticks_stay_paused(self) -> None:
+        stack, cloud, session, events, live = self.phase()
+        record, printed = self.write(session, live)
+        self.assertTrue(record["passed"], record["not_written"])
+        steps = [event for event in events if event[0] != "sleep" or event[1] == str(pr.INGRESS_WAIT_SECONDS)]
+        self.assertEqual(
+            steps,
+            [
+                ("gcloud", "scheduler pause"),
+                ("gcloud", "scheduler pause"),
+                ("gcloud", f"ingress {pr.INGRESS_CLOSED}"),
+                ("sleep", str(pr.INGRESS_WAIT_SECONDS)),
+                ("http", "intake"),
+                ("gcloud", "probes read"),
+                ("gcloud", f"ingress {pr.INGRESS_OPEN}"),
+            ],
+        )
+        self.assertEqual(cloud.paused, set(names.SCHEDULER_JOBS))
+        self.assertTrue(record["ticks"]["left_paused"])
+        wait = record["probes"][0]
+        self.assertEqual(wait["state"]["open_rounds_read_as_eval_ro"], 1)
+        self.assertTrue(wait["state"]["parked_for_pickup"])
+        journal = record["faults"][0]
+        self.assertEqual(journal["applied"]["before"]["ingress"], pr.INGRESS_OPEN)
+        self.assertEqual(journal["applied"]["during"]["ingress"], pr.INGRESS_CLOSED)
+        removed = journal["removed"]
+        self.assertTrue(removed["passed"] and removed["revision_unchanged"] and removed["image_digest_unchanged"])
+        self.assertEqual(removed["after"]["revision"], journal["applied"]["before"]["revision"])
+        self.assertEqual(set(removed["after"]), {"ingress", "revision", "image_digest", "read"})
+        self.assertEqual(cloud.ingress, pr.INGRESS_OPEN)
+        self.assertFalse(stack.counterparty_down)
+        self.assertNotIn(CLOUD_PROJECT, json.dumps(record))
+        self.assertNotIn(CLOUD_PROJECT, printed)
+        self.assertIn(pr.PROJECT_PLACEHOLDER, printed)
+
+    def test_an_error_during_the_upload_still_restores_ingress_and_resumes_the_ticks(self) -> None:
+        stack, cloud, session, _, live = self.phase()
+        with (
+            mock.patch.object(pr, "write_vendor_wait", side_effect=RuntimeError("upload broke")),
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(RuntimeError),
+        ):
+            pr.write(
+                session,
+                [pr.A2A_KIND],
+                a2a_claimed=True,
+                switches=pr.cloud_switches(live, session),
+                ticks=pr.cloud_ticks(live),
+                partial=True,
+            )
+        self.assertEqual(cloud.ingress, pr.INGRESS_OPEN)
+        self.assertFalse(stack.counterparty_down)
+        self.assertEqual(cloud.paused, set())
+        updates = [
+            call[5] for call in cloud.calls if call[:5] == ("gcloud", "run", "services", "update", names.COUNTERPARTY)
+        ]
+        self.assertEqual(updates, ["--ingress=internal", "--ingress=all"])
+
+    def test_a_restore_is_tried_three_times_then_the_manual_command_is_printed(self) -> None:
+        _, cloud, session, _, live = self.phase(failed_restores=3)
+        record, printed = self.write(session, live)
+        removed = record["faults"][0]["removed"]
+        self.assertEqual(len(removed["attempts"]), pr.INGRESS_ATTEMPTS)
+        self.assertFalse(removed["passed"])
+        self.assertFalse(record["passed"])
+        self.assertFalse(record["faults_removed"])
+        self.assertFalse(record["ticks"]["left_paused"])
+        manual = f"gcloud run services update {names.COUNTERPARTY} --ingress=all --region={names.REGION}"
+        self.assertIn(f"{manual} --project={pr.PROJECT_PLACEHOLDER}", printed)
+        self.assertNotIn(CLOUD_PROJECT, printed)
+        self.assertEqual(cloud.ingress, pr.INGRESS_CLOSED)
+        _, cloud, session, _, live = self.phase(failed_restores=2)
+        record, _ = self.write(session, live)
+        self.assertTrue(record["passed"], record["faults"])
+        self.assertEqual(len(record["faults"][0]["removed"]["attempts"]), 3)
+
+    def test_a_new_counterparty_revision_fails_the_switch(self) -> None:
+        _, _, session, _, live = self.phase(ingress_revision=True)
+        record, _ = self.write(session, live)
+        removed = record["faults"][0]["removed"]
+        self.assertTrue(removed["ingress_restored"])
+        self.assertFalse(removed["revision_unchanged"])
+        self.assertTrue(removed["image_digest_unchanged"])
+        self.assertFalse(removed["passed"])
+        self.assertFalse(record["passed"])
+
+    def test_a_wait_not_observed_stops_the_write_and_a2a_claimed_requires_it(self) -> None:
+        stack, cloud, session, events, live = self.phase(slow_ingress=True)
+        stack.vendor_closes = True  # counterparty still answers and closes the round within the segment
+        record, printed = self.write(session, live, kinds=(*pr.BASE_KINDS, pr.A2A_KIND))
+        self.assertFalse(record["passed"])
+        self.assertIn(pr.A2A_KIND, record["missing_kinds"])
+        self.assertIn("was not observed", printed)
+        notes = {entry["kind"]: entry.get("note", "") for entry in record["not_written"]}
+        self.assertTrue(notes["parked_case"].startswith("not written: the vendor wait was not observed"))
+        self.assertTrue(notes["pending_approval"].startswith("not written"))
+        self.assertEqual(events.count(("gcloud", f"ingress {pr.INGRESS_CLOSED}")), 1)
+        self.assertEqual(cloud.ingress, pr.INGRESS_OPEN)
+        self.assertFalse(record["ticks"]["left_paused"])
+        self.assertFalse(any(case["kind"] == "parked-case" for case in stack.cases.values()))
+
+    def test_an_ingress_that_does_not_read_all_is_left_as_it_is(self) -> None:
+        _, cloud, session, _, live = self.phase()
+        cloud.ingress = "internal-and-cloud-load-balancing"
+        record, _ = self.write(session, live)
+        self.assertFalse(record["passed"])
+        self.assertIn("did not read all", record["faults"][0]["applied"]["note"])
+        self.assertEqual(record["faults"][0]["removed"]["note"], "ingress was not changed")
+        self.assertFalse(any(call[:4] == ("gcloud", "run", "services", "update") for call in cloud.calls))
+
+    def test_the_write_command_takes_the_ingress_wait_for_the_cloud_switch(self) -> None:
+        _, _, session, events, live = self.phase()
+        arguments = pr._parser().parse_args(
+            ["write", "--target", "cloud", "--project", CLOUD_PROJECT, "--out", "x.json", "--ingress-wait", "5"]
+        )
+        opened = pr.Opened(session, pr.secret_redactor([]), live=live)
+        switches, ticks = pr.write_controls(arguments, ENV, opened)
+        self.assertIsNotNone(ticks)
+        switches[pr.A2A_KIND].apply()
+        self.assertIn(("sleep", "5.0"), events)
+        switches[pr.A2A_KIND].remove()
+
+    def test_the_cloud_count_of_rounds_is_unknown_once_the_panel_shows_a_task(self) -> None:
+        stack, cloud, session, _, live = self.phase()
+        count = pr.cloud_open_rounds(live, lambda: session.clerk, sleep=lambda seconds: None)
+        stack.cases[ident("wait")] = {
+            "kind": "vendor-wait",
+            "status": "parked",
+            "park_reason": "dependency_unavailable",
+        }
+        stack.open_rounds[ident("wait")] = 2
+        self.assertEqual(count(ident("wait")), 2)
+        stack.frames[ident("wait")] = [("SendMessage", TERMINAL, "task-2", "message-2")]
+        self.assertIsNone(count(ident("wait")))
+        self.assertEqual(cloud.executed, [ident("wait")])
+        self.assertEqual(
+            pr.ingress_update(CLOUD_PROJECT, pr.INGRESS_CLOSED)[4:6], (names.COUNTERPARTY, "--ingress=internal")
+        )
+        with self.assertRaises(ValueError):
+            pr.ingress_update(CLOUD_PROJECT, "none")
 
 
 class StackUpTest(unittest.TestCase):

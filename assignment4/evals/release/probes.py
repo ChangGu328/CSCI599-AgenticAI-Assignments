@@ -5,7 +5,7 @@ T-DEP-07).
     python -m evals.release.probes write --target compose|cloud [--project ID] --out FILE [--a2a-claimed]
         [--kind KIND]... [--include FILE] [--paid-sequence dev-s01] [--pending-task dev-048]
         [--parked-task dev-053] [--vendor-task dev-115] [--clerk-user NAME] [--controller-user NAME]
-        [--images production|eval] [--manual]
+        [--images production|eval] [--manual] [--ingress-wait 45]
     python -m evals.release.probes read-back --target compose|cloud [--project ID] --probes FILE --out FILE [--no-tick]
     python -m evals.release.probes completion --target compose|cloud [--project ID] --probes FILE --out FILE
         [--rounds 10] [--every-seconds 30]
@@ -31,8 +31,17 @@ production images (ADR 0128 keeps the fault plan A4_FAULTS in them for the M10 d
   and commits its opening message, the card fetch is refused, and the case parks with dependency_unavailable; eval_ro
   reads the round (cases.remote_tasks, no task id, no state). A healthy tick later takes the case up and sends the
   committed message once, with its stored id (ADR 0017, item 5c). A frame panel that shows a task in a state that is
-  not terminal counts too. On Compose the write stops and starts the counterparty container; on Cloud Run there is no
-  such switch yet (the owner's decision), so the wait is missing there unless it is written by hand;
+  not terminal counts too. On Compose the write stops and starts the counterparty container. On Cloud Run (the M10
+  lead's decision) it sets counterparty's ingress to internal (`gcloud run services update ... --ingress=internal`),
+  waits --ingress-wait seconds (default 45) for the change to reach desk's calls (desk has no VPC egress, so they
+  count as external and are refused), uploads, confirms the wait (the intake parked, and the eval_ro count of the
+  case's rounds from db_report's probes mode, an execution of the migration job, with no task on the frame panel),
+  then sets ingress back to all in a finally (up to 3 tries, then the manual command is printed). Ingress is a
+  setting of the service, so no revision is created: counterparty's ingress, latest ready revision and image digest
+  are recorded before, during and after, and the switch passes only when the revision and the digest are unchanged
+  and ingress reads all again. A wait that is not observed under the switch (the ingress change slower than the
+  delay) is said plainly and stops the write; nothing is retried. With --a2a-claimed the wait is required on both
+  targets;
 - parked_case: a case parked with the reason dependency_unavailable, the one park desk's tick takes up again (pickup
   of desk's tick; deploy/drills.py pickup_failures), uploaded while desk runs with
   A4_FAULTS=model_provider=http_5xx (the intake's model call fails); the writer accepts it only when the intake answer
@@ -124,7 +133,7 @@ from deploy import build_context, compose_up, db_report, local_secrets, stackenv
 from deploy import tick as tick_driver  # noqa: E402
 from deploy.cloud import live_cases, live_memory, live_redeploy, names, records  # noqa: E402
 from deploy.cloud.commands import Argv  # noqa: E402
-from deploy.cloud.live_record import Live, iso  # noqa: E402
+from deploy.cloud.live_record import Live, dig, digest_of, iso  # noqa: E402
 from deploy.cloud.live_web import (  # noqa: E402
     Browser,
     Transport,
@@ -137,7 +146,7 @@ from deploy.cloud.live_web import (  # noqa: E402
     sign_in,
 )
 from deploy.cloud.runner import SubprocessRunner, shown  # noqa: E402
-from evals.release import demo_reset  # noqa: E402
+from evals.release import db_reads, demo_reset  # noqa: E402
 
 FILE_SCHEMA = "a4-probe-file/1"
 READ_BACK_SCHEMA = "a4-probe-read-back/1"
@@ -194,6 +203,16 @@ PARKED_FAULT = "model_provider=http_5xx"
 FAULT_WAIT_SECONDS = 300.0
 FAULT_POLL_SECONDS = 5.0
 OUTAGE_SERVICE = "counterparty"  # stopped while the vendor wait is written (Compose)
+# The vendor wait's switch on Cloud Run (the M10 lead's decision): counterparty's ingress set to internal around the
+# vendor upload. desk has no VPC egress, so its calls to counterparty's run.app URL count as external and are refused
+# while ingress is internal. Ingress is a setting of the service, not of its template: no revision is created.
+INGRESS_ANNOTATION = "run.googleapis.com/ingress"
+INGRESS_OPEN = "all"  # what deploy sets (deploy/cloud/commands.py PRIVATE_SERVICE_ACCESS_FLAGS)
+INGRESS_CLOSED = "internal"
+INGRESS_WAIT_SECONDS = 45.0  # the propagation delay before the upload (--ingress-wait)
+INGRESS_ATTEMPTS = 3  # tries of the restore before the manual command is printed
+PROJECT_PLACEHOLDER = "PROJECT_ID"  # stands for the project in a printed command: no project id is printed
+REMOTE_TASKS = "cases.remote_tasks"
 DEFAULT_HOLD_MINUTES = 10
 HOLD_POLL_SECONDS = 30.0
 LOG_SETTLE_SECONDS = 60.0  # a request reaches the request log a little after it was served
@@ -371,7 +390,8 @@ class Session:
     # Signs the clerk in again after desk was recreated or redeployed by the write phase (credentials in memory).
     relogin: Callable[[], None] | None = None
     # The number of desk's rounds of a case that are not terminal (cases.remote_tasks, state null or not terminal),
-    # read as eval_ro on Compose; None where no such read exists (Cloud Run, or no eval_ro password).
+    # read as eval_ro (Compose: the published port; Cloud Run: db_report's probes mode, cloud_open_rounds); None when
+    # the read fails or is unknown.
     remote_open: Callable[[str], int | None] | None = None
 
     def tick(self, service: str = "desk") -> dict[str, Any]:
@@ -547,6 +567,7 @@ def open_cloud(
         session.clerk = signed_in(urls["desk"], sender, clerk_user, "clerk")
 
     session.relogin = again
+    session.remote_open = cloud_open_rounds(session_live, lambda: session.clerk, sleep=sleep)
     redactor = records.project_redactor(project, session_live.number, session_live.urls)
     return Opened(session, redactor, held, session_live)
 
@@ -607,7 +628,8 @@ def resume_scheduler(live: Live, touched: Sequence[str]) -> list[dict[str, Any]]
         except Exception as error:  # the other job is still tried
             steps.append({"action": "resume", "job": job, "passed": False, "error": type(error).__name__})
         if steps[-1]["passed"] is not True:
-            print(f"the scheduler job {job} was not resumed; resume it by hand: {shown(command)}", file=sys.stderr)
+            by_hand = manual_command(command, live.project)
+            print(f"the scheduler job {job} was not resumed; resume it by hand: {by_hand}", file=sys.stderr)
     return steps
 
 
@@ -661,7 +683,9 @@ def cloud_ticks(live: Live) -> Ticks:
         pause_scheduler(live, steps, touched)
         return steps
 
-    lines = tuple(shown(scheduler_job(live.project, "resume", job)) for job in names.SCHEDULER_JOBS)
+    lines = tuple(
+        manual_command(scheduler_job(live.project, "resume", job), live.project) for job in names.SCHEDULER_JOBS
+    )
     return Ticks("cloud", pause, lambda: resume_scheduler(live, touched), lines)
 
 
@@ -706,7 +730,9 @@ def late_json(path: Path | None) -> tuple[dict[str, Any] | None, str]:
 # desk opens the round and commits its opening message (cases.remote_tasks with no task id and no state, not
 # terminal), the card fetch is refused, and the case parks with dependency_unavailable; a healthy tick takes it up and
 # sends the committed message once with its stored message id (ADR 0017, item 5c). On Compose the write stops and
-# starts the counterparty container; on Cloud Run there is no switch yet (the owner's decision).
+# starts the counterparty container; on Cloud Run it sets counterparty's ingress to internal and back to all (the M10
+# lead's decision): desk has no VPC egress, so its calls to the run.app URL are refused meanwhile, and no revision is
+# created.
 
 
 @dataclass
@@ -867,9 +893,10 @@ def compose_switches(control: ComposeControl, session: Session) -> dict[str, Swi
     return {model.kind: model, outage.kind: outage}
 
 
-def cloud_switches(live: Live, session: Session) -> dict[str, Switch]:
-    """The parked case's fault on Cloud Run: a desk revision with A4_FAULTS, then one without it (the revisions are
-    recorded). No switch for the vendor wait: making counterparty unreachable on Cloud Run is the owner's to decide."""
+def cloud_switches(live: Live, session: Session, *, ingress_wait: float = INGRESS_WAIT_SECONDS) -> dict[str, Switch]:
+    """The write phase's switches on Cloud Run. The parked case: a desk revision with A4_FAULTS, then one without it
+    (the revisions are recorded). The vendor wait: counterparty's ingress set to internal before the upload and back
+    to all after it (ingress_switch)."""
 
     def change(argv: Argv, expected: Mapping[str, str] | None) -> dict[str, Any]:
         outcome = live.run(argv)
@@ -889,7 +916,139 @@ def cloud_switches(live: Live, session: Session) -> dict[str, Switch]:
         ),
         lambda: change(live_redeploy.remove_marker(live.project, names.DESK, variable=FAULT_VARIABLE), None),
     )
-    return {model.kind: model}
+    outage = ingress_switch(live, session.sleep, wait=ingress_wait)
+    return {model.kind: model, outage.kind: outage}
+
+
+def ingress_update(project: str, value: str) -> Argv:
+    """Sets counterparty's ingress (a setting of the service: no new revision)."""
+    if value not in (INGRESS_CLOSED, INGRESS_OPEN):
+        raise ValueError("counterparty's ingress is set to internal or all")
+    where = (f"--region={names.REGION}", f"--project={project}")
+    return ("gcloud", "run", "services", "update", names.COUNTERPARTY, f"--ingress={value}", *where)
+
+
+def counterparty_describe(project: str) -> Argv:
+    """counterparty's service as JSON; only its ingress, its latest ready revision and its image digest are kept."""
+    where = (f"--region={names.REGION}", f"--project={project}")
+    return ("gcloud", "run", "services", "describe", names.COUNTERPARTY, *where, "--format=json")
+
+
+def ingress_state(live: Live) -> dict[str, Any]:
+    """counterparty's ingress annotation, latest ready revision and image digest; nothing else is kept (no project,
+    URL or member)."""
+    data, error = live.json(counterparty_describe(live.project))
+    image = dig(data, "spec", "template", "spec", "containers", 0, "image")
+    return {
+        "ingress": dig(data, "metadata", "annotations", INGRESS_ANNOTATION),
+        "revision": dig(data, "status", "latestReadyRevisionName"),
+        "image_digest": digest_of(image),
+        "read": error is None,
+    }
+
+
+def manual_command(argv: Argv, project: str) -> str:
+    """A command to print, the project replaced by a placeholder."""
+    return shown(tuple(part.replace(project, PROJECT_PLACEHOLDER) for part in argv))
+
+
+def ingress_switch(live: Live, sleep: Sleep, *, wait: float = INGRESS_WAIT_SECONDS) -> Switch:
+    """The vendor wait's switch on Cloud Run. apply: counterparty's state read (ingress, revision, digest), ingress
+    set to internal only when it reads all, the state read again, then the propagation delay. remove (in switched's
+    finally): ingress set back to all, up to INGRESS_ATTEMPTS tries, then the manual command printed; it passes when
+    ingress reads all again and the revision and the image digest are those read before (T-DEP-05 needs the same
+    revision). An apply that changed nothing is not undone."""
+    held: dict[str, Any] = {"before": None, "touched": False}
+
+    def apply() -> dict[str, Any]:
+        before = ingress_state(live)
+        held["before"] = before
+        entry: dict[str, Any] = {"action": f"ingress {INGRESS_CLOSED}", "before": before}
+        if before["ingress"] != INGRESS_OPEN or not before["revision"]:
+            return {**entry, "passed": False, "note": f"counterparty's ingress did not read {INGRESS_OPEN}"}
+        held["touched"] = True
+        outcome = live.run(ingress_update(live.project, INGRESS_CLOSED))
+        during = ingress_state(live)
+        entry.update(exit_status=outcome.returncode, during=during)
+        closed = outcome.ok and during["ingress"] == INGRESS_CLOSED
+        if closed:
+            sleep(wait)
+        same = during["revision"] == before["revision"] and during["image_digest"] == before["image_digest"]
+        return {**entry, "waited_seconds": wait if closed else 0.0, "revision_unchanged": same, "passed": closed}
+
+    def remove() -> dict[str, Any]:
+        if not held["touched"]:
+            return {"action": f"ingress {INGRESS_OPEN}", "note": "ingress was not changed", "passed": True}
+        command = ingress_update(live.project, INGRESS_OPEN)
+        attempts: list[dict[str, Any]] = []
+        for _ in range(INGRESS_ATTEMPTS):
+            try:
+                outcome = live.run(command)
+                attempts.append({"exit_status": outcome.returncode, "passed": outcome.ok})
+            except Exception as error:  # the next try still runs
+                attempts.append({"passed": False, "error": type(error).__name__})
+            if attempts[-1]["passed"] is True:
+                break
+        if attempts[-1]["passed"] is not True:
+            print(
+                f"probes: counterparty's ingress was not set back to {INGRESS_OPEN} after {len(attempts)} attempts;"
+                f" set it by hand: {manual_command(command, live.project)}",
+                file=sys.stderr,
+            )
+        before = held["before"] or {}
+        after = ingress_state(live)
+        restored = after["ingress"] == INGRESS_OPEN
+        same_revision = bool(after["revision"]) and after["revision"] == before.get("revision")
+        same_digest = bool(after["image_digest"]) and after["image_digest"] == before.get("image_digest")
+        return {
+            "action": f"ingress {INGRESS_OPEN}",
+            "attempts": attempts,
+            "after": after,
+            "ingress_restored": restored,
+            "revision_unchanged": same_revision,
+            "image_digest_unchanged": same_digest,
+            "passed": attempts[-1]["passed"] is True and restored and same_revision and same_digest,
+        }
+
+    return Switch(
+        A2A_KIND,
+        f"{names.COUNTERPARTY} ingress {INGRESS_CLOSED} while the vendor case is uploaded (a real refusal of desk's"
+        " calls; no fault plan, no new revision)",
+        apply,
+        remove,
+    )
+
+
+def cloud_open_rounds(
+    live: Live, clerk: Callable[[], Browser], *, sleep: Sleep = time.sleep
+) -> Callable[[str], int | None]:
+    """The number of a case's rounds that are not terminal on Cloud Run, read as eval_ro through db_report's probes
+    mode (an execution of the migration job, evals/release/db_reads.py), which gives the case's row count of
+    cases.remote_tasks, not the rows' states. A round gets a task id, and later a state, only from counterparty's
+    answer, which desk records as a frame with a task on the case's frame panel; so when the panel shows no frame with
+    a task, every row is a round with no task id and no state (not terminal) and the count is the row count. When the
+    panel shows a task, the count is unknown (None) and the panel and the case's status judge. None when the read
+    fails."""
+
+    def count(case_id: str) -> int | None:
+        try:
+            if any(frame.task_id for frame in panel_frames(clerk().get(f"/cases/{case_id}/a2a").text)):
+                return None
+            argv = db_reads.probes_execution(live.project, [(A2A_KIND, uuid.UUID(case_id))])
+            read = db_reads.run_report(live, argv, "probes", sleep=sleep)
+        except Exception:  # an unknown count: the frame panel and the status still judge
+            return None
+        report = read.get("report")
+        entries = report.get("probes") if isinstance(report, Mapping) and read.get("error") is None else None
+        for entry in entries if isinstance(entries, list) else []:
+            if isinstance(entry, Mapping) and entry.get("id") == case_id:
+                for table in entry.get("tables") or []:
+                    if isinstance(table, Mapping) and table.get("table") == REMOTE_TASKS:
+                        rows = table.get("rows")
+                        return rows if isinstance(rows, int) and not isinstance(rows, bool) else None
+        return None
+
+    return count
 
 
 def switched(
@@ -1196,7 +1355,8 @@ def write(
     passes when each kind it was asked for is written; the file is complete only when it holds every needed kind.
 
     The write phase: when a parked case or a vendor wait is asked for and ticks are given, the ticks are paused first;
-    each switch sets its dependency failure right before its kind is written and removes it right after. A run that
+    each switch sets its dependency failure right before its kind is written and removes it right after. A vendor
+    wait that is not observed while its switch is set stops the write there (said plainly, nothing retried). A run that
     passes leaves the ticks paused for the drill that follows (its first read must see the parked case and the wait as
     written; the drill resumes the ticks in a finally); a run that fails, or raises, resumes them."""
     started = iso(session.clock())
@@ -1206,6 +1366,7 @@ def write(
     chosen = switches or {}
     ordered = [kind for kind in WRITE_ORDER if kind in wanted]
     tick_journal: dict[str, Any] | None = None
+    stopped = ""  # set when the vendor wait was not observed under its switch: nothing after it is written
     if ticks is not None and wanted & set(COMPLETING_KINDS):
         tick_journal = {"target": ticks.target, "pause": [], "resume": [], "left_paused": False}
     try:
@@ -1222,13 +1383,26 @@ def write(
                 (A2A_KIND, lambda: write_vendor_wait(session, vendor_task)),
                 ("parked_case", lambda: write_parked(session, parked_task)),
             ):
-                if kind in wanted:
+                if kind in wanted and not stopped:
                     entry, journal = switched(chosen.get(kind), kind, writer)
                     entries.append(entry)
                     if journal is not None:
                         faults.append(journal)
+                    if kind == A2A_KIND and journal is not None and not entry.get("id"):
+                        stopped = (
+                            "the vendor wait was not observed while its switch was set; on Cloud Run counterparty's"
+                            " ingress change may not have reached desk's calls within --ingress-wait. The write"
+                            " stopped and retried nothing"
+                        )
+                        entry["stopped"] = stopped
+                        print(f"probes: {stopped}", file=sys.stderr)
+                elif kind in wanted:
+                    entries.append({"kind": kind, "note": f"not written: {stopped}"})
             if "pending_approval" in wanted:
-                entries.append(write_pending(session, pending_task, wait))
+                if stopped:
+                    entries.append({"kind": "pending_approval", "note": f"not written: {stopped}"})
+                else:
+                    entries.append(write_pending(session, pending_task, wait))
         include_digest = None
         if include is not None:
             taken, include_digest = included(session, include, kinds)
@@ -1360,7 +1534,8 @@ def measure_completion(
     - a parked case is completed when it has left parked status for waiting_approval or finalized (the end of a pickup
       in deploy/drills.py);
     - a vendor wait is completed when its case is waiting_approval or finalized and no round of it is left that is not
-      terminal: none on its frame panel and, where eval_ro reads them (Compose), none in cases.remote_tasks;
+      terminal: none on its frame panel and, where eval_ro reads them, none in cases.remote_tasks (Compose: a count of
+      the rounds that are not terminal; Cloud Run: cloud_open_rounds, read only while the panel shows no task);
     - resends is the number of SendMessage frames whose message id an earlier SendMessage of the same case carried
       (ADR 0017, item 5c: a recovery reads an open task by GetTask, and a message committed but never sent is sent once
       with its stored id), over the frame panels of every probe case. A probe case passes with 0."""
@@ -1373,7 +1548,10 @@ def measure_completion(
             status = statuses.get(probe.id)
             wait = probe.kind == A2A_KIND
             left = open_tasks(panel_frames(session.clerk.get(f"/cases/{probe.id}/a2a").text)) if wait else []
-            stored = session.remote_open(probe.id) if wait and session.remote_open is not None else None
+            # the stored rounds are read only when the status and the panel would call the wait completed (on Cloud
+            # Run each read is an execution of the migration job)
+            settled = wait and status in COMPLETED_STATUSES and not left
+            stored = session.remote_open(probe.id) if settled and session.remote_open is not None else None
             states[(probe.kind, probe.id)] = {
                 "status": status,
                 "open_tasks": len(left),
@@ -1447,6 +1625,12 @@ def _parser() -> argparse.ArgumentParser:
     write_mode.add_argument(
         "--manual", action="store_true", help="set no dependency failure and pause no tick (done by hand instead)"
     )
+    write_mode.add_argument(
+        "--ingress-wait",
+        type=float,
+        default=INGRESS_WAIT_SECONDS,
+        help="seconds between counterparty's ingress set to internal and the vendor upload (Cloud Run)",
+    )
     for sub in (back, done):
         sub.add_argument("--probes", type=Path, required=True, help="the probe file of write")
     back.add_argument("--no-tick", action="store_true", help="do not call desk's tick after the reads")
@@ -1484,7 +1668,8 @@ def write_controls(
     if arguments.target == "cloud":
         if opened.live is None:
             raise ProbeError("the Cloud Run session holds no gcloud runner")
-        return cloud_switches(opened.live, session), cloud_ticks(opened.live)
+        wait = max(0.0, float(arguments.ingress_wait))
+        return cloud_switches(opened.live, session, ingress_wait=wait), cloud_ticks(opened.live)
     control = ComposeControl(
         compose_runner or compose_up.subprocess_runner, environment, FILE_SETS[arguments.images], sleep=session.sleep
     )
