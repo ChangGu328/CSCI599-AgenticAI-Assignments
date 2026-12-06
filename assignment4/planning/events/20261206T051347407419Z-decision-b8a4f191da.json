@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0152-the-owners-release-candidate-choices.md",
+      "sha256": "3257b08da5f7979bdbd9e47cc3d0aa56e02b51132d368da7d1648af164946553"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "cde5d462789a25bcdeb74fee9af261c8b2488a69"
+  },
+  "id": "20261206T051347407419Z-decision-b8a4f191da",
+  "kind": "decision",
+  "previous": [
+    "20261206T051347139348Z-decision-8d3bef9535"
+  ],
+  "recorded_at_utc": "2026-12-06T05:13:47.407419Z",
+  "schema": "a4-ledger/1",
+  "seal": "cd63cef16463e90c29d09c4d434855427d60ae26f4c4606f2de5a56b5de5033f",
+  "summary": "ADR 0152: the owner's release-candidate choices: image set, gate uptime check and alert, the public-access toggle as the induced failure, channel by run-time id, database rebuilds, free cold start, the dependency corpus, narration, schedule, branch-only backup and idle scale-in for T-DEP-05."
+}

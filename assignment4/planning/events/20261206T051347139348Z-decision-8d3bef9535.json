@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0151-coordination-of-m10-and-m11-around-m9.md",
+      "sha256": "b9c14e7c1ef2d1301fcc692ccc821444943d8513a303b1ee16c13abda831ae04"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "cde5d462789a25bcdeb74fee9af261c8b2488a69"
+  },
+  "id": "20261206T051347139348Z-decision-8d3bef9535",
+  "kind": "decision",
+  "previous": [
+    "20261206T013615757334Z-milestone-f09bca6266",
+    "20261206T050335428575Z-prompt-4f899567d9"
+  ],
+  "recorded_at_utc": "2026-12-06T05:13:47.139348Z",
+  "schema": "a4-ledger/1",
+  "seal": "e9611e375f2278d5969e019680b08604cd453c44e2edd87d98e59ab2ae0eb6d2",
+  "summary": "ADR 0151: M10 and M11 coordination around M9: the hot set, the location rule for post-RC tooling, the decision-number blocks, the merge order and the work that waited for the M9 merge."
+}
