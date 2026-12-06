@@ -205,7 +205,13 @@ class DemoPlanTests(unittest.TestCase):
         self.assertNotIn("near_miss", task.constraints, "the kind is a plan field, not a module constraint")
         vendors = {vendor.vendor_code: vendor for vendor in plan.vendors}
         self.assertLessEqual({BANK_ACCOUNT, PAYMENT_TERMS, TIER_TABLE}, set(vendors[task.vendor_code].claims))
-        self.assertEqual(set(vendors[task.vendor_code].claims), set(needs_of("C01", "C01-c", "N6").claims))
+        # A vendor's claims are the needs of every case it serves: demo-3 shares V001 with demo-1 so that it can recall
+        # the fact demo-1 settles (ADR 0159), and the N6 needs are among them.
+        own = set(needs_of("C01", "C01-c", "N6").claims)
+        served = [other for other in plan.tasks if other.vendor_code == task.vendor_code]
+        union = set().union(*(set(needs_of(o.class_id, o.variant, o.near_miss).claims) for o in served))
+        self.assertLessEqual(own, set(vendors[task.vendor_code].claims))
+        self.assertEqual(set(vendors[task.vendor_code].claims), union)
 
     def test_a_pinned_kind_draws_the_line_count_its_needs_allow(self) -> None:
         """N7 bills one line (its needs allow (1, 1)); the plain C01-c needs allow more, so a draw would differ."""
