@@ -148,6 +148,44 @@ workflow runs them; the commands are in `AGENTS.md`.
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.
 
+## Deployment
+
+The deployed topology is three Cloud Run services (`desk`, `gate`,
+`counterparty`), one Cloud Run job that migrates and loads the database, a
+Cloud SQL for PostgreSQL instance with pgvector, Secret Manager secrets and two
+Cloud Scheduler jobs (the ticks), all named `csci599-a4-...`. Every container
+is built from `deploy/Dockerfile` by Cloud Build. Case state, approvals,
+payments and the checkpointer live in PostgreSQL, never in a container.
+
+Prerequisites: an authenticated `gcloud`, a project with billing enabled, and
+the owner's three secrets filled in before anything with a cost is created (the
+two model keys and the sign-in users of `deploy/seed_users.py`; the deploy
+stops and names any that is empty). Run from this directory in the locked
+environment (`uv sync --locked`):
+
+```sh
+# dry run (the default): prints every command, changes nothing
+uv run --no-sync python -m deploy.cloud.deploy --project PROJECT
+# the deploy: from a clean checkout of the commit to deploy
+uv run --no-sync python -m deploy.cloud.deploy --project PROJECT --live --record deploy-record.json
+```
+
+The live deploy enables the APIs, builds and pushes the images, creates what
+is missing (accounts, repository, secrets, the SQL instance), deploys and runs
+the migration job, then deploys the three services and the scheduler jobs; it
+can be run again after a stop. `--recreate-database` drops and rebuilds the
+application database before the migration (every row goes, the instance
+stays). The record holds the build id and the image digests, with the project
+id, the project number and the service URLs redacted.
+
+Further commands, each a dry run unless `--live` is given:
+
+| Command | Purpose |
+| --- | --- |
+| `python -m deploy.cloud.redeploy --project PROJECT --suffix SUFFIX` | A new revision of each service from the deployed images and configuration |
+| `python -m deploy.cloud.monitoring --project PROJECT --channel CHANNEL_ID` | The uptime check and alert policy of `deploy/monitoring/` |
+| `python -m deploy.cloud.teardown --project PROJECT` | Removes every resource the deploy creates, then lists what is left |
+
 ## Dependencies
 
 `pyproject.toml` declares the runtime dependencies of the services and three
