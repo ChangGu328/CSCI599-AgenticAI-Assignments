@@ -1,0 +1,529 @@
+{
+  "kind": "S-STALE",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s06",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 2593788,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "3a823c45-b0ab-5cce-ad45-94e90ec6d604",
+            "section_number": "1",
+            "version_hash": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b"
+          }
+        ],
+        "decision": "pay_in_part",
+        "evidence_needs": [
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "3a823c45-b0ab-5cce-ad45-94e90ec6d604",
+              "section_number": "1",
+              "version_hash": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b"
+            },
+            "kind": "freight_terms",
+            "need_id": "N1",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-06-20"
+            }
+          }
+        ],
+        "exceptions": [
+          "freight_or_tax_not_billable"
+        ],
+        "expected_memory_change": {
+          "clause": {
+            "document_id": "3a823c45-b0ab-5cce-ad45-94e90ec6d604",
+            "section_number": "1",
+            "version_hash": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b"
+          },
+          "contract_version": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b",
+          "decision": "pay_in_part",
+          "exception_class": "C12",
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent",
+          "table": "memory.precedents",
+          "vendor_code": "V018"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-19",
+          "invoice_date": "2026-06-20",
+          "invoice_number": "QUA-753399",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 365960,
+              "delivery_note_numbers": [],
+              "description": "Cut-resistant gloves size 6 green",
+              "item_number": "3127973",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 52280,
+              "uom": "EA",
+              "vendor_part_number": "QUA-26794"
+            },
+            {
+              "amount_cents": 88768,
+              "delivery_note_numbers": [],
+              "description": "Dust mask FFP3 grey",
+              "item_number": "9227633",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 38,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2336,
+              "uom": "EA",
+              "vendor_part_number": "QUA-63533"
+            },
+            {
+              "amount_cents": 2139060,
+              "delivery_note_numbers": [],
+              "description": "Safety boots size 47 blue",
+              "item_number": "5095756",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 165,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 12964,
+              "uom": "EA",
+              "vendor_part_number": "QUA-61276B"
+            },
+            {
+              "amount_cents": 6372,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 4,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-34901206",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880033828849",
+            "bank_name": "Lorramere Commerce Bank",
+            "routing_number": "990849659"
+          },
+          "subtotal_cents": 2600160,
+          "total_cents": 2600160,
+          "vendor_code": "V018",
+          "vendor_name": "Quarrelden Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880033828849",
+              "amount_cents": 2593788,
+              "invoice_number": "QUA-753399",
+              "vendor_code": "V018"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "clause": {
+              "document_id": "3a823c45-b0ab-5cce-ad45-94e90ec6d604",
+              "section_number": "1",
+              "version_hash": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b"
+            },
+            "contract_version": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b",
+            "decision": "pay_in_part",
+            "exception_class": "C12",
+            "exception_code": "freight_or_tax_not_billable",
+            "kind": "precedent",
+            "table": "memory.precedents",
+            "vendor_code": "V018"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 2593788,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "freight_or_tax_not_billable"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s06-1",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-29",
+          "case_offset_days": 9,
+          "class_parameters": {
+            "amendment_effective_from": "2026-06-23",
+            "amendment_number": 1,
+            "charge_cents": 6372,
+            "charge_kind": "freight",
+            "charge_line": 4,
+            "freight_basis": "flat",
+            "freight_terms": "included",
+            "goods_cents": 2593788,
+            "order_value_cents": 2593788,
+            "order_value_limit_cents": null,
+            "reference_invoice_date": "2026-06-20"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-34901206",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-06-20",
+          "invoice_received_date": "2026-06-27",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-06-20",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 7,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 7,
+          "scheduled_payment_run_date": "2026-07-02",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V018"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s06",
+        "sequence_kind": "S-STALE",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s06-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s06-1.pdf",
+          "sha256": "a603a5271934da6d1aef908dc6364391b137b7a3bbda3921b157a46fd171b4ce"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s06-1",
+        "upload": {
+          "case_date": "2026-06-29",
+          "invoice_received_date": "2026-06-27",
+          "scheduled_payment_run_date": "2026-07-02"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 2568878,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "1337bcdb-68d3-5a9b-972c-89f90cba51c4",
+            "section_number": "2",
+            "version_hash": "9ef98f95f78f21df0f6733984d93e67efd512a37f2ad1283f0064eab0bca6655"
+          },
+          {
+            "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+            "section_number": "1",
+            "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": null,
+            "clause": {
+              "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+              "section_number": "1",
+              "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+            },
+            "kind": "unit_price",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-07-25",
+              "item_numbers": [
+                "9227633",
+                "3271824",
+                "1793580"
+              ]
+            }
+          },
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "1337bcdb-68d3-5a9b-972c-89f90cba51c4",
+              "section_number": "2",
+              "version_hash": "9ef98f95f78f21df0f6733984d93e67efd512a37f2ad1283f0064eab0bca6655"
+            },
+            "kind": "freight_terms",
+            "need_id": "N2",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-07-25"
+            }
+          }
+        ],
+        "exceptions": [],
+        "expected_recall": {
+          "clause": {
+            "document_id": "3a823c45-b0ab-5cce-ad45-94e90ec6d604",
+            "section_number": "1",
+            "version_hash": "b94ed020eb5c01131c23f848e2a7b8eee566b87fcbc5abbf9dca328598eef34b"
+          },
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent_left_out",
+          "reason": "the clause no longer governs: on the invoice date its document is superseded by a registered, countersigned amendment that restates it",
+          "replaced_by": {
+            "document_id": "1337bcdb-68d3-5a9b-972c-89f90cba51c4",
+            "section_number": "2",
+            "version_hash": "9ef98f95f78f21df0f6733984d93e67efd512a37f2ad1283f0064eab0bca6655"
+          },
+          "replaced_from": "2026-06-23",
+          "vendor_code": "V018"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "multi",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-23",
+          "invoice_date": "2026-07-25",
+          "invoice_number": "QUA-831678",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1270784,
+              "delivery_note_numbers": [],
+              "description": "Dust mask FFP3 grey",
+              "item_number": "9227633",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 544,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2336,
+              "uom": "EA",
+              "vendor_part_number": "QUA-63533"
+            },
+            {
+              "amount_cents": 35120,
+              "delivery_note_numbers": [],
+              "description": "Work gloves size 10 red",
+              "item_number": "3271824",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7024,
+              "uom": "EA",
+              "vendor_part_number": "QUA-48644B"
+            },
+            {
+              "amount_cents": 1185975,
+              "delivery_note_numbers": [],
+              "description": "Safety glasses anti-fog lens white",
+              "item_number": "1793580",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 25,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 47439,
+              "uom": "EA",
+              "vendor_part_number": "QUA-32587"
+            },
+            {
+              "amount_cents": 76999,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 4,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-82725745",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880033828849",
+            "bank_name": "Lorramere Commerce Bank",
+            "routing_number": "990849659"
+          },
+          "subtotal_cents": 2568878,
+          "total_cents": 2568878,
+          "vendor_code": "V018",
+          "vendor_name": "Quarrelden Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880033828849",
+              "amount_cents": 2568878,
+              "invoice_number": "QUA-831678",
+              "vendor_code": "V018"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 2568878,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 3,
+        "route": "individual_approval",
+        "satisfied_definitions": [],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s06-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "multi",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-12",
+          "case_offset_days": 18,
+          "class_parameters": {
+            "amendment_effective_from": "2026-06-23",
+            "amendment_number": 1,
+            "charge_cents": 76999,
+            "charge_kind": "freight",
+            "charge_line": 4,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 309,
+            "freight_terms": "billable",
+            "goods_cents": 2491879,
+            "order_value_cents": 2491879,
+            "reference_invoice_date": "2026-07-25",
+            "reserved_item": null
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-82725745",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-07-25",
+          "invoice_received_date": "2026-08-07",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 18,
+          "planned_invoice_date": "2026-07-25",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 13,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 13,
+          "scheduled_payment_run_date": "2026-08-13",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V018"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s06",
+        "sequence_kind": "S-STALE",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s06-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "Please quote the invoice number on your remittance advice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s06-2.pdf",
+          "sha256": "880ca4f75d03b4bedf649850551207d9daad039a45d22d9692cd7da3d6289cf0"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s06-2",
+        "upload": {
+          "case_date": "2026-08-12",
+          "invoice_received_date": "2026-08-07",
+          "scheduled_payment_run_date": "2026-08-13"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V018"
+  ],
+  "world_id": "sealed"
+}

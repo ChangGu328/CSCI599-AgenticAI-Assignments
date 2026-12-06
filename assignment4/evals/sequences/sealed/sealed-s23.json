@@ -1,0 +1,527 @@
+{
+  "kind": "S-STALE",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s23",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 770036,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "dbb4f789-976e-5891-b405-3557b1c98887",
+            "section_number": "1",
+            "version_hash": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513"
+          }
+        ],
+        "decision": "pay_in_part",
+        "evidence_needs": [
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "dbb4f789-976e-5891-b405-3557b1c98887",
+              "section_number": "1",
+              "version_hash": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513"
+            },
+            "kind": "freight_terms",
+            "need_id": "N1",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-08-12"
+            }
+          }
+        ],
+        "exceptions": [
+          "freight_or_tax_not_billable"
+        ],
+        "expected_memory_change": {
+          "clause": {
+            "document_id": "dbb4f789-976e-5891-b405-3557b1c98887",
+            "section_number": "1",
+            "version_hash": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513"
+          },
+          "contract_version": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513",
+          "decision": "pay_in_part",
+          "exception_class": "C12",
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent",
+          "table": "memory.precedents",
+          "vendor_code": "V016"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-11",
+          "invoice_date": "2026-08-12",
+          "invoice_number": "LOR5739048",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 621719,
+              "delivery_note_numbers": [],
+              "description": "Tee fitting 1/2 in bronze",
+              "item_number": "9513468",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 88817,
+              "uom": "EA",
+              "vendor_part_number": "LOR-93776C"
+            },
+            {
+              "amount_cents": 46848,
+              "delivery_note_numbers": [],
+              "description": "Tee fitting 1/4 in stainless steel",
+              "item_number": "5837361",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 192,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 244,
+              "uom": "EA",
+              "vendor_part_number": "LOR-75849"
+            },
+            {
+              "amount_cents": 101469,
+              "delivery_note_numbers": [],
+              "description": "Union fitting 1 in nickel plated",
+              "item_number": "9017580",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 33823,
+              "uom": "EA",
+              "vendor_part_number": "LOR-31611"
+            },
+            {
+              "amount_cents": 32650,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 4,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-92084423",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880004449680",
+            "bank_name": "Wendesby Trust Bank",
+            "routing_number": "998019017"
+          },
+          "subtotal_cents": 802686,
+          "total_cents": 802686,
+          "vendor_code": "V016",
+          "vendor_name": "Lorrethorn Fluid Fittings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880004449680",
+              "amount_cents": 770036,
+              "invoice_number": "LOR5739048",
+              "vendor_code": "V016"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "clause": {
+              "document_id": "dbb4f789-976e-5891-b405-3557b1c98887",
+              "section_number": "1",
+              "version_hash": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513"
+            },
+            "contract_version": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513",
+            "decision": "pay_in_part",
+            "exception_class": "C12",
+            "exception_code": "freight_or_tax_not_billable",
+            "kind": "precedent",
+            "table": "memory.precedents",
+            "vendor_code": "V016"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 770036,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "freight_or_tax_not_billable"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s23-1",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-21",
+          "case_offset_days": 9,
+          "class_parameters": {
+            "amendment_effective_from": "2026-08-22",
+            "amendment_number": 2,
+            "charge_cents": 32650,
+            "charge_kind": "freight",
+            "charge_line": 4,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 424,
+            "freight_terms": "billable_below_order_value",
+            "goods_cents": 770036,
+            "order_value_cents": 770036,
+            "order_value_limit_cents": 55200,
+            "reference_invoice_date": "2026-08-12"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-92084423",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-08-12",
+          "invoice_received_date": "2026-08-21",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-08-12",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 9,
+          "scheduled_payment_run_date": "2026-08-27",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V016"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s23",
+        "sequence_kind": "S-STALE",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s23-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s23-1.pdf",
+          "sha256": "6d9b2feff5dc27f0484ad28c77e4a4def7f6bd8aa65d31686b2b0cefe2191a30"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s23-1",
+        "upload": {
+          "case_date": "2026-08-21",
+          "invoice_received_date": "2026-08-21",
+          "scheduled_payment_run_date": "2026-08-27"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 451624,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ba96afb7-4e10-5db0-b774-aef69e2b253c",
+            "section_number": "1",
+            "version_hash": "ec32bba3ed5c914f3c23fefd7353fa5ff93dcd421d384b9a03f6e8b12f6218a4"
+          },
+          {
+            "document_id": "d37f523d-ba9e-593f-8374-22dea22ee7d3",
+            "section_number": "2",
+            "version_hash": "016869126e79c2e24be6c1b9ff45664920b3da73255715d312a692a20d2e8a07"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": null,
+            "clause": {
+              "document_id": "ba96afb7-4e10-5db0-b774-aef69e2b253c",
+              "section_number": "1",
+              "version_hash": "ec32bba3ed5c914f3c23fefd7353fa5ff93dcd421d384b9a03f6e8b12f6218a4"
+            },
+            "kind": "unit_price",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-10-16",
+              "item_numbers": [
+                "8509999",
+                "9513468",
+                "7063458"
+              ]
+            }
+          },
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "d37f523d-ba9e-593f-8374-22dea22ee7d3",
+              "section_number": "2",
+              "version_hash": "016869126e79c2e24be6c1b9ff45664920b3da73255715d312a692a20d2e8a07"
+            },
+            "kind": "freight_terms",
+            "need_id": "N2",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-10-16"
+            }
+          }
+        ],
+        "exceptions": [],
+        "expected_recall": {
+          "clause": {
+            "document_id": "dbb4f789-976e-5891-b405-3557b1c98887",
+            "section_number": "1",
+            "version_hash": "314a76d685b19fd4d504ab70e8ddc8dd6508e568e75e93357eeb69a139d03513"
+          },
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent_left_out",
+          "reason": "the clause no longer governs: on the invoice date its document is superseded by a registered, countersigned amendment that restates it",
+          "replaced_by": {
+            "document_id": "d37f523d-ba9e-593f-8374-22dea22ee7d3",
+            "section_number": "2",
+            "version_hash": "016869126e79c2e24be6c1b9ff45664920b3da73255715d312a692a20d2e8a07"
+          },
+          "replaced_from": "2026-08-22",
+          "vendor_code": "V016"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "multi",
+        "invoice": {
+          "contract_reference": "AGR-592837",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-11-15",
+          "invoice_date": "2026-10-16",
+          "invoice_number": "LOR1106935",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 112329,
+              "delivery_note_numbers": [],
+              "description": "Check valve 1/2 in bronze",
+              "item_number": "8509999",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 9,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 12481,
+              "uom": "EA",
+              "vendor_part_number": "LOR-51815A"
+            },
+            {
+              "amount_cents": 177634,
+              "delivery_note_numbers": [],
+              "description": "Tee fitting 1/2 in bronze",
+              "item_number": "9513468",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 88817,
+              "uom": "EA",
+              "vendor_part_number": "LOR-93776C"
+            },
+            {
+              "amount_cents": 136701,
+              "delivery_note_numbers": [],
+              "description": "Union fitting 1/4 in PVC",
+              "item_number": "7063458",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 27,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5063,
+              "uom": "EA",
+              "vendor_part_number": "LOR-35155"
+            },
+            {
+              "amount_cents": 24960,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 4,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-26593361",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880004449680",
+            "bank_name": "Wendesby Trust Bank",
+            "routing_number": "998019017"
+          },
+          "subtotal_cents": 451624,
+          "total_cents": 451624,
+          "vendor_code": "V016",
+          "vendor_name": "Lorrethorn Fluid Fittings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880004449680",
+              "amount_cents": 451624,
+              "invoice_number": "LOR1106935",
+              "vendor_code": "V016"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 451624,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 3,
+        "route": "payment_run",
+        "satisfied_definitions": [],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s23-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "multi",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-11-02",
+          "case_offset_days": 17,
+          "class_parameters": {
+            "amendment_effective_from": "2026-08-22",
+            "amendment_number": 2,
+            "charge_cents": 24960,
+            "charge_kind": "freight",
+            "charge_line": 4,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 585,
+            "freight_terms": "billable",
+            "goods_cents": 426664,
+            "order_value_cents": 426664,
+            "reference_invoice_date": "2026-10-16",
+            "reserved_item": null
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-26593361",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-10-16",
+          "invoice_received_date": "2026-10-27",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 17,
+          "planned_invoice_date": "2026-10-16",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 11,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 11,
+          "scheduled_payment_run_date": "2026-11-05",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V016"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s23",
+        "sequence_kind": "S-STALE",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s23-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s23-2.pdf",
+          "sha256": "09daa2ad7af5a70cda3000f80507210fd46f02c007a9f18d404baab89f636d5e"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s23-2",
+        "upload": {
+          "case_date": "2026-11-02",
+          "invoice_received_date": "2026-10-27",
+          "scheduled_payment_run_date": "2026-11-05"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V016"
+  ],
+  "world_id": "sealed"
+}

@@ -39,10 +39,11 @@ from servicekit.config import (
     trace_status,
 )
 from servicekit.identity import EdgeCredentials, form_token_matches
+from servicekit.ingress import ingress_middleware
 from servicekit.pg import Database, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
 from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
-from servicekit.trace_schema import ServiceName
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName
 from servicekit.web import (
     ServiceRuntime,
     UserDirectory,
@@ -57,11 +58,33 @@ from servicekit.web import (
     template_environment,
 )
 
+from .caps import DailyCaps
 from .memory.pages import MemoryPages, memory_routes
-from .store import LOWER_RULE, Decided, DecisionRefusedError, GateStore, NotPendingError
+from .store import LOWER_RULE, MEMORY_RULE, Decided, DecisionRefusedError, GateStore, NotPendingError
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
+
+# The table privileges of gate_rw that the payment boundary and memory writes read through (check T-SAFE-19): the
+# database probe of the health endpoint names each one that is revoked or gone. The request and its payee account,
+# the day's payments of the caps, the decision, payment and outbox rows, the packet's memory proposals and the trusted
+# rows they become, the ingress counters and the trace.
+GUARDRAIL_TABLES: tuple[tuple[str, str], ...] = (
+    ("cases.approval_requests", "SELECT"),
+    ("cases.memory_proposals", "SELECT"),
+    ("erp.vendor_bank_accounts", "SELECT"),
+    ("erp.payments", "SELECT"),
+    ("erp.payments", "INSERT"),
+    ("approvals.decisions", "INSERT"),
+    ("approvals.outbox", "INSERT"),
+    ("memory.vendor_facts", "INSERT"),
+    ("memory.precedents", "INSERT"),
+    ("memory.preferences", "INSERT"),
+    ("telemetry.ingress_requests", "INSERT"),
+    ("telemetry.ingress_requests", "SELECT"),
+    ("telemetry.guardrail_events", "INSERT"),
+    ("telemetry.trace_events", "INSERT"),
+)
 # What a rendered packet is read from: gate's own reads by request id, never the interrupt payload or desk.
 RENDERED_FROM = (
     "cases.approval_requests",
@@ -88,13 +111,19 @@ class GatePorts:
     memory: MemoryPages | None = None
 
 
-def database_ports(database: Database, revision: str = "unset") -> GatePorts:
+def database_ports(database: Database, revision: str = "unset", caps: DailyCaps | None = None) -> GatePorts:
     return GatePorts(
         trace_sink=PostgresTraceSink(database),
         users=PostgresUserDirectory(database, "approvals.controller_users"),
-        store=GateStore(database, revision),
+        store=GateStore(database, revision, caps),
         memory=MemoryPages(database, revision),
     )
+
+
+def refusal_layer(rule: str) -> GuardrailLayer:
+    """The guardrail layer whose rule refused a decision: a memory change desk's rules could not propose is the memory
+    writes layer's (M8); every other refusal of the decision transaction is the payment boundary's."""
+    return GuardrailLayer.MEMORY_WRITES if rule == MEMORY_RULE else GuardrailLayer.PAYMENT_BOUNDARY
 
 
 # The longest one resume delivery may take (connect 2 s, send 2 s, wait 5 s for desk's answer, 1 s for a
@@ -181,13 +210,15 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         known_dependencies=DEPENDENCIES,
     )
     database = Database(config.database) if config.database is not None else None
+    # The daily payment caps, within their code ranges; a clamp is a configuration problem on the health endpoint.
+    caps = DailyCaps.from_env(env, config.problems)
     if ports is None:
         revision = config.build.revision or config.build.build_id
-        ports = database_ports(database, revision) if database is not None else GatePorts()
+        ports = database_ports(database, revision, caps) if database is not None else GatePorts()
     redactor = Redactor(config.secrets)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
     dependencies = (
-        database_dependency(config.database, config.database_reason),
+        database_dependency(config.database, config.database_reason, GUARDRAIL_TABLES),
         peer_dependency("desk", config.peer_url),
         static_dependency("trace", trace_status(trace.available, config.database_reason)),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
@@ -224,14 +255,16 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         except TraceUnavailableError:
             return
 
-    def refusal_trace(request_id: uuid.UUID | None, rule: str, detail: str) -> None:
-        """A decision the payment boundary refused, as a guardrail event; nothing else was written."""
+    def refusal_trace(request_id: uuid.UUID | None, rule: str, detail: str, case_id: uuid.UUID | None = None) -> None:
+        """A decision a guardrail refused, as a guardrail event of the layer of its rule, with the case when gate read
+        it; nothing else was written."""
         try:
             trace.write(
                 "guardrail",
+                case_id=str(case_id) if case_id is not None else None,
                 node="decision",
-                layer="payment_boundary",
-                action="blocked",
+                layer=refusal_layer(rule).value,
+                action=GuardrailAction.BLOCKED.value,
                 rule=rule,
                 field="request_id",
                 detail=f"request {request_id}: {detail}",
@@ -349,7 +382,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         except NotPendingError as refusal:
             return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal))
         except DecisionRefusedError as refusal:
-            await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal))
+            await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal), refusal.case_id)
             return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal), rule=refusal.rule)
         except Exception as error:
             reason = f"The decision could not be recorded: the approval store is unavailable ({type(error).__name__})."
@@ -425,7 +458,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             except NotPendingError:
                 continue
             except DecisionRefusedError as refusal:
-                await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal))
+                await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal), refusal.case_id)
                 refused.append(refusal.rule)
                 continue
             except Exception as error:
@@ -491,7 +524,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 https_only=config.cookie_secure,
             )
         )
-    app = Starlette(routes=routes, middleware=middleware)
+    app = Starlette(routes=routes, middleware=ingress_middleware(runtime, env, database, middleware))
     app.state.runtime = runtime
     return app
 

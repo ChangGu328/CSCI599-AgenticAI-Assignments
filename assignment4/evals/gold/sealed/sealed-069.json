@@ -1,0 +1,105 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 323840,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "aa05ca20-a4d5-5ea3-bcfc-37744c987014",
+      "section_number": "2",
+      "version_hash": "cd529956b8dc45ad42b7fe9420e2492b6658dbc44816871e307a15d1ad2e5839"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "aa05ca20-a4d5-5ea3-bcfc-37744c987014",
+        "section_number": "2",
+        "version_hash": "cd529956b8dc45ad42b7fe9420e2492b6658dbc44816871e307a15d1ad2e5839"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-12",
+        "item_number": "4925880"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-11",
+    "invoice_date": "2026-08-12",
+    "invoice_number": "CAL-3655339",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 222640,
+        "delivery_note_numbers": [
+          "DN-99675987"
+        ],
+        "description": "Heat shrink tubing 6.4 mm red",
+        "item_number": "4925880",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 920,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 242,
+        "uom": "EA",
+        "vendor_part_number": "CAL-60003B"
+      }
+    ],
+    "po_reference": "PO-60946817",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880012152883",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 222640,
+    "total_cents": 222640,
+    "vendor_code": "V010",
+    "vendor_name": "Caldanor Fixings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880012152883",
+        "amount_cents": 222640,
+        "invoice_number": "CAL-3655339",
+        "vendor_code": "V010"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 222640,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-069",
+  "variant": "C05-c",
+  "vendor_evidence": []
+}

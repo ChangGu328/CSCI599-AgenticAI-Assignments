@@ -26,6 +26,7 @@ import json
 import re
 import sys
 import threading
+import time
 import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
@@ -66,6 +67,9 @@ class Stack:
     clerk_only: tuple[str, str]
     used_tasks: set[str] = field(default_factory=set)
     tasks: tuple[str, ...] = ()
+    # How long wait_for keeps ticking after its rounds: 0 on the stack with the model double, whose segments end
+    # within a tick; the merged build's live run (deploy/m9_merged.py) gives its slower segments time (ADR 0129).
+    settle_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if not self.tasks:
@@ -340,9 +344,18 @@ def seam_state(stack: Stack, case_id: str) -> dict[str, Any]:
 
 
 def wait_for(predicate: Callable[[], bool], stack: Stack, rounds: int = 6) -> bool:
+    """Ticks until the predicate holds: at most rounds ticks, then, while the stack's settle_seconds since the
+    start last, a tick every two seconds. A segment that gate's resume started keeps running after gate stops
+    waiting for it (gate.app.post_within), and each tick in the meantime finds the case busy and returns at once."""
+    deadline = time.monotonic() + stack.settle_seconds
     for _ in range(rounds):
         if predicate():
             return True
+        tick(stack)
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(2)
         tick(stack)
     return predicate()
 

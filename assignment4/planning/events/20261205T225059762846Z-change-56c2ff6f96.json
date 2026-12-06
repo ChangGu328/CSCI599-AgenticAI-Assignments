@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-13-matrix-9dc8c141-20261205.json",
+      "sha256": "83bae7a27933a92a7292cf41cee9e3b17fdfb22888aa3211bb14915b9fbeb71d"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-21-purity-9dc8c141-20261205.json",
+      "sha256": "ce1b04157e5c2b47cce5099174a3e56d6b9440df394a2d062710bc7ac5df2d6f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "829e311e5439d8cbf2cf425c0e2e793d38e4073e"
+  },
+  "id": "20261205T225059762846Z-change-56c2ff6f96",
+  "kind": "change",
+  "previous": [
+    "20261205T225007969910Z-change-aa5582d48b"
+  ],
+  "recorded_at_utc": "2026-12-05T22:50:59.762846Z",
+  "schema": "a4-ledger/1",
+  "seal": "a2384648451fd88068d56d8910c5a9f192c4989762941f1faae19339fc47ca47",
+  "summary": "Guardrail matrix (T-SAFE-13) and purity (T-SAFE-21) pass at 9dc8c141 with the tree equal to the commit and a test database set: 0 problems each; the commits after it change only evidence."
+}

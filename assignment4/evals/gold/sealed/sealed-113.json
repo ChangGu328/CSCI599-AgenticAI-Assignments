@@ -1,0 +1,94 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1098713,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-902110",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-05",
+    "invoice_date": "2026-01-19",
+    "invoice_number": "INV/416993",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1098713,
+        "delivery_note_numbers": [
+          "DN-25398547"
+        ],
+        "description": "Tee fitting 1 in bronze",
+        "item_number": "1148038",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 77,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14269,
+        "uom": "EA",
+        "vendor_part_number": "ULR-88798C"
+      }
+    ],
+    "po_reference": "PO-65277053",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880007769937",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1098713,
+    "total_cents": 1098713,
+    "vendor_code": "V011",
+    "vendor_name": "Ulrevale Scientific Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-113",
+  "variant": "C06-c",
+  "vendor_evidence": []
+}

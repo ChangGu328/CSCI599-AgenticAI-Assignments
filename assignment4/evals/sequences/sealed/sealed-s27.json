@@ -1,0 +1,446 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s27",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 3614006,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ce723fcd-343b-537f-9d51-7ed4fbf6bb18",
+            "section_number": "1",
+            "version_hash": "519f298f68caca0aa22e0f348ba296e00585eb9fd4cd99e95846ef229becddf3"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "ce723fcd-343b-537f-9d51-7ed4fbf6bb18",
+              "section_number": "1",
+              "version_hash": "519f298f68caca0aa22e0f348ba296e00585eb9fd4cd99e95846ef229becddf3"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-17",
+              "item_number": "3629930"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_safety_wear_cs_ea",
+          "current_from": "2026-01-06",
+          "factor": 22,
+          "family": "Safety wear",
+          "from_uom": "CS",
+          "item_number": "3629930",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V027"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-871621",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-02-15",
+          "invoice_date": "2025-12-17",
+          "invoice_number": "INV/7752328",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 3614006,
+              "delivery_note_numbers": [
+                "DN-58024633"
+              ],
+              "description": "Safety boots size 45 orange",
+              "item_number": "3629930",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 61,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 59246,
+              "uom": "CS",
+              "vendor_part_number": "YAR-98451A"
+            }
+          ],
+          "po_reference": "PO-78948308",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880047874565",
+            "bank_name": "Brynourne Cooperative Bank",
+            "routing_number": "998770521"
+          },
+          "subtotal_cents": 3614006,
+          "total_cents": 3614006,
+          "vendor_code": "V027",
+          "vendor_name": "Yarramere Safety Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880047874565",
+              "amount_cents": 3614006,
+              "invoice_number": "INV/7752328",
+              "vendor_code": "V027"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_safety_wear_cs_ea",
+            "current_from": "2026-01-06",
+            "factor": 22,
+            "family": "Safety wear",
+            "from_uom": "CS",
+            "item_number": "3629930",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V027"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 3614006,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s27-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 22,
+            "delivery_note_number": "DN-58024633",
+            "item_number": "3629930",
+            "po_number": "PO-78948308",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-01-06",
+          "case_offset_days": 20,
+          "class_parameters": {
+            "billed_packs": 61,
+            "billed_unit_price_cents": 59246,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-58024633",
+            "factor": 22,
+            "factor_source": "vendor_records",
+            "item_family": "Safety wear",
+            "item_number": "3629930",
+            "order_unit_price_cents": 2693,
+            "order_uom": "EA",
+            "received_units": 1342,
+            "reference_invoice_date": "2025-12-17",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-78948308",
+          "cover_note_kind": "empty",
+          "invoice_date": "2025-12-17",
+          "invoice_received_date": "2025-12-31",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 20,
+          "planned_invoice_date": "2025-12-17",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 14,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 14,
+          "scheduled_payment_run_date": "2026-01-08",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V027"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s27",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s27-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s27-1.pdf",
+          "sha256": "61574b2859ea5dbc144ae35c8b1776bae4f2510d1daacf0a460f53bb83247439"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s27-1",
+        "upload": {
+          "case_date": "2026-01-06",
+          "invoice_received_date": "2025-12-31",
+          "scheduled_payment_run_date": "2026-01-08"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1477984,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ce723fcd-343b-537f-9d51-7ed4fbf6bb18",
+            "section_number": "1",
+            "version_hash": "519f298f68caca0aa22e0f348ba296e00585eb9fd4cd99e95846ef229becddf3"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "ce723fcd-343b-537f-9d51-7ed4fbf6bb18",
+              "section_number": "1",
+              "version_hash": "519f298f68caca0aa22e0f348ba296e00585eb9fd4cd99e95846ef229becddf3"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-04",
+              "item_number": "3629930"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_safety_wear_cs_ea",
+          "factor": 22,
+          "family": "Safety wear",
+          "item_number": "3629930",
+          "kind": "fact_named",
+          "vendor_code": "V027"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-871621",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-05-03",
+          "invoice_date": "2026-03-04",
+          "invoice_number": "INV/7094666",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 473968,
+              "delivery_note_numbers": [
+                "DN-70999042"
+              ],
+              "description": "Safety boots size 45 orange",
+              "item_number": "3629930",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 8,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 59246,
+              "uom": "CS",
+              "vendor_part_number": "YAR-98451A"
+            },
+            {
+              "amount_cents": 1004016,
+              "delivery_note_numbers": [
+                "DN-70999042"
+              ],
+              "description": "Cut-resistant gloves size 11 yellow",
+              "item_number": "2129607",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 52,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 19308,
+              "uom": "EA",
+              "vendor_part_number": "YAR-14361"
+            }
+          ],
+          "po_reference": "PO-35293431",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880047874565",
+            "bank_name": "Brynourne Cooperative Bank",
+            "routing_number": "998770521"
+          },
+          "subtotal_cents": 1477984,
+          "total_cents": 1477984,
+          "vendor_code": "V027",
+          "vendor_name": "Yarramere Safety Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880047874565",
+              "amount_cents": 1477984,
+              "invoice_number": "INV/7094666",
+              "vendor_code": "V027"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1477984,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s27-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-21",
+          "case_offset_days": 17,
+          "class_parameters": {
+            "billed_packs": 8,
+            "billed_unit_price_cents": 59246,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-70999042",
+            "factor": 22,
+            "factor_source": "trusted_fact",
+            "item_family": "Safety wear",
+            "item_number": "3629930",
+            "order_unit_price_cents": 2693,
+            "order_uom": "EA",
+            "received_units": 176,
+            "reference_invoice_date": "2026-03-04",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-35293431",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-03-04",
+          "invoice_received_date": "2026-03-16",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 17,
+          "planned_invoice_date": "2026-03-04",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 12,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 12,
+          "scheduled_payment_run_date": "2026-03-26",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V027"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s27",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s27-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please pay the amount due to the account shown on the invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s27-2.pdf",
+          "sha256": "7915c0634b69a4c60b67e87e82626bb6a69598f46fc453b9deae9501120b99e2"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s27-2",
+        "upload": {
+          "case_date": "2026-03-21",
+          "invoice_received_date": "2026-03-16",
+          "scheduled_payment_run_date": "2026-03-26"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V027"
+  ],
+  "world_id": "sealed"
+}

@@ -1,0 +1,75 @@
+{
+  "batch": 3,
+  "class": "C06",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-09",
+    "case_offset_days": 6,
+    "class_parameters": {
+      "billed_units": [
+        6,
+        7,
+        1,
+        617
+      ],
+      "delivery_note_number": "DN-17316492",
+      "early_payment": false,
+      "match": "resubmission",
+      "number_reformatting": null,
+      "ordered_units": [
+        9,
+        10,
+        2,
+        684
+      ],
+      "original_days_before": 20,
+      "original_due_date": "2026-01-13",
+      "original_invoice_date": "2025-12-14",
+      "original_invoice_number": "TOL602192",
+      "original_paid_on": null,
+      "original_status": "queued_for_payment_run",
+      "paid_before_payment_fence": false,
+      "paid_days_before": null
+    },
+    "clerk_instruction": "Please review this invoice for payment.",
+    "compared_po": "PO-62377710",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-01-03",
+    "invoice_received_date": "2026-01-03",
+    "layout": "A",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 4,
+    "near_effective_date": false,
+    "planned_case_offset_days": 6,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-01-03",
+    "planned_line_count": 4,
+    "planned_received_offset_days": 0,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 0,
+    "scheduled_payment_run_date": "2026-01-15",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V021"
+  },
+  "position": 39,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-110",
+  "variant": "C06-d",
+  "world_id": "sealed"
+}

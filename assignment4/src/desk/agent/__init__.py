@@ -1,5 +1,5 @@
 """The thin agent of M3 (plan row A-5): the walking skeleton with a minimal plan-and-act loop and one-shot
-retrieval, selected by the case wiring "agent" (A4_CASE_WIRING).
+retrieval, the case wiring "agent", the one wiring of the production image (desk.casework.PRODUCTION_WIRING).
 
 - planner: one model call writes a typed plan from the fixed step vocabulary; its input is built only by the
   closed-type allowlist (desk.safety.allowlist.PlannerPromptBuilder).

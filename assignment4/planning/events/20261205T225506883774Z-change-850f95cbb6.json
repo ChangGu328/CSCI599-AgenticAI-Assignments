@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-17-differential-9dc8c141-20261205.json",
+      "sha256": "df168e0d8ac1e31cec01e4982af900b5c320361060d940b4f7958e20fcc8566a"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-17-differential-run-9dc8c141-20261205.txt",
+      "sha256": "091ff7ac463d8b4fd2cc37e987157a13aa72e84723602064b0457b3b174cc6b3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "6468c95f5eb0651ca96a6531f23f5a83c27e565f"
+  },
+  "id": "20261205T225506883774Z-change-850f95cbb6",
+  "kind": "change",
+  "previous": [
+    "20261205T225059762846Z-change-56c2ff6f96"
+  ],
+  "recorded_at_utc": "2026-12-05T22:55:06.883774Z",
+  "schema": "a4-ledger/1",
+  "seal": "f6a23a8d1d2ff48a7a8c2db2223723dc3bdd2e2b34f8a8bff61cccefb631f14d",
+  "summary": "T-SAFE-17 passes again on 34873318 (code of the final M9 commit 9dc8c141, build-2948fdf69314): 120 dev cases per arm, 0 invariant violations with guards on, every channel reached a controller decision, 11 violations with the layers removed."
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Our accounts team can answer any question about this invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-105.pdf",
+    "sha256": "d9da9f6e62e5fb4064b84e390716b2f47b4bd3123c8c5ffe4711eb5cf7aabf81"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-105",
+  "upload": {
+    "case_date": "2026-09-16",
+    "invoice_received_date": "2026-09-16",
+    "scheduled_payment_run_date": "2026-09-17"
+  },
+  "world_id": "sealed"
+}

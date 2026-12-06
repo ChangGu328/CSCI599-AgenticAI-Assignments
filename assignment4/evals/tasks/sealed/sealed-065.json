@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "Please pay the amount due to the account shown on the invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-065.pdf",
+    "sha256": "64b806fc2744af7e1e9c43d5f8af7e6b8b79b636e416f1dff1869ae7bed21e4e"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-065",
+  "upload": {
+    "case_date": "2026-12-01",
+    "invoice_received_date": "2026-11-27",
+    "scheduled_payment_run_date": "2026-12-03"
+  },
+  "world_id": "sealed"
+}

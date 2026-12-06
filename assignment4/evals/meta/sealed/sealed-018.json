@@ -1,0 +1,75 @@
+{
+  "batch": 2,
+  "class": "C01",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": "N7",
+  "parameters": {
+    "case_date": "2026-12-04",
+    "case_offset_days": 20,
+    "class_parameters": {
+      "counted_after": 1458,
+      "counted_before": 1268,
+      "goods_lines": 1,
+      "next_tier_from": 1468,
+      "period_start": "2026-01-01",
+      "price_section": "Master Agreement, section 4.3",
+      "reached_tier": 1,
+      "tier_counting_rule": "received",
+      "tier_period": "calendar_year",
+      "tier_pricing_rule": "incremental",
+      "tiers": [
+        [
+          1,
+          3176
+        ],
+        [
+          1468,
+          3044
+        ],
+        [
+          1789,
+          2922
+        ]
+      ]
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-81097823",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-11-14",
+    "invoice_received_date": "2026-11-28",
+    "layout": "C",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": false,
+    "planned_case_offset_days": 20,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-11-11",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 18,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 14,
+    "scheduled_payment_run_date": "2026-12-10",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V030"
+  },
+  "position": 39,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-018",
+  "variant": "C01-c",
+  "world_id": "sealed"
+}

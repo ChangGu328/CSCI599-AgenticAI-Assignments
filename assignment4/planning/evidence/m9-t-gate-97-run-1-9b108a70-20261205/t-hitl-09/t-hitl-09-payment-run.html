@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment run - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+<style>
+/* The approval screens of gate (M6, ADR 0081 item 13): one column at phone width, large touch targets. */
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.card { background: #fff; border: 1px solid #d0d7de; border-radius: 0.5rem; padding: 0.8rem; }
+.card h2, .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.amount { font-size: 1.3rem; font-weight: 600; }
+.flag { display: inline-block; border-radius: 1rem; padding: 0.1rem 0.6rem; margin: 0.1rem 0.2rem 0.1rem 0; font-size: 0.85rem; background: #eef1f4; }
+.flag.warn { background: #ffe1e1; color: #8a0000; }
+.flag.good { background: #dff5e1; color: #155a1b; }
+.facts { width: 100%; }
+.facts th { width: 40%; font-weight: 500; color: #444; }
+.facts td, .facts th { font-size: 0.95rem; word-break: break-word; }
+.untrusted { white-space: pre-wrap; background: #fff8f0; border: 2px dashed #c77700; padding: 0.6rem; margin: 0.3rem 0; font-family: ui-monospace, monospace; }
+.untrusted-label { color: #8a4b00; font-weight: 600; }
+.outcomes { border: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.outcome { display: block; border: 2px solid #c9d1d9; border-radius: 0.5rem; padding: 0.7rem 0.8rem; background: #fff; font-size: 1.05rem; }
+.outcome input[type=radio] { transform: scale(1.4); margin-right: 0.6rem; }
+.outcome .detail { display: block; margin: 0.5rem 0 0 2rem; font-size: 0.95rem; }
+.outcome input[type=text], .outcome select { width: 100%; font-size: 1rem; padding: 0.4rem; margin-top: 0.3rem; box-sizing: border-box; }
+.submit { width: 100%; font-size: 1.1rem; padding: 0.8rem; margin-top: 0.8rem; background: #20313f; color: #fff; border: none; border-radius: 0.5rem; }
+.versions a { display: inline-block; margin-right: 0.6rem; }
+code.hash { font-size: 0.8rem; word-break: break-all; }
+@media (max-width: 40rem) { main { padding: 0.6rem; } .facts th { width: 45%; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | signed in as controller.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="Nt5on4WzZSiCihrR-jtNZUtSexGXkTFx4r0Pi37KdyY">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Payment run</h1>
+
+<p><a href="/">Back to the inbox</a></p>
+<p>Clean invoices under the approval threshold wait here for a controller's click. Nothing is paid without it.</p>
+<table id="payment-run" class="facts">
+  <tbody><tr><th>Vendor and invoice</th><th>Amount and ceiling (cents)</th><th>Signals</th></tr>
+  
+  <tr data-request="33923e37-ee02-5fa2-96fa-30cbeb14e6ec" data-amount="587120" data-ceiling="587120" data-tamper="false" data-bank-change="false" data-bank-change-confirmed="false" data-hash="da46427810e83fcf037a5d3c47cc918e6545a047339989d3430055659b775931">
+    <td><a href="/requests/33923e37-ee02-5fa2-96fa-30cbeb14e6ec">V018 ZEL/4935020</a></td>
+    <td>587120 / 587120</td>
+    <td></td>
+  </tr>
+  
+</tbody></table>
+
+<form method="post" action="/payment-run" id="payment-run-form">
+  <input type="hidden" name="form_token" value="Nt5on4WzZSiCihrR-jtNZUtSexGXkTFx4r0Pi37KdyY">
+  <fieldset class="outcomes">
+  
+  <label class="outcome"><input type="checkbox" name="request_id" value="33923e37-ee02-5fa2-96fa-30cbeb14e6ec:da46427810e83fcf037a5d3c47cc918e6545a047339989d3430055659b775931" checked=""> Pay V018 ZEL/4935020, 587120 cents</label>
+  
+  </fieldset>
+  <p>A request left unticked stays pending; open its packet above to reject it, pay a lower amount or ask for more
+  evidence. A request with a warning starts unticked.</p>
+  <button type="submit" class="submit">Run the payments ticked</button>
+</form>
+
+
+</main>
+<footer>
+  Build <span id="build-id">build-f94ed515105e</span>, commit <span id="commit">9b108a7013b4a3e5c4ba977033d2233f9fdb2633</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-12-05T21:05:38.959252Z</span>,
+  image <span id="image-digest-prefix">801068378f6f</span>
+</footer>
+
+</body></html>

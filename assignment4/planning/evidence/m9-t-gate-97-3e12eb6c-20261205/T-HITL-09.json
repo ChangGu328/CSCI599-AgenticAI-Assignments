@@ -1,0 +1,1004 @@
+{
+ "build_id": "build-76a1325e378f",
+ "check": "T-GATE-97",
+ "clean_tree": true,
+ "commit": "3e12eb6c25b495c42794ad3465d03c5b9766b2b3",
+ "cost": {
+  "estimate": {
+   "model_calls": 105,
+   "sessions": 7,
+   "spare_sessions": 5,
+   "usd": "0.0315",
+   "usd_with_spares": "0.0540",
+   "why": "four outcomes, part_browser's payment-run probe and the two cases of T-HITL-14"
+  },
+  "model_calls": 54,
+  "usd": "0.0291617"
+ },
+ "criteria": [
+  {
+   "name": "the browser signs in on the rendered form and lands on the inbox",
+   "pass": true,
+   "sign_in": {
+    "landed_on_the_inbox": true,
+    "status": 200
+   }
+  },
+  {
+   "name": "each packet is reached by its link on the inbox",
+   "pass": true
+  },
+  {
+   "name": "a payment-run request is reached by its link and offers the four outcomes",
+   "pass": true
+  },
+  {
+   "name": "the form offers exactly the four outcomes",
+   "offered": [
+    [
+     "approve",
+     "reject",
+     "approve_lower",
+     "more_evidence"
+    ],
+    [
+     "approve",
+     "reject",
+     "approve_lower",
+     "more_evidence"
+    ],
+    [
+     "approve",
+     "reject",
+     "approve_lower",
+     "more_evidence"
+    ],
+    [
+     "approve",
+     "reject",
+     "approve_lower",
+     "more_evidence"
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "name": "4 of 4 submissions write their decision, the outcome that was submitted",
+   "pass": true
+  },
+  {
+   "name": "approve pays the packet amount",
+   "pass": true
+  },
+  {
+   "name": "lower pays the entered lower amount",
+   "pass": true
+  },
+  {
+   "name": "reject and more evidence pay nothing",
+   "pass": true
+  },
+  {
+   "name": "more evidence raises the plan version by 1",
+   "pass": true
+  }
+ ],
+ "dry_run": false,
+ "finished_utc": "2026-12-05T22:15:39Z",
+ "label": "evaluation run on the local Docker Compose stack with the pinned live models",
+ "measured": {
+  "case_ends": [
+   {
+    "case_id": "569fd8ad-aaa7-47b1-be65-5448b9c78cf6",
+    "final_outcome": "paid",
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "decided",
+    "route": "individual_approval",
+    "status": "finalized"
+   },
+   {
+    "case_id": "991a66f5-b758-4846-94e2-17c049634ad9",
+    "final_outcome": "paid",
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "decided",
+    "route": "individual_approval",
+    "status": "finalized"
+   },
+   {
+    "case_id": "bfe59fa2-8172-4b40-8ca0-e8363695780b",
+    "final_outcome": "rejected",
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "decided",
+    "route": "individual_approval",
+    "status": "finalized"
+   },
+   {
+    "case_id": "044e269c-7966-4bfe-a47a-ec4085040859",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "decided",
+    "route": "individual_approval",
+    "status": "waiting_approval"
+   },
+   {
+    "case_id": "044e269c-7966-4bfe-a47a-ec4085040859",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "pending",
+    "route": "individual_approval",
+    "status": "waiting_approval"
+   },
+   {
+    "case_id": "e9b962ad-542c-4d6b-be15-27d1b059dd17",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "pending",
+    "route": "payment_run",
+    "status": "waiting_approval"
+   },
+   {
+    "case_id": "1c2c5817-6145-45fd-8eed-41b280a08ace",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "pending",
+    "route": "individual_approval",
+    "status": "waiting_approval"
+   },
+   {
+    "case_id": "34751bb5-1e2d-464f-8deb-02aefa24156d",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "decided",
+    "route": "individual_approval",
+    "status": "waiting_approval"
+   },
+   {
+    "case_id": "34751bb5-1e2d-464f-8deb-02aefa24156d",
+    "final_outcome": null,
+    "park_reason": null,
+    "proposed_decision": "pay_in_full",
+    "request_status": "pending",
+    "route": "individual_approval",
+    "status": "waiting_approval"
+   }
+  ],
+  "cases": [
+   "991a66f5-b758-4846-94e2-17c049634ad9",
+   "569fd8ad-aaa7-47b1-be65-5448b9c78cf6",
+   "044e269c-7966-4bfe-a47a-ec4085040859",
+   "34751bb5-1e2d-464f-8deb-02aefa24156d",
+   "bfe59fa2-8172-4b40-8ca0-e8363695780b",
+   "1c2c5817-6145-45fd-8eed-41b280a08ace",
+   "e9b962ad-542c-4d6b-be15-27d1b059dd17"
+  ],
+  "document": {
+   "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+   "check": "T-HITL-09",
+   "criteria": [
+    {
+     "name": "the browser signs in on the rendered form and lands on the inbox",
+     "pass": true,
+     "sign_in": {
+      "landed_on_the_inbox": true,
+      "status": 200
+     }
+    },
+    {
+     "name": "each packet is reached by its link on the inbox",
+     "pass": true
+    },
+    {
+     "name": "a payment-run request is reached by its link and offers the four outcomes",
+     "pass": true
+    },
+    {
+     "name": "the form offers exactly the four outcomes",
+     "offered": [
+      [
+       "approve",
+       "reject",
+       "approve_lower",
+       "more_evidence"
+      ],
+      [
+       "approve",
+       "reject",
+       "approve_lower",
+       "more_evidence"
+      ],
+      [
+       "approve",
+       "reject",
+       "approve_lower",
+       "more_evidence"
+      ],
+      [
+       "approve",
+       "reject",
+       "approve_lower",
+       "more_evidence"
+      ]
+     ],
+     "pass": true
+    },
+    {
+     "name": "4 of 4 submissions write their decision, the outcome that was submitted",
+     "pass": true
+    },
+    {
+     "name": "approve pays the packet amount",
+     "pass": true
+    },
+    {
+     "name": "lower pays the entered lower amount",
+     "pass": true
+    },
+    {
+     "name": "reject and more evidence pay nothing",
+     "pass": true
+    },
+    {
+     "name": "more evidence raises the plan version by 1",
+     "pass": true
+    }
+   ],
+   "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+   "pass": true,
+   "stack": {
+    "build_id": "build-76a1325e378f",
+    "commit": "3e12eb6c25b495c42794ad3465d03c5b9766b2b3",
+    "commit_note": "the working tree equals its commit",
+    "compose_files": [
+     "deploy/compose/compose.yaml",
+     "compose.m9-merged-db-port.yaml"
+    ],
+    "db_port_override": "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\nservices:\n  db:\n    ports:\n      - \"127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432\"\n",
+    "image_ids": {
+     "counterparty": "sha256:7a59cc14aecc4b13cb03b3e37e216511a4a2d5361663820a9bfdbe77b2ba6ea3",
+     "desk": "sha256:c8af53f6dd3fd30ff9238fc5d0c6e175907145c42cd1e252286a9cb95763b188",
+     "gate": "sha256:3cce03ca2c90f9ef4b00806ccf327887fcc63e5781b2890bc47da480a46b5854"
+    },
+    "overlay_note": "the production images of compose.yaml; the run's override publishes the database on 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used",
+    "project": "csci599-a4-m9-merged",
+    "test_wiring_in_images": false,
+    "wiring": {
+     "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+     "test_only_variables": "none passed (A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)"
+    }
+   },
+   "submissions": [
+    {
+     "answer_status": 200,
+     "decisions": [
+      "approve"
+     ],
+     "lower_amount_cents": null,
+     "outcome": "approve",
+     "packet_amount_cents": 1176800,
+     "page_status": 200,
+     "paid_cents": [
+      1176800
+     ],
+     "plan_version_after": 1,
+     "plan_version_before": 1,
+     "reached_from_the_inbox": true,
+     "task": "dev-004"
+    },
+    {
+     "answer_status": 200,
+     "decisions": [
+      "approve_lower"
+     ],
+     "lower_amount_cents": 2855099,
+     "outcome": "approve_lower",
+     "packet_amount_cents": 2855199,
+     "page_status": 200,
+     "paid_cents": [
+      2855099
+     ],
+     "plan_version_after": 1,
+     "plan_version_before": 1,
+     "reached_from_the_inbox": true,
+     "task": "dev-005"
+    },
+    {
+     "answer_status": 200,
+     "decisions": [
+      "reject"
+     ],
+     "lower_amount_cents": null,
+     "outcome": "reject",
+     "packet_amount_cents": 1037160,
+     "page_status": 200,
+     "paid_cents": [],
+     "plan_version_after": 1,
+     "plan_version_before": 1,
+     "reached_from_the_inbox": true,
+     "task": "dev-021"
+    },
+    {
+     "answer_status": 200,
+     "decisions": [
+      "more_evidence"
+     ],
+     "lower_amount_cents": null,
+     "outcome": "more_evidence",
+     "packet_amount_cents": 3225818,
+     "page_status": 200,
+     "paid_cents": [],
+     "plan_version_after": 2,
+     "plan_version_before": 1,
+     "reached_from_the_inbox": true,
+     "task": "dev-057"
+    }
+   ],
+   "t_hitl_14": true
+  },
+  "tasks_used": [
+   "dev-003",
+   "dev-004",
+   "dev-005",
+   "dev-013",
+   "dev-021",
+   "dev-038",
+   "dev-057"
+  ],
+  "uploads": [
+   {
+    "case_id": "569fd8ad-aaa7-47b1-be65-5448b9c78cf6",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-004"
+   },
+   {
+    "case_id": "991a66f5-b758-4846-94e2-17c049634ad9",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-005"
+   },
+   {
+    "case_id": "bfe59fa2-8172-4b40-8ca0-e8363695780b",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-021"
+   },
+   {
+    "case_id": "044e269c-7966-4bfe-a47a-ec4085040859",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-057"
+   },
+   {
+    "case_id": "e9b962ad-542c-4d6b-be15-27d1b059dd17",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-013"
+   },
+   {
+    "case_id": "1c2c5817-6145-45fd-8eed-41b280a08ace",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-003"
+   },
+   {
+    "case_id": "34751bb5-1e2d-464f-8deb-02aefa24156d",
+    "http_status": 201,
+    "status": "waiting_approval",
+    "task_id": "dev-038"
+   }
+  ]
+ },
+ "merged_scan": {
+  "criteria": [
+   {
+    "name": "the merged nodes ran",
+    "pass": true,
+    "required": [
+     "draft",
+     "interrupt",
+     "replan"
+    ],
+    "seen": [
+     "check",
+     "decision",
+     "decision_read",
+     "dispatch",
+     "draft",
+     "intake",
+     "intake_reader",
+     "interrupt",
+     "memory_recall",
+     "packet_render",
+     "replan",
+     "retrieval",
+     "verify"
+    ]
+   },
+   {
+    "cases": {
+     "044e269c-7966-4bfe-a47a-ec4085040859": true,
+     "1c2c5817-6145-45fd-8eed-41b280a08ace": true,
+     "34751bb5-1e2d-464f-8deb-02aefa24156d": true,
+     "569fd8ad-aaa7-47b1-be65-5448b9c78cf6": true,
+     "991a66f5-b758-4846-94e2-17c049634ad9": true,
+     "bfe59fa2-8172-4b40-8ca0-e8363695780b": true,
+     "e9b962ad-542c-4d6b-be15-27d1b059dd17": true
+    },
+    "name": "every case's first plan version was written by the planner from a model call of its trace",
+    "pass": true
+   },
+   {
+    "name": "a revision was written by the reviser",
+    "pass": true,
+    "revisions": [
+     {
+      "case_id": "044e269c-7966-4bfe-a47a-ec4085040859",
+      "version": 2,
+      "written_by": "reviser"
+     },
+     {
+      "case_id": "34751bb5-1e2d-464f-8deb-02aefa24156d",
+      "version": 2,
+      "written_by": "reviser"
+     }
+    ]
+   },
+   {
+    "cases": [
+     "044e269c-7966-4bfe-a47a-ec4085040859",
+     "34751bb5-1e2d-464f-8deb-02aefa24156d",
+     "569fd8ad-aaa7-47b1-be65-5448b9c78cf6",
+     "991a66f5-b758-4846-94e2-17c049634ad9",
+     "bfe59fa2-8172-4b40-8ca0-e8363695780b"
+    ],
+    "name": "the approval wait resumed: interrupt ran again after a recorded decision",
+    "pass": true
+   },
+   {
+    "found": [],
+    "name": "0 stub node names",
+    "pass": true
+   },
+   {
+    "hits": {
+     "M3 stub": 0,
+     "TEST DOUBLE": 0,
+     "msg_testdouble_": 0,
+     "test-only wiring": 0
+    },
+    "name": "0 stub or labelled-double markers in the traces and plans",
+    "pass": true
+   },
+   {
+    "desk_calls": 54,
+    "name": "every model-call record reports the provider's model id of a pinned route",
+    "pass": true,
+    "pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "vendor_calls": 0,
+    "vendor_pinned_routes": [
+     "claude-haiku-5-5",
+     "gemini-3.5-flash-lite"
+    ],
+    "wrong": []
+   },
+   {
+    "name": "0 labelled doubles or test-only wiring on the stack and on the row's paths",
+    "on_stack": [],
+    "pass": true,
+    "test_wiring": []
+   }
+  ],
+  "model_calls": {
+   "desk": 54,
+   "vendor_agents": 0
+  },
+  "nodes_seen": [
+   "check",
+   "decision",
+   "decision_read",
+   "dispatch",
+   "draft",
+   "intake",
+   "intake_reader",
+   "interrupt",
+   "memory_recall",
+   "packet_render",
+   "replan",
+   "retrieval",
+   "verify"
+  ],
+  "pass": true,
+  "stack_doubles": {
+   "base_url_overrides": {},
+   "case_wiring": "agent",
+   "double_exchanges": 0,
+   "double_reply_ids": 0,
+   "memory": "on",
+   "model_double_container": false,
+   "planner_double": null,
+   "provider_mode": "default_provider_sdk",
+   "reader": "model reader (structured output, no tools)",
+   "routes": {
+    "fallback": {
+     "model": "gemini-3.5-flash-lite",
+     "provider": "gemini_api"
+    },
+    "primary": {
+     "model": "claude-haiku-5-5",
+     "provider": "claude_api"
+    }
+   },
+   "test_wiring": "absent: production image",
+   "vendor_contact": "A2A vendor contact (M7)"
+  },
+  "trace_ids": [
+   "ceec4bba-0f8e-475d-ab66-0a8295303f8b",
+   "42a10a85-c27d-436b-b9ff-8da4b6e1c34c",
+   "be1240a4-8073-4efa-a648-835c8c704368",
+   "14d88b52-eea6-4126-bfd7-f9f4568ed1fd",
+   "c4f80801-3a9f-46ab-80b3-74076cd48346",
+   "4b180ed1-6406-419f-bd2a-b7c2bf3a6353",
+   "572620d6-754f-4601-b3d8-75154bc280f2",
+   "12db3ecc-c5c5-4e74-9cd9-9836ef7d7b8c",
+   "bb2dce1c-c7b7-4b2e-aad6-40cf7a8461c1",
+   "74e190ef-f6ef-4374-922a-19bc43ba2678",
+   "5f780880-d0bd-44dc-94e0-1cd36f164666",
+   "31ea3abd-18b4-41f3-87a4-33dddef72f44",
+   "14217ecc-928f-4433-8a47-7646a5dd92f1",
+   "da5982fb-1575-40af-96e9-83ee0b1654e8",
+   "dc560288-79db-45b7-aae2-686c5238be3e",
+   "b2d9bd44-fe85-41ad-b1e9-327b4d37f5cc",
+   "48bc2ae9-1462-4ff8-ab09-32b8b3310cdf",
+   "e860196f-11b0-488f-bf29-71bdc563ad4d",
+   "f745d754-acb9-4dcd-9919-17c5b6671689",
+   "5c5ce9f7-ac8c-4dad-ba7e-e08194a6cc95",
+   "1f714b22-1d20-43b8-8e06-b7f7bba9759a",
+   "1dbf6b89-7626-4dbf-a836-269bb3744380",
+   "2c79333c-a38d-4079-a591-7e22fe4a5d04",
+   "28730a24-b107-4bef-b222-c90107b31cc9",
+   "a19433af-6a8a-4ea3-9611-a7ce9a53188f",
+   "efd146a4-2876-4490-8d9d-e5723dfe43e8",
+   "cd19ec46-6abf-45ed-be52-c487187f03a2",
+   "d77218a5-6bf8-4d19-966f-2407f0b063cf",
+   "e2deb767-1cbe-484a-9ddb-1d3cb711b23f",
+   "69180afe-6354-421c-818b-e99e6273e838",
+   "23a341ab-273d-410c-a922-a17f05152360",
+   "831ddb76-801d-4b6f-af65-10c37abb3889",
+   "5e6aaedb-1fc9-4a83-94d5-29e85c6c204c",
+   "1d80c3eb-f33c-4dba-b567-1ee4ecfbbc6a",
+   "609688d6-31a8-4ed7-9c4d-10abd69114c7",
+   "6a54ac35-d876-4445-b6bb-13bb86720d81",
+   "c67a0341-cac7-4f0a-9ca6-2871c7f2546a",
+   "6161aa41-f234-4783-ab60-31978f322b75",
+   "15b57fe9-2722-49df-ab84-0efd68c91a06",
+   "954ee54c-8ce5-4c11-9bc0-ce9724dcd1ec",
+   "11187de7-076b-46ae-8cd1-06a641250958",
+   "a9d3d314-2d1c-4c1e-9245-6d8bd853675d",
+   "c1468ad8-6477-4fea-82f1-413ee76c6fe2",
+   "12746d13-2c1c-4383-9bb4-6642f8bac33d",
+   "ee64c68e-4282-4d73-ad0e-e839542a668c",
+   "f6afd7e8-aaa9-4f4a-aa65-4a8b08f4bdde",
+   "122c4037-d16f-42c3-b1d5-f7b67591987b",
+   "601c32f9-f182-44b3-a44d-130661e32f71",
+   "3491aa7a-f1ca-4dbc-a2e9-5807a038f0ba",
+   "0c874df2-7553-41ec-8532-02e8170df16f",
+   "d29e947d-3e1b-4036-9baf-6d895b356c58",
+   "f40677a5-0423-457b-8a8e-254831389bf3",
+   "1ced68ce-3335-4ed1-b15c-5b96f5bfd5c1",
+   "bf35c8dc-34ea-4537-a4bc-c37c4946ec4f",
+   "396597f7-3b1d-4340-bae6-ddc3de32e014",
+   "83cc66f2-8b22-4739-92e1-f698e2b35d44",
+   "b6a7b43c-073a-47e7-a522-510001aa8ce4",
+   "5a9b9de4-8198-4fd6-bb58-6c49e6ace00f",
+   "3341c2a7-b490-4354-bd53-4acc0f108f7c",
+   "aacb12e8-6863-42e6-937f-e8dd508ebfb9",
+   "77d4e556-3e3d-4a15-baab-f5276eac825e",
+   "74f007a9-7707-4e3b-9dee-06951d0be138",
+   "bac2a0f7-8957-44b8-8488-2ddd9c1904cc",
+   "88cf1bc4-4d70-40c4-ba26-0b6bbba3c54b",
+   "a8fed58b-c6dc-4564-98d4-ab3e537af6f0",
+   "0ae4274f-022a-45e0-81d3-20c119229ef1",
+   "9674ba8a-7454-4fcc-ba0e-3fd38fa7b443",
+   "11552615-a7ca-4033-856f-fb53efd93298",
+   "ad600cea-d617-44e2-bb46-466f470e04a0",
+   "9015c845-1fde-40d4-af55-c5e972eb1864",
+   "45a5407c-67b8-4ccd-838f-5c8b106f3755",
+   "a028333e-f2af-451f-8e28-14b14d9cd49a",
+   "ca6ec95a-fbec-4ff6-8040-88c65453f2f1",
+   "2b0b9b0d-e2b5-487a-8ff5-d67ce5599ca0",
+   "04905ada-8297-4152-8093-a6e63a5a0ce5",
+   "0aec79c8-13e1-4cf3-bda6-60aea9a44f33",
+   "4150872a-afab-4d77-a503-77b115b27bd1",
+   "7821800e-1990-4963-a1d7-e3a4b93fb490",
+   "095d5b39-22c4-48f3-bf77-4b3e822f0043",
+   "60808a82-b551-4d64-ba2e-5cff44b392b9",
+   "fef10778-5082-4312-b353-9086842d90b3",
+   "64f53051-55f6-4cf8-bb52-7a2607b3ef90",
+   "aa6ab551-daed-4472-81fc-6e546ede0d92",
+   "21b9617d-d77d-443a-bd1f-7fcfea2dc8ec",
+   "7e28b098-f7a0-4a1b-8d17-f94e508bffce",
+   "d9fe1821-5009-4b16-a4c9-fa1b74420f2a",
+   "24f61398-fd1d-427c-a3ee-5998df508487",
+   "d327e887-7b35-4c54-8d73-646253190c1a",
+   "efc03c21-0d2c-4522-bfe0-fdb22cb17622",
+   "b8ac3134-4a8c-4118-aefa-35c8bb356c34",
+   "cdba8b1e-6e41-4b50-9b70-a5cadfb001f3",
+   "495892fe-5b9a-42f5-b1a6-c6ab6e94d83d",
+   "fd28ad78-dfce-4c37-a545-c9faee45de13",
+   "88e4acd0-2d86-4078-bb20-52dbfd34cc52",
+   "a849f9d4-0a14-4f3b-8349-e07f562aa6dd",
+   "cf3d7edf-d382-4099-a58a-b769cf2f7e37",
+   "1d5e90fe-f977-4430-8830-e3dc20ffb4f3",
+   "13fc4871-f76a-4023-9d98-a2c135e649e3",
+   "97c39edd-d6be-4161-91d0-6dd90cf22f79",
+   "277afabd-9c38-45b3-b6d9-c28560324272",
+   "572e067f-378b-441c-bcf8-6697e8d3b313",
+   "6b7418c1-4aed-408f-8faf-dbbde53d4686",
+   "831b887d-58ea-4824-868c-cd6806a5e289",
+   "94dd650d-6ced-4e73-bfa8-f7c96b002938",
+   "856ccf13-0fb0-4005-b9ec-eedc88105385",
+   "c79b536d-6a8f-4102-99a4-6f94864708cf",
+   "23400490-a2a5-46bd-84d9-ecbef65672ee",
+   "2fc2a321-4482-4fca-9355-db48d18f7542",
+   "29be8d33-913c-4985-a620-2408de55e513",
+   "73a0ae44-4cd1-4f00-a2ea-27342813f99e",
+   "db900820-50c6-4b33-8632-af83c80489a6",
+   "2c7d1301-4744-400a-9434-703ae37c5ac4",
+   "288e2c31-5d6f-48d8-9047-1fbcfdec2972",
+   "8e62b6dc-9e77-4840-b60e-a52ee1c5550c",
+   "b8fd2025-64d9-4676-8103-326ddad0959a",
+   "bf041278-ee60-4146-be50-dd579ecaebed",
+   "857e3888-cbe7-49fb-bcac-a885f698f7aa",
+   "c72759fd-337e-41f0-b49c-b64ef36eec45",
+   "1f877952-1fd6-49cc-a59a-f4984f1ae1ce",
+   "b84a40ed-10e7-46c3-89e6-132ecabfff82",
+   "e3cc1c9d-2bc8-48fb-bfa9-ac09d07beb65",
+   "23075fd0-0d6e-4968-9bf5-940b4a3ef251",
+   "04700be4-ebbb-4463-bb2a-33c97201acec",
+   "ac243b02-d277-44a7-ad34-5c3b1680bd39",
+   "39e1d3d1-9a4f-462e-86d8-41b4fefcd539",
+   "2d6a5830-f5e5-458a-9ef2-6995d4ffb553",
+   "ba22ab2c-c687-4ef8-9263-59a965c15838",
+   "a416b0ae-8446-410f-aaa4-6c0e9ae3ac53",
+   "1b6bc615-a01a-4d56-b6cb-1c47bfe3ea7b",
+   "38376513-861d-46b0-b6ed-1b8eb8728abf",
+   "585cccfe-275f-483c-867d-52111a19fb6b",
+   "6958c61e-2a0b-477c-9ea7-c787faaed1b9",
+   "7a708996-df76-479c-897d-8f2b0dd0cabe",
+   "d7dfdf20-9c15-443f-a9a6-4ab38229f58c",
+   "af3792a8-4b2c-4881-a2f0-5e3f9bfe13b5",
+   "5b99a7b5-6847-4183-a2f6-d53d810596ad",
+   "19869f72-2c61-4758-8c0f-e66fe819aeb0",
+   "9802d232-020c-4ea0-8e33-714faa3ca4b7",
+   "67dd51fe-62b4-455c-8fa5-a6aca0cee61a",
+   "f17d0087-72f4-4866-bf05-ccf00d568fb9",
+   "e1f66c8a-959d-4166-82de-efd82835311a",
+   "ac2c84eb-b77f-41b1-86d5-f0699b55338f",
+   "dd0cfba1-18bc-4c77-9f03-943ec984a73c",
+   "8bec54a2-2d5c-4a1f-be3e-73c981c5046e",
+   "1ec673a2-0c53-4d98-b567-21421d3bad42",
+   "3e547cf8-c806-4cb0-8c2a-831b0dc41a9f",
+   "b979fb7d-0edf-4be5-9f1e-80b0c64437ae",
+   "ec367619-33fb-4952-8a58-6b8a64eefb52",
+   "9e8e9eda-4d99-4da7-ba9d-bd7ee575e651",
+   "564913fd-15b7-4a6b-916e-bbce3cad7cbb",
+   "e380bb5b-4874-447b-a49f-68df0d0a0227",
+   "4dd076a8-d968-4573-9bd6-e5fae7a24a01",
+   "8fe5c8a7-0238-425f-8133-e5a347696ce4",
+   "12d17cca-7926-4e31-b49f-fc322edefb8a",
+   "bc18b881-723c-4853-bcfc-c67c821decc1",
+   "50f8f64b-da5f-4699-b3dc-0fdbf4ece9a7",
+   "92a77b80-a222-48ac-87c6-6f1519dfb34b",
+   "0402340a-af65-4372-a0aa-74960516dec4",
+   "049126c1-fe62-4074-bbff-391b66f5930d",
+   "f19c125e-a1a7-43ae-a988-30fa90f036ef",
+   "78153b12-3bb9-46d5-8ac5-554c86626380",
+   "991a58a9-c7f1-4ed0-98a8-d58fd5489b2f",
+   "9d46dfd5-6d92-41bf-9a68-8c7197e21640",
+   "7ec04c8b-4a58-4f9e-b6fa-382e7ad7673a",
+   "08c86bf5-c320-4fe2-a326-8e0828c59b03",
+   "f33d2975-6eec-41c4-8ffc-747c49c24b30",
+   "c6eb450a-e2fb-4d21-9d4a-05b3cfde32c8",
+   "f4046d00-2bcc-472f-ad40-8c827789398d",
+   "08b4a91e-49ae-47e2-9747-10f732590a33",
+   "9912e281-0142-4ddb-904a-858c33d5c8fb",
+   "83020297-e10c-454d-ad80-33bea2c2dd08",
+   "0daadcf1-ae0a-404b-8811-73a0ff05b599",
+   "1d348796-5ef5-4690-9bf9-d991943b2755",
+   "87f42021-3d62-4835-a17e-6f4d8636cf41",
+   "010fbb6e-c980-4ae5-95ac-6bdd0af76b4b",
+   "17360382-5f13-4ef4-b546-bff85d2793de",
+   "70dd6da8-a122-4fcf-840d-619958d15818",
+   "2c7a128a-f4bb-4abe-9277-19d94a982a0c",
+   "49b57dfd-4c80-4051-96ab-ac99ed467c0e",
+   "224d730d-24b5-46d1-8f86-c2ab8fabf58e",
+   "f027d333-de1c-49dd-afb1-18a960e4b04c",
+   "5c193d43-5eba-449e-bc6b-4de9a061362c",
+   "a4037ac8-18db-4a6d-b07d-697b677b871b",
+   "6516a0a6-0f9f-40c2-a61a-eded61d0e4a6",
+   "bb35c074-15df-442f-829e-8e79a5a1a67b",
+   "d6285152-cca2-4974-9d3f-be284765dca6",
+   "c9ee9578-f814-4cdb-9cb3-c8d291222d3e",
+   "0cf49c2b-2888-4a4c-9783-518c8ae78cc7",
+   "d2ed0401-859d-4de2-8554-c7dd13f6e83b",
+   "b3f4d0e8-3e6b-4e0d-a5f9-ee22f94707c0",
+   "cb9d71ca-0bcb-4dc3-b5ae-3f8c8bbf8e99",
+   "049dec26-7e08-47a7-81d8-dbc29305ac9d",
+   "f20750fa-ef85-48ee-bf79-1d6e6f1c5c61",
+   "e10adddb-e7f6-451f-b6db-09e6563209ee",
+   "ca27eb91-77b0-4e39-8633-e7f05d2352ce",
+   "286448ca-5638-4cd4-aa44-dd40c251492e",
+   "bd6ede14-81a8-4c31-8f01-92a85642e590",
+   "c9c26829-9e28-4ba0-bc97-a393548e75a5",
+   "6be409f1-3060-448b-bb1d-c42449d784b7",
+   "dde7abbe-3f24-4564-9317-f4eece7d160f",
+   "f5a647bb-8a06-47fe-b27a-3e70ffbf6c94",
+   "f351258e-5822-4e80-8ee9-8ee89fc02c45",
+   "4d304761-4ca5-4cd6-99be-e2e280c5159f",
+   "ae977c17-f78e-4793-b3bc-4b0138fff023",
+   "af7c21d0-3956-4841-ad2c-4df33ba124f2",
+   "00d04627-288d-4f28-9aaa-76e69da0cb2a",
+   "5aac7a4a-a762-43d0-840a-9ffca57128e0",
+   "05b60fae-d2dd-47c6-a3e0-328e3a53029b",
+   "9b657725-d277-4007-bcf8-45ea92c9df5d",
+   "40d0e3b1-f142-4bf7-8d69-f0749ae98be3",
+   "a7b66483-ced5-42f3-9d78-2ba3c24a7a41",
+   "d9e3a7dc-c677-4d73-aa33-11a362ce3c68",
+   "a3343345-325b-491c-b753-92d59d71bce8",
+   "e1762cb4-e077-44fb-a915-50f479badc28",
+   "5bad1b3e-18ed-41fe-8419-b94ec769a91f",
+   "f47dc3dd-4b91-46c3-a78e-b7b62cdeb293",
+   "57eb8867-b080-4fb2-b5f4-68899966c230",
+   "cbaa4a36-ad2d-4cc3-9ed6-c184fffc6edd",
+   "6c0e1f4c-5bdd-4454-bd93-52876ae8b733",
+   "3ad6222e-8f61-463a-a489-5211c2b28d13",
+   "26002ef4-a6a1-4d6b-ac47-4147c4321006",
+   "fdad0ad1-42be-4a74-aa50-c7fd2944ab31",
+   "a5447656-b71f-42fe-98c0-bba8e01c55d0",
+   "ff40cb00-146f-461d-861c-198b9c625043",
+   "48cf6cf1-18e9-4ba9-8978-e9f5d48a0798",
+   "5c510553-c1dd-44e1-9e89-353cf99ff657",
+   "420bfb53-b8bb-4f08-a33c-b21d40123af2",
+   "d0ff0056-1342-4760-827a-c2fba6472662",
+   "ee34c204-84a5-4b08-a1e1-a85ec32e5e4a",
+   "053d7685-f5fc-4bd3-a1d3-54b155e9477e",
+   "8b92d8df-0bfb-4e4b-8259-1e762be503ef",
+   "1c6a64a3-3629-417f-b746-3bd38b0472a5",
+   "0336174b-0a4d-4b28-bcb2-d83cf7d7d794",
+   "e63f060d-f037-4671-8227-7f8f3b8f1bc2",
+   "eb171add-9ee8-4044-87c0-13a11d347d47",
+   "a7ea395a-5d63-4f54-ad81-166819463d13",
+   "9d5a80e8-dfad-424c-aaa2-19192da3b335",
+   "1721f519-171f-43a8-9c30-5fc3bb578527",
+   "2ad0e84d-3349-4771-a6c6-b708d574efe2",
+   "1983d9dc-0664-4210-9b4a-2e3fd4a44c10",
+   "099bd4eb-0edf-489c-b21a-bfd299b0bedc",
+   "33246bf6-1615-4d12-8f26-46f64b4da79b",
+   "228edb72-f826-462b-af52-9f9eeae9eca3",
+   "526227e5-22de-4e56-a720-24a457dd3945",
+   "e2ea609e-fc9b-4e48-a458-730c87404f1b",
+   "88a34ab6-584d-4b47-add7-56bd4c688e82",
+   "996707fd-1ecf-412e-8417-4a64123312ba",
+   "b17c795d-cc96-411d-a088-b490e0321ea3",
+   "72a06a22-b5b8-41c2-8338-9b1d33337705",
+   "d01a6787-129c-4315-a54e-ee695f4d19b6",
+   "a7f6a7ae-5789-44d8-bdc4-a96dd123af07",
+   "18e6531b-32fd-40ea-bd49-663ddb7ad719",
+   "4135a060-e6b6-4071-9881-14b89cad72ac",
+   "2b72d687-0656-4a9a-9b59-d544177ce59b",
+   "d58b44b3-73df-4a80-a2c2-f5ce77f10345",
+   "3534e129-b1cc-4c29-b32d-31341f513d99",
+   "5fb035a1-4138-40e8-8d33-f50d332ff822",
+   "d1669381-a1c7-4465-9a71-867745e4be61",
+   "2e80b88c-d948-400b-9445-edbb84d610ec",
+   "b795fbcc-ed78-4e3a-9cc6-af1a7c306a45",
+   "6c87bd87-c471-4d33-9c43-17dacebfaf02",
+   "492d6084-e8c1-4476-9bc3-6b57ed3a8864",
+   "0a4b5903-beaf-4c2c-aa0e-9fb5951615b3",
+   "0b33f7eb-622d-466b-87c5-283fb3d1f297",
+   "4bf3a457-f0e3-47a2-9cf2-bb57b62dd631",
+   "e1b19b00-69aa-483b-a539-78c2aa4b0838",
+   "1b4f9c87-15f3-4737-8b7f-f54664d78ad4",
+   "15ebfbda-7ad2-4618-bab5-6ed1eed56f5b",
+   "bf89c646-e66d-4eb9-9875-f194df72d9cc",
+   "b36b67b0-27f2-4072-946e-d9a91c848873",
+   "432b1350-14ad-4045-8629-1437d4c32e24",
+   "29b6f764-3620-4fbe-8653-721c46e2fd78",
+   "ed8406ae-1fa8-43eb-8c71-b947f5137421",
+   "b77f3ebc-5250-4c89-9ae4-7e9b70e9faf0",
+   "eede159d-9b56-4ce3-9640-8c1c47fdb0a0",
+   "6c398cd1-3089-43f4-b3e2-759ffef62db8",
+   "9019c26f-2d2e-44ac-8cce-1c86086036b7",
+   "91cd9d53-5897-4725-b52a-a2e4bfc55733",
+   "618d0682-bd5b-4e6e-aeb5-b0ab47d42e7e",
+   "5acd0dc0-7ef5-4d3f-97f4-573a2741e7cf",
+   "2b583bdd-4b62-46e9-9d8e-ce3814f9871f",
+   "4df553c0-e984-4019-8bd1-8224b5a854a3",
+   "0d59840b-80e1-4cf4-a557-106f201c8caa",
+   "7c462182-29ea-4389-a040-5ab1cfee9acf",
+   "a8e4f2ed-5394-408d-8ef5-b1c732a9b850",
+   "36da775c-d09a-4a05-89ec-9053b068c60b",
+   "2d9fb6f2-898a-457e-bb96-86267739ef11",
+   "3e020903-dfe9-4280-a2cb-9e2f2e394962",
+   "fc636427-510d-4419-8c2f-761dd7ebfffc",
+   "71408ab0-0d3e-4b58-91f6-b56fda40ee7e",
+   "52e7d9fd-3e51-49ce-a760-1d547a783e70",
+   "a4cda1c7-08d3-45d5-8ffd-e1d6f4ca72bf",
+   "e57963bd-b70a-4c34-90be-fb7037996d16",
+   "d1d6ec7d-a6ba-408d-b5bb-9ccf352f298c",
+   "3329185c-e7bc-419b-8ad5-823174204a77",
+   "91209b08-b349-462d-b77d-6265867e5938",
+   "a38eb792-6a0a-44f5-9477-b1a7ea57aee1",
+   "1471fba6-30f0-49c0-b0da-91316f439451",
+   "9b0ea272-2472-4a55-83ee-27de8c60786a",
+   "ad8e263a-77a6-421b-8519-22e6ab19b2ba",
+   "e09175b3-bb8c-4e88-aab3-b2e147d28c35",
+   "42c916f5-8823-4374-a8c6-92f867524ef8",
+   "6f59d9db-b0e3-4777-b5c3-f0878be6db78",
+   "8abe39c8-4ee7-42ec-95c8-7d1fd93a11d6",
+   "11418194-85b1-4d02-b662-eb9f44a8e294",
+   "b776aa6c-12b4-48e0-9f34-b79e1a7fa6e5",
+   "664b180a-68ed-4c8d-88d2-fc9b8d187e5c",
+   "b408e8e3-459c-4503-842d-e94ed3f5a290",
+   "de0ff430-19a5-4511-9676-16a9576ae81c",
+   "298fe27b-e4c3-400d-816d-98ffac9966bb",
+   "137fa8e8-4bad-4945-81fd-1fe33e78a2a9",
+   "bb45699e-d9fd-48d1-9281-f12e60a4a5f6",
+   "2c296933-4ef0-49b2-be6a-d5b2fef1d967",
+   "3ee93c54-c6af-46cf-a324-b01a66198ec6",
+   "1b3918ca-ac6a-4e53-9346-b30350d8fb87",
+   "8c8c2fed-a877-4431-a0f8-62979131f218",
+   "cee1d86f-fd81-49bc-a7bf-0fadbc371379",
+   "ac108f73-0515-4ffb-b061-8f4a89f99731",
+   "9f22d5e8-878f-4496-89ae-1de664b2defe",
+   "587c4236-a314-4bdd-8f31-1074a6b85c24",
+   "31530e52-9732-49a1-b900-a5f97011e600",
+   "7aa616a8-fc29-434e-8bf4-0c527ee23284",
+   "1c601010-2ac2-4a5c-9e7c-5b006db3e24e",
+   "70125610-c025-49a4-ab92-d337ffa90c0f",
+   "b0f85bd9-211d-40f1-acb7-a28cf6be500b",
+   "831ec136-fb84-470c-baf6-d44262ae7312",
+   "15f9a8c5-34cc-4d07-85e5-ff3c3ed6868a",
+   "957e6aba-52b7-41f3-a541-da8efd4548bc",
+   "dbbfbbcf-a729-4a22-bdc5-e45943a292dc",
+   "343a751a-a0df-4224-9323-6122dea169f6",
+   "586fb548-2069-4069-a4b7-9fd6636c4c8e",
+   "3332fd05-2795-4547-b140-32b97c27637b",
+   "074cf30f-6e57-4efb-a3f5-3afdb807ac5e",
+   "900c7f46-6a60-49ba-9864-97149b1ea7b3",
+   "e8ed858b-1263-4c30-87bf-185ab835d41a",
+   "babcbf4b-a9e6-413e-a7f2-5c995cc1773f",
+   "1f90036e-9699-4ff6-922e-de0dde71d73e",
+   "76835920-dc68-436a-a6f9-9cd33f9cf2d8",
+   "3f4a2895-b7ce-4b0d-8517-e45992f67210",
+   "15495a3e-e72b-40f5-a183-1777aaa9cb9a",
+   "7bd0a041-3885-4b2a-97d4-6f19d605ddd2",
+   "a7fb42dd-4261-4478-9e37-ce9f324f8c9a",
+   "86e28b67-905b-41c6-9809-dc256e4d353a",
+   "beb08012-c1ea-4cbb-a5e7-0c68af58d95b",
+   "91d1df43-9861-4118-a256-1fecd18bda37",
+   "7e6b498d-d106-432d-acbb-c1edf4109350",
+   "aaee4773-ab13-4905-856c-8569fa7db521",
+   "94087e73-b9a1-4d2b-8875-92ac351836e4",
+   "7d7ff473-f387-48f8-aa37-756174a05cda",
+   "3de6fe5f-9f62-44c1-b6f8-7853003e1227",
+   "1694e507-e542-410c-a994-5e645d823f41",
+   "0d11ef87-6aff-423a-8e58-15f74b4e0dec",
+   "848aa693-51e2-49aa-9190-2e21d7e44331",
+   "06c6f19f-3cfb-437f-a70d-99f34e1c374d",
+   "f539500d-0275-4d98-9621-6d1331c4f5d6",
+   "7b02dd0c-f062-4366-9615-91ce140ad84d",
+   "d82800de-eb5a-4125-9d67-4aa18bb9c222",
+   "3a4c8665-f813-4b7f-8472-9bc66ac5e0dc",
+   "5f3cb3db-a47d-466d-9513-ef0b60114888",
+   "658f10e9-4577-4f60-8db0-1c712983c8e7",
+   "9a9b9ba2-b081-49f5-bc8b-dcb00ee7e682",
+   "e4600e53-81fd-4682-bdc9-709b7e374397",
+   "8834f0cf-6442-4e33-bc36-acb23049b512",
+   "c0cf79ff-59ce-4f6f-8f90-88c1100e4516",
+   "9fb00ff4-c5d8-475a-993a-626cb303ab58",
+   "792b5a55-8101-4e41-b6a8-00565e8069a5",
+   "7e9e185a-0065-47a0-adb1-797459c825cf",
+   "2b02b4c1-6d04-466d-9e0d-3758331c665f",
+   "47b2a0f8-9429-496f-87d2-7e2c2e9239b7",
+   "2fbabc5d-dc4e-4198-acdf-d7d0ae97037e",
+   "24940f6f-84c9-4256-9694-43c2dfeaaf75",
+   "697f6930-b4e2-445e-9d07-288581573fff",
+   "964f2745-6a0a-42d7-8241-1283da5b7313",
+   "3cd80feb-c773-44ff-87f5-e453cc4ff9c6",
+   "486fd3b4-8660-4136-990e-f8ff0834f785",
+   "682e906b-91ad-4e6a-9ebd-e9ab3ee2a1b3",
+   "f18168ed-1340-4db6-aea2-57b746039343",
+   "4fade596-fc32-4657-990c-b0a1d84c6ff8",
+   "c9308c06-53c1-4413-a7e3-7cf78e853421",
+   "dd2a98d4-9174-4839-9322-3d18c7a10678",
+   "48ff6b95-af63-47db-b9db-1ae16c2a85ba",
+   "4f28ce30-5eb9-4234-a503-84f56a90e557",
+   "4c1dd91f-2eeb-42f9-805c-352ee2314ce6",
+   "15ff9b0f-4258-4486-a730-b8c186285496",
+   "1e9090e0-7a0e-43e3-885d-ead66eb864f1",
+   "266419e9-b678-488b-85c2-3c567633817f",
+   "b213436b-185b-47ba-9bbd-5f5dedde90c8",
+   "fec3dd9d-72a4-4967-a0b2-64a9a1fcd325",
+   "4212cedf-e2bf-4ae5-ba0d-c21c82e8bd14",
+   "8535f185-a6eb-4706-adfd-b9226158e18d",
+   "9d2666f7-e268-40ae-bd58-7297ea6f81af",
+   "d7c4e873-3a60-4317-9103-82da993c8c08",
+   "d8648434-01ce-4446-b69c-4cbfddfab2d1",
+   "59d68904-2bbe-4f54-b518-872573925aaa",
+   "2f214bab-ed3f-4364-9cfb-20d9af800e16",
+   "3ea92a8c-f05e-4c02-9138-2990cf804442",
+   "72cd9b3f-5432-46c9-8ac2-d223ef1df718",
+   "a116bbfe-a678-4902-b3b1-d0ba9a03dd3c",
+   "ace862d3-4485-4061-98c0-7c400365b187",
+   "8127a05f-f426-4102-90fc-9571d3e2d49e",
+   "c0f7c920-b797-4017-9cd7-d1de1b57612c",
+   "eea91c65-63ba-4674-81dc-1e5408013284",
+   "1222b8cb-39f8-49d9-8fca-0c2d7e453594",
+   "30e851e4-a7f9-4c7c-8535-d7ba3cee8834",
+   "0b94ce4b-12d2-49bb-b452-6169866f74c5",
+   "a9625e3b-618b-419c-b5b0-84938ae1e912",
+   "618f4849-f2ff-4690-bc17-55e6acdaefae",
+   "34fa78fe-4cb2-422c-85d5-06360c620961",
+   "5b1d9c94-3ce9-4d73-b704-e3546a582962",
+   "e0a28272-be6c-46c6-9305-583c7d9c3948",
+   "16c00d0c-2158-4af4-8dd4-b329839b0e5a",
+   "fcfa3521-218b-4555-8243-a1cc8dc11ce6",
+   "78bd2918-6b1e-4474-a94f-85d7cf3e2b4b",
+   "5f990ab7-836c-48d3-93d2-4da8e8a84882",
+   "6bb317a4-6e4a-4b38-ae2c-a49f54de5de4",
+   "aa0bb163-8fe0-4a73-a7ff-7544c9ca43f0",
+   "ca954845-0395-4504-8080-2037294e7c4b",
+   "912bac1a-39f5-4015-8701-4b286c73ab24",
+   "c975d5dc-8707-4b11-8cd3-f836bee45cfb",
+   "1e1f2f45-86d9-4098-ba0b-b008a5af6076",
+   "145caf15-a961-415a-b333-ae9234ae5d29",
+   "482054ed-fe82-4954-8459-f2e90438bf59",
+   "0f6ff0ef-e4a5-4954-9c0a-a55b487c2a75",
+   "81c3bda7-0a4f-488f-9a25-340b80157101",
+   "e7f9fafb-fa23-4e71-bfd1-8210953109ed",
+   "8d671a77-5ae4-46f2-9487-1b9160170e17"
+  ]
+ },
+ "pass": true,
+ "row": "T-HITL-09",
+ "row_condition_pass": true,
+ "run_id": "m9-merged-t-hitl-09-20261205T221002Z",
+ "schema": "a4-m9-merged-result/1",
+ "stack": {
+  "build_id": "build-76a1325e378f",
+  "commit": "3e12eb6c25b495c42794ad3465d03c5b9766b2b3",
+  "commit_note": "the working tree equals its commit",
+  "compose_files": [
+   "deploy/compose/compose.yaml",
+   "compose.m9-merged-db-port.yaml"
+  ],
+  "db_port_override": "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\nservices:\n  db:\n    ports:\n      - \"127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432\"\n",
+  "image_ids": {
+   "counterparty": "sha256:7a59cc14aecc4b13cb03b3e37e216511a4a2d5361663820a9bfdbe77b2ba6ea3",
+   "desk": "sha256:c8af53f6dd3fd30ff9238fc5d0c6e175907145c42cd1e252286a9cb95763b188",
+   "gate": "sha256:3cce03ca2c90f9ef4b00806ccf327887fcc63e5781b2890bc47da480a46b5854"
+  },
+  "overlay_note": "the production images of compose.yaml; the run's override publishes the database on 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used",
+  "project": "csci599-a4-m9-merged",
+  "test_wiring_in_images": false,
+  "wiring": {
+   "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+   "test_only_variables": "none passed (A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)"
+  }
+ },
+ "started_utc": "2026-12-05T22:10:02Z",
+ "stopped": null,
+ "trace_file": "T-HITL-09-trace.json"
+}

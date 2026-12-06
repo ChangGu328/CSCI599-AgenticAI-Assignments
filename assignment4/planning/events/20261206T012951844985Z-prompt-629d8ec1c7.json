@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T012940Z-owner-pre-approves-m9-push-and-pr.md",
+      "sha256": "1476f258ff11c0f0f1486cc5503abe7091e9fe1d0d1df75675c0b654d87759cf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "a73d11e7f52df9d7755e15f3bb04c4d366fa287f"
+  },
+  "id": "20261206T012951844985Z-prompt-629d8ec1c7",
+  "kind": "prompt",
+  "previous": [
+    "20261205T234657574830Z-change-7406ca9b32"
+  ],
+  "recorded_at_utc": "2026-12-06T01:29:51.844985Z",
+  "schema": "a4-ledger/1",
+  "seal": "3d6f300b80880ce51f93dfb28c06e053749a402d76dc531cac87e590cd3023bc",
+  "summary": "The owner asks to finish M9 acceptance as fast as possible and pre-approves pushing the M9 branch and opening its pull request; the merge still needs the owner's word."
+}

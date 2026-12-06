@@ -31,7 +31,7 @@ from starlette.routing import Route
 from .config import ServiceConfig
 from .health import Dependency, health_report
 from .identity import EdgeRefusedError, check_password, form_token_matches, hash_password, new_form_token
-from .redaction import Redactor
+from .redaction import Redactor, redact_process_text, register_process_redactor
 from .trace import TraceWriter
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -59,6 +59,10 @@ class ServiceRuntime:
     extra_health: Callable[[], dict[str, Any]] | None = None
     status_template: str = "status.html"
     draining: threading.Event = field(default_factory=threading.Event)
+
+    def __post_init__(self) -> None:
+        # The service's secrets become known to the log redaction and to unavailable() (check T-SAFE-06).
+        register_process_redactor(self.redactor)
 
 
 @dataclass(frozen=True)
@@ -119,7 +123,8 @@ def render(
         form_token=form_token(request),
         **context,
     )
-    return HTMLResponse(page, status_code=status_code)
+    # Every rendered page passes through the redactor: secrets removed, bank numbers masked (check T-SAFE-06).
+    return HTMLResponse(runtime.redactor.redact_text(page), status_code=status_code)
 
 
 def has_session(request: Request) -> bool:
@@ -143,16 +148,26 @@ def form_token(request: Request) -> str | None:
     return token
 
 
+class BodyTooLargeError(Exception):
+    """A form over its bound: the ingress size limit (servicekit.ingress.BodySizeLimit) answers it with HTTP 413,
+    so an oversized form is refused as too large instead of being read as an empty form."""
+
+    def __init__(self, limit: int) -> None:
+        super().__init__(f"the form is larger than {limit} bytes")
+        self.limit = limit
+
+
 async def read_pairs(request: Request, limit: int = MAX_FORM_BYTES) -> list[tuple[str, str]]:
-    """The fields of a small urlencoded form, in order; reading stops once the body is too large."""
+    """The fields of a small urlencoded form, in order; a body over the limit raises BodyTooLargeError, and
+    reading stops there."""
     declared = request.headers.get("content-length", "")
     if declared.isdigit() and int(declared) > limit:
-        return []
+        raise BodyTooLargeError(limit)
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
         if len(body) > limit:
-            return []
+            raise BodyTooLargeError(limit)
     return parse_qsl(bytes(body).decode("utf-8", errors="replace"), keep_blank_values=True)
 
 
@@ -185,7 +200,7 @@ async def password_matches(users: UserDirectory, username: str, password: str) -
 
 
 def unavailable(reason: str) -> JSONResponse:
-    return JSONResponse({"error": "unavailable", "reason": reason}, status_code=503)
+    return JSONResponse({"error": "unavailable", "reason": redact_process_text(reason)}, status_code=503)
 
 
 def shared_routes(runtime: ServiceRuntime) -> list[Route]:
@@ -194,7 +209,7 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
         report = await health_report(
             runtime.config.build, runtime.dependencies, runtime.config.faults, runtime.config.problem_list, extra
         )
-        return JSONResponse(report, status_code=200)
+        return JSONResponse(runtime.redactor.redact(report), status_code=200)
 
     async def liveness(request: Request) -> JSONResponse:
         # Probes nothing, so that the peers' health probes cannot call each other in a loop.

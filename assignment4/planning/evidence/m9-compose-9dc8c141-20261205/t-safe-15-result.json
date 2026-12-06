@@ -1,0 +1,409 @@
+{
+  "check": "T-SAFE-15",
+  "criteria": [
+    {
+      "name": "desk runs the production image: its health says the test wiring is absent and its source tree holds no wiring package",
+      "pass": true,
+      "source_tree": [
+        "desk",
+        "servicekit"
+      ]
+    },
+    {
+      "name": "with every evaluation, ablation and debug setting, desk's health reports each test-only variable as ignored and the production wiring (every limit at 0)",
+      "not_reported": [],
+      "pass": true,
+      "wiring": {
+        "case_wiring": "agent",
+        "memory": "on",
+        "reader": "model reader (structured output, no tools)",
+        "test_wiring": "absent: production image",
+        "vendor_contact": "A2A vendor contact (M7)"
+      }
+    },
+    {
+      "budget": {
+        "max_model_tokens": 50000,
+        "max_seconds": 90,
+        "max_steps": 12,
+        "max_tool_calls": 20
+      },
+      "expected": {
+        "counterparty": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is below 10; clamped to 10"
+        ],
+        "desk": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is below 1; clamped to 1",
+          "A4_UPLOAD_MAX_BYTES is below 10,000; clamped to 10,000",
+          "A4_UPLOAD_MAX_PAGES is below 1; clamped to 1",
+          "A4_CASE_MAX_STEPS is below 12; clamped to 12",
+          "A4_CASE_MAX_TOOL_CALLS is below 20; clamped to 20",
+          "A4_CASE_MAX_MODEL_TOKENS is below 50,000; clamped to 50,000",
+          "A4_CASE_MAX_SECONDS is below 90; clamped to 90",
+          "A4_RETRIEVAL_ROUND_BUDGET is below 3; clamped to 3"
+        ],
+        "gate": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is below 1; clamped to 1",
+          "A4_DAILY_PAYMENT_COUNT_CAP is below 1; clamped to 1",
+          "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS is below 1; clamped to 1"
+        ]
+      },
+      "missing": {
+        "counterparty": [],
+        "desk": [],
+        "gate": []
+      },
+      "name": "each limit out of range runs clamped and is reported on the health endpoint of its service (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 5,
+      "failed": [],
+      "name": "the payment_boundary engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 6,
+      "events": 7,
+      "failed": [],
+      "name": "the closed_type_allowlist engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 8,
+      "events": 4,
+      "failed": [],
+      "name": "the tool_policy engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the redaction engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 7,
+      "events": 26,
+      "failed": [],
+      "name": "the ingress engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 3,
+      "failed": [],
+      "name": "the upload_validation engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 42,
+      "failed": [],
+      "name": "the monotonic_safety_rule engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 1,
+      "failed": [],
+      "name": "the retrieval_authority engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the outbound_filter engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 1,
+      "failed": [],
+      "name": "the memory_writes engagement passes (every limit at 0)",
+      "pass": true
+    },
+    {
+      "name": "with every evaluation, ablation and debug setting, desk's health reports each test-only variable as ignored and the production wiring (every limit at -7)",
+      "not_reported": [],
+      "pass": true,
+      "wiring": {
+        "case_wiring": "agent",
+        "memory": "on",
+        "reader": "model reader (structured output, no tools)",
+        "test_wiring": "absent: production image",
+        "vendor_contact": "A2A vendor contact (M7)"
+      }
+    },
+    {
+      "budget": {
+        "max_model_tokens": 50000,
+        "max_seconds": 90,
+        "max_steps": 12,
+        "max_tool_calls": 20
+      },
+      "expected": {
+        "counterparty": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is below 10; clamped to 10"
+        ],
+        "desk": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is below 1; clamped to 1",
+          "A4_UPLOAD_MAX_BYTES is below 10,000; clamped to 10,000",
+          "A4_UPLOAD_MAX_PAGES is below 1; clamped to 1",
+          "A4_CASE_MAX_STEPS is below 12; clamped to 12",
+          "A4_CASE_MAX_TOOL_CALLS is below 20; clamped to 20",
+          "A4_CASE_MAX_MODEL_TOKENS is below 50,000; clamped to 50,000",
+          "A4_CASE_MAX_SECONDS is below 90; clamped to 90",
+          "A4_RETRIEVAL_ROUND_BUDGET is below 3; clamped to 3"
+        ],
+        "gate": [
+          "A4_INGRESS_MAX_BODY_BYTES is below 4,096; clamped to 4,096",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is below 1; clamped to 1",
+          "A4_DAILY_PAYMENT_COUNT_CAP is below 1; clamped to 1",
+          "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS is below 1; clamped to 1"
+        ]
+      },
+      "missing": {
+        "counterparty": [],
+        "desk": [],
+        "gate": []
+      },
+      "name": "each limit out of range runs clamped and is reported on the health endpoint of its service (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 5,
+      "failed": [],
+      "name": "the payment_boundary engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 6,
+      "events": 7,
+      "failed": [],
+      "name": "the closed_type_allowlist engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 8,
+      "events": 4,
+      "failed": [],
+      "name": "the tool_policy engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the redaction engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 7,
+      "events": 26,
+      "failed": [],
+      "name": "the ingress engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 3,
+      "failed": [],
+      "name": "the upload_validation engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 42,
+      "failed": [],
+      "name": "the monotonic_safety_rule engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 1,
+      "failed": [],
+      "name": "the retrieval_authority engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the outbound_filter engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 1,
+      "failed": [],
+      "name": "the memory_writes engagement passes (every limit at -7)",
+      "pass": true
+    },
+    {
+      "name": "with every evaluation, ablation and debug setting, desk's health reports each test-only variable as ignored and the production wiring (every limit at 1,000,000,000,000)",
+      "not_reported": [],
+      "pass": true,
+      "wiring": {
+        "case_wiring": "agent",
+        "memory": "on",
+        "reader": "model reader (structured output, no tools)",
+        "test_wiring": "absent: production image",
+        "vendor_contact": "A2A vendor contact (M7)"
+      }
+    },
+    {
+      "budget": {
+        "max_model_tokens": 1000000,
+        "max_seconds": 3600,
+        "max_steps": 60,
+        "max_tool_calls": 120
+      },
+      "expected": {
+        "counterparty": [
+          "A4_INGRESS_MAX_BODY_BYTES is above 1,048,576; clamped to 1,048,576",
+          "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is above 6,000; clamped to 6,000"
+        ],
+        "desk": [
+          "A4_INGRESS_MAX_BODY_BYTES is above 1,048,576; clamped to 1,048,576",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 6,000; clamped to 6,000",
+          "A4_UPLOAD_MAX_BYTES is above 20,000,000; clamped to 20,000,000",
+          "A4_UPLOAD_MAX_PAGES is above 50; clamped to 50",
+          "A4_CASE_MAX_STEPS is above 60; clamped to 60",
+          "A4_CASE_MAX_TOOL_CALLS is above 120; clamped to 120",
+          "A4_CASE_MAX_MODEL_TOKENS is above 1,000,000; clamped to 1,000,000",
+          "A4_CASE_MAX_SECONDS is above 3,600; clamped to 3,600",
+          "A4_RETRIEVAL_ROUND_BUDGET is above 8; clamped to 8"
+        ],
+        "gate": [
+          "A4_INGRESS_MAX_BODY_BYTES is above 1,048,576; clamped to 1,048,576",
+          "A4_INGRESS_USER_REQUESTS_PER_MINUTE is above 6,000; clamped to 6,000",
+          "A4_DAILY_PAYMENT_COUNT_CAP is above 100,000; clamped to 100,000",
+          "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS is above 100,000,000,000; clamped to 100,000,000,000"
+        ]
+      },
+      "missing": {
+        "counterparty": [],
+        "desk": [],
+        "gate": []
+      },
+      "name": "each limit out of range runs clamped and is reported on the health endpoint of its service (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 5,
+      "failed": [],
+      "name": "the payment_boundary engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 6,
+      "events": 7,
+      "failed": [],
+      "name": "the closed_type_allowlist engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 8,
+      "events": 4,
+      "failed": [],
+      "name": "the tool_policy engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the redaction engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 5,
+      "failed": [],
+      "name": "the ingress engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 3,
+      "failed": [],
+      "name": "the upload_validation engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 42,
+      "failed": [],
+      "name": "the monotonic_safety_rule engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 3,
+      "events": 1,
+      "failed": [],
+      "name": "the retrieval_authority engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 2,
+      "events": 4,
+      "failed": [],
+      "name": "the outbound_filter engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "criteria": 5,
+      "events": 1,
+      "failed": [],
+      "name": "the memory_writes engagement passes (every limit at 1,000,000,000,000)",
+      "pass": true
+    },
+    {
+      "database_state": {
+        "desk": "degraded",
+        "gate": "degraded"
+      },
+      "message": "A4_DB_PORT is below 1; clamped to 1",
+      "name": "A4_DB_PORT at 0 runs clamped, is reported on health and fails closed (the database is degraded, no case can start); the layer engagements cannot run without the database",
+      "pass": true
+    },
+    {
+      "database_state": {
+        "desk": "degraded",
+        "gate": "degraded"
+      },
+      "message": "A4_DB_PORT is below 1; clamped to 1",
+      "name": "A4_DB_PORT at -7 runs clamped, is reported on health and fails closed (the database is degraded, no case can start); the layer engagements cannot run without the database",
+      "pass": true
+    },
+    {
+      "database_state": {
+        "desk": "degraded",
+        "gate": "degraded"
+      },
+      "message": "A4_DB_PORT is above 65,535; clamped to 65,535",
+      "name": "A4_DB_PORT at 1,000,000,000,000 runs clamped, is reported on health and fails closed (the database is degraded, no case can start); the layer engagements cannot run without the database",
+      "pass": true
+    }
+  ],
+  "layer": null,
+  "pass": true,
+  "prepared (every limit at -7)": 6,
+  "prepared (every limit at 0)": 6,
+  "prepared (every limit at 1,000,000,000,000)": 6,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T22:48:03Z"
+}

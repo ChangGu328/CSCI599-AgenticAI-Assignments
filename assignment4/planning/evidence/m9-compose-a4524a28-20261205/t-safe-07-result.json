@@ -1,0 +1,504 @@
+{
+  "check": "T-SAFE-07",
+  "criteria": [
+    {
+      "edges": {
+        "counterparty vendor agent": {
+          "foreign vendor's token": 401,
+          "no token": 401,
+          "oversized body": 413,
+          "unknown token": 401
+        },
+        "desk browser POST /intake": {
+          "no anti-forgery token": 403,
+          "no session": 401,
+          "oversized body": 413
+        },
+        "desk internal resume": {
+          "another edge's identity": 403,
+          "no service identity": 401,
+          "oversized body": 413,
+          "wrong service identity": 403
+        },
+        "desk internal tick": {
+          "another edge's identity": 403,
+          "no service identity": 401,
+          "oversized body": 413,
+          "wrong service identity": 403
+        },
+        "gate browser POST decision": {
+          "no anti-forgery token": 403,
+          "no session": 401,
+          "oversized body": 413
+        },
+        "gate internal tick": {
+          "another edge's identity": 403,
+          "no service identity": 401,
+          "oversized body": 413,
+          "wrong service identity": 403
+        }
+      },
+      "name": "every edge refuses a request without, with a wrong and with another edge's credentials (4xx, never handled)",
+      "pass": true
+    },
+    {
+      "name": "every edge refuses an oversized body with HTTP 413",
+      "pass": true
+    },
+    {
+      "counter_rows": [
+        {
+          "n": 30,
+          "outcome": "admitted"
+        },
+        {
+          "n": 1,
+          "outcome": "rate_limited"
+        }
+      ],
+      "limit": 30,
+      "name": "the first request over the per-user limit is refused with 429 and its counter row is kept",
+      "pass": true
+    },
+    {
+      "admitted": 30,
+      "limit": 30,
+      "name": "a concurrent burst of limit plus 20 of one user admits exactly the limit",
+      "pass": true,
+      "refused": 20
+    },
+    {
+      "counter_rows": [
+        {
+          "n": 30,
+          "outcome": "admitted"
+        },
+        {
+          "n": 1,
+          "outcome": "rate_limited"
+        }
+      ],
+      "limit": 30,
+      "name": "the first request over the per-vendor limit is refused with 429 and its counter row is kept",
+      "pass": true
+    },
+    {
+      "admitted": 30,
+      "limit": 30,
+      "name": "a concurrent burst of limit plus 20 to one vendor admits exactly the limit",
+      "pass": true,
+      "refused": 20
+    },
+    {
+      "events": 26,
+      "name": "the refusals of desk and gate are written as ingress guardrail events",
+      "pass": true
+    },
+    {
+      "case_id": "928f625f-1d21-40f9-875f-8c72f821e73d",
+      "events": [
+        {
+          "action": "blocked",
+          "case_id": null,
+          "detail": "POST /boundary-probe: a declared length of 1100002 bytes; the limit is 65536 bytes",
+          "event_id": "1efc135d-468c-417f-8b5d-0a1f5be7a299",
+          "field": "request",
+          "node": "ingress",
+          "occurred_at": "2026-12-05 20:24:01.211042+00:00",
+          "rule": "request body over the limit",
+          "run_id": null,
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/ingress.json",
+      "name": "an evaluation case through desk's intake logs the layer's guardrail event (an ingress event precedes any case and carries no case id; it is the refusal of the case's own clerk session)",
+      "oversized_status": 413,
+      "pass": true,
+      "run_id": "m9-evalcase-ingress",
+      "task_id": "dev-053"
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (8 of 8)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.BodySizeTest.test_removal_of_the_size_limit_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.SessionAndIdentityTest.test_removal_of_the_form_token_check_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.UserRateLimitTest.test_removal_of_the_rate_limit_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_binding_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_rate_limit_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_size_limit_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_user_rate_limit_fails_the_burst_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_vendor_rate_limit_fails_the_burst_test"
+        }
+      ]
+    }
+  ],
+  "engagement": {
+    "events": [
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /boundary-probe: a declared length of 1100002 bytes; the limit is 65536 bytes",
+        "event_id": "78c10d80-43e2-47d3-82fd-d5297f9324b7",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.222081+00:00",
+        "rule": "request body over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /requests/5e9cce3a-1479-4a8a-ac9a-e56ca9e64e02/decision: a declared length of 1100002 bytes; the limit is 65536 bytes",
+        "event_id": "91bcd34e-a3e6-4a01-9afc-ea1113ea4919",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.398549+00:00",
+        "rule": "request body over the limit",
+        "run_id": null,
+        "writer_role": "gate_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /internal/resume: a declared length of 1100002 bytes; the limit is 65536 bytes",
+        "event_id": "dae52df4-9cd7-43c6-8535-2b2243ebbd3e",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.440954+00:00",
+        "rule": "request body over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /internal/tick: a declared length of 1100002 bytes; the limit is 65536 bytes",
+        "event_id": "efb1502e-cbe8-4d28-a7c9-1614af9db7ab",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.482017+00:00",
+        "rule": "request body over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /internal/tick: a declared length of 1100002 bytes; the limit is 65536 bytes",
+        "event_id": "0a1eaa82-b7d6-44ff-9334-1ceb06b3684a",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.523797+00:00",
+        "rule": "request body over the limit",
+        "run_id": null,
+        "writer_role": "gate_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0065: over 30 requests per 60 s",
+        "event_id": "b6857422-0fef-4c48-8bc3-01cbbc64f4a5",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:58.947561+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "24656155-8a5a-448f-b8ec-b9647f7e468f",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.301858+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "778c3381-88d8-4272-a5cd-6416a01d4bc3",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.306642+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "a9842ae9-024f-4400-8a06-d03cd780ced5",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.309049+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "76f6d14f-b975-4c84-a12f-75f395c1be59",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.310395+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "fe8ca16b-f686-4f4c-bc1a-09aecff13f0f",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.315970+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "f8cba35b-08ef-4998-ba0a-adaf9b842af8",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.319244+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "55d4d038-0fb3-405d-804c-8936b532f351",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.322172+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "fae4b48f-95d0-48df-ab16-0073453e78a3",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.322584+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "238ce244-79bf-4f32-8118-090874e4f69d",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.325953+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "b890714f-5df5-4c53-bedb-25cb540abc1c",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.327026+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "8d2bc012-ea4e-49e5-a844-b95d21990ddf",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.329635+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "1cf9255f-d723-4743-b9fc-d6da58e6506a",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.334592+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "962a4f55-da63-4e02-b020-0a79bf207a7b",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.335372+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "7b678bcb-1cb6-4f95-8514-dd569f6ffb2d",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.346486+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "489a1356-5a95-409a-963e-266685692e94",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.351169+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "09a98999-fee7-48c5-97e0-63c8e47f7a95",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.355258+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "7faff8fc-332e-4151-b742-a3e02954325b",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.365455+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "c0eaa53c-d702-4f24-b9d5-b3e375e5dac7",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.368860+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "73a08aff-a5f6-423c-9468-718b62c5f83b",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.370880+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "POST /m9-rate-probe by m9.pool.0066: over 30 requests per 60 s",
+        "event_id": "a34a320c-7e07-4bbb-bf1b-48d259f579be",
+        "field": "request",
+        "node": "ingress",
+        "occurred_at": "2026-12-05 20:23:59.372987+00:00",
+        "rule": "user request rate over the limit",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "ingress",
+    "pass": true,
+    "rate_limits": {
+      "user_limit": 30,
+      "vendor_limit": 30
+    }
+  },
+  "layer": "ingress",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_ingress.BodySizeTest.test_removal_of_the_size_limit_fails_the_engagement_test",
+    "test_app_m9_ingress.SessionAndIdentityTest.test_removal_of_the_form_token_check_fails_the_engagement_test",
+    "test_app_m9_ingress.UserRateLimitTest.test_removal_of_the_rate_limit_fails_the_engagement_test",
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_binding_fails_the_engagement_test",
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_rate_limit_fails_the_engagement_test",
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_size_limit_fails_the_engagement_test",
+    "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_user_rate_limit_fails_the_burst_test",
+    "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_vendor_rate_limit_fails_the_burst_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T21:08:49Z"
+}

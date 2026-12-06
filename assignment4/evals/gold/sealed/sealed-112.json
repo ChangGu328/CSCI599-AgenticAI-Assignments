@@ -1,0 +1,96 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 523970,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-10",
+    "invoice_date": "2026-04-26",
+    "invoice_number": "INV/7653115",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2300610,
+        "delivery_note_numbers": [
+          "DN-70371961"
+        ],
+        "description": "Tee fitting 3/4 in brass",
+        "item_number": "8454309",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1326,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1735,
+        "uom": "EA",
+        "vendor_part_number": "ULR-80145A"
+      }
+    ],
+    "po_reference": "PO-64315100",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880072069840",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 2300610,
+    "total_cents": 2300610,
+    "vendor_code": "V013",
+    "vendor_name": "Ulrewick Valve Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-112",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

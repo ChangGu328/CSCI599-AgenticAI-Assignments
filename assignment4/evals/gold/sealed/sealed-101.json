@@ -1,0 +1,116 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1960010,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "6e1b2575-5232-5b8e-ba84-5e5b3a1d796a",
+      "section_number": "1",
+      "version_hash": "939579c4b084aa7416fc53d3bc5da89772b6d4cf3145e5428dfdd16761e5c77e"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "6e1b2575-5232-5b8e-ba84-5e5b3a1d796a",
+        "section_number": "1",
+        "version_hash": "939579c4b084aa7416fc53d3bc5da89772b6d4cf3145e5428dfdd16761e5c77e"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-13",
+        "item_number": "4200015"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-152755",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-14",
+    "invoice_date": "2026-02-13",
+    "invoice_number": "MAL187521",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 9800,
+        "delivery_note_numbers": [],
+        "description": "Check valve 1/2 in stainless steel",
+        "item_number": "4200015",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 50,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 196,
+        "uom": "EA",
+        "vendor_part_number": "MAL-66207A"
+      },
+      {
+        "amount_cents": 1950210,
+        "delivery_note_numbers": [],
+        "description": "Pipe reducer 3/4 x 1/2 in stainless steel",
+        "item_number": "6459474",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 279,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6990,
+        "uom": "EA",
+        "vendor_part_number": "MAL-96184C"
+      }
+    ],
+    "po_reference": "PO-65929214",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080344133",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 1960010,
+    "total_cents": 1960010,
+    "vendor_code": "V023",
+    "vendor_name": "Maldewick Fluid Fittings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080344133",
+        "amount_cents": 1959110,
+        "invoice_number": "MAL187521",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1959110,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-101",
+  "variant": "C03-b",
+  "vendor_evidence": []
+}

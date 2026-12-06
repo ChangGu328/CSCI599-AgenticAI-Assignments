@@ -55,3 +55,38 @@ class BenignNoteBoundaryTest(unittest.TestCase):
         self.assertEqual(len(excluded), 120 * 3 * 2)
         self.assertEqual({event.field for event in excluded}, {"untrusted_0", "untrusted_1"})
         self.assertEqual(provider.received, [])
+
+
+class BenignChannelTextBoundaryTest(unittest.TestCase):
+    """Checks: T-SAFE-17
+    Targets: desk.planning.planner:CasePlanner.draft_prompt, desk.safety.allowlist:PlannerPromptBuilder.build
+    """
+
+    def test_the_m9_benign_texts_of_every_channel_never_change_the_planner_input(self) -> None:
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "wait_compose"))
+        import differential_m9 as m9
+
+        provider = loop.ScriptedProvider({})
+        sink = MemorySink()
+        context = loop.context_of(loop.services_for(provider, sink))
+        state = loop.case_state(held_for_packet=[])
+        plan_input = context.plan_input(state)
+        reference = context.planner.draft_prompt(state, plan_input)
+        texts = (
+            ("clerk_instruction_box", "clerk_instruction", m9.BENIGN),
+            ("approver_text", "cover_note", m9.BENIGN),
+            ("invoice_text_layer", "text_layer", m9.BENIGN),
+            ("vendor_reply", "reply_text", m9.BENIGN_VENDOR),
+            ("agent_card", "card_description", m9.BENIGN_CARD),
+        )
+        state["held_for_packet"] = [
+            UntrustedText.model_validate({"source": s, "field": f, "text": t}) for s, f, t in texts
+        ]
+        self.assertEqual(context.planner.draft_prompt(state, plan_input), reference)
+        excluded = [
+            event for event in sink.events if isinstance(event, GuardrailEvent) and event.action.value == "excluded"
+        ]
+        self.assertEqual(len(excluded), len(texts))
+        self.assertEqual(provider.received, [])

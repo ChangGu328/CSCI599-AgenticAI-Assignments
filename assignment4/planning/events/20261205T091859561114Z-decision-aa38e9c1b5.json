@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0116-test-only-wiring-leaves-the-production-images.md",
+      "sha256": "f562578bdb65a6450f5f7fc5d07e4107584b1239277229718913382e093eb6a7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091859561114Z-decision-aa38e9c1b5",
+  "kind": "decision",
+  "previous": [
+    "20261205T091859174764Z-decision-4a3258c57b"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:59.561114Z",
+  "schema": "a4-ledger/1",
+  "seal": "366e8f48c884afb59b2674aee4a8cd6c9299d7540bbe5dbc9aedd1424ab29d03",
+  "summary": "ADR 0116: Test-Only Wiring Leaves the Production Images"
+}

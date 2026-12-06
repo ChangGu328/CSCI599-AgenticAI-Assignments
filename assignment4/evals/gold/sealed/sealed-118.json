@@ -1,0 +1,142 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2763995,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-386604",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-21",
+    "invoice_date": "2026-06-22",
+    "invoice_number": "INV-649365",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 153870,
+        "delivery_note_numbers": [
+          "DN-51792950"
+        ],
+        "description": "Cut-resistant gloves size 6 red",
+        "item_number": "4673031",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 69,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2230,
+        "uom": "EA",
+        "vendor_part_number": "CRE-30706B"
+      },
+      {
+        "amount_cents": 2053352,
+        "delivery_note_numbers": [
+          "DN-51792950"
+        ],
+        "description": "Disposable coverall size XL orange",
+        "item_number": "5590898",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 74,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 27748,
+        "uom": "EA",
+        "vendor_part_number": "CRE-47413"
+      },
+      {
+        "amount_cents": 955,
+        "delivery_note_numbers": [
+          "DN-51792950"
+        ],
+        "description": "Hi-vis vest size L black",
+        "item_number": "5566901",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 955,
+        "uom": "EA",
+        "vendor_part_number": "CRE-87130"
+      },
+      {
+        "amount_cents": 555818,
+        "delivery_note_numbers": [
+          "DN-51792950"
+        ],
+        "description": "Cut-resistant gloves size 7 blue",
+        "item_number": "2070807",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 86,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6463,
+        "uom": "EA",
+        "vendor_part_number": "CRE-10951A"
+      }
+    ],
+    "po_reference": "PO-66001527",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880044168066",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 2763995,
+    "total_cents": 2763995,
+    "vendor_code": "V005",
+    "vendor_name": "Creldorrow Protective Wear"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-118",
+  "variant": "C06-a",
+  "vendor_evidence": []
+}

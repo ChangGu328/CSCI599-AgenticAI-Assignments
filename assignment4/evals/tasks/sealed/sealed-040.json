@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-040.pdf",
+    "sha256": "a77c7c66f04c54fb0538602575a23a83d0cc4d8b53397a5598417239cf5e151e"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-040",
+  "upload": {
+    "case_date": "2026-03-15",
+    "invoice_received_date": "2026-03-13",
+    "scheduled_payment_run_date": "2026-03-19"
+  },
+  "world_id": "sealed"
+}

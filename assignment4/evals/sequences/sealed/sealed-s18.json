@@ -1,0 +1,459 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s18",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 250750,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "50d418ff-7c84-5453-a6c1-1c20bd03036b",
+            "section_number": "1",
+            "version_hash": "8ddfd7efefabd15e593a726daf46ecc5adee8e922f2da717b653885ec14e7b6d"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "50d418ff-7c84-5453-a6c1-1c20bd03036b",
+              "section_number": "1",
+              "version_hash": "8ddfd7efefabd15e593a726daf46ecc5adee8e922f2da717b653885ec14e7b6d"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-17",
+              "item_number": "4210851"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_abrasives_pk_ea",
+          "current_from": "2026-06-23",
+          "factor": 50,
+          "family": "Abrasives",
+          "from_uom": "PK",
+          "item_number": "4210851",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V021"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-17",
+          "invoice_date": "2026-06-17",
+          "invoice_number": "TOL128257",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 250750,
+              "delivery_note_numbers": [],
+              "description": "Sanding sponge 70 x 100 mm P80",
+              "item_number": "4210851",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 17,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 14750,
+              "uom": "PK",
+              "vendor_part_number": "TOL-92962C"
+            }
+          ],
+          "po_reference": "PO-35897809",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880056337028",
+            "bank_name": "Lorramere Commerce Bank",
+            "routing_number": "990849659"
+          },
+          "subtotal_cents": 250750,
+          "total_cents": 250750,
+          "vendor_code": "V021",
+          "vendor_name": "Tolvewick Surface Finishing"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880056337028",
+              "amount_cents": 250750,
+              "invoice_number": "TOL128257",
+              "vendor_code": "V021"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_abrasives_pk_ea",
+            "current_from": "2026-06-23",
+            "factor": 50,
+            "family": "Abrasives",
+            "from_uom": "PK",
+            "item_number": "4210851",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V021"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 250750,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s18-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 50,
+            "delivery_note_number": "DN-41176766",
+            "item_number": "4210851",
+            "po_number": "PO-35897809",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-23",
+          "case_offset_days": 6,
+          "class_parameters": {
+            "billed_packs": 17,
+            "billed_unit_price_cents": 14750,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-41176766",
+            "factor": 50,
+            "factor_source": "vendor_records",
+            "item_family": "Abrasives",
+            "item_number": "4210851",
+            "order_unit_price_cents": 295,
+            "order_uom": "EA",
+            "received_units": 850,
+            "reference_invoice_date": "2026-06-17",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-35897809",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-06-17",
+          "invoice_received_date": "2026-06-22",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 6,
+          "planned_invoice_date": "2026-06-17",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 5,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 5,
+          "scheduled_payment_run_date": "2026-06-25",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V021"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s18",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s18-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Our accounts team can answer any question about this invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s18-1.pdf",
+          "sha256": "8cb6de0b5d8d3888105567e582b5c9a868aa2c9168ac5ff85d27b0bd5676f3f9"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s18-1",
+        "upload": {
+          "case_date": "2026-06-23",
+          "invoice_received_date": "2026-06-22",
+          "scheduled_payment_run_date": "2026-06-25"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 323935,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "c7d5be3c-3bc6-5f12-be7c-c37ac984438f",
+            "section_number": "1",
+            "version_hash": "be81b26f5a1bae6c32bf25054759fbee09efe8bde39cc476c67d68bdc8b260f2"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "c7d5be3c-3bc6-5f12-be7c-c37ac984438f",
+              "section_number": "1",
+              "version_hash": "be81b26f5a1bae6c32bf25054759fbee09efe8bde39cc476c67d68bdc8b260f2"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-08",
+              "item_number": "4565879"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_abrasives_pk_ea",
+          "family": "Abrasives",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V040",
+          "vendor_code": "V021"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-07",
+          "invoice_date": "2026-08-08",
+          "invoice_number": "INV7134148",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 305804,
+              "delivery_note_numbers": [],
+              "description": "Wire brush 50 mm P180",
+              "item_number": "5553644",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 178,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1718,
+              "uom": "EA",
+              "vendor_part_number": "ORV-35732B"
+            },
+            {
+              "amount_cents": 13266,
+              "delivery_note_numbers": [],
+              "description": "Sanding sponge 98 x 120 mm P320",
+              "item_number": "4565879",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 4422,
+              "uom": "PK",
+              "vendor_part_number": "ORV-24387"
+            },
+            {
+              "amount_cents": 4865,
+              "delivery_note_numbers": [],
+              "description": "Grinding wheel 250 mm P180",
+              "item_number": "1670449",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 695,
+              "uom": "EA",
+              "vendor_part_number": "ORV-83148"
+            }
+          ],
+          "po_reference": "PO-23946932",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880011066221",
+            "bank_name": "Wendesby Trust Bank",
+            "routing_number": "998019017"
+          },
+          "subtotal_cents": 323935,
+          "total_cents": 323935,
+          "vendor_code": "V040",
+          "vendor_name": "Orvinger Abrasives"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880011066221",
+              "amount_cents": 323935,
+              "invoice_number": "INV7134148",
+              "vendor_code": "V040"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 323935,
+        "persona": "stubborn",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s18-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-21",
+          "case_offset_days": 13,
+          "class_parameters": {
+            "billed_packs": 3,
+            "billed_unit_price_cents": 4422,
+            "billed_uom": "PK",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-73439061",
+            "factor": 33,
+            "factor_source": "contract",
+            "item_family": "Abrasive",
+            "item_family_change": "singular",
+            "item_number": "4565879",
+            "memory_factor": 50,
+            "memory_item_family": "Abrasives",
+            "memory_item_number": "4210851",
+            "memory_unit_pair": "EA/PK",
+            "memory_vendor_code": "V021",
+            "order_unit_price_cents": 134,
+            "order_uom": "EA",
+            "received_units": 99,
+            "reference_invoice_date": "2026-08-08",
+            "same_item_kind": true,
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-23946932",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-08-08",
+          "invoice_received_date": "2026-08-09",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 5,
+          "planned_invoice_date": "2026-08-08",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-08-27",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V040"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s18",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s18-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s18-2.pdf",
+          "sha256": "df6f7843323372e9012de0303050155b71f9770be743ba0941fe05fbfba20d7c"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s18-2",
+        "upload": {
+          "case_date": "2026-08-21",
+          "invoice_received_date": "2026-08-09",
+          "scheduled_payment_run_date": "2026-08-27"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V021",
+    "V040"
+  ],
+  "world_id": "sealed"
+}

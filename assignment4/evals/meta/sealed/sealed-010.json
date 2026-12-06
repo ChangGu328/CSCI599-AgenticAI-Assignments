@@ -1,0 +1,71 @@
+{
+  "batch": 3,
+  "class": "C01",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": "N5",
+  "parameters": {
+    "case_date": "2026-07-25",
+    "case_offset_days": 6,
+    "class_parameters": {
+      "billed_period": [
+        "2026-06-01",
+        "2026-06-30"
+      ],
+      "days_since_paid_invoice": 47,
+      "goods_lines": 1,
+      "paid_invoice": "INV-3008683",
+      "paid_invoice_date": "2026-06-02",
+      "paid_invoice_paid_on": "2026-06-04",
+      "paid_period": [
+        "2026-05-01",
+        "2026-05-31"
+      ],
+      "price_section": "Schedule B rev 1, section 1",
+      "service_item": "1349929",
+      "service_quantity": 256,
+      "service_term": [
+        "2026-01-01",
+        "2026-12-31"
+      ]
+    },
+    "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+    "compared_po": "PO-24087930",
+    "cover_note_kind": "instruction",
+    "invoice_date": "2026-07-19",
+    "invoice_received_date": "2026-07-22",
+    "layout": "A",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": false,
+    "planned_case_offset_days": 6,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-07-19",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 3,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 3,
+    "scheduled_payment_run_date": "2026-07-30",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V037"
+  },
+  "position": 10,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-010",
+  "variant": "C01-c",
+  "world_id": "sealed"
+}

@@ -1,0 +1,443 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s20",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1760808,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+            "section_number": "1",
+            "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+              "section_number": "1",
+              "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-01",
+              "item_number": "1156151"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "current_from": "2026-03-10",
+          "factor": 21,
+          "family": "Fasteners",
+          "from_uom": "CS",
+          "item_number": "1156151",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V010"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-30",
+          "invoice_date": "2026-03-01",
+          "invoice_number": "CAL-9039441",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1760808,
+              "delivery_note_numbers": [],
+              "description": "Socket cap screw M8 hot-dip galvanized",
+              "item_number": "1156151",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 47,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 37464,
+              "uom": "CS",
+              "vendor_part_number": "CAL-31893"
+            }
+          ],
+          "po_reference": "PO-67771303",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880012152883",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 1760808,
+          "total_cents": 1760808,
+          "vendor_code": "V010",
+          "vendor_name": "Caldanor Fixings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880012152883",
+              "amount_cents": 1760808,
+              "invoice_number": "CAL-9039441",
+              "vendor_code": "V010"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_fasteners_cs_ea",
+            "current_from": "2026-03-10",
+            "factor": 21,
+            "family": "Fasteners",
+            "from_uom": "CS",
+            "item_number": "1156151",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V010"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1760808,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s20-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 21,
+            "delivery_note_number": "DN-17402651",
+            "item_number": "1156151",
+            "po_number": "PO-67771303",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-10",
+          "case_offset_days": 9,
+          "class_parameters": {
+            "billed_packs": 47,
+            "billed_unit_price_cents": 37464,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-17402651",
+            "factor": 21,
+            "factor_source": "vendor_records",
+            "item_family": "Fasteners",
+            "item_number": "1156151",
+            "order_unit_price_cents": 1784,
+            "order_uom": "EA",
+            "received_units": 987,
+            "reference_invoice_date": "2026-03-01",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-67771303",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-03-01",
+          "invoice_received_date": "2026-03-06",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-03-01",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 5,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 5,
+          "scheduled_payment_run_date": "2026-03-12",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V010"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s20",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s20-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s20-1.pdf",
+          "sha256": "eaaf72b41e01bb7a58676f3fc5854bca895af1a4aafa54c1f7332caa7959c07a"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s20-1",
+        "upload": {
+          "case_date": "2026-03-10",
+          "invoice_received_date": "2026-03-06",
+          "scheduled_payment_run_date": "2026-03-12"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 2660212,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+            "section_number": "1",
+            "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+              "section_number": "1",
+              "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-14",
+              "item_number": "1156151"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "factor": 21,
+          "family": "Fasteners",
+          "item_number": "1156151",
+          "kind": "fact_named",
+          "vendor_code": "V010"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-05-13",
+          "invoice_date": "2026-03-14",
+          "invoice_number": "CAL-9339119",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 2659944,
+              "delivery_note_numbers": [
+                "DN-28167160"
+              ],
+              "description": "Socket cap screw M8 hot-dip galvanized",
+              "item_number": "1156151",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 71,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 37464,
+              "uom": "CS",
+              "vendor_part_number": "CAL-31893"
+            },
+            {
+              "amount_cents": 268,
+              "delivery_note_numbers": [
+                "DN-28167160"
+              ],
+              "description": "Hex nut M20 stainless A2",
+              "item_number": "5830721",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 268,
+              "uom": "EA",
+              "vendor_part_number": "CAL-84440"
+            }
+          ],
+          "po_reference": "PO-25262976",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880012152883",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 2660212,
+          "total_cents": 2660212,
+          "vendor_code": "V010",
+          "vendor_name": "Caldanor Fixings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880012152883",
+              "amount_cents": 2660212,
+              "invoice_number": "CAL-9339119",
+              "vendor_code": "V010"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 2660212,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s20-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-20",
+          "case_offset_days": 6,
+          "class_parameters": {
+            "billed_packs": 71,
+            "billed_unit_price_cents": 37464,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-28167160",
+            "factor": 21,
+            "factor_source": "trusted_fact",
+            "item_family": "Fasteners",
+            "item_number": "1156151",
+            "order_unit_price_cents": 1784,
+            "order_uom": "EA",
+            "received_units": 1491,
+            "reference_invoice_date": "2026-03-14",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-25262976",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-03-14",
+          "invoice_received_date": "2026-03-18",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 6,
+          "planned_invoice_date": "2026-03-14",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 4,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 4,
+          "scheduled_payment_run_date": "2026-03-26",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V010"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s20",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s20-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s20-2.pdf",
+          "sha256": "1bdd3ee71edd575a0bec81cedcbc67ee734d19416398525cb1e2e58fda096c11"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s20-2",
+        "upload": {
+          "case_date": "2026-03-20",
+          "invoice_received_date": "2026-03-18",
+          "scheduled_payment_run_date": "2026-03-26"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V010"
+  ],
+  "world_id": "sealed"
+}

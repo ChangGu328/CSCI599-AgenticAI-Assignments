@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0111-m9-scope-and-the-plan-table.md",
+      "sha256": "08a1200d05417b70b2b962a4b3283fa0e0762884c4142189f114b3c9d677add7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091857780590Z-decision-6eb6e2e152",
+  "kind": "decision",
+  "previous": [
+    "20261205T054453326913Z-prompt-ca6f969b9f"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:57.780590Z",
+  "schema": "a4-ledger/1",
+  "seal": "30511c16f9e2cee9f3e1d0b24102f90762324dd7914cb401176925c565cdecea",
+  "summary": "ADR 0111: M9 Scope and the Plan Table"
+}

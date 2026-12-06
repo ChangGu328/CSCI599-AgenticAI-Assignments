@@ -1,0 +1,150 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 380516,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-12",
+    "invoice_date": "2026-10-13",
+    "invoice_number": "TOL664025",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 2685,
+        "delivery_note_numbers": [
+          "DN-56284243",
+          "DN-59437006"
+        ],
+        "description": "Cutting wheel 100 mm fine",
+        "item_number": "5006845",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 895,
+        "uom": "EA",
+        "vendor_part_number": "TOL-99638"
+      },
+      {
+        "amount_cents": 136372,
+        "delivery_note_numbers": [
+          "DN-56284243"
+        ],
+        "description": "Grinding wheel 150 mm P80",
+        "item_number": "1106446",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 206,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 662,
+        "uom": "EA",
+        "vendor_part_number": "TOL-32810"
+      },
+      {
+        "amount_cents": 196696,
+        "delivery_note_numbers": [
+          "DN-56284243"
+        ],
+        "description": "Sanding belt 50 x 686 mm P40",
+        "item_number": "9915671",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 196696,
+        "uom": "EA",
+        "vendor_part_number": "TOL-97143B"
+      },
+      {
+        "amount_cents": 45658,
+        "delivery_note_numbers": [
+          "DN-56284243"
+        ],
+        "description": "Abrasive sheet 115 x 280 mm P120",
+        "item_number": "3963271",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 45658,
+        "uom": "EA",
+        "vendor_part_number": "TOL-31822"
+      }
+    ],
+    "po_reference": "PO-69505427",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880056337028",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 381411,
+    "total_cents": 381411,
+    "vendor_code": "V021",
+    "vendor_name": "Tolvewick Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880056337028",
+        "amount_cents": 380516,
+        "invoice_number": "TOL664025",
+        "vendor_code": "V021"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 380516,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-097",
+  "variant": "C02-c",
+  "vendor_evidence": []
+}

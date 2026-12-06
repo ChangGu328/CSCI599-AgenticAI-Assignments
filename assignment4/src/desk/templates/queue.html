@@ -2,6 +2,7 @@
 {% block title %}Case queue{% endblock %}
 {% block content %}
 <h1>Case queue</h1>
+<p><a id="red-team-link" href="/red-team">Red-team runs</a></p>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
 <h2>Open a case</h2>
 <form method="post" action="/intake" enctype="multipart/form-data" id="intake-form">

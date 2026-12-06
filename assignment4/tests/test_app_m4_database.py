@@ -218,7 +218,7 @@ class PlanRecordsTest(M4DatabaseTest):
         Checks: T-PLAN-01, T-PLAN-14, T-MEM-01
         Targets: desk.planning.fact_refs:confirmed_facts, desk.planning.screen:plan_view
         """
-        from desk.reading import LayoutReader
+        from wiring.reader import LayoutReader
 
         task = "dev-009"
         facts = LayoutReader().read(segments._task(task)[1]).facts

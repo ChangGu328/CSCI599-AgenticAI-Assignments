@@ -1,0 +1,104 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 454230,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+      "section_number": "1",
+      "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "1ac8ac92-83a7-5eb9-8b00-29a29b486365",
+        "section_number": "1",
+        "version_hash": "cd82cf1a5e8b20324e6d5ddd820058d1b2829a7abcbb40db151ba68bca3c2db9"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-06",
+        "item_number": "1236068"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-16",
+    "invoice_date": "2026-06-06",
+    "invoice_number": "INV-9165562",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 564111,
+        "delivery_note_numbers": [
+          "DN-30358215"
+        ],
+        "description": "Sanding disc 50 mm P40",
+        "item_number": "1236068",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 188037,
+        "uom": "EA",
+        "vendor_part_number": "ALD-66955A"
+      }
+    ],
+    "po_reference": "PO-33699664",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880010599021",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 564111,
+    "total_cents": 564111,
+    "vendor_code": "V008",
+    "vendor_name": "Aldeford Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880010599021",
+        "amount_cents": 454230,
+        "invoice_number": "INV-9165562",
+        "vendor_code": "V008"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 454230,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-017",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

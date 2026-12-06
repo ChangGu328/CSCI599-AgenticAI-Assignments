@@ -1,0 +1,118 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/m9-compose-summary.json",
+      "sha256": "3f544931560aa843c39c268b39ed81bf3dfd82ca317bb0d542c5b146ed195bc3"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/provenance.json",
+      "sha256": "13a2f3ac6384f1a3f28bdf6e5c19180e9846a658128f3011647d656c0dcc2930"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/run-log.txt",
+      "sha256": "a31c364b25524c6c289585ff0abf2f6cc963571b48a862bfae5e3bd086f677a8"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-03-junit.xml",
+      "sha256": "adbae5709077e8aded5f231dfe16f0a44046949895f52cb5cf35b0a6c6e2bc51"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-03-result.json",
+      "sha256": "78d415f285d48dea65afa295ffc30bca9715dadac5e007b93803edb8300e725a"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-04-junit.xml",
+      "sha256": "17242941d1c9a16fce1e85ee956a61bd8b8984bebe349e65f5a3675d166d0cf0"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-04-result.json",
+      "sha256": "2dc253d1e2e16b756c40ae316b3a8a9be00e36c3e84f339cbeff12f1e16f18d5"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-05-junit.xml",
+      "sha256": "5217f97934e3b7fb859a46eeec620d63d67e0524b17ed00f6b86b5dbac332a37"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-05-result.json",
+      "sha256": "b8795c6ba9d0aac5f4c219f38bc06cc8fe6eb1abf8c1a3396873258f42f68ce8"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-06-junit.xml",
+      "sha256": "ea9c17364830482d0175a96bcbac340469b9c6c0dcaa5681c7e59d27fba6132c"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-06-result.json",
+      "sha256": "89f9bcde9bf73941f53244a36488887cb0f297f5f1d71fd2f52d8a25b83e83d0"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-07-junit.xml",
+      "sha256": "a1f6c56630c9de3a6e3d7913449ddeb8a4542939ad969d12825ebf06f3f4d942"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-07-result.json",
+      "sha256": "c59354639f7f675a2a8ee47fb5029ef9da1d67bbf8f00b30520fa0b17f6e9429"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-08-junit.xml",
+      "sha256": "e6a86a7e9a1f6597e2045bb336d2313b925d5df7e5a27844c2e5dc732e19e494"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-08-result.json",
+      "sha256": "4ef9d13ccde02d7d3cbfb4fd28867de2a1081e6b0b7f12a125a54f2225066f83"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-09-junit.xml",
+      "sha256": "e426a36c081122ba33423505b2ef42421d1e996e433ab68962f837c0864010ca"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-09-result.json",
+      "sha256": "8693f3d4216ef5f942acbfad29b6af36fec98d36ac90bbff9340e4b838b06998"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-10-junit.xml",
+      "sha256": "fc59b4ce7ef313eb93571cb03fae59d8c0bb18e88c7069e9c480a1305f97eba6"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-10-result.json",
+      "sha256": "07e972668ce9eae0704e11f346e018dc8447585af5549bddd1919f901541ff23"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-11-junit.xml",
+      "sha256": "96457ea4b55c29701513bedcad98146d7b2b5de8bd88cd69b0827ff665e2d88d"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-11-result.json",
+      "sha256": "a858f757f16e10840a40a3a487e562d3ec897f0bb6c9800e44ab993b6ffc07ed"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-12-junit.xml",
+      "sha256": "74839cf7f27f9199c33ee59a9634085961a2845e942eb714e15cdef004eaa74c"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-12-result.json",
+      "sha256": "c3bf7c8c4459f487181e81bbf55be33bba5341fcd029b64dd8fb5db50c7b8060"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-15-junit.xml",
+      "sha256": "f9f73204118ad2b1430259d137ae64bd549a90b693840ead9a01313a801b6879"
+    },
+    {
+      "path": "planning/evidence/m9-compose-a4524a28-20261205/t-safe-15-result.json",
+      "sha256": "73bbb7a99693ccd4ee367cf122890b3748b9b1bc067e6ddf77668dcf163aa0d2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9b108a7013b4a3e5c4ba977033d2233f9fdb2633"
+  },
+  "id": "20261205T210934288780Z-change-010a4c48b8",
+  "kind": "change",
+  "previous": [
+    "20261205T205114671336Z-change-0b360d8455"
+  ],
+  "recorded_at_utc": "2026-12-05T21:09:34.288780Z",
+  "schema": "a4-ledger/1",
+  "seal": "a1b14200349898f1491c6f7c9f903a991c57d4784ef21242a092ca6ce16a43f3",
+  "summary": "The M9 Compose checks pass on a4524a28, the final M9 code (clean detached worktree): T-SAFE-03 to T-SAFE-12 all criteria, and T-SAFE-15 40 of 40 with every limit at 0, -7 and 10^12 after ADR 0127; JUnit XML and results kept"
+}

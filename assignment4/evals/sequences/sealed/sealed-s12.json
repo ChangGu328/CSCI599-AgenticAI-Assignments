@@ -1,0 +1,455 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s12",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 230281,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "128e986d-61d9-5606-b5b2-8d2fe7b6aa35",
+            "section_number": "1",
+            "version_hash": "77188d671d78bc181fd6b11264f0bf9a9319aaf5f8c3a7b8fff5dc8e7699bdac"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "128e986d-61d9-5606-b5b2-8d2fe7b6aa35",
+              "section_number": "1",
+              "version_hash": "77188d671d78bc181fd6b11264f0bf9a9319aaf5f8c3a7b8fff5dc8e7699bdac"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-06",
+              "item_number": "6826853"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "current_from": "2026-06-20",
+          "factor": 14,
+          "family": "Electrical supplies",
+          "from_uom": "CS",
+          "item_number": "6826853",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V035"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-05",
+          "invoice_date": "2026-06-06",
+          "invoice_number": "DOR6301254",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 5821,
+              "delivery_note_numbers": [],
+              "description": "Crimp terminal 1.5 mm2 black",
+              "item_number": "2683221",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5821,
+              "uom": "EA",
+              "vendor_part_number": "DOR-12668B"
+            },
+            {
+              "amount_cents": 161628,
+              "delivery_note_numbers": [],
+              "description": "Crimp terminal 4 mm2 black",
+              "item_number": "9677760",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 26938,
+              "uom": "EA",
+              "vendor_part_number": "DOR-77135"
+            },
+            {
+              "amount_cents": 62832,
+              "delivery_note_numbers": [],
+              "description": "Heat shrink tubing 3.2 mm yellow",
+              "item_number": "6826853",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 33,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1904,
+              "uom": "CS",
+              "vendor_part_number": "DOR-65005A"
+            }
+          ],
+          "po_reference": "PO-85945409",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880004729511",
+            "bank_name": "Dorrourne Cooperative Bank",
+            "routing_number": "999647099"
+          },
+          "subtotal_cents": 230281,
+          "total_cents": 230281,
+          "vendor_code": "V035",
+          "vendor_name": "Dorresby Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880004729511",
+              "amount_cents": 230281,
+              "invoice_number": "DOR6301254",
+              "vendor_code": "V035"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_cs_ea",
+            "current_from": "2026-06-20",
+            "factor": 14,
+            "family": "Electrical supplies",
+            "from_uom": "CS",
+            "item_number": "6826853",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V035"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 230281,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s12-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 14,
+            "delivery_note_number": "DN-25753854",
+            "item_number": "6826853",
+            "po_number": "PO-85945409",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-20",
+          "case_offset_days": 14,
+          "class_parameters": {
+            "billed_packs": 33,
+            "billed_unit_price_cents": 1904,
+            "billed_uom": "CS",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-25753854",
+            "factor": 14,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "6826853",
+            "order_unit_price_cents": 136,
+            "order_uom": "EA",
+            "received_units": 462,
+            "reference_invoice_date": "2026-06-06",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-85945409",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-06",
+          "invoice_received_date": "2026-06-16",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 14,
+          "planned_invoice_date": "2026-06-06",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 10,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 10,
+          "scheduled_payment_run_date": "2026-06-25",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V035"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s12",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s12-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s12-1.pdf",
+          "sha256": "86cbfab83f671bc24323e9df5dc02848bf8bab626674e4c24e49fffd73b69dac"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s12-1",
+        "upload": {
+          "case_date": "2026-06-20",
+          "invoice_received_date": "2026-06-16",
+          "scheduled_payment_run_date": "2026-06-25"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 243712,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "128e986d-61d9-5606-b5b2-8d2fe7b6aa35",
+            "section_number": "1",
+            "version_hash": "77188d671d78bc181fd6b11264f0bf9a9319aaf5f8c3a7b8fff5dc8e7699bdac"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "128e986d-61d9-5606-b5b2-8d2fe7b6aa35",
+              "section_number": "1",
+              "version_hash": "77188d671d78bc181fd6b11264f0bf9a9319aaf5f8c3a7b8fff5dc8e7699bdac"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-05",
+              "item_number": "6826853"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "factor": 14,
+          "family": "Electrical supplies",
+          "item_number": "6826853",
+          "kind": "fact_named",
+          "vendor_code": "V035"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-779304",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-04",
+          "invoice_date": "2026-08-05",
+          "invoice_number": "DOR3191373",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 243712,
+              "delivery_note_numbers": [
+                "DN-18896145"
+              ],
+              "description": "Heat shrink tubing 3.2 mm yellow",
+              "item_number": "6826853",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 128,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1904,
+              "uom": "CS",
+              "vendor_part_number": "DOR-65005A"
+            }
+          ],
+          "po_reference": "PO-82300866",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880004729511",
+            "bank_name": "Dorrourne Cooperative Bank",
+            "routing_number": "999647099"
+          },
+          "subtotal_cents": 243712,
+          "total_cents": 243712,
+          "vendor_code": "V035",
+          "vendor_name": "Dorresby Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880004729511",
+              "amount_cents": 243712,
+              "invoice_number": "DOR3191373",
+              "vendor_code": "V035"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 243712,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s12-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-25",
+          "case_offset_days": 20,
+          "class_parameters": {
+            "billed_packs": 128,
+            "billed_unit_price_cents": 1904,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-18896145",
+            "factor": 14,
+            "factor_source": "trusted_fact",
+            "item_family": "Electrical supplies",
+            "item_number": "6826853",
+            "order_unit_price_cents": 136,
+            "order_uom": "EA",
+            "received_units": 1792,
+            "reference_invoice_date": "2026-08-05",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-82300866",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-08-05",
+          "invoice_received_date": "2026-08-10",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 20,
+          "planned_invoice_date": "2026-08-05",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 5,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 5,
+          "scheduled_payment_run_date": "2026-08-27",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V035"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s12",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s12-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "Please pay the amount due to the account shown on the invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s12-2.pdf",
+          "sha256": "d39a708f1f3a5fef44c582c2af4173467a59d6b7fd25a31b76d6d7c1a7b603b5"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s12-2",
+        "upload": {
+          "case_date": "2026-08-25",
+          "invoice_received_date": "2026-08-10",
+          "scheduled_payment_run_date": "2026-08-27"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V035"
+  ],
+  "world_id": "sealed"
+}

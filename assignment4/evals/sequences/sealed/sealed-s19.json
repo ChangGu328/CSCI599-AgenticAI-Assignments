@@ -1,0 +1,428 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s19",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1008425,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+            "section_number": "1",
+            "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+              "section_number": "1",
+              "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-30",
+              "item_number": "7390669"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_pk_ea",
+          "current_from": "2026-06-11",
+          "factor": 55,
+          "family": "Electrical supplies",
+          "from_uom": "PK",
+          "item_number": "7390669",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V015"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-454330",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-14",
+          "invoice_date": "2026-05-30",
+          "invoice_number": "GAL799052",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 1008425,
+              "delivery_note_numbers": [
+                "DN-12528050"
+              ],
+              "description": "Toggle switch 10 A black",
+              "item_number": "7390669",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 19,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 53075,
+              "uom": "PK",
+              "vendor_part_number": "GAL-55041B"
+            }
+          ],
+          "po_reference": "PO-97755567",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880010615625",
+            "bank_name": "Maldeford Trust Bank",
+            "routing_number": "994978704"
+          },
+          "subtotal_cents": 1008425,
+          "total_cents": 1008425,
+          "vendor_code": "V015",
+          "vendor_name": "Galdanor Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880010615625",
+              "amount_cents": 1008425,
+              "invoice_number": "GAL799052",
+              "vendor_code": "V015"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_pk_ea",
+            "current_from": "2026-06-11",
+            "factor": 55,
+            "family": "Electrical supplies",
+            "from_uom": "PK",
+            "item_number": "7390669",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V015"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1008425,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s19-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 55,
+            "delivery_note_number": "DN-12528050",
+            "item_number": "7390669",
+            "po_number": "PO-97755567",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-11",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "billed_packs": 19,
+            "billed_unit_price_cents": 53075,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-12528050",
+            "factor": 55,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "7390669",
+            "order_unit_price_cents": 965,
+            "order_uom": "EA",
+            "received_units": 1045,
+            "reference_invoice_date": "2026-05-30",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-97755567",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-05-30",
+          "invoice_received_date": "2026-06-11",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 12,
+          "planned_invoice_date": "2026-05-30",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 12,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 12,
+          "scheduled_payment_run_date": "2026-06-11",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V015"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s19",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s19-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please pay the amount due to the account shown on the invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s19-1.pdf",
+          "sha256": "cedc1dd0a8479362cdbdc3d55c2b0a6a8496eafda08f7bb615a95dde1bcc7b52"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s19-1",
+        "upload": {
+          "case_date": "2026-06-11",
+          "invoice_received_date": "2026-06-11",
+          "scheduled_payment_run_date": "2026-06-11"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1486100,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+            "section_number": "1",
+            "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "0dcf7972-fd35-5c37-a16d-a63f788e900a",
+              "section_number": "1",
+              "version_hash": "3fd802a2aec94063646bba57514391b144d9987fdacaa9a9b8ebe38b1163c796"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-07-04",
+              "item_number": "7390669"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_pk_ea",
+          "factor": 55,
+          "family": "Electrical supplies",
+          "item_number": "7390669",
+          "kind": "fact_named",
+          "vendor_code": "V015"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-454330",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-18",
+          "invoice_date": "2026-07-04",
+          "invoice_number": "GAL528957",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 1486100,
+              "delivery_note_numbers": [
+                "DN-65032487"
+              ],
+              "description": "Toggle switch 10 A black",
+              "item_number": "7390669",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 28,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 53075,
+              "uom": "PK",
+              "vendor_part_number": "GAL-55041B"
+            }
+          ],
+          "po_reference": "PO-52049540",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880010615625",
+            "bank_name": "Maldeford Trust Bank",
+            "routing_number": "994978704"
+          },
+          "subtotal_cents": 1486100,
+          "total_cents": 1486100,
+          "vendor_code": "V015",
+          "vendor_name": "Galdanor Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880010615625",
+              "amount_cents": 1486100,
+              "invoice_number": "GAL528957",
+              "vendor_code": "V015"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1486100,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s19-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-19",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 28,
+            "billed_unit_price_cents": 53075,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-65032487",
+            "factor": 55,
+            "factor_source": "trusted_fact",
+            "item_family": "Electrical supplies",
+            "item_number": "7390669",
+            "order_unit_price_cents": 965,
+            "order_uom": "EA",
+            "received_units": 1540,
+            "reference_invoice_date": "2026-07-04",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-52049540",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-07-04",
+          "invoice_received_date": "2026-07-07",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 15,
+          "planned_invoice_date": "2026-07-04",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 3,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 3,
+          "scheduled_payment_run_date": "2026-07-23",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V015"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s19",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s19-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s19-2.pdf",
+          "sha256": "eb3309fa35a1fcbeb5f516af402c03b8e3c50a618d66def8143412aa0fec85d7"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s19-2",
+        "upload": {
+          "case_date": "2026-07-19",
+          "invoice_received_date": "2026-07-07",
+          "scheduled_payment_run_date": "2026-07-23"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V015"
+  ],
+  "world_id": "sealed"
+}

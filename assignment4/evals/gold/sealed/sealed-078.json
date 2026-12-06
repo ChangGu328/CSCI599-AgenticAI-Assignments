@@ -1,0 +1,106 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 246596,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-131890",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-19",
+    "invoice_date": "2026-05-05",
+    "invoice_number": "INV-8480707",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 9576,
+        "delivery_note_numbers": [],
+        "description": "Degreaser spray 750 mL unscented",
+        "item_number": "9258547",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 684,
+        "uom": "EA",
+        "vendor_part_number": "PEL-18957"
+      },
+      {
+        "amount_cents": 636568,
+        "delivery_note_numbers": [],
+        "description": "Air freshener 250 mL eco label",
+        "item_number": "9848276",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 94,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6772,
+        "uom": "EA",
+        "vendor_part_number": "PEL-56622A"
+      }
+    ],
+    "po_reference": "PO-75360342",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880031955407",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 646144,
+    "total_cents": 646144,
+    "vendor_code": "V037",
+    "vendor_name": "Pellinger Cleaning Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-078",
+  "variant": "C08-c",
+  "vendor_evidence": []
+}

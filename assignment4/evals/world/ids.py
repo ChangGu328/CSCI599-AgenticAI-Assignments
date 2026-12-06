@@ -19,6 +19,9 @@ range); contract Section 2, rule 2.
   entity holds, so the draw fails only when the pool is exhausted.
 - A draw that finds no unused value raises WorldDrawError, which the world
   build reports as a generation error of the seed.
+- A sealed build runs inside excluding(), which makes every registry of the
+  build treat the identifiers of the committed development and demo worlds
+  as taken (rule D2; evals.world.exclusion). Other builds exclude nothing.
 - Bank details use fixed, low-entropy formats that no real bank uses and that
   redaction can match: routing numbers are nine digits starting 99, account
   numbers twelve digits starting 8800.
@@ -26,7 +29,9 @@ range); contract Section 2, rule 2.
 
 import re
 import uuid
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 
 from evals.world.rng import Stream, seed_bytes
@@ -132,19 +137,48 @@ class DrawOrder(Iterator[str]):
         return values[position]
 
 
+def _comparison_form(kind: str, value: str) -> str:
+    return normalize_document_number(value) if kind in NORMALIZED_KINDS else value
+
+
+# Identifiers of other worlds that a sealed world must not draw (SPEC 9 D2; exclusion.py), by kind, in comparison
+# form. Empty unless a build runs inside excluding(): the development and demo worlds never set it.
+_EXCLUDED: ContextVar[Mapping[str, frozenset[str]] | None] = ContextVar("excluded_identifiers", default=None)
+
+
+@contextmanager
+def excluding(identifiers: Mapping[str, Iterable[str]]) -> Iterator[None]:
+    """Every IdentifierRegistry made inside the block treats the given values of each kind as taken."""
+    token = _EXCLUDED.set(
+        {kind: frozenset(_comparison_form(kind, value) for value in values) for kind, values in identifiers.items()}
+    )
+    try:
+        yield
+    finally:
+        _EXCLUDED.reset(token)
+
+
 class IdentifierRegistry:
-    """Hands out identifiers that are unique within their kind in one world."""
+    """Hands out identifiers that are unique within their kind in one world.
+
+    A registry made inside ids.excluding() also refuses the identifiers of the
+    other worlds it names, so a draw skips them as it skips a value this world
+    already uses; outside it (every development and demo build) nothing is
+    excluded and every draw is unchanged.
+    """
 
     def __init__(self) -> None:
         self._used: dict[str, set[str]] = {}
+        self._excluded = _EXCLUDED.get() or {}
 
     @staticmethod
     def _comparison_form(kind: str, value: str) -> str:
-        return normalize_document_number(value) if kind in NORMALIZED_KINDS else value
+        return _comparison_form(kind, value)
 
     def is_used(self, kind: str, value: str) -> bool:
-        """True when value, or a value equal to it after normalization, is taken."""
-        return self._comparison_form(kind, value) in self._used.get(kind, set())
+        """True when value, or a value equal to it after normalization, is taken or excluded."""
+        form = self._comparison_form(kind, value)
+        return form in self._used.get(kind, set()) or form in self._excluded.get(kind, frozenset())
 
     def claim(self, kind: str, value: str) -> str:
         """Reserve a given value, such as a number a demo constraint fixes."""

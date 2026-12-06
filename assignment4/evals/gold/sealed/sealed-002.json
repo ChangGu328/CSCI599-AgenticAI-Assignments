@@ -1,0 +1,122 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1293144,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-326819",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-24",
+    "invoice_date": "2026-11-25",
+    "invoice_number": "ULR-9901016",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 6945,
+        "delivery_note_numbers": [],
+        "description": "Copper wire 0.75 mm2 red",
+        "item_number": "8874546",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 15,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 463,
+        "uom": "M",
+        "vendor_part_number": "ULR-84277B"
+      },
+      {
+        "amount_cents": 2292,
+        "delivery_note_numbers": [],
+        "description": "Silicone tubing 10 mm black",
+        "item_number": "2880513",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 573,
+        "uom": "M",
+        "vendor_part_number": "ULR-38883"
+      },
+      {
+        "amount_cents": 1286685,
+        "delivery_note_numbers": [],
+        "description": "Flexible conduit 32 mm yellow",
+        "item_number": "5870610",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 405,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3177,
+        "uom": "M",
+        "vendor_part_number": "ULR-10383C"
+      }
+    ],
+    "po_reference": "PO-40037212",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058831020",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1295922,
+    "total_cents": 1295922,
+    "vendor_code": "V007",
+    "vendor_name": "Ulrorrow Tubing Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-002",
+  "variant": "C08-b",
+  "vendor_evidence": []
+}

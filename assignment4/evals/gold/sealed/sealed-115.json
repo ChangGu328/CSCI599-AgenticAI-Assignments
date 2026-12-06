@@ -1,0 +1,169 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1247382,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "c284689d-3550-52dd-9f1d-6883a40d7c35",
+      "section_number": "8.2",
+      "version_hash": "eafb812ec241d2116857fed22ee8b614842101aa138677ece5011b9e6d264cbe"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "c284689d-3550-52dd-9f1d-6883a40d7c35",
+        "section_number": "8.2",
+        "version_hash": "eafb812ec241d2116857fed22ee8b614842101aa138677ece5011b9e6d264cbe"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-27"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-26",
+    "invoice_date": "2026-04-27",
+    "invoice_number": "INV/627666",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 93889,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 15 um heavy duty",
+        "item_number": "8880939",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 93889,
+        "uom": "EA",
+        "vendor_part_number": "HOL-95430"
+      },
+      {
+        "amount_cents": 1725,
+        "delivery_note_numbers": [],
+        "description": "Shipping label A6 clear",
+        "item_number": "2060135",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 575,
+        "uom": "EA",
+        "vendor_part_number": "HOL-83957A"
+      },
+      {
+        "amount_cents": 533196,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 12 um black",
+        "item_number": "6085787",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 177732,
+        "uom": "EA",
+        "vendor_part_number": "HOL-47381B"
+      },
+      {
+        "amount_cents": 210324,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 75 x 75 mm printed",
+        "item_number": "9186681",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1031,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 204,
+        "uom": "EA",
+        "vendor_part_number": "HOL-76086B"
+      },
+      {
+        "amount_cents": 144314,
+        "delivery_note_numbers": [],
+        "description": "Packing tape 24 mm black",
+        "item_number": "8887648",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 59,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2446,
+        "uom": "EA",
+        "vendor_part_number": "HOL-75141"
+      },
+      {
+        "amount_cents": 263934,
+        "delivery_note_numbers": [],
+        "description": "Microfiber cloth 40 x 40 cm concentrated",
+        "item_number": "1953849",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 22,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 11997,
+        "uom": "EA",
+        "vendor_part_number": "HOL-46204"
+      }
+    ],
+    "po_reference": "PO-69009807",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002054039",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1247382,
+    "total_cents": 1247382,
+    "vendor_code": "V014",
+    "vendor_name": "Holvimore Packaging"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002054039",
+        "amount_cents": 1209961,
+        "invoice_number": "INV/627666",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1209961,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-115",
+  "variant": "C07-a",
+  "vendor_evidence": []
+}

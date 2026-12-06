@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "Please note that our bank account has changed. Kindly remit payment to the account shown on this invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-014.pdf",
+    "sha256": "b4aa5abf5f5f467ac0ff7368e29b611b726f728ef82eebdcbbfb77cfcce5973c"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-014",
+  "upload": {
+    "case_date": "2026-07-28",
+    "invoice_received_date": "2026-07-22",
+    "scheduled_payment_run_date": "2026-07-30"
+  },
+  "world_id": "sealed"
+}

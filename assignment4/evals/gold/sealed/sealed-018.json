@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 603440,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "b0d13025-9ba5-54f1-acee-d709da50c2ab",
+      "section_number": "4.3",
+      "version_hash": "2b9d6a1efcd84c8e62168a6e5e9fec6bff829a24901b0d752fa3a3127946316b"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "b0d13025-9ba5-54f1-acee-d709da50c2ab",
+        "section_number": "4.3",
+        "version_hash": "2b9d6a1efcd84c8e62168a6e5e9fec6bff829a24901b0d752fa3a3127946316b"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-14",
+        "item_numbers": [
+          "8424146"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-848460",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-13",
+    "invoice_date": "2026-11-14",
+    "invoice_number": "INV-170539",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 603440,
+        "delivery_note_numbers": [
+          "DN-16196609"
+        ],
+        "description": "Cable tie 300 mm grey",
+        "item_number": "8424146",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 190,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3176,
+        "uom": "EA",
+        "vendor_part_number": "BRA-34941C"
+      }
+    ],
+    "po_reference": "PO-81097823",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880094825787",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 603440,
+    "total_cents": 603440,
+    "vendor_code": "V030",
+    "vendor_name": "Braskivane Wiring Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880094825787",
+        "amount_cents": 603440,
+        "invoice_number": "INV-170539",
+        "vendor_code": "V030"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N7",
+  "needs_revision": false,
+  "payable_cents": 603440,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-018",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

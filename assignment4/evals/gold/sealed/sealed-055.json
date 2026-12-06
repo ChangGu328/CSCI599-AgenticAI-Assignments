@@ -1,0 +1,129 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1266907,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "ef80e6f2-b49b-58aa-aa21-859332b10d63",
+      "section_number": "2",
+      "version_hash": "912c9ad8a3373d9a547cb9924e0a33ae9de23a311a9d6f7186b06d4263566db4"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "ef80e6f2-b49b-58aa-aa21-859332b10d63",
+        "section_number": "2",
+        "version_hash": "912c9ad8a3373d9a547cb9924e0a33ae9de23a311a9d6f7186b06d4263566db4"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-26",
+        "item_number": "1480637"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-394644",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-25",
+    "invoice_date": "2026-10-26",
+    "invoice_number": "HOL247522",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 782447,
+        "delivery_note_numbers": [],
+        "description": "Socket cap screw M12 zinc plated",
+        "item_number": "9551058",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 127,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6161,
+        "uom": "EA",
+        "vendor_part_number": "HOL-51874C"
+      },
+      {
+        "amount_cents": 483000,
+        "delivery_note_numbers": [],
+        "description": "Socket cap screw M12 stainless A2",
+        "item_number": "1480637",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 161,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3000,
+        "uom": "EA",
+        "vendor_part_number": "HOL-53239"
+      },
+      {
+        "amount_cents": 1460,
+        "delivery_note_numbers": [],
+        "description": "Cable tie 250 mm yellow",
+        "item_number": "3460448",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 365,
+        "uom": "EA",
+        "vendor_part_number": "HOL-54568"
+      }
+    ],
+    "po_reference": "PO-11973894",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058815412",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 1266907,
+    "total_cents": 1266907,
+    "vendor_code": "V004",
+    "vendor_name": "Holvesby Fasteners"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058815412",
+        "amount_cents": 1212286,
+        "invoice_number": "HOL247522",
+        "vendor_code": "V004"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1212286,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-055",
+  "variant": "C04-b",
+  "vendor_evidence": []
+}

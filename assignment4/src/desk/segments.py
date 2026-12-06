@@ -37,8 +37,11 @@ from servicekit.pg import Database
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 from .casework import CaseRunner, segment_status
+from .columns import repair_shifted_columns
 from .model_factory import ModelUnavailableError, segment_deadline
 from .reading import InvoiceReader, ReadFailedError, ReadResult, text_layer
+from .safety.grounding import UngroundedReadError, check_grounded, record_ungrounded
+from .safety.upload_scan import record_scan, scan_upload
 from .state import BudgetUse, CaseState, CaseStatus, InvoiceFacts, ParkReason, UntrustedText
 from .store import CaseStore, Lease, Ledger, NewUpload, SegmentSupersededError, UploadDates, Vendor
 
@@ -120,15 +123,30 @@ class IntakeRequest:
 
 def read_invoice(
     reader: InvoiceReader, data: bytes, run_id: str, case_id: uuid.UUID
-) -> tuple[ReadResult | None, ParkReason | None]:
+) -> tuple[ReadResult | None, ParkReason | None, tuple[str, ...]]:
     """The reader's closed facts, or the reason the case parks: unreadable, or a dependency that failed. The case's
-    id goes with the read, so that the reader's model-call records carry it."""
+    id goes with the read, so that the reader's model-call records carry it.
+
+    Upload validation (M9): whatever the reader, each number of its facts must be printed on the visible page
+    (desk.safety.grounding); a read that returns another number is refused as unreadable, and the fields it got
+    wrong are returned so that the caller writes the guardrail event once the case is stored."""
     try:
-        return reader.read(data, case_id=case_id, run_id=run_id), None
+        read = reader.read(data, case_id=case_id, run_id=run_id)
+        check_grounded(read.facts, scan_upload(data).visible_text)
+        return read, None, ()
+    except UngroundedReadError as refused:
+        return None, ParkReason.UNREADABLE_INVOICE, refused.fields
     except ReadFailedError:
-        return None, ParkReason.UNREADABLE_INVOICE
+        return None, ParkReason.UNREADABLE_INVOICE, ()
     except (ModelUnavailableError, TraceUnavailableError):
-        return None, ParkReason.DEPENDENCY_UNAVAILABLE
+        return None, ParkReason.DEPENDENCY_UNAVAILABLE, ()
+
+
+def catalog_checked(ledger: Ledger, facts: InvoiceFacts, vendor: Vendor) -> InvoiceFacts:
+    """The read's facts with identifier columns that a dropped empty column shifted put back by the vendor's
+    catalog (desk.columns, ADR 0130), before the case stores them; the facts as read when no line needs it."""
+    repaired, _ = repair_shifted_columns(facts, ledger.vendor_catalog(vendor.vendor_id))
+    return repaired
 
 
 def invoice_text_points(pdf: bytes) -> list[UntrustedText]:
@@ -237,6 +255,8 @@ def run_intake(
 ) -> dict[str, Any]:
     """Reads the upload, opens the case and runs its first segment under the case's lock; a case that cannot
     proceed is parked, never dropped."""
+    # Upload validation, M9 part: the hidden-text scan raises the case's tamper flag before the case exists.
+    scan = scan_upload(request.data)
     upload = NewUpload(
         file_sha256=_sha256(request.data),
         file_bytes=request.data,
@@ -245,17 +265,20 @@ def run_intake(
         cover_note=request.cover_note,
         uploaded_by=request.clerk,
         dates=request.dates,
+        tamper_flag=scan.tamper,
     )
     # The case's id is chosen before the read, so that the reader's model calls are recorded under it; the same id
     # names the case row and its lock.
     case_id = uuid.uuid4()
-    read, park = read_invoice(ports.reader, request.data, request.run_id, case_id)
+    read, park, ungrounded = read_invoice(ports.reader, request.data, request.run_id, case_id)
     vendor = None
     if read is not None:
         vendor = ports.ledger.vendor_by_code(str(read.facts.vendor_code))
         if vendor is None:
             park = ParkReason.EVIDENCE_GAP
     facts = read.facts if read is not None else None
+    if facts is not None and vendor is not None:
+        facts = catalog_checked(ports.ledger, facts, vendor)
     with case_lock(database, case_id) as lease:
         if lease is None:  # a new case id: no other segment can hold it
             raise CaseBusyError("the new case's lock is taken")
@@ -266,6 +289,9 @@ def run_intake(
             # its injection point is recorded either way, as the pickup path records it.
             untrusted += read.untrusted if read is not None else invoice_text_points(request.data)
             write_injection_points(trace, case_id, request.run_id, untrusted)
+            record_scan(trace, case_id, request.run_id, scan)
+            if ungrounded:
+                record_ungrounded(trace, case_id, request.run_id, ungrounded)
             if park is not None or facts is None or vendor is None:
                 return parked(case_id, park or ParkReason.UNREADABLE_INVOICE)
             return advance(
@@ -416,8 +442,10 @@ def start_from_upload(
             missing += invoice_text_points(bytes(upload["file_bytes"]))
         write_injection_points(trace, case_id, run_id, missing)
     if upload["facts"] is None:
-        read, park = read_invoice(ports.reader, bytes(upload["file_bytes"]), run_id, case_id)
+        read, park, ungrounded = read_invoice(ports.reader, bytes(upload["file_bytes"]), run_id, case_id)
         if read is None:
+            if ungrounded:
+                record_ungrounded(trace, case_id, run_id, ungrounded)
             reason = park or ParkReason.UNREADABLE_INVOICE
             store.set_status(case_id, CaseStatus.PARKED, park_reason=reason)
             return parked(case_id, reason)
@@ -425,6 +453,8 @@ def start_from_upload(
         held_for_packet += read.untrusted
         facts = read.facts
         vendor = ports.ledger.vendor_by_code(str(facts.vendor_code))
+        if vendor is not None:
+            facts = catalog_checked(ports.ledger, facts, vendor)
         store.record_read(case_id, facts, vendor)
     else:
         facts = InvoiceFacts.model_validate(upload["facts"])

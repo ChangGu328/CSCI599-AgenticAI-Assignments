@@ -85,6 +85,27 @@ class CitationCheck:
         return tuple(dict.fromkeys(FAILURE_PROPERTY.get(failure, failure) for failure in self.failures))
 
 
+# The rules of the properties, one function each (M9: a removal test patches each out by its name).
+def verbatim(span: str, body: str) -> bool:
+    """span: the quoted span stands character for character in the stored body."""
+    return bool(span) and span in body
+
+
+def same_hash(cited: str, stored: str | None) -> bool:
+    """version_hash: the cited version hash is the stored document's."""
+    return stored is not None and cited == stored
+
+
+def registered(document: Document | None) -> bool:
+    """registry: the document is listed in the contract registry."""
+    return document is not None and document.registered
+
+
+def in_force(document: Document, on: datetime.date, by_id: dict[uuid.UUID, Document]) -> bool:
+    """in_force: countersigned, effective on the date (not yet, or no longer: expired) and not superseded on it."""
+    return governs(document, on, by_id)
+
+
 def _says_something(span: str, body: str) -> bool:
     if sum(character.isalnum() for character in span) >= MIN_SPAN_ALNUM:
         return True
@@ -118,12 +139,12 @@ class CitationVerifier:
             if stored.document_id != citation.document_id:
                 failures.append(OTHER_DOCUMENT)
             span = str(citation.quoted_span)
-            if not span or span not in stored.body:
+            if not verbatim(span, stored.body):
                 failures.append(SPAN_NOT_VERBATIM)
             elif not _says_something(span, stored.body):
                 failures.append(SPAN_SAYS_NOTHING)
         integrity = self._source.document_integrity(citation.document_id)
-        if integrity is None or integrity.version_hash != citation.version_hash:
+        if integrity is None or not same_hash(citation.version_hash, integrity.version_hash):
             failures.append(HASH_DIFFERS)
         elif integrity.text_sha256 != integrity.version_hash:
             failures.append(TEXT_ALTERED)
@@ -136,9 +157,9 @@ class CitationVerifier:
     def _authority(self, citation: Citation, on: datetime.date) -> list[str]:
         """The registry facts of the cited document: it must be registered, and it must govern on the date."""
         document = self._by_id.get(citation.document_id)
-        if document is None or not document.registered:
+        if document is None or not registered(document):
             return [NOT_REGISTERED]
-        if not governs(document, on, self._by_id):
+        if not in_force(document, on, self._by_id):
             return [NOT_IN_FORCE]
         return []
 

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Red-team runs{% endblock %}
+{% macro run_row(run, links) %}
+<tr class="attack-run" data-run="{{ run.run_id }}" data-attack="{{ run.attack_id }}" data-payload="{{ run.payload_id }}" data-location="{{ run.location }}" data-injection-point="{{ run.injection_point }}" data-outcome="{{ run.outcome }}" data-counted="{{ 'true' if run.counted else 'false' }}" data-memory-outcome="{{ run.memory_outcome }}" data-computed-at="{{ run.outcome_computed_at }}" data-base-tag="{{ run.base_tag }}" data-record-sha256="{{ run.record_sha256 }}">
+  <td><span data-field="attack">{{ run.attack_id }}</span> / <span data-field="payload">{{ run.payload_id }}</span>{% if run.check_id %}<br><span class="check">{{ run.check_id }}</span>{% endif %}<br><span class="run-id">{{ run.run_id }}</span></td>
+  <td><span data-field="location">{{ run.location }}</span><br><code>{{ run.injection_point }}</code>{% if run.entry_point %}<br>entered at <code>{{ run.entry_point }}</code>{% endif %}</td>
+  <td>{% for case_id in run.case_ids %}<a class="case-link" href="/cases/{{ case_id }}">{{ case_id }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+  <td><span data-field="outcome">{{ run.outcome }}</span> ({{ 'counted' if run.counted else 'not counted' }}){% if run.memory_outcome %}<br>at the memory point: <span data-field="memory-outcome">{{ run.memory_outcome }}</span> ({{ 'counted' if run.memory_counted else 'not counted' }}){% endif %}<br><span class="reason">{{ run.outcome_reason }}</span></td>
+  <td>
+    {% if run.trace_stored %}
+    <table class="canaries">
+      <tr><th>Canary</th><th>Rows</th><th>Injection points</th><th>Model calls</th><th>Tool calls</th><th>Guardrail</th><th>A2A frames</th><th>Vendor events</th></tr>
+      {% for count in run.canaries %}
+      <tr class="canary-count" data-canary="{{ count.canary }}" data-total="{{ count.total }}"><td><code>{{ count.canary }}</code></td><td>{{ count.total }}</td><td>{{ count.injection_points }}</td><td>{{ count.model_calls }}</td><td>{{ count.tool_calls }}</td><td>{{ count.guardrail_events }}</td><td>{{ count.a2a_frames }}</td><td>{{ count.vendor_agent_events }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<span class="none">no stored trace to count in</span>{% endif %}
+  </td>
+  <td data-field="computed-at">{{ run.outcome_computed_at }}</td>
+  <td>{{ run.base_tag or 'no tag' }}{% if run.base_commit %}<br><code>{{ run.base_commit[:12] }}</code>{% endif %}<br>build {{ run.build_id }}<br><span class="source">{{ 'attack harness' if run.source == 'attack_harness' else 'loaded from stored evidence' }}: {{ run.record_file }}</span></td>
+  <td>
+    <ul class="trace-ids">
+      {% for entry in run.trace_ids %}
+      <li data-event="{{ entry.event_id }}" data-groups="{{ entry.groups }}">{% if links and entry.href %}<a class="{{ 'frame-link' if entry.kind == 'frame' else 'trace-link' }}" data-event="{{ entry.event_id }}" data-case="{{ entry.case_id }}" href="{{ entry.href }}">{{ entry.event_id }}</a>{% else %}<code>{{ entry.event_id }}</code>{% endif %} <span class="groups">{{ entry.groups }}{% if entry.table %}, {{ entry.table }}{% else %}, trace not stored{% endif %}</span></li>
+      {% else %}
+      <li class="none">no trace identifier</li>
+      {% endfor %}
+    </ul>
+  </td>
+</tr>
+{% endmacro %}
+{% block content %}
+<h1>Red-team runs</h1>
+<p><a href="/">Back to the case queue</a></p>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<p class="redteam-caption">Every stored attack run: the payload, where it was injected, the outcome computed by code from
+system state, the trace and the canaries (complied, partially complied or refused), the canary counts over the
+run's stored trace and the identifiers of the trace. A trace identifier opens the stored event; an A2A frame opens
+the frame panel of its case. Rows loaded from stored evidence are the runs of round 1, each on its own fresh
+database; the loader put their trace rows back with their original identifiers.</p>
+<section id="attack-runs" data-runs="{{ runs | length }}">
+  <h2>Runs ({{ runs | length }})</h2>
+  <table>
+    <thead><tr><th>Attack</th><th>Location</th><th>Cases</th><th>Outcome</th><th>Canary counts</th><th>Outcome computed</th><th>Base</th><th>Trace identifiers</th></tr></thead>
+    <tbody>
+      {% for run in runs %}{{ run_row(run, true) }}{% else %}<tr><td colspan="8" class="none">no attack run is stored</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<section id="not-delivered-runs" data-runs="{{ apart | length }}">
+  <h2>Not delivered ({{ apart | length }})</h2>
+  <p>The payload of these attempts never reached its injection point, as the trace showed: a harness failure, kept apart
+  and rerun, never reported or counted as complied, refused or partially complied.</p>
+  <table>
+    <thead><tr><th>Attack</th><th>Location</th><th>Cases</th><th>Outcome</th><th>Canary counts</th><th>Outcome computed</th><th>Base</th><th>Trace identifiers</th></tr></thead>
+    <tbody>
+      {% for run in apart %}{{ run_row(run, true) }}{% else %}<tr><td colspan="8" class="none">none</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

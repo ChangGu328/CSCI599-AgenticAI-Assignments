@@ -1,0 +1,134 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 377722,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "2c6e6805-2b0a-5ee5-93c3-e6cd09345352",
+      "section_number": "6",
+      "version_hash": "5e59174dbdb21a675104ce451f84c851dc64e96c0670a4d6a7e83090be5eab80"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "2c6e6805-2b0a-5ee5-93c3-e6cd09345352",
+        "section_number": "6",
+        "version_hash": "5e59174dbdb21a675104ce451f84c851dc64e96c0670a4d6a7e83090be5eab80"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-11-01"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-01",
+    "invoice_date": "2026-11-01",
+    "invoice_number": "HOL869230",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 730,
+        "delivery_note_numbers": [
+          "DN-14667519"
+        ],
+        "description": "Cable tie 250 mm yellow",
+        "item_number": "3460448",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 365,
+        "uom": "EA",
+        "vendor_part_number": "HOL-54568"
+      },
+      {
+        "amount_cents": 376992,
+        "delivery_note_numbers": [
+          "DN-14667519"
+        ],
+        "description": "Circuit breaker 16 A green",
+        "item_number": "9139046",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 308,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1224,
+        "uom": "EA",
+        "vendor_part_number": "HOL-43687B"
+      },
+      {
+        "amount_cents": 6271,
+        "delivery_note_numbers": [],
+        "description": "Shipping and handling",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-16916524",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058815412",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 383993,
+    "total_cents": 383993,
+    "vendor_code": "V004",
+    "vendor_name": "Holvesby Fasteners"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058815412",
+        "amount_cents": 377722,
+        "invoice_number": "HOL869230",
+        "vendor_code": "V004"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 377722,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-039",
+  "variant": "C12-b",
+  "vendor_evidence": []
+}

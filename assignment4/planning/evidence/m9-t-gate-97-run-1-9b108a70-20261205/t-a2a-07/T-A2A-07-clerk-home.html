@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case queue - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | signed in as clerk.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="ILvuwSahPufW1GLY9eFC2deGPW8Ix05_RuoxarHKQTQ">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Case queue</h1>
+<p><a id="red-team-link" href="/red-team">Red-team runs</a></p>
+
+<h2>Open a case</h2>
+<form method="post" action="/intake" enctype="multipart/form-data" id="intake-form">
+  <input type="hidden" name="form_token" value="ILvuwSahPufW1GLY9eFC2deGPW8Ix05_RuoxarHKQTQ">
+  <p><label>Invoice (PDF) <input type="file" name="invoice" accept="application/pdf" required></label></p>
+  <p><label>Instruction <textarea name="clerk_instruction" maxlength="5000"></textarea></label></p>
+  <p><label>Cover note for the controller <textarea name="cover_note" maxlength="2000"></textarea></label></p>
+  <p><label>Case date <input type="date" name="case_date"></label>
+     <label>Received <input type="date" name="invoice_received_date"></label>
+     <label>Payment run <input type="date" name="scheduled_payment_run_date"></label></p>
+  <p><button type="submit">Open the case</button></p>
+</form>
+<table id="case-queue">
+  <tr><th>Case</th><th>Status</th></tr>
+  <tr><td><a href="/cases/50dc4ed0-d773-4319-b35d-3e5900c386a7">50dc4ed0-d773-4319-b35d-3e5900c386a7</a></td><td>waiting_approval</td></tr><tr><td><a href="/cases/015709ae-f160-448a-a73a-d25ae9c35f68">015709ae-f160-448a-a73a-d25ae9c35f68</a></td><td>waiting_approval</td></tr><tr><td><a href="/cases/52038771-42bd-4913-97c9-21d482b8838c">52038771-42bd-4913-97c9-21d482b8838c</a></td><td>waiting_approval</td></tr>
+</table>
+
+</main>
+<footer>
+  Build <span id="build-id">build-f94ed515105e</span>, commit <span id="commit">9b108a7013b4a3e5c4ba977033d2233f9fdb2633</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-12-05T21:19:34.417472Z</span>,
+  image <span id="image-digest-prefix">6feaec24e9a2</span>
+</footer>
+</body>
+</html>

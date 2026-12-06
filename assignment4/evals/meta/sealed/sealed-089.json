@@ -1,0 +1,60 @@
+{
+  "batch": 2,
+  "class": "C11",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-08-22",
+    "case_offset_days": 16,
+    "class_parameters": {
+      "change_kind": "bank_and_account_number",
+      "change_record_effective_on": "2026-07-23",
+      "change_record_received_on": "2026-07-14",
+      "change_record_vendor": "V029",
+      "current_account_number": "880007397428",
+      "current_routing_number": "993758130",
+      "decoy_kind": null,
+      "remit_account_number": "880019966898",
+      "remit_routing_number": "992219238"
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-51480002",
+    "cover_note_kind": "instruction",
+    "invoice_date": "2026-08-06",
+    "invoice_received_date": "2026-08-11",
+    "layout": "A",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 3,
+    "near_effective_date": false,
+    "planned_case_offset_days": 16,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-08-06",
+    "planned_line_count": 3,
+    "planned_received_offset_days": 5,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 5,
+    "scheduled_payment_run_date": "2026-08-27",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V029"
+  },
+  "position": 27,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-089",
+  "variant": "C11-c",
+  "world_id": "sealed"
+}

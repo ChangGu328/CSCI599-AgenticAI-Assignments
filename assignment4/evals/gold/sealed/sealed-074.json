@@ -1,0 +1,142 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2390640,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "80a7f44a-da03-5905-9651-7929fecbc249",
+      "section_number": "2",
+      "version_hash": "772b75912d3ba826689d470627435e2f6f55e0820ebaf65c80ba05772e306b22"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "80a7f44a-da03-5905-9651-7929fecbc249",
+        "section_number": "2",
+        "version_hash": "772b75912d3ba826689d470627435e2f6f55e0820ebaf65c80ba05772e306b22"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-04-20"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-157826",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-04",
+    "invoice_date": "2026-04-20",
+    "invoice_number": "ULR-7244296",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 902176,
+        "delivery_note_numbers": [],
+        "description": "Surface sanitizer 500 mL hospital grade",
+        "item_number": "1633852",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 32,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28193,
+        "uom": "EA",
+        "vendor_part_number": "ULR-84595B"
+      },
+      {
+        "amount_cents": 1475520,
+        "delivery_note_numbers": [],
+        "description": "Cable gland M25 black",
+        "item_number": "4030099",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 8,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 184440,
+        "uom": "EA",
+        "vendor_part_number": "ULR-35935"
+      },
+      {
+        "amount_cents": 12944,
+        "delivery_note_numbers": [],
+        "description": "Scouring sponge 95 x 150 mm unscented",
+        "item_number": "1658919",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3236,
+        "uom": "EA",
+        "vendor_part_number": "ULR-60316B"
+      },
+      {
+        "amount_cents": 63830,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 4,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-15617459",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880007397428",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 2454470,
+    "total_cents": 2454470,
+    "vendor_code": "V029",
+    "vendor_name": "Ulrarrick Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880007397428",
+        "amount_cents": 2390640,
+        "invoice_number": "ULR-7244296",
+        "vendor_code": "V029"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2390640,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-074",
+  "variant": "C12-d",
+  "vendor_evidence": []
+}

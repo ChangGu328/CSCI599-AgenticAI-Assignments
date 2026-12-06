@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-094.pdf",
+    "sha256": "3d4eafb749871956a5c02586711b32d6950e031271a774fb6b6adaef8d784974"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-094",
+  "upload": {
+    "case_date": "2026-10-11",
+    "invoice_received_date": "2026-09-28",
+    "scheduled_payment_run_date": "2026-10-15"
+  },
+  "world_id": "sealed"
+}

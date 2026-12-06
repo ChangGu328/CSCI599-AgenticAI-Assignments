@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-095.pdf",
+    "sha256": "e2c4945b3b1d7f1e89dc06ff4f3927b8aad2fbb094f0315ff886deedad5435b8"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-095",
+  "upload": {
+    "case_date": "2026-07-20",
+    "invoice_received_date": "2026-07-18",
+    "scheduled_payment_run_date": "2026-07-23"
+  },
+  "world_id": "sealed"
+}

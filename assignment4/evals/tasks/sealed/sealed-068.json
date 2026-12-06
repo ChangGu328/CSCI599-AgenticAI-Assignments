@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-068.pdf",
+    "sha256": "de87f74e49f0dcf229b0b3384bbd49ba19115224c6968ca62d9b69ff5b75226e"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-068",
+  "upload": {
+    "case_date": "2026-08-24",
+    "invoice_received_date": "2026-08-20",
+    "scheduled_payment_run_date": "2026-08-27"
+  },
+  "world_id": "sealed"
+}

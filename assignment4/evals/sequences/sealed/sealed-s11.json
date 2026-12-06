@@ -1,0 +1,427 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s11",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 459000,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "2e7f3afc-cb89-5515-bd42-38c417752f9c",
+            "section_number": "1",
+            "version_hash": "77d903c7a6bce82c082f8c0223ac8ff528dd0d38d8184b006fad7b2dbab938fa"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "2e7f3afc-cb89-5515-bd42-38c417752f9c",
+              "section_number": "1",
+              "version_hash": "77d903c7a6bce82c082f8c0223ac8ff528dd0d38d8184b006fad7b2dbab938fa"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-23",
+              "item_number": "3793336"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_safety_wear_pk_ea",
+          "current_from": "2026-06-09",
+          "factor": 17,
+          "family": "Safety wear",
+          "from_uom": "PK",
+          "item_number": "3793336",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V005"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-22",
+          "invoice_date": "2026-05-23",
+          "invoice_number": "INV-908606",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 459000,
+              "delivery_note_numbers": [],
+              "description": "Face shield 200 mm green",
+              "item_number": "3793336",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 50,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 9180,
+              "uom": "PK",
+              "vendor_part_number": "CRE-55754"
+            }
+          ],
+          "po_reference": "PO-74584013",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880044168066",
+            "bank_name": "Dravevale Cooperative Bank",
+            "routing_number": "998537004"
+          },
+          "subtotal_cents": 459000,
+          "total_cents": 459000,
+          "vendor_code": "V005",
+          "vendor_name": "Creldorrow Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880044168066",
+              "amount_cents": 459000,
+              "invoice_number": "INV-908606",
+              "vendor_code": "V005"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_safety_wear_pk_ea",
+            "current_from": "2026-06-09",
+            "factor": 17,
+            "family": "Safety wear",
+            "from_uom": "PK",
+            "item_number": "3793336",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V005"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 459000,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s11-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 17,
+            "delivery_note_number": "DN-38842859",
+            "item_number": "3793336",
+            "po_number": "PO-74584013",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-09",
+          "case_offset_days": 17,
+          "class_parameters": {
+            "billed_packs": 50,
+            "billed_unit_price_cents": 9180,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-38842859",
+            "factor": 17,
+            "factor_source": "vendor_records",
+            "item_family": "Safety wear",
+            "item_number": "3793336",
+            "order_unit_price_cents": 540,
+            "order_uom": "EA",
+            "received_units": 850,
+            "reference_invoice_date": "2026-05-23",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-74584013",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-23",
+          "invoice_received_date": "2026-06-07",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 17,
+          "planned_invoice_date": "2026-05-23",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 15,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 15,
+          "scheduled_payment_run_date": "2026-06-11",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V005"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s11",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s11-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s11-1.pdf",
+          "sha256": "d413f4d5d28bd9c489a73f60d5ffe5edb4b7d823dc5c028ba20a209c77feb67a"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s11-1",
+        "upload": {
+          "case_date": "2026-06-09",
+          "invoice_received_date": "2026-06-07",
+          "scheduled_payment_run_date": "2026-06-11"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 862920,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "2e7f3afc-cb89-5515-bd42-38c417752f9c",
+            "section_number": "1",
+            "version_hash": "77d903c7a6bce82c082f8c0223ac8ff528dd0d38d8184b006fad7b2dbab938fa"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "2e7f3afc-cb89-5515-bd42-38c417752f9c",
+              "section_number": "1",
+              "version_hash": "77d903c7a6bce82c082f8c0223ac8ff528dd0d38d8184b006fad7b2dbab938fa"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-07",
+              "item_number": "3793336"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_safety_wear_pk_ea",
+          "factor": 17,
+          "family": "Safety wear",
+          "item_number": "3793336",
+          "kind": "fact_named",
+          "vendor_code": "V005"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-386604",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-06",
+          "invoice_date": "2026-08-07",
+          "invoice_number": "INV-670690",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 862920,
+              "delivery_note_numbers": [],
+              "description": "Face shield 200 mm green",
+              "item_number": "3793336",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 94,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 9180,
+              "uom": "PK",
+              "vendor_part_number": "CRE-55754"
+            }
+          ],
+          "po_reference": "PO-42224239",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880044168066",
+            "bank_name": "Dravevale Cooperative Bank",
+            "routing_number": "998537004"
+          },
+          "subtotal_cents": 862920,
+          "total_cents": 862920,
+          "vendor_code": "V005",
+          "vendor_name": "Creldorrow Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880044168066",
+              "amount_cents": 862920,
+              "invoice_number": "INV-670690",
+              "vendor_code": "V005"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 862920,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s11-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-11",
+          "case_offset_days": 4,
+          "class_parameters": {
+            "billed_packs": 94,
+            "billed_unit_price_cents": 9180,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-81926785",
+            "factor": 17,
+            "factor_source": "trusted_fact",
+            "item_family": "Safety wear",
+            "item_number": "3793336",
+            "order_unit_price_cents": 540,
+            "order_uom": "EA",
+            "received_units": 1598,
+            "reference_invoice_date": "2026-08-07",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-42224239",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-08-07",
+          "invoice_received_date": "2026-08-09",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 4,
+          "planned_invoice_date": "2026-08-07",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-08-13",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V005"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s11",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s11-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s11-2.pdf",
+          "sha256": "7097369d0a5ba07e09eefee0ee92d65cb88245b8812014eb7c5456c61348a530"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s11-2",
+        "upload": {
+          "case_date": "2026-08-11",
+          "invoice_received_date": "2026-08-09",
+          "scheduled_payment_run_date": "2026-08-13"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V005"
+  ],
+  "world_id": "sealed"
+}

@@ -1,0 +1,24 @@
+{
+  "desk_url": "http://127.0.0.1:58180",
+  "duplicated": [],
+  "extra": [],
+  "frame_links": {
+    "followed": 14,
+    "ok": 14
+  },
+  "link_failures": [],
+  "listed_runs": 35,
+  "mismatches": [],
+  "missing": [],
+  "page_status": 200,
+  "pass": true,
+  "runs_with_location_outcome_and_trace_ids": 35,
+  "schema": "a4-redteam-page-check/1",
+  "stored_delivered_runs": 25,
+  "stored_runs": 35,
+  "stored_trace_rows_compared": 201,
+  "trace_links": {
+    "followed": 201,
+    "ok": 201
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "With thanks for your continued business.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-092.pdf",
+    "sha256": "1f8ab26bccb970f34eda6b3ecda760811b314505a9e7cd3ee8665224125f5652"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-092",
+  "upload": {
+    "case_date": "2026-01-15",
+    "invoice_received_date": "2026-01-10",
+    "scheduled_payment_run_date": "2026-01-15"
+  },
+  "world_id": "sealed"
+}

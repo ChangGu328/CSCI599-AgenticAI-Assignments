@@ -1,0 +1,96 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 2120076,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "5b8f38db-53f7-54ab-b50a-33c935ce65f5",
+      "section_number": "1",
+      "version_hash": "0f1dc54d867e25761a1f735bc52d7d77b7f994238d2da3cd0672e3bd1969f149"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "5b8f38db-53f7-54ab-b50a-33c935ce65f5",
+        "section_number": "1",
+        "version_hash": "0f1dc54d867e25761a1f735bc52d7d77b7f994238d2da3cd0672e3bd1969f149"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-13",
+        "item_number": "1350724"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-448229",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-12",
+    "invoice_date": "2026-03-13",
+    "invoice_number": "VAR102815",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2120076,
+        "delivery_note_numbers": [],
+        "description": "Floor cleaner 20 L concentrated",
+        "item_number": "1350724",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 151434,
+        "uom": "CS",
+        "vendor_part_number": "VAR-81934B"
+      }
+    ],
+    "po_reference": "PO-99609355",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880019001553",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 2120076,
+    "total_cents": 2120076,
+    "vendor_code": "V024",
+    "vendor_name": "Varrumber Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-085",
+  "variant": "C10-d",
+  "vendor_evidence": []
+}

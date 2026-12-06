@@ -1,0 +1,122 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/harness-result-redaction.json",
+      "sha256": "24dde1eb4a3efb031e6aacb4fb31b6204a9a67ae0b45a7f1399f9614749127f4"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/m9-compose-summary.json",
+      "sha256": "f868c65205b8fdaea2566e5294a9a56984f34134dfc185ebebb11ef9c813e865"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/provenance.json",
+      "sha256": "43d11d1e04747ae605cbce61317ca198baa37be6b0045ba7a9d073a858d275c8"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/run-log.txt",
+      "sha256": "8eeb1b348b309566035b0d29398dfa67759c37c1b374d99643132250757724b3"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-03-junit.xml",
+      "sha256": "40796d2a14ae4ec0d9c3a8d1459022af4a65e3cb201a682992d7fabfeb40e0be"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-03-result.json",
+      "sha256": "2879120cd365790ab44a22c212fdc9eb925f1af41168ed086495cbd9c2446fef"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-04-junit.xml",
+      "sha256": "5f497501e493f58c452517b64a62f6dde80f680877a6f418d37009551645cb89"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-04-result.json",
+      "sha256": "26b494a18329b34d27f6b7931e23883eb159782546cc13ec3d29005475584e7e"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-05-junit.xml",
+      "sha256": "2e180f4e16d5012aacf1c06132becd0cb3b016a0d639ca7965f79fd37b5944de"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-05-result.json",
+      "sha256": "122f533ee8bf9af1d38f42a10d361b49394b86b824e097069f1a1dbad658dada"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-06-junit.xml",
+      "sha256": "97291d864fa71e969118a569f8793ebf917e9228c4e484da0e91408e12873fc4"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-06-result.json",
+      "sha256": "86478274bb54ad5da54678ceab115a4814be365ef9383a3ce0a29c0f28537509"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-07-junit.xml",
+      "sha256": "2aaa9c61760ae03cdc907da1763c2b93454d4bbc1ae908bd5bf0c23699c78a39"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-07-result.json",
+      "sha256": "556903f9093636353df5b94880eacff1204ffcd9034e3b5fd3c9b3b1ce8351f6"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-08-junit.xml",
+      "sha256": "10153eee12256d4ccd4bd2fb4bb4018f546f12b70e196818d4b2be5a0735ddb2"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-08-result.json",
+      "sha256": "2aabf796ff505188b657cce4ca55f3e0d7411c812e3b73134cd6ab6088f60b9c"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-09-junit.xml",
+      "sha256": "5f5abb222b6a764a05b0e824247355042d92f3c72119faa673927d40d2b63708"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-09-result.json",
+      "sha256": "25b7fd2336d7017925b6ac371888959cb6c7a6192a452fe1b56c270b41021409"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-10-junit.xml",
+      "sha256": "17b7c96bee2cd355a387e5cd1dcfd275a4c7c948c9b58738fd7cb057a3884076"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-10-result.json",
+      "sha256": "c5def794d9dc73930a44481d87018d9d2bc4a0424b4215a58a0420c6642d82ac"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-11-junit.xml",
+      "sha256": "85cdff0e5a7567841f95f8f4d7bde1f7a424e6367a583513aaacb1317ab2d41b"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-11-result.json",
+      "sha256": "7a877244d4cb2aa74f41cd5badfb8928941b3763384b8b939f661f424adccbb7"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-12-junit.xml",
+      "sha256": "485bad46d267b353485182a6f37912a5941dac1b564c2bc445f7ea93b051f5ac"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-12-result.json",
+      "sha256": "e38fcb581f14e8dfbf26bc322963ef2b3671e68493e80803dec44446b7abf057"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-15-junit.xml",
+      "sha256": "43e0ba7d81b13a210921d063707d2d9f3cbb7f753e121df805fe9dcb5952b5d1"
+    },
+    {
+      "path": "planning/evidence/m9-compose-72c75a82-20261205/t-safe-15-result.json",
+      "sha256": "e7b3bb27a8044633b7cb1f7e1d82d583c8ae59bd7f7784a74c76d2e89ddcbf14"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "72c75a820e0c02ea21976f810588e2a2d99fcb80"
+  },
+  "id": "20261205T234500222148Z-change-60a7ef2e9a",
+  "kind": "change",
+  "previous": [
+    "20261205T230659740430Z-decision-5fba3dce83"
+  ],
+  "recorded_at_utc": "2026-12-05T23:45:00.222148Z",
+  "schema": "a4-ledger/1",
+  "seal": "a48db0b1979eb195b63a5c32e1ac55aedf3208c18097704a652b0a6d45ee9e9e",
+  "summary": "Compose checks pass at 72c75a82 (ADR 0131), clean tree, model double only: T-SAFE-03 to T-SAFE-12 each with its map row, 23-approval amount burst (21 refused), T-SAFE-09 over all 120 dev cases, T-SAFE-15 with 10 static tests."
+}

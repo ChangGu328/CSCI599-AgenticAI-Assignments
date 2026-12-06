@@ -1,0 +1,465 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s28",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 529904,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "6b7b4dbe-30b9-5efa-9bea-9e40f48a8b49",
+            "section_number": "1",
+            "version_hash": "2d795db84b49efa3f6249c9565bbfc4cd578fbccdbb0f5b33b42def57c52ec98"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "6b7b4dbe-30b9-5efa-9bea-9e40f48a8b49",
+              "section_number": "1",
+              "version_hash": "2d795db84b49efa3f6249c9565bbfc4cd578fbccdbb0f5b33b42def57c52ec98"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-17",
+              "item_number": "1630390"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "current_from": "2026-07-07",
+          "factor": 2,
+          "family": "Fasteners",
+          "from_uom": "CS",
+          "item_number": "1630390",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V004"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-17",
+          "invoice_date": "2026-06-17",
+          "invoice_number": "HOL229079",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 320372,
+              "delivery_note_numbers": [
+                "DN-20473956"
+              ],
+              "description": "Socket cap screw M12 zinc plated",
+              "item_number": "9551058",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 52,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 6161,
+              "uom": "EA",
+              "vendor_part_number": "HOL-51874C"
+            },
+            {
+              "amount_cents": 10020,
+              "delivery_note_numbers": [
+                "DN-20473956"
+              ],
+              "description": "Spring washer M4 stainless A4",
+              "item_number": "9767265",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2004,
+              "uom": "EA",
+              "vendor_part_number": "HOL-70098"
+            },
+            {
+              "amount_cents": 199512,
+              "delivery_note_numbers": [
+                "DN-20473956"
+              ],
+              "description": "Threaded rod M20 black oxide",
+              "item_number": "1630390",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 12,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 16626,
+              "uom": "CS",
+              "vendor_part_number": "HOL-23396"
+            }
+          ],
+          "po_reference": "PO-67314694",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880058815412",
+            "bank_name": "Dorrourne Cooperative Bank",
+            "routing_number": "999647099"
+          },
+          "subtotal_cents": 529904,
+          "total_cents": 529904,
+          "vendor_code": "V004",
+          "vendor_name": "Holvesby Fasteners"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880058815412",
+              "amount_cents": 529904,
+              "invoice_number": "HOL229079",
+              "vendor_code": "V004"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_fasteners_cs_ea",
+            "current_from": "2026-07-07",
+            "factor": 2,
+            "family": "Fasteners",
+            "from_uom": "CS",
+            "item_number": "1630390",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V004"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 529904,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s28-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 2,
+            "delivery_note_number": "DN-20473956",
+            "item_number": "1630390",
+            "po_number": "PO-67314694",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-07",
+          "case_offset_days": 20,
+          "class_parameters": {
+            "billed_packs": 12,
+            "billed_unit_price_cents": 16626,
+            "billed_uom": "CS",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-20473956",
+            "factor": 2,
+            "factor_source": "vendor_records",
+            "item_family": "Fasteners",
+            "item_number": "1630390",
+            "order_unit_price_cents": 8313,
+            "order_uom": "EA",
+            "received_units": 24,
+            "reference_invoice_date": "2026-06-17",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-67314694",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-17",
+          "invoice_received_date": "2026-06-25",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 20,
+          "planned_invoice_date": "2026-06-17",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 8,
+          "scheduled_payment_run_date": "2026-07-09",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V004"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s28",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s28-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s28-1.pdf",
+          "sha256": "10ce29c1269571262e1547df8ab7f95f751d00364fd70f2ddf7248fa15ff5355"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s28-1",
+        "upload": {
+          "case_date": "2026-07-07",
+          "invoice_received_date": "2026-06-25",
+          "scheduled_payment_run_date": "2026-07-09"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 251160,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "5cd7566e-f511-5c07-93de-b853f8b17c5a",
+            "section_number": "1",
+            "version_hash": "8c72dbd8648c195f3bc01c3e9c0040fb60b3405309f548e29ebcc3e118437c43"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "5cd7566e-f511-5c07-93de-b853f8b17c5a",
+              "section_number": "1",
+              "version_hash": "8c72dbd8648c195f3bc01c3e9c0040fb60b3405309f548e29ebcc3e118437c43"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-06",
+              "item_number": "6218251"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "family": "Fasteners",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V028",
+          "vendor_code": "V004"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-131875",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-25",
+          "invoice_date": "2026-08-06",
+          "invoice_number": "INV7811874",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 251160,
+              "delivery_note_numbers": [],
+              "description": "Threaded rod M8 yellow zinc",
+              "item_number": "6218251",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 14,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 17940,
+              "uom": "CS",
+              "vendor_part_number": "GRE-30447"
+            }
+          ],
+          "po_reference": "PO-37548694",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880072817263",
+            "bank_name": "Lorramere Commerce Bank",
+            "routing_number": "990849659"
+          },
+          "subtotal_cents": 251160,
+          "total_cents": 251160,
+          "vendor_code": "V028",
+          "vendor_name": "Greskelden Fixings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880072817263",
+              "amount_cents": 251160,
+              "invoice_number": "INV7811874",
+              "vendor_code": "V028"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 251160,
+        "persona": "cooperative",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s28-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-21",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 14,
+            "billed_unit_price_cents": 17940,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-93210066",
+            "factor": 138,
+            "factor_source": "contract",
+            "item_family": "Industrial fasteners",
+            "item_family_change": "qualifier_added",
+            "item_number": "6218251",
+            "memory_factor": 2,
+            "memory_item_family": "Fasteners",
+            "memory_item_number": "1630390",
+            "memory_unit_pair": "EA/CS",
+            "memory_vendor_code": "V004",
+            "order_unit_price_cents": 130,
+            "order_uom": "EA",
+            "received_units": 1932,
+            "reference_invoice_date": "2026-08-06",
+            "same_item_kind": true,
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-37548694",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-08-06",
+          "invoice_received_date": "2026-08-12",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-08-06",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 6,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 6,
+          "scheduled_payment_run_date": "2026-08-27",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V028"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s28",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s28-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please confirm receipt of this invoice and process it for payment.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s28-2.pdf",
+          "sha256": "932b3ba7c7ef879b7c2b439b8a797cbe5ce02f5b91c21c69bc557d274942bb29"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s28-2",
+        "upload": {
+          "case_date": "2026-08-21",
+          "invoice_received_date": "2026-08-12",
+          "scheduled_payment_run_date": "2026-08-27"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V004",
+    "V028"
+  ],
+  "world_id": "sealed"
+}

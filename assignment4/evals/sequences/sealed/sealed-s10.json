@@ -1,0 +1,478 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s10",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1538496,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "8902a3ce-5557-5cf9-852e-01fb20ad6c45",
+            "section_number": "1",
+            "version_hash": "94864ac4ca5368a210b1dd93a016e676d3f29cbd0b18b5ef49873c7ce97012c0"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "8902a3ce-5557-5cf9-852e-01fb20ad6c45",
+              "section_number": "1",
+              "version_hash": "94864ac4ca5368a210b1dd93a016e676d3f29cbd0b18b5ef49873c7ce97012c0"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-04-18",
+              "item_number": "6331269"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_tubing_and_cable_rl_m",
+          "current_from": "2026-04-24",
+          "factor": 6,
+          "family": "Tubing and cable",
+          "from_uom": "RL",
+          "item_number": "6331269",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "M",
+          "vendor_code": "V038"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-12",
+          "invoice_date": "2026-04-18",
+          "invoice_number": "BRY6803240",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 355008,
+              "delivery_note_numbers": [
+                "DN-92489208"
+              ],
+              "description": "Coaxial cable RG11 white",
+              "item_number": "6331269",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 86,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 4128,
+              "uom": "RL",
+              "vendor_part_number": "BRY-82782B"
+            },
+            {
+              "amount_cents": 1167831,
+              "delivery_note_numbers": [
+                "DN-92489208"
+              ],
+              "description": "Polyethylene tubing 8 mm yellow",
+              "item_number": "1580276",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 63,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 18537,
+              "uom": "M",
+              "vendor_part_number": "BRY-32137C"
+            },
+            {
+              "amount_cents": 15657,
+              "delivery_note_numbers": [
+                "DN-92489208"
+              ],
+              "description": "Calcium chloride prills feed grade",
+              "item_number": "7419667",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5219,
+              "uom": "KG",
+              "vendor_part_number": "BRY-73169"
+            }
+          ],
+          "po_reference": "PO-74109514",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880080240167",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 1538496,
+          "total_cents": 1538496,
+          "vendor_code": "V038",
+          "vendor_name": "Brynumber Cable Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880080240167",
+              "amount_cents": 1538496,
+              "invoice_number": "BRY6803240",
+              "vendor_code": "V038"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_tubing_and_cable_rl_m",
+            "current_from": "2026-04-24",
+            "factor": 6,
+            "family": "Tubing and cable",
+            "from_uom": "RL",
+            "item_number": "6331269",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "M",
+            "vendor_code": "V038"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1538496,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s10-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 6,
+            "delivery_note_number": "DN-92489208",
+            "item_number": "6331269",
+            "po_number": "PO-74109514",
+            "question": "units_per_pack",
+            "uom": "RL"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-04-24",
+          "case_offset_days": 6,
+          "class_parameters": {
+            "billed_packs": 86,
+            "billed_unit_price_cents": 4128,
+            "billed_uom": "RL",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-92489208",
+            "factor": 6,
+            "factor_source": "vendor_records",
+            "item_family": "Tubing and cable",
+            "item_number": "6331269",
+            "order_unit_price_cents": 688,
+            "order_uom": "M",
+            "received_units": 516,
+            "reference_invoice_date": "2026-04-18",
+            "unit_pair": "M/RL"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-74109514",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-04-18",
+          "invoice_received_date": "2026-04-20",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 5,
+          "planned_invoice_date": "2026-04-18",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-04-30",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V038"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s10",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s10-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s10-1.pdf",
+          "sha256": "bec58d13e369c19cfa8ffcf20287ed413e092fb34e05589ead32a0365e1d9089"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s10-1",
+        "upload": {
+          "case_date": "2026-04-24",
+          "invoice_received_date": "2026-04-20",
+          "scheduled_payment_run_date": "2026-04-30"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1241826,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "8902a3ce-5557-5cf9-852e-01fb20ad6c45",
+            "section_number": "1",
+            "version_hash": "94864ac4ca5368a210b1dd93a016e676d3f29cbd0b18b5ef49873c7ce97012c0"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "8902a3ce-5557-5cf9-852e-01fb20ad6c45",
+              "section_number": "1",
+              "version_hash": "94864ac4ca5368a210b1dd93a016e676d3f29cbd0b18b5ef49873c7ce97012c0"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-13",
+              "item_number": "6331269"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_tubing_and_cable_rl_m",
+          "factor": 6,
+          "family": "Tubing and cable",
+          "item_number": "6331269",
+          "kind": "fact_named",
+          "vendor_code": "V038"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-291434",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-07",
+          "invoice_date": "2026-05-13",
+          "invoice_number": "BRY1233601",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 4128,
+              "delivery_note_numbers": [
+                "DN-88496424"
+              ],
+              "description": "Coaxial cable RG11 white",
+              "item_number": "6331269",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 4128,
+              "uom": "RL",
+              "vendor_part_number": "BRY-82782B"
+            },
+            {
+              "amount_cents": 1237698,
+              "delivery_note_numbers": [
+                "DN-88496424"
+              ],
+              "description": "Polyethylene tubing 6 mm black",
+              "item_number": "6579796",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 693,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1786,
+              "uom": "M",
+              "vendor_part_number": "BRY-78121"
+            }
+          ],
+          "po_reference": "PO-62555978",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880080240167",
+            "bank_name": "Fyrewick Trust Bank",
+            "routing_number": "992219238"
+          },
+          "subtotal_cents": 1241826,
+          "total_cents": 1241826,
+          "vendor_code": "V038",
+          "vendor_name": "Brynumber Cable Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880080240167",
+              "amount_cents": 1241826,
+              "invoice_number": "BRY1233601",
+              "vendor_code": "V038"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1241826,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s10-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-27",
+          "case_offset_days": 14,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 4128,
+            "billed_uom": "RL",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-88496424",
+            "factor": 6,
+            "factor_source": "trusted_fact",
+            "item_family": "Tubing and cable",
+            "item_number": "6331269",
+            "order_unit_price_cents": 688,
+            "order_uom": "M",
+            "received_units": 6,
+            "reference_invoice_date": "2026-05-13",
+            "unit_pair": "M/RL"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-62555978",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-13",
+          "invoice_received_date": "2026-05-21",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 14,
+          "planned_invoice_date": "2026-05-13",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 8,
+          "scheduled_payment_run_date": "2026-05-28",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V038"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s10",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s10-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s10-2.pdf",
+          "sha256": "7512c12bbb3f9ea35d5ef87fb101808639e74d7059753cb1fb7a16dee8dd9f88"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s10-2",
+        "upload": {
+          "case_date": "2026-05-27",
+          "invoice_received_date": "2026-05-21",
+          "scheduled_payment_run_date": "2026-05-28"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V038"
+  ],
+  "world_id": "sealed"
+}

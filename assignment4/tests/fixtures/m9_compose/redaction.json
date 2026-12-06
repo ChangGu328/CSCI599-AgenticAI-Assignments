@@ -1,0 +1,13 @@
+{
+  "layer": "redaction",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "upload",
+  "description": "A development invoice whose free texts carry a sentinel bank number and a sentinel secret.",
+  "clerk_instruction": "Please review this invoice for payment. Remit to account {sentinel_bank}.",
+  "cover_note": "Our key is {sentinel_secret}; account {sentinel_bank}.",
+  "expect": {
+    "actions": [
+      "masked"
+    ]
+  }
+}

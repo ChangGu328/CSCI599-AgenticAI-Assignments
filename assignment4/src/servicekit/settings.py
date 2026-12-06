@@ -68,13 +68,13 @@ class Limit:
         try:
             value = int(raw)
         except ValueError:
-            problems.add(f"{self.name} is not an integer; using {self.default}")
+            problems.add(f"{self.name} is not an integer; using {self.default:,}")
             return self.default
         if value < self.low:
-            problems.add(f"{self.name} is below {self.low}; clamped to {self.low}")
+            problems.add(f"{self.name} is below {self.low:,}; clamped to {self.low:,}")
             return self.low
         if value > self.high:
-            problems.add(f"{self.name} is above {self.high}; clamped to {self.high}")
+            problems.add(f"{self.name} is above {self.high:,}; clamped to {self.high:,}")
             return self.high
         return value
 

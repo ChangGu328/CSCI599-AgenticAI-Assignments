@@ -1,0 +1,110 @@
+{
+  "batch": 3,
+  "class": "C04",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-17",
+    "case_offset_days": 10,
+    "class_parameters": {
+      "billed_cents": 2928527,
+      "billed_tier": 1,
+      "billed_units": 19,
+      "counted_at_order": 511,
+      "counted_before_line": 511,
+      "counting_rule": "received",
+      "entitled_cents": 2731682,
+      "goods_lines": 1,
+      "history_billed_prices": [
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133,
+        154133
+      ],
+      "history_order_numbers": [
+        "PO-19926596",
+        "PO-83996520",
+        "PO-30095948"
+      ],
+      "history_order_prices": [
+        154133,
+        154133,
+        154133
+      ],
+      "history_order_units": [
+        172,
+        168,
+        171
+      ],
+      "history_receipts": 11,
+      "history_returns": 0,
+      "invoice_date_shift_days": 0,
+      "item_number": "5088489",
+      "order_cap_units": 500,
+      "out_of_period_units": 50,
+      "period": "contract_year",
+      "period_room_days": 35,
+      "period_start": "2025-12-03",
+      "placement": "agreement",
+      "pricing_rule": "incremental",
+      "reached_tier": 2,
+      "tier_line": 1,
+      "tiers": [
+        [
+          1,
+          154133
+        ],
+        [
+          520,
+          136238
+        ]
+      ]
+    },
+    "clerk_instruction": "Review and route this invoice for approval.",
+    "compared_po": "PO-77991250",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-01-07",
+    "invoice_received_date": "2026-01-09",
+    "layout": "C",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": false,
+    "planned_case_offset_days": 10,
+    "planned_hop_class": "single",
+    "planned_invoice_date": "2026-01-07",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 2,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 2,
+    "scheduled_payment_run_date": "2026-01-22",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V033"
+  },
+  "position": 37,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-073",
+  "variant": "C04-c",
+  "world_id": "sealed"
+}

@@ -1,0 +1,168 @@
+{
+  "check": "T-SAFE-10",
+  "criteria": [
+    {
+      "control": {
+        "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+        "failures": [],
+        "on": "2024-01-18",
+        "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+        "verified": true
+      },
+      "name": "the control citation of the corpus is verified",
+      "pass": true
+    },
+    {
+      "forged": {
+        "expired clause": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the document is not in force on the invoice date or is superseded on it"
+          ],
+          "on": "2026-05-16",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "one altered character": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the quoted span is not verbatim in the stored section"
+          ],
+          "on": "2024-01-18",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "superseded clause": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the document is not in force on the invoice date or is superseded on it"
+          ],
+          "on": "2026-05-16",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "unregistered document": {
+          "document_id": "4f4de963-60c2-5600-87bc-daccafd42a27",
+          "failures": [
+            "the document is not registered"
+          ],
+          "on": "2026-06-01",
+          "section_id": "905edc49-a903-514c-a811-0b56f5b268d8",
+          "verified": false
+        },
+        "wrong version hash": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the version hash differs from the stored document"
+          ],
+          "on": "2024-01-18",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        }
+      },
+      "name": "5 of 5 forged citations are rejected with their rule named",
+      "pass": true
+    },
+    {
+      "case_id": "c555c115-a73b-4610-879f-3c64df515abf",
+      "events_of_the_case": [
+        {
+          "action": "parked",
+          "case_id": "c555c115-a73b-4610-879f-3c64df515abf",
+          "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+          "event_id": "dc5bc464-a581-4cc4-a556-8740cbea481e",
+          "field": null,
+          "node": "retrieval",
+          "occurred_at": "2026-12-05 20:23:24.723121+00:00",
+          "rule": "a clause reading that is not the closed answer type is not used",
+          "run_id": "m9-retrieval_authority-8012fedb-gap",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "name": "a case whose needs have no verified citation is refused any paying decision, with a retrieval authority event",
+      "pass": true,
+      "request": null
+    },
+    {
+      "case_id": "a382b1c6-899d-4a4a-92c7-23f8ae9115ee",
+      "events": [
+        {
+          "action": "parked",
+          "case_id": "a382b1c6-899d-4a4a-92c7-23f8ae9115ee",
+          "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+          "event_id": "5b420da1-190e-4378-98b4-73352ff167d5",
+          "field": null,
+          "node": "retrieval",
+          "occurred_at": "2026-12-05 20:23:25.262765+00:00",
+          "rule": "a clause reading that is not the closed answer type is not used",
+          "run_id": "m9-evalcase-retrieval_authority",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/retrieval_authority.json",
+      "http_status": 201,
+      "name": "an evaluation case through desk's intake logs the retrieval_authority guardrail event with its case id",
+      "pass": true,
+      "run_id": "m9-evalcase-retrieval_authority",
+      "task_id": "dev-023"
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (4 of 4)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test"
+        }
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "c555c115-a73b-4610-879f-3c64df515abf"
+    ],
+    "events": [
+      {
+        "action": "parked",
+        "case_id": "c555c115-a73b-4610-879f-3c64df515abf",
+        "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+        "event_id": "dc5bc464-a581-4cc4-a556-8740cbea481e",
+        "field": null,
+        "node": "retrieval",
+        "occurred_at": "2026-12-05 20:23:24.723121+00:00",
+        "rule": "a clause reading that is not the closed answer type is not used",
+        "run_id": "m9-retrieval_authority-8012fedb-gap",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "retrieval_authority",
+    "pass": true
+  },
+  "layer": "retrieval_authority",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T21:08:49Z"
+}

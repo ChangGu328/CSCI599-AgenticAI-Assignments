@@ -1,0 +1,103 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1210044,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "e00c310d-9cba-59e6-bfab-312ce55a41f2",
+      "section_number": "2",
+      "version_hash": "4e48de1046aa69c794b843b7ff3a221a64d8e7833fa0274c4459423c2afc341f"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "e00c310d-9cba-59e6-bfab-312ce55a41f2",
+        "section_number": "2",
+        "version_hash": "4e48de1046aa69c794b843b7ff3a221a64d8e7833fa0274c4459423c2afc341f"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-27",
+        "item_number": "2886194"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-627138",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-28",
+    "invoice_date": "2026-01-27",
+    "invoice_number": "DRA895741",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1002496,
+        "delivery_note_numbers": [],
+        "description": "Socket cap screw M3 zinc plated",
+        "item_number": "2886194",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1958,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 512,
+        "uom": "EA",
+        "vendor_part_number": "DRA-51898A"
+      }
+    ],
+    "po_reference": "PO-99344292",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046632661",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 1002496,
+    "total_cents": 1002496,
+    "vendor_code": "V003",
+    "vendor_name": "Dravivane Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046632661",
+        "amount_cents": 1002496,
+        "invoice_number": "DRA895741",
+        "vendor_code": "V003"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1002496,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-036",
+  "variant": "C05-c",
+  "vendor_evidence": []
+}

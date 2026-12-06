@@ -1,0 +1,148 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1706761,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "c7c21981-1710-5cb8-8755-9c305b93b610",
+      "section_number": "6",
+      "version_hash": "edaf2a5a07ef0bc6d64727a1ac8d30476920c367344e5b2bea415cf65b1c9e73"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "c7c21981-1710-5cb8-8755-9c305b93b610",
+        "section_number": "6",
+        "version_hash": "edaf2a5a07ef0bc6d64727a1ac8d30476920c367344e5b2bea415cf65b1c9e73"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-11-22"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-779304",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-21",
+    "invoice_date": "2026-11-22",
+    "invoice_number": "DOR8918267",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 196308,
+        "delivery_note_numbers": [
+          "DN-71248617"
+        ],
+        "description": "Ceramic fuse 5 A grey",
+        "item_number": "4761197",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 171,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1148,
+        "uom": "EA",
+        "vendor_part_number": "DOR-41315"
+      },
+      {
+        "amount_cents": 1925,
+        "delivery_note_numbers": [
+          "DN-71248617"
+        ],
+        "description": "Toggle switch 15 A red",
+        "item_number": "4419279",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1925,
+        "uom": "EA",
+        "vendor_part_number": "DOR-35633"
+      },
+      {
+        "amount_cents": 1508528,
+        "delivery_note_numbers": [
+          "DN-71248617"
+        ],
+        "description": "Crimp terminal 4 mm2 black",
+        "item_number": "9677760",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 56,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 26938,
+        "uom": "EA",
+        "vendor_part_number": "DOR-77135"
+      },
+      {
+        "amount_cents": 1474,
+        "delivery_note_numbers": [],
+        "description": "Freight charge",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 4,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-11432035",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880004729511",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 1708235,
+    "total_cents": 1708235,
+    "vendor_code": "V035",
+    "vendor_name": "Dorresby Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880004729511",
+        "amount_cents": 1706761,
+        "invoice_number": "DOR8918267",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1706761,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-083",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

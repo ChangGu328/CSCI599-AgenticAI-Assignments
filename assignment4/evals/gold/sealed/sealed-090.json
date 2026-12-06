@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 555000,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+      "section_number": "1",
+      "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+        "section_number": "1",
+        "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-16",
+        "item_number": "3515976"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-117239",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-15",
+    "invoice_date": "2026-10-16",
+    "invoice_number": "QUA-391919",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 555000,
+        "delivery_note_numbers": [],
+        "description": "Safety boots size 45 white",
+        "item_number": "3515976",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 138750,
+        "uom": "EA",
+        "vendor_part_number": "QUA-52149"
+      }
+    ],
+    "po_reference": "PO-20641763",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033828849",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 555000,
+    "total_cents": 555000,
+    "vendor_code": "V018",
+    "vendor_name": "Quarrelden Protective Wear"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033828849",
+        "amount_cents": 474560,
+        "invoice_number": "QUA-391919",
+        "vendor_code": "V018"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 474560,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-090",
+  "variant": "C03-b",
+  "vendor_evidence": []
+}

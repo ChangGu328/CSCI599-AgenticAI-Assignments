@@ -1,0 +1,134 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 2274045,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+      "section_number": "7",
+      "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+    },
+    {
+      "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+      "section_number": "8.2",
+      "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+        "section_number": "8.2",
+        "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-02"
+      }
+    },
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "22d3359e-fd63-5d32-9602-971be66de529",
+        "section_number": "7",
+        "version_hash": "52e190f8747b3fd72bb6a6a27c62fd4fd1683948a9386e168a91e3315bd96ded"
+      },
+      "kind": "tax_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-07-02"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-570276",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-11",
+    "invoice_date": "2026-07-02",
+    "invoice_number": "INV-1533775",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 2120322,
+        "delivery_note_numbers": [
+          "DN-61677356"
+        ],
+        "description": "Flat washer M6 zinc plated",
+        "item_number": "4839564",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 111,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 19102,
+        "uom": "EA",
+        "vendor_part_number": "ALD-88443C"
+      },
+      {
+        "amount_cents": 153723,
+        "delivery_note_numbers": [],
+        "description": "Sales tax",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 2,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-74125633",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880010599021",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 2274045,
+    "total_cents": 2274045,
+    "vendor_code": "V008",
+    "vendor_name": "Aldeford Surface Finishing"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880010599021",
+        "amount_cents": 2242240,
+        "invoice_number": "INV-1533775",
+        "vendor_code": "V008"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2242240,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-075",
+  "variant": "C07-b",
+  "vendor_evidence": []
+}

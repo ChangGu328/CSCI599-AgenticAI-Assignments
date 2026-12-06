@@ -31,6 +31,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from evals.harness.results import print_result
 from evals.oracles.export import EXPORT_SCHEMA
 
 SCHEMA = "a4-citation-precision-recall/2"
@@ -179,9 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             build_id=arguments.build_id,
         )
     except (OSError, ReplayError) as error:
-        print(json.dumps({"schema": SCHEMA, "error": str(error)}, sort_keys=True))
+        print_result({"schema": SCHEMA, "error": str(error)}, indent=None)
         return 1
-    print(json.dumps(result, sort_keys=True, indent=2))
+    print_result(result)
     return 1 if result["missing_tasks"] else 0
 
 

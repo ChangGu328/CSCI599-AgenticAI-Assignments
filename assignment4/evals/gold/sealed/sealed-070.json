@@ -1,0 +1,120 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 589619,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-882654",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-24",
+    "invoice_date": "2026-06-25",
+    "invoice_number": "RUS/3945588",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 77805,
+        "delivery_note_numbers": [],
+        "description": "Polyethylene tubing 4 mm yellow",
+        "item_number": "8396307",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 63,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1235,
+        "uom": "M",
+        "vendor_part_number": "RUS-11488"
+      },
+      {
+        "amount_cents": 510050,
+        "delivery_note_numbers": [],
+        "description": "Silicone tubing 10 mm green",
+        "item_number": "8811005",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 102010,
+        "uom": "M",
+        "vendor_part_number": "RUS-76126"
+      },
+      {
+        "amount_cents": 3528,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 20 x 30 cm hospital grade",
+        "item_number": "1159865",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1764,
+        "uom": "EA",
+        "vendor_part_number": "RUS-96779"
+      }
+    ],
+    "po_reference": "PO-49310537",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880067550652",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 591383,
+    "total_cents": 591383,
+    "vendor_code": "V022",
+    "vendor_name": "Ruskumber Cable Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-070",
+  "variant": "C08-c",
+  "vendor_evidence": []
+}

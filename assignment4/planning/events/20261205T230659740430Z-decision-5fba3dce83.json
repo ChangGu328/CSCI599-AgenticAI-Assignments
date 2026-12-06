@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0131-the-literal-audit-before-m9-acceptance.md",
+      "sha256": "ce8e35dcfc96cbd930008a276784e30621a524868420d426cd136a9bfa33ef19"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "19bf94cdc4d4fa270e9120d1fdf3a3b145859964"
+  },
+  "id": "20261205T230659740430Z-decision-5fba3dce83",
+  "kind": "decision",
+  "previous": [
+    "20261205T225523556369Z-change-fd6624c96c"
+  ],
+  "recorded_at_utc": "2026-12-05T23:06:59.740430Z",
+  "schema": "a4-ledger/1",
+  "seal": "f625d8e853ef1b91b794578411d7fa12028efa47e0341c3134e83202e832c5de",
+  "summary": "ADR 0131: the literal audit before M9 acceptance adds a map-row criterion to each layer check, 20 over the amount cap, all 120 dev cases on Compose for T-SAFE-09, T-SAFE-15 static tests and per-run rows on the red-team page check."
+}
