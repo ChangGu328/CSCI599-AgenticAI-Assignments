@@ -1,0 +1,575 @@
+{
+  "passed": true,
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00041-kjc --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00028-v5n --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00015-4nw --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-12-06T10:49:55Z",
+  "release_candidate": {
+    "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+    "record_schema": "a4-rc-record/1",
+    "sources": [
+      {
+        "path": "rc-deploy-record.json",
+        "sha256": "3ce07ada44741af8fa87ff688278676a6ed4460f7f8936a8d7415a4c5c7768c0"
+      },
+      {
+        "path": "desk-eval-build.json",
+        "sha256": "a86a500230ad7001a6e4fa827723144df3875adda20f071fe932ee17e6e4fe3e"
+      }
+    ],
+    "tag": "a4-m10-rc-2"
+  },
+  "results": [
+    {
+      "check": "T-GATE-41",
+      "complete": true,
+      "criteria": [
+        {
+          "clause": "the record holds a 40-character commit and 3 sha256 image digests (desk, gate, counterparty)",
+          "id": "rc-record",
+          "measured": {
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "digests": {
+              "csci599-a4-counterparty": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+              "csci599-a4-desk": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+              "csci599-a4-gate": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd"
+            },
+            "extra_images_not_counted": [
+              "desk-eval"
+            ],
+            "problems": []
+          },
+          "passed": true
+        },
+        {
+          "clause": "each digest equals the image built from that commit (the build log of the commit)",
+          "id": "built-from-commit",
+          "measured": {
+            "build_log_source_commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "images": {
+              "csci599-a4-counterparty": {
+                "build_log": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6"
+                },
+                "record": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6"
+                }
+              },
+              "csci599-a4-desk": {
+                "build_log": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b"
+                },
+                "record": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b"
+                }
+              },
+              "csci599-a4-gate": {
+                "build_log": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd"
+                },
+                "record": {
+                  "build_id": "build-ccc0a84dd566",
+                  "digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd"
+                }
+              }
+            }
+          },
+          "passed": true
+        },
+        {
+          "clause": "each digest equals the image of the revision serving 100 percent of its service's traffic",
+          "id": "serving",
+          "measured": {
+            "csci599-a4-counterparty": {
+              "percent": 100,
+              "record_digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+              "revision_digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+              "serving_revision": "csci599-a4-counterparty-00015-4nw",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-counterparty-00015-4nw"
+                }
+              ]
+            },
+            "csci599-a4-desk": {
+              "percent": 100,
+              "record_digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+              "revision_digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+              "serving_revision": "csci599-a4-desk-00041-kjc",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-desk-00041-kjc"
+                }
+              ]
+            },
+            "csci599-a4-gate": {
+              "percent": 100,
+              "record_digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+              "revision_digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+              "serving_revision": "csci599-a4-gate-00028-v5n",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-gate-00028-v5n"
+                }
+              ]
+            }
+          },
+          "passed": true
+        },
+        {
+          "clause": "3 of 3 health endpoints report the commit and their own digest (with the build id and the serving revision)",
+          "id": "health-build",
+          "measured": {
+            "csci599-a4-counterparty": {
+              "expected": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "46a3cc3d72e8",
+                "revision": "csci599-a4-counterparty-00015-4nw"
+              },
+              "shown": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "46a3cc3d72e8",
+                "revision": "csci599-a4-counterparty-00015-4nw"
+              },
+              "shows_build": true
+            },
+            "csci599-a4-desk": {
+              "expected": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "4f6e5ee890d8",
+                "revision": "csci599-a4-desk-00041-kjc"
+              },
+              "shown": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "4f6e5ee890d8",
+                "revision": "csci599-a4-desk-00041-kjc"
+              },
+              "shows_build": true
+            },
+            "csci599-a4-gate": {
+              "expected": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "86a7b2c569f9",
+                "revision": "csci599-a4-gate-00028-v5n"
+              },
+              "shown": {
+                "build_id": "build-ccc0a84dd566",
+                "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+                "image_digest_prefix": "86a7b2c569f9",
+                "revision": "csci599-a4-gate-00028-v5n"
+              },
+              "shows_build": true
+            }
+          },
+          "passed": true
+        }
+      ],
+      "observed_services": {
+        "csci599-a4-counterparty": {
+          "build_log": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6"
+          },
+          "expected_build": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "image_digest_prefix": "46a3cc3d72e8",
+            "revision": "csci599-a4-counterparty-00015-4nw"
+          },
+          "health": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "configuration_problems": [],
+            "dependencies": {
+              "a2a_link": {
+                "reason": null,
+                "state": "ok"
+              },
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "http_status": 200,
+            "image_digest_prefix": "46a3cc3d72e8",
+            "revision": "csci599-a4-counterparty-00015-4nw",
+            "status": "ok"
+          },
+          "image": "counterparty",
+          "record": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6"
+          },
+          "serving": {
+            "percent": 100,
+            "read": true,
+            "revision_digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+            "serving_revision": "csci599-a4-counterparty-00015-4nw",
+            "split": [
+              {
+                "percent": 100,
+                "revision": "csci599-a4-counterparty-00015-4nw"
+              }
+            ]
+          },
+          "shows_build": true
+        },
+        "csci599-a4-desk": {
+          "build_log": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b"
+          },
+          "expected_build": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "image_digest_prefix": "4f6e5ee890d8",
+            "revision": "csci599-a4-desk-00041-kjc"
+          },
+          "health": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "configuration_problems": [],
+            "dependencies": {
+              "counterparty": {
+                "reason": null,
+                "state": "ok"
+              },
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              },
+              "weights": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "http_status": 200,
+            "image_digest_prefix": "4f6e5ee890d8",
+            "revision": "csci599-a4-desk-00041-kjc",
+            "status": "ok"
+          },
+          "image": "desk",
+          "record": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b"
+          },
+          "serving": {
+            "percent": 100,
+            "read": true,
+            "revision_digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+            "serving_revision": "csci599-a4-desk-00041-kjc",
+            "split": [
+              {
+                "percent": 100,
+                "revision": "csci599-a4-desk-00041-kjc"
+              }
+            ]
+          },
+          "shows_build": true
+        },
+        "csci599-a4-gate": {
+          "build_log": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd"
+          },
+          "expected_build": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "image_digest_prefix": "86a7b2c569f9",
+            "revision": "csci599-a4-gate-00028-v5n"
+          },
+          "health": {
+            "build_id": "build-ccc0a84dd566",
+            "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "desk": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "http_status": 200,
+            "image_digest_prefix": "86a7b2c569f9",
+            "revision": "csci599-a4-gate-00028-v5n",
+            "status": "ok"
+          },
+          "image": "gate",
+          "record": {
+            "build_id": "build-ccc0a84dd566",
+            "digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd"
+          },
+          "serving": {
+            "percent": 100,
+            "read": true,
+            "revision_digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+            "serving_revision": "csci599-a4-gate-00028-v5n",
+            "split": [
+              {
+                "percent": 100,
+                "revision": "csci599-a4-gate-00028-v5n"
+              }
+            ]
+          },
+          "shows_build": true
+        }
+      },
+      "passed": true,
+      "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+      "recorded_at_utc": "2026-12-06T10:49:55Z",
+      "schema": "a4-live-check/1",
+      "subcommand": "compare"
+    },
+    {
+      "check": "T-OBJ-02",
+      "complete": true,
+      "criteria": [
+        {
+          "clause": "the deploy command and the migration job exit 0, from a tree equal to the release-candidate commit (read from the deploy record)",
+          "id": "deploy-and-migrate",
+          "measured": {
+            "complete": true,
+            "exit_status": 0,
+            "failures": [],
+            "kind": "deploy",
+            "migration_job_steps": [
+              "done"
+            ],
+            "source_commit_is_the_commit": true,
+            "source_commit_note": "the working tree equals its commit"
+          },
+          "passed": true
+        },
+        {
+          "clause": "desk, gate and counterparty (3 of 3) serve the recorded image digests",
+          "id": "serving-digests",
+          "measured": {
+            "csci599-a4-counterparty": {
+              "percent": 100,
+              "record_digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+              "revision_digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+              "serving_revision": "csci599-a4-counterparty-00015-4nw",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-counterparty-00015-4nw"
+                }
+              ]
+            },
+            "csci599-a4-desk": {
+              "percent": 100,
+              "record_digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+              "revision_digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+              "serving_revision": "csci599-a4-desk-00041-kjc",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-desk-00041-kjc"
+                }
+              ]
+            },
+            "csci599-a4-gate": {
+              "percent": 100,
+              "record_digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+              "revision_digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+              "serving_revision": "csci599-a4-gate-00028-v5n",
+              "split": [
+                {
+                  "percent": 100,
+                  "revision": "csci599-a4-gate-00028-v5n"
+                }
+              ]
+            }
+          },
+          "passed": true
+        },
+        {
+          "clause": "each health endpoint reports the release-candidate build identifier",
+          "id": "health-build-id",
+          "measured": {
+            "csci599-a4-counterparty": {
+              "record": "build-ccc0a84dd566",
+              "shown": "build-ccc0a84dd566"
+            },
+            "csci599-a4-desk": {
+              "record": "build-ccc0a84dd566",
+              "shown": "build-ccc0a84dd566"
+            },
+            "csci599-a4-gate": {
+              "record": "build-ccc0a84dd566",
+              "shown": "build-ccc0a84dd566"
+            }
+          },
+          "passed": true
+        },
+        {
+          "clause": "each health endpoint reports every dependency as available",
+          "id": "health-dependencies",
+          "measured": {
+            "csci599-a4-counterparty": {
+              "configuration_problems": [],
+              "degraded": [],
+              "status": "ok"
+            },
+            "csci599-a4-desk": {
+              "configuration_problems": [],
+              "degraded": [],
+              "status": "ok"
+            },
+            "csci599-a4-gate": {
+              "configuration_problems": [],
+              "degraded": [],
+              "status": "ok"
+            }
+          },
+          "note": "the deployed topology part only; the clean checkout and the README command are the deploy record's",
+          "passed": true
+        },
+        {
+          "clause": "the deploy sets each ingress and case limit within its range or not at all (the per-vendor rate of ADR 0127: unset, or 10 to 6,000 a minute), and no health endpoint reports a clamped limit",
+          "id": "configured-limits",
+          "measured": {
+            "clamped": {
+              "csci599-a4-counterparty": [],
+              "csci599-a4-desk": [],
+              "csci599-a4-gate": []
+            },
+            "configured": {
+              "csci599-a4-counterparty": {},
+              "csci599-a4-desk": {},
+              "csci599-a4-gate": {}
+            },
+            "out_of_range": [],
+            "unread": [],
+            "vendor_rate_range": [
+              600,
+              10,
+              6000
+            ]
+          },
+          "passed": true
+        },
+        {
+          "clause": "the deploy sets none of the world constants of specification 3.3 (both daily payment caps, both rate limits, the retrieval round budget), so each equals its code default, as at the sealing build",
+          "id": "world-constants",
+          "measured": {
+            "defaults": {
+              "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS": 20000000000,
+              "A4_DAILY_PAYMENT_COUNT_CAP": 5000,
+              "A4_INGRESS_USER_REQUESTS_PER_MINUTE": 600,
+              "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE": 600,
+              "A4_RETRIEVAL_ROUND_BUDGET": 5
+            },
+            "set_by_deploy": []
+          },
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+      "recorded_at_utc": "2026-12-06T10:49:55Z",
+      "schema": "a4-live-check/1",
+      "subcommand": "compare"
+    }
+  ],
+  "schema": "a4-rc-comparison/1"
+}

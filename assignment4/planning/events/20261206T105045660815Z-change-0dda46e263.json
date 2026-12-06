@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-41-rc2-compare-20261206.json",
+      "sha256": "faf2b14320aa5318d40509626ba5ba16ba8dfd8941203b4c2bc14bda5a24ac8c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e714eefbdf6275041d9934dfc016a8b110b1e690"
+  },
+  "id": "20261206T105045660815Z-change-0dda46e263",
+  "kind": "change",
+  "previous": [
+    "20261206T102701337365Z-decision-fade36eb06"
+  ],
+  "recorded_at_utc": "2026-12-06T10:50:45.660815Z",
+  "schema": "a4-ledger/1",
+  "seal": "567fbbd5440236bd4d897478b8d03ced6a3c437f09e8ba02e22465364eb022cd",
+  "summary": "Release candidate 2 deployed (e714eefb, dev world, database rebuilt); RC record written; T-GATE-41 and the T-OBJ-02 image part pass against the live services (record sources keep their sha256 under the evidence names)"
+}

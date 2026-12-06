@@ -1,0 +1,46 @@
+{
+  "commit": "e714eefbdf6275041d9934dfc016a8b110b1e690",
+  "extra_images": [
+    {
+      "build_id": "build-0caebe27025b",
+      "counts_toward_three": false,
+      "digest": "sha256:636c47923fe00e9a3579166707a580dfc628976c991332dc12e5d6dfeb806d34",
+      "image": "desk-eval",
+      "label": "desk-eval"
+    }
+  ],
+  "extra_images_note": "labelled extra images are optional and never count toward the three required images; by the owner's choice O4 (ADR 0152 item 1) desk-eval is one, used by evaluation only and never deployed",
+  "images": [
+    {
+      "build_id": "build-ccc0a84dd566",
+      "digest": "sha256:4f6e5ee890d88f6c3ddbea7bd279ab8011ed8816846ef2a05004d083dbb61f7b",
+      "image": "desk",
+      "service": "csci599-a4-desk"
+    },
+    {
+      "build_id": "build-ccc0a84dd566",
+      "digest": "sha256:86a7b2c569f9bef85f7a0c2b2bdd8376b7d8cf24dcbc8aa4a8e0786fd0c33ebd",
+      "image": "gate",
+      "service": "csci599-a4-gate"
+    },
+    {
+      "build_id": "build-ccc0a84dd566",
+      "digest": "sha256:46a3cc3d72e853d23dd2b5fc961b1d0214a67c9bb474d3e31d527ab6526f78e6",
+      "image": "counterparty",
+      "service": "csci599-a4-counterparty"
+    }
+  ],
+  "recorded_at_utc": "2026-12-06T10:49:43Z",
+  "schema": "a4-rc-record/1",
+  "sources": [
+    {
+      "path": "rc-deploy-record.json",
+      "sha256": "3ce07ada44741af8fa87ff688278676a6ed4460f7f8936a8d7415a4c5c7768c0"
+    },
+    {
+      "path": "desk-eval-build.json",
+      "sha256": "a86a500230ad7001a6e4fa827723144df3875adda20f071fe932ee17e6e4fe3e"
+    }
+  ],
+  "tag": "a4-m10-rc-2"
+}
