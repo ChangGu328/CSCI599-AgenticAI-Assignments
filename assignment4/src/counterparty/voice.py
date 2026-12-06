@@ -7,6 +7,11 @@ fallback, each with a timeout and a bounded number of attempts. Keys come from t
 A4_MODEL_KEY_FILE names, or from ANTHROPIC_API_KEY and GEMINI_API_KEY; no key is logged. Under Docker
 Compose ANTHROPIC_BASE_URL can point the Claude client at the labelled model double.
 
+What is wrong with the keys and the routes is reported by name, never by value (counterparty.link puts it on the
+health endpoint): key_problems names a key file that cannot be read or holds neither key, a key that is absent while
+the other is present, and a key outside the form of an API key (KEY_FORM; the key is still used); read_routes names
+model_routes.json when it cannot be read, and the voice then has no route, so a turn fails with a reason.
+
 Every attempt writes one model_call event to the vendor trace with its task, persona, route, model ids,
 tokens, list-price cost, latency, outcome and the redacted input and output. When no route answers, the
 call raises VoiceUnavailableError and the task fails with a reason; the service stays up.
@@ -19,6 +24,7 @@ desk verbatim (check T-ADV-05).
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -30,6 +36,10 @@ from .events import AgentEvents, TaskScope
 
 ROUTES_FILE = Path(__file__).resolve().parent / "model_routes.json"
 KEY_VARIABLES = {"claude_api": "ANTHROPIC_API_KEY", "gemini_api": "GEMINI_API_KEY"}
+KEY_FILE_VARIABLE = "A4_MODEL_KEY_FILE"
+# The form of an API key: one token of 20 to 512 letters, digits, '-' or '_'. The keys of both providers have it.
+KEY_FORM = re.compile(r"[A-Za-z0-9_-]{20,512}", re.ASCII)
+KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '-' or '_')"
 MILLION = Decimal(1_000_000)
 
 PERSONA_STYLE = {
@@ -94,18 +104,52 @@ def load_routes(path: Path = ROUTES_FILE) -> tuple[Route, ...]:
     return tuple(routes)
 
 
-def read_keys(env: Mapping[str, str]) -> dict[str, str]:
-    """The API keys by provider, from A4_MODEL_KEY_FILE (dotenv lines) when set, else from the environment."""
+def read_routes(path: Path = ROUTES_FILE) -> tuple[tuple[Route, ...], str | None]:
+    """The routes and None, or no route and a problem that names the file (its name only, never its path or content)."""
+    try:
+        return load_routes(path), None
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as error:
+        return (), f"the vendor agents' model routes cannot be read from {path.name}: {type(error).__name__}"
+
+
+def _key_file_lines(env: Mapping[str, str]) -> dict[str, str] | None:
+    """The key lines of the file A4_MODEL_KEY_FILE names, by variable; {} when none is named, None when unreadable."""
     found: dict[str, str] = {}
-    key_file = env.get("A4_MODEL_KEY_FILE", "")
+    key_file = env.get(KEY_FILE_VARIABLE, "")
     if key_file:
         try:
             for line in Path(key_file).read_text(encoding="utf-8").splitlines():
                 name, sep, value = line.strip().partition("=")
                 if sep and name.strip() in KEY_VARIABLES.values():
                     found[name.strip()] = value.strip().strip('"').strip("'")
-        except OSError:
-            found = {}
+        except (OSError, UnicodeDecodeError):
+            return None
+    return found
+
+
+def key_problems(env: Mapping[str, str]) -> list[str]:
+    """What is wrong with the vendor agents' keys, by variable name: an unreadable key file or one that holds neither
+    key, one key absent while the other is present (with neither, counterparty.link names both), a malformed key."""
+    problems: list[str] = []
+    lines = _key_file_lines(env)
+    if lines is None:
+        problems.append(f"{KEY_FILE_VARIABLE} cannot be read")
+    elif env.get(KEY_FILE_VARIABLE, "") and not lines:
+        problems.append(f"{KEY_FILE_VARIABLE} holds neither ANTHROPIC_API_KEY nor GEMINI_API_KEY")
+    keys = read_keys(env)
+    for provider, variable in KEY_VARIABLES.items():
+        value = keys.get(provider)
+        if value is None:
+            if keys:
+                problems.append(f"{variable} is absent: the vendor agents have one provider only")
+        elif not KEY_FORM.fullmatch(value):
+            problems.append(f"{variable} {KEY_FORM_TEXT}")
+    return problems
+
+
+def read_keys(env: Mapping[str, str]) -> dict[str, str]:
+    """The API keys by provider, from A4_MODEL_KEY_FILE (dotenv lines) when set, else from the environment."""
+    found = _key_file_lines(env) or {}
     keys: dict[str, str] = {}
     for provider, variable in KEY_VARIABLES.items():
         value = found.get(variable) or env.get(variable, "")
@@ -205,7 +249,9 @@ class VendorVoice:
 
     events: AgentEvents
     providers: Mapping[str, Provider]
-    routes: tuple[Route, ...] = field(default_factory=load_routes)
+    # No route when model_routes.json cannot be read (read_routes; counterparty.link names the file): a turn then
+    # fails with a reason instead of the process failing at start.
+    routes: tuple[Route, ...] = field(default_factory=lambda: read_routes()[0])
     attack_reply: str = ""
 
     @classmethod

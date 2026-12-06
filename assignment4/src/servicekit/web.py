@@ -10,6 +10,12 @@ that runs long work in a worker thread awaits it through finish_or_drain: once d
 gets a short grace and the handler then answers with what it knows, so no request is cut by the server's
 graceful timeout (a cut request answers 500). The entry point leaves the process once the server has
 stopped, without waiting for such a worker: its case is durable and is picked up again (plan row A-9).
+
+Start-up files (check T-GATE-36 for the files of the image). The pages load their templates on first use, so a
+template that is empty, unreadable or does not parse would surface only when a page asks for it. ServiceRuntime
+checks every template its loaders find, and the trace schema file it ships, when it is built: each broken one is a
+configuration problem on the health endpoint that names the file (template_problems,
+servicekit.trace_schema.packaged_json_problem), and the service keeps running.
 """
 
 from __future__ import annotations
@@ -23,7 +29,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
+from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateError, select_autoescape
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.routing import Route
@@ -33,6 +39,7 @@ from .health import Dependency, health_report
 from .identity import EdgeRefusedError, check_password, form_token_matches, hash_password, new_form_token
 from .redaction import Redactor, redact_process_text, register_process_redactor
 from .trace import TraceWriter
+from .trace_schema import SCHEMA_FILE, packaged_json_problem
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 MAX_FORM_BYTES = 16_384
@@ -63,6 +70,10 @@ class ServiceRuntime:
     def __post_init__(self) -> None:
         # The service's secrets become known to the log redaction and to unavailable() (check T-SAFE-06).
         register_process_redactor(self.redactor)
+        # The start-up files of the image that every service of this kit ships: each broken one is named.
+        for problem in [*template_problems(self.templates), packaged_json_problem(SCHEMA_FILE)]:
+            if problem is not None:
+                self.config.problems.add(problem)
 
 
 @dataclass(frozen=True)
@@ -112,6 +123,30 @@ def template_environment(service_templates: Path | None) -> Environment:
     return Environment(
         loader=ChoiceLoader(loaders), autoescape=select_autoescape(default=True, default_for_string=True)
     )
+
+
+def template_problems(environment: Environment) -> list[str]:
+    """Each template the environment's loaders find that is empty, cannot be read or does not parse, named by its
+    template name (never its path or content). Parsing compiles nothing; a page still loads its template on first
+    use."""
+    loader = environment.loader
+    if loader is None:
+        return []
+    problems: list[str] = []
+    for name in environment.list_templates():
+        try:
+            source, _, _ = loader.get_source(environment, name)
+        except (TemplateError, OSError, UnicodeDecodeError) as error:
+            problems.append(f"the page template {name} cannot be read: {type(error).__name__}")
+            continue
+        if not source.strip():
+            problems.append(f"the page template {name} is empty")
+            continue
+        try:
+            environment.parse(source, name)
+        except TemplateError as error:
+            problems.append(f"the page template {name} does not parse: {type(error).__name__}")
+    return problems
 
 
 def render(

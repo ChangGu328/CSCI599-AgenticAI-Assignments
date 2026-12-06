@@ -11,6 +11,10 @@ The JSON Schema of the union is committed as servicekit/schemas/trace_event.sche
 digest is recorded with the node list in desk/schemas/fixed.json; a test regenerates both and
 compares. Changing this module is a change of the fixed schema and needs that file regenerated
 with a recorded reason.
+
+The services build the schema from the models below and never parse the committed file to run. They still ship it
+as a start-up file, so packaged_json_problem checks it at start (servicekit.web.ServiceRuntime) and names a file that
+is missing, empty or not a JSON object by its file name, instead of leaving a broken copy unnoticed.
 """
 
 from __future__ import annotations
@@ -19,10 +23,33 @@ import enum
 import json
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+SCHEMA_FILE = Path(__file__).resolve().parent / "schemas" / "trace_event.schema.json"
+
+
+def packaged_json_problem(path: Path) -> str | None:
+    """None when a JSON file that the service ships (a fixed schema, a record of them) reads as a JSON object; else a
+    problem that names the file by its name, never its path or a byte of its content."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return f"the packaged file {path.name} is missing"
+    except (OSError, UnicodeDecodeError) as error:
+        return f"the packaged file {path.name} cannot be read: {type(error).__name__}"
+    if not text.strip():
+        return f"the packaged file {path.name} is empty"
+    try:
+        data = json.loads(text)
+    except ValueError as error:
+        return f"the packaged file {path.name} is not valid JSON: {type(error).__name__}"
+    if not isinstance(data, dict):
+        return f"the packaged file {path.name} does not hold a JSON object"
+    return None
 
 
 class PanelLabel(enum.StrEnum):

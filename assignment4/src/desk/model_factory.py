@@ -3,7 +3,10 @@
 The routes come from configuration (desk/model_routes.json, or the file A4_MODEL_ROUTES names): the
 primary is claude-haiku-5-5 on the Claude API and the fallback gemini-3.5-flash-lite on the Gemini
 API, with the request settings that spike A-3 measured. Keys are API keys only, read from the
-environment or from the dotenv-format file that A4_MODEL_KEY_FILE names; a value is never logged.
+environment or from the dotenv-format file that A4_MODEL_KEY_FILE names; a value is never logged. A key outside the
+form of an API key (KEY_FORM) is listed as a configuration problem by its variable's name, and a malformed primary key
+degrades the model provider on the health endpoint; the key is still used, so a call records the provider's own
+answer. A routes file that cannot be read is named by its file name.
 
 Every attempt of every call is metered and traced before the reply is used: provider, the model id
 requested and the model id the reply reports, input and output tokens (thinking tokens count as
@@ -28,6 +31,7 @@ import copy
 import dataclasses
 import json
 import os
+import re
 import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
@@ -45,6 +49,10 @@ from servicekit.trace_schema import ModelCallOutcome
 
 ROUTES_FILE = Path(__file__).resolve().parent / "model_routes.json"
 KEY_VARIABLES = {"claude_api": "ANTHROPIC_API_KEY", "gemini_api": "GEMINI_API_KEY"}
+# The form of an API key: one token of 20 to 512 letters, digits, '-' or '_'. The keys of both providers have it; a
+# value outside it (a short word, a value with spaces or quotes left in) is reported by its variable's name.
+KEY_FORM = re.compile(r"[A-Za-z0-9_-]{20,512}", re.ASCII)
+KEY_FORM_TEXT = "is not in the form of an API key (one token of 20 to 512 letters, digits, '-' or '_')"
 MILLION = Decimal(1_000_000)
 DEPENDENCY = "model_provider"
 # The longest one call may take, all its attempts and the fallback together, so that one intake (one reader
@@ -150,17 +158,29 @@ def _bounded_int(item: Mapping[str, Any], name: str, low: int, high: int, role: 
     return value
 
 
+def routes_path(env: Mapping[str, str]) -> Path:
+    """The routes file: the one A4_MODEL_ROUTES names, else desk/model_routes.json."""
+    return Path(env.get("A4_MODEL_ROUTES") or ROUTES_FILE)
+
+
 def load_routes(env: Mapping[str, str], problems: Problems) -> RouteConfig | None:
-    path = Path(env.get("A4_MODEL_ROUTES") or ROUTES_FILE)
+    """The routes, or None with a problem that names the file (its name only, never its path or content)."""
+    path = routes_path(env)
     try:
         return parse_routes(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as error:
-        problems.add(f"the model routes cannot be read: {type(error).__name__}")
+        problems.add(f"the model routes cannot be read from {path.name}: {type(error).__name__}")
         return None
 
 
+def malformed_keys(keys: Mapping[str, Secret]) -> frozenset[str]:
+    """The providers whose key is outside KEY_FORM."""
+    return frozenset(provider for provider, secret in keys.items() if not KEY_FORM.fullmatch(secret.reveal()))
+
+
 def load_keys(env: Mapping[str, str], problems: Problems) -> dict[str, Secret]:
-    """The API keys by provider, from A4_MODEL_KEY_FILE when it is set, else from the environment."""
+    """The API keys by provider, from A4_MODEL_KEY_FILE when it is set, else from the environment. A key outside
+    KEY_FORM is kept and listed as a problem that names its variable, never its value."""
     wanted = set(KEY_VARIABLES.values())
     key_file = env.get("A4_MODEL_KEY_FILE", "")
     found = read_env_file(Path(key_file), wanted, problems) if key_file else {}
@@ -169,6 +189,8 @@ def load_keys(env: Mapping[str, str], problems: Problems) -> dict[str, Secret]:
         secret = found.get(variable) or (Secret(env[variable]) if env.get(variable) else None)
         if secret is not None:
             keys[provider] = secret
+    for provider in sorted(malformed_keys(keys)):
+        problems.add(f"{KEY_VARIABLES[provider]} {KEY_FORM_TEXT}")
     return keys
 
 
@@ -516,8 +538,11 @@ class ModelFactory:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         deadline_seconds: float = CALL_DEADLINE_SECONDS,
+        malformed: frozenset[str] = frozenset(),
     ) -> None:
         self.routes = routes
+        # The providers whose key is outside KEY_FORM (load_keys); the health endpoint names a malformed primary key.
+        self.malformed = malformed
         self._adapters = dict(adapters)
         self._trace = trace
         self._faults = faults or FaultPlan()
@@ -541,7 +566,7 @@ class ModelFactory:
                 problems.add(f"no API key for the {route.role} route ({KEY_VARIABLES[route.provider]})")
             else:
                 adapters[route.provider] = ADAPTER_CLASSES[route.provider](key)
-        return cls(routes, adapters, trace, faults)
+        return cls(routes, adapters, trace, faults, malformed=malformed_keys(keys))
 
     def evidence_origin(self, env: Mapping[str, str], *, custom_services: bool = False) -> dict[str, Any]:
         """Configuration evidence for the harness, not a provider receipt. Never return URLs or auth values."""

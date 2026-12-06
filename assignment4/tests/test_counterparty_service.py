@@ -38,9 +38,11 @@ ENV = {
     "A4_DB_NAME": "countersign",
     "A4_DB_HOST": "db",
     "A4_DB_PORT": "5432",
-    # M7: one vendor token and a model key, both synthetic and of low entropy, so the A2A link reports ok.
+    # M7: one vendor token and the two model keys, all synthetic and of low entropy, so the A2A link reports ok (M10:
+    # with one key of the two absent, the link names the absent one).
     "A4_VENDOR_TOKEN_V001": "v" * 32,
     "ANTHROPIC_API_KEY": "k" * 32,
+    "GEMINI_API_KEY": "g" * 32,
 }
 STARTED = datetime(2026, 11, 24, 12, 0, 0, 123456, tzinfo=UTC)
 SHARED_PACKAGES = frozenset({"desk", "gate", "servicekit"})
