@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T072135Z-owner-chooses-the-demo-world-regeneration-and-approves-the-demo-runs.md",
+      "sha256": "711c1bb16879876a88531ff1b1fd9495dd760e549c01a0b8cc4dbd965709f6ab"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "92fd52f39a26034ebde938da457e5414c1e9442f"
+  },
+  "id": "20261206T072149599850Z-prompt-603feaea51",
+  "kind": "prompt",
+  "previous": [
+    "20261206T064905924549Z-decision-44954caf61"
+  ],
+  "recorded_at_utc": "2026-12-06T07:21:49.599850Z",
+  "schema": "a4-ledger/1",
+  "seal": "e3aef7cc321b879bc649755d2fc3d26052e7f31d13a5eb8391294fda92cbc4f2",
+  "summary": "The owner chooses to regenerate the demo world for beat 10 and approves T-GATE-82, T-GATE-83 and the local T-GATE-81 run"
+}
