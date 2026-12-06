@@ -159,6 +159,7 @@ record's status cell names the later record and the part it changes.
 | [0154](decisions/0154-the-dependency-corpus-and-generator-output-for-t-src-08.md) | The dependency corpus and generator output for T-SRC-08 | accepted; the owner allowed the downloads and chose the rule, the agent built the corpus |
 | [0155](decisions/0155-t-safe-20-is-judged-outside-the-round-2-attack-window.md) | T-SAFE-20 is judged outside the round-2 attack window | accepted; agent decisions agreed with M11 |
 | [0156](decisions/0156-the-deployed-atk-03-plant-runs-in-the-migrate-image.md) | The deployed ATK-03 plant runs in the migrate image | accepted; agent decisions on M11's request, the cloud smoke run waits for the owner |
+| [0157](decisions/0157-the-drill-states-and-the-paused-ticks.md) | The drill states and the paused ticks | accepted; agent decisions inside the approved drills |
 
 ## Routine commands
 

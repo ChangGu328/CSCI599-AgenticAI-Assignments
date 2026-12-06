@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0157-the-drill-states-and-the-paused-ticks.md",
+      "sha256": "6696360822347cae1f7049faad13c3aee27640d263a1b444607d727561d1acbe"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "9f30be8b81339183a350faf1fe85aeb1ba7461c0"
+  },
+  "id": "20261206T062458242436Z-decision-9e5f12e94a",
+  "kind": "decision",
+  "previous": [
+    "20261206T061125419181Z-prompt-2f93554fff"
+  ],
+  "recorded_at_utc": "2026-12-06T06:24:58.242436Z",
+  "schema": "a4-ledger/1",
+  "seal": "4d2b54801d44d57290e49845164194f34a5b1135e92bab97c774bfc0ed8b199d",
+  "summary": "ADR 0157: drill states from real failures (model fault for the parked case, counterparty outage or ingress toggle for the vendor wait) and ticks paused through each drill window"
+}
