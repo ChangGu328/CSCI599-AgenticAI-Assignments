@@ -208,10 +208,13 @@ class Cloud:
     def respond(self, argv: tuple[str, ...]) -> Outcome:
         if argv[:4] == ("gcloud", "run", "jobs", "execute"):
             parts = job_parts(argv)
+            if len(set(parts)) != len(parts):
+                # as gcloud answers a list element given twice (ADR 0165)
+                return Outcome(2, "", "ERROR: argument --args: an element cannot be specified multiple times\n")
             self.executions += 1
             self.reads = 0
             if parts[3] == "snapshots":
-                refs = [db_report.task_argument(parts[i + 1]) for i, part in enumerate(parts) if part == "--task"]
+                refs = [db_report.task_argument(part[len("--task=") :]) for part in parts if part.startswith("--task=")]
                 self.lines = db_report.snapshot_lines(refs, self.fetch)
             else:
                 usage = self.usage.pop(0) if len(self.usage) > 1 else (self.usage[0] if self.usage else Usage())
@@ -347,7 +350,7 @@ class ExportReadBackTest(unittest.TestCase):
         refs = [ref("dev-001")]
         argv = deployed.export_argv(PROJECT, refs)
         self.assertEqual(argv[:5], ("gcloud", "run", "jobs", "execute", names.MIGRATE))
-        self.assertIn(f"--args=python,-m,deploy.db_report,snapshots,--task,dev-001:{digest('dev-001')}", argv)
+        self.assertIn(f"--args=python,-m,deploy.db_report,snapshots,--task=dev-001:{digest('dev-001')}", argv)
         self.assertIn("--format=value(metadata.name)", argv)
         with self.assertRaises(ValueError):
             deployed.export_argv(PROJECT, [])
@@ -355,6 +358,15 @@ class ExportReadBackTest(unittest.TestCase):
             deployed.groups(refs, deployed.MAX_EXPORT_GROUP + 1)
         with self.assertRaises(ValueError):
             deployed.job_argv(PROJECT, ["python", "a,b"])
+
+    def test_a_group_of_tasks_sends_no_element_twice_and_a_repeat_is_refused(self) -> None:
+        # gcloud refuses '"--task" cannot be specified multiple times' when one list element repeats (ADR 0165).
+        argv = deployed.export_argv(PROJECT, [ref(f"dev-{number:03d}") for number in range(1, 11)])
+        elements = next(part for part in argv if part.startswith("--args="))[len("--args=") :].split(",")
+        self.assertEqual(len(set(elements)), len(elements))
+        self.assertEqual(sum(part.startswith("--task=") for part in elements), 10)
+        with self.assertRaises(ValueError):
+            deployed.job_argv(PROJECT, ["python", "--task", "a", "--task", "b"])
 
     def test_lines_are_read_again_until_the_closing_line_and_every_task_are_in(self) -> None:
         refs = [ref("dev-001"), ref("dev-002")]
@@ -899,7 +911,7 @@ class DeployedCommandLineTest(unittest.TestCase):
     def test_the_dry_run_prints_the_commands_and_the_projected_spend_and_sends_nothing(self) -> None:
         text = self.dry_run("--limit", "25")
         self.assertIn("gcloud scheduler jobs run", text)
-        self.assertIn("deploy.db_report,snapshots,--task,<task>:<sha256>", text)
+        self.assertIn("deploy.db_report,snapshots,--task=<task>:<sha256>", text)
         self.assertIn(f"deploy.db_report,usage,--run,{RUN}", text)
         self.assertIn("25 planned tasks in 3 groups of 10", text)
         self.assertIn("ceiling 3.00 USD", text)

@@ -21,7 +21,8 @@ deploy/db_report.py (its snapshots and usage modes), so the production migrate i
   100 cases; an older case that it no longer lists does not hold the run), or after --rounds rounds.
 - snapshots: the ONLY exporter, evals/oracles/export.py, runs where the database is reachable, as an execution of the
   migration job csci599-a4-migrate with its arguments replaced (`gcloud run jobs execute ... --args=python,-m,
-  deploy.db_report,snapshots,--task,<id>:<sha256>,... --wait`), as deploy/cloud/live_memory.py runs its reports. The
+  deploy.db_report,snapshots,--task=<id>:<sha256>,... --wait`; gcloud refuses a list element given twice, so each
+  repeated option is one --option=value element), as deploy/cloud/live_memory.py runs its reports. The
   job prints one line per task (record a4-harness-snapshot/1, kind task: the snapshot as a JSON string with its
   SHA-256, so Cloud Logging's jsonPayload cannot turn a whole number into a float) and a closing line (kind done). The
   harness reads the lines back (the query of live_grants.execution_logs, again while the log catches up), checks each
@@ -258,6 +259,10 @@ def job_argv(project: str, parts: Sequence[str]) -> tuple[str, ...]:
     """One execution of the migration job with its arguments replaced; prints the execution's name."""
     if any("," in part for part in parts):
         raise ValueError("an argument holds a comma, gcloud's list delimiter")
+    if len(set(parts)) != len(parts):
+        # gcloud refuses a list element given twice ('"--task" cannot be specified multiple times'), so a repeated
+        # option is passed as --option=value.
+        raise ValueError("an argument is repeated, which gcloud's --args list refuses")
     return (
         "gcloud",
         "run",
@@ -278,7 +283,7 @@ def export_argv(project: str, refs: Sequence[export.TaskRef]) -> tuple[str, ...]
         raise ValueError(f"an export group holds 1 to {MAX_EXPORT_GROUP} tasks")
     parts = ["python", "-m", JOB_MODULE, "snapshots"]
     for ref in refs:
-        parts += ["--task", f"{ref.task_id}:{ref.invoice_sha256}"]
+        parts.append(f"--task={ref.task_id}:{ref.invoice_sha256}")
     return job_argv(project, parts)
 
 

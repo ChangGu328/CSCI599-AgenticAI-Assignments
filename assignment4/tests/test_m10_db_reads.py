@@ -78,13 +78,13 @@ class CommandTests(unittest.TestCase):
         argv = db_reads.probes_execution(PROJECT, [("paid_case", CASE), ("pending_approval", REQUEST)])
         self.assertEqual(argv[:5], ("gcloud", "run", "jobs", "execute", names.MIGRATE))
         self.assertIn(
-            f"--args=python,-m,deploy.db_report,probes,--probe,paid_case:{CASE},--probe,pending_approval:{REQUEST}",
+            f"--args=python,-m,deploy.db_report,probes,--probe=paid_case:{CASE},--probe=pending_approval:{REQUEST}",
             argv,
         )
         self.assertIn("--wait", argv)
         self.assertIn("--args=python,-m,deploy.db_report,digest", db_reads.digest_execution(PROJECT))
         timing = db_reads.a2a_timing_execution(PROJECT, ["m10-run-1", "m10-run-2"])
-        self.assertIn("--args=python,-m,deploy.db_report,a2a-timing,--run,m10-run-1,--run,m10-run-2", timing)
+        self.assertIn("--args=python,-m,deploy.db_report,a2a-timing,--run=m10-run-1,--run=m10-run-2", timing)
 
     def test_bad_arguments_are_refused(self) -> None:
         with self.assertRaises(ValueError):
@@ -93,6 +93,8 @@ class CommandTests(unittest.TestCase):
             db_reads.a2a_timing_execution(PROJECT, [])
         with self.assertRaises(ValueError):
             db_reads.report_execution(PROJECT, "rows", ["--case", "a,b"])
+        with self.assertRaises(ValueError):
+            db_reads.report_execution(PROJECT, "probes", ["--probe", "a", "--probe", "b"])
         with self.assertRaises(argparse.ArgumentTypeError):
             db_reads.probes_execution(PROJECT, [("unknown_kind", CASE)])
 

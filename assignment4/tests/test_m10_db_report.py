@@ -545,6 +545,17 @@ class MainTests(unittest.TestCase):
             ([ref.task_id for ref in refs], settings, problems), (["dev-001"], None, ["A4_DB_HOST is absent"])
         )
 
+    def test_the_snapshots_mode_takes_the_elements_the_deployed_harness_sends(self) -> None:
+        # gcloud's --args list refuses a repeated element, so the harness sends --task=<id>:<sha256> (ADR 0165).
+        argv = ["snapshots", f"--task=dev-001:{digest('a')}", f"--task=dev-002:{digest('b')}"]
+        self.assertEqual(len(set(argv)), len(argv))
+        with (
+            mock.patch.object(migrate, "read_settings", return_value=(None, [])),
+            mock.patch.object(db_report, "snapshots_run", return_value=0) as run,
+        ):
+            self.assertEqual(db_report.main(argv), 0)
+        self.assertEqual([ref.task_id for ref in run.call_args.args[0]], ["dev-001", "dev-002"])
+
     def test_the_snapshots_mode_takes_at_most_twenty_tasks(self) -> None:
         argv = ["snapshots"]
         for number in range(db_report.MAX_SNAPSHOT_TASKS + 1):

@@ -167,6 +167,7 @@ record's status cell names the later record and the part it changes.
 | [0162](decisions/0162-the-regenerated-demo-world-keeps-rule-d2.md) | The regenerated demo world keeps rule D2 | accepted; 0 collisions in M11's owner-approved count-only run |
 | [0163](decisions/0163-the-deployed-storyboard-runs-reset-to-the-demo-world-per-run.md) | The deployed storyboard runs reset to the demo world per run | accepted; agent decisions under the owner's pre-approval |
 | [0164](decisions/0164-the-demo-content-fixes-and-entry-pages-of-t-gate-81.md) | The demo content fixes and the entry pages of T-GATE-81 | accepted; agent decisions under the owner's pre-approval |
+| [0165](decisions/0165-repeated-job-arguments-and-the-second-dress-rehearsal.md) | Repeated job arguments, and the second dress rehearsal | accepted; agent decisions under the owner's pre-approval |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands

@@ -77,6 +77,10 @@ def report_execution(project: str, mode: str, arguments: Sequence[str] = ()) -> 
     parts = ("python", "-m", "deploy.db_report", mode, *arguments)
     if any("," in part for part in parts):
         raise ValueError("an argument of the report holds a comma, gcloud's list delimiter")
+    if len(set(parts)) != len(parts):
+        # gcloud refuses a list element given twice ('"--probe" cannot be specified multiple times'), so a repeated
+        # option is passed as --option=value.
+        raise ValueError("an argument of the report is repeated, which gcloud's --args list refuses")
     return (
         "gcloud",
         "run",
@@ -96,7 +100,7 @@ def probes_execution(project: str, probes: Sequence[tuple[str, uuid.UUID]]) -> A
         raise ValueError("at least one probe")
     arguments: list[str] = []
     for kind, key in probes:
-        arguments += ["--probe", f"{db_report.probe_argument(f'{kind}:{key}')[0]}:{key}"]
+        arguments.append(f"--probe={db_report.probe_argument(f'{kind}:{key}')[0]}:{key}")
     return report_execution(project, "probes", arguments)
 
 
@@ -109,7 +113,7 @@ def a2a_timing_execution(project: str, runs: Sequence[str]) -> Argv:
         raise ValueError("at least one run id")
     arguments: list[str] = []
     for run in runs:
-        arguments += ["--run", db_report.run_argument(run)]
+        arguments.append(f"--run={db_report.run_argument(run)}")
     return report_execution(project, "a2a-timing", arguments)
 
 
@@ -128,7 +132,7 @@ def demo_execution(project: str, cases: Sequence[uuid.UUID], since: dt.datetime,
         raise ValueError(f"at most {db_report.MAX_DEMO_CASES} cases per execution")
     arguments: list[str] = []
     for case in cases:
-        arguments += ["--case", str(uuid.UUID(str(case)))]
+        arguments.append(f"--case={uuid.UUID(str(case))}")
     arguments += ["--since", db_report.since_text(since), "--canary", canary_argument(canary)]
     return report_execution(project, "demo", arguments)
 

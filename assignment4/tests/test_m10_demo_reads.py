@@ -309,7 +309,7 @@ class CommandTest(unittest.TestCase):
         command = printed.getvalue()
         expected = ",".join(
             ["--args=python", "-m", "deploy.db_report", "demo"]
-            + [part for case in CASES for part in ("--case", str(case))]
+            + [f"--case={case}" for case in CASES]
             + ["--since", "2026-12-01T09:00:00.250000Z", "--canary", canary]
         )
         self.assertIn(expected, command)
