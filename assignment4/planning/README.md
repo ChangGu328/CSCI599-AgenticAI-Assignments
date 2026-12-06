@@ -170,6 +170,7 @@ record's status cell names the later record and the part it changes.
 | [0165](decisions/0165-repeated-job-arguments-and-the-second-dress-rehearsal.md) | Repeated job arguments, and the second dress rehearsal | accepted; agent decisions under the owner's pre-approval |
 | [0166](decisions/0166-a-gemini-key-holds-a-dot-and-the-second-release-candidate.md) | A Gemini key holds a dot, and the second release candidate | accepted; the owner checked the key's character classes; agent decisions under the owner's pre-approval |
 | [0167](decisions/0167-the-uptime-checks-json-path-content-is-a-json-value.md) | The uptime check's JSON path content is a JSON value | accepted; agent decision under the owner's pre-approval |
+| [0168](decisions/0168-three-service-defects-from-t-gate-42-and-the-third-release-candidate.md) | Three service defects from T-GATE-42, and the third release candidate | accepted; agent decisions under the owner's pre-approval |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands

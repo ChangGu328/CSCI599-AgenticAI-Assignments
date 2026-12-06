@@ -35,6 +35,7 @@ from typing import Any
 from starlette.authentication import AuthCredentials, SimpleUser
 
 TOKEN_VARIABLE_PREFIX = "A4_VENDOR_TOKEN_"
+TOKEN_FILE_VARIABLE = "A4_VENDOR_TOKEN_FILE"
 TOKEN_MIN_LENGTH = 24
 VENDOR_CODE = re.compile(r"[A-Z][A-Z0-9]{0,15}", re.ASCII)
 _PRINTABLE = re.compile(r"[\x21-\x7e]+", re.ASCII)
@@ -68,7 +69,7 @@ class VendorTokens:
         digests: dict[str, bytes] = {}
         problems: list[str] = []
         merged = dict(env)
-        token_file = env.get("A4_VENDOR_TOKEN_FILE", "").strip()
+        token_file = env.get(TOKEN_FILE_VARIABLE, "").strip()
         if token_file:
             found, problem = read_token_file(token_file)
             merged = {**found, **merged}
@@ -76,7 +77,8 @@ class VendorTokens:
                 problems.append(problem)
         env = merged
         for name in sorted(env):
-            if not name.startswith(TOKEN_VARIABLE_PREFIX):
+            # A4_VENDOR_TOKEN_FILE holds the file's path, not the token of a vendor coded FILE (ADR 0168).
+            if not name.startswith(TOKEN_VARIABLE_PREFIX) or name == TOKEN_FILE_VARIABLE:
                 continue
             code = name[len(TOKEN_VARIABLE_PREFIX) :]
             value = env[name].strip()

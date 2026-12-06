@@ -294,6 +294,9 @@ def create_app(
         else:
             database = await run_probe(lambda: probe(settings), probe_timeout)
         link_status = Status(**link.health()) if link is not None else degraded("the A2A link is not available")
+        if secret.state != OK.state and link_status.state != OK.state:
+            # The link has no database because the password is broken: its reason names that cause (ADR 0168).
+            link_status = degraded(f"secret:database is {secret.reason}: {link_status.reason}")
         dependencies = {"database": database, "secret:database": secret, "a2a_link": link_status}
         healthy = all(status.state == OK.state for status in dependencies.values()) and not problems
         body: dict[str, Any] = {

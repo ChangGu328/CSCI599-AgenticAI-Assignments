@@ -1,0 +1,1067 @@
+{
+ "check": "T-GATE-42",
+ "decision": "ADR 0168",
+ "remaining_service_defects": [
+  "B1 T-GATE-37 desk/database/hang",
+  "B2 T-GATE-36 counterparty secret:A4_DB_PASSWORD absent and malformed",
+  "B3 T-GATE-36 counterparty secret:A4_VENDOR_TOKEN_FILE malformed"
+ ],
+ "result_files": "kept outside the repository; digests above",
+ "runs": [
+  {
+   "label": "full run on the rc-1 images (34f04b10); runner crashed in teardown after T-GATE-39 was written",
+   "phases": [
+    {
+     "calibration": null,
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-36:counterparty/secret:A4_DB_PASSWORD/absent failed",
+      "T-GATE-36:counterparty/secret:A4_DB_PASSWORD/malformed failed",
+      "T-GATE-36:counterparty/secret:A4_VENDOR_TOKEN_FILE/malformed failed"
+     ],
+     "file": "t-gate-36.json",
+     "sha256": "48ea3eb9149ecb8f23cde65d72263a941035c0ae740ce783ed24f9563aea44e6",
+     "summary": {
+      "cases": 116,
+      "failed": 3,
+      "passed": 113
+     }
+    },
+    {
+     "calibration": null,
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-37:desk/database/hang failed",
+      "T-GATE-37:desk/peer:counterparty/http_5xx failed",
+      "T-GATE-37:desk/peer:gate/refuse failed",
+      "T-GATE-37:desk/peer:gate/http_5xx failed",
+      "T-GATE-37:desk/weights/absent failed",
+      "T-GATE-37:desk/weights/malformed failed",
+      "T-GATE-37:gate/database/refuse failed"
+     ],
+     "file": "t-gate-37.json",
+     "sha256": "d67e4b2e42c2280ccda93c5cd4ad3d83091bd0ff0967c3e1a8cdef8cc28117b7",
+     "summary": {
+      "cases": 24,
+      "failed": 7,
+      "passed": 17
+     }
+    },
+    {
+     "calibration": null,
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-38:desk/model_routes/hang failed",
+      "T-GATE-38:desk/model_routes/http_5xx failed",
+      "T-GATE-38:gate/peer:desk/http_5xx failed"
+     ],
+     "file": "t-gate-38.json",
+     "sha256": "32015594ec19054998dc48fc40c38a32dca11ae6d0bdbf31f555d54d7dd97e3d",
+     "summary": {
+      "cases": 20,
+      "failed": 3,
+      "passed": 17
+     }
+    },
+    {
+     "calibration": null,
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-39:desk/model_routes/refuse failed"
+     ],
+     "file": "t-gate-39.json",
+     "sha256": "231aff21c3d401bb2a9057492f9f866fc20dece87441a62eb1884a3a7e5977a8",
+     "summary": {
+      "cases": 14,
+      "failed": 1,
+      "passed": 13
+     }
+    }
+   ]
+  },
+  {
+   "label": "rerun after the runner fixes on images built from rc-2 (e714eefb): T-GATE-37..39 in full, T-GATE-36 failed and key-file cases",
+   "phases": [
+    {
+     "calibration": null,
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-36:counterparty/secret:A4_DB_PASSWORD/absent failed",
+      "T-GATE-36:counterparty/secret:A4_DB_PASSWORD/malformed failed",
+      "T-GATE-36:counterparty/secret:A4_VENDOR_TOKEN_FILE/malformed failed"
+     ],
+     "file": "t-gate-36-rerun-20261206T114000Z.json",
+     "sha256": "5d3c9aac17f814b5741ad7c9d0414418f5b079a874337c554a398096bc537a30",
+     "summary": {
+      "cases": 18,
+      "failed": 3,
+      "passed": 15
+     }
+    },
+    {
+     "calibration": {
+      "file": "gate42-task-calibration.json",
+      "left_out": [
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-004"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-006"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-018"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-028"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-036"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-046"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-065"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-067"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-080"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-081"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-083"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-086"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-089"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-092"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-102"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-106"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-107"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-002"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-020"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-030"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-038"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-041"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-049"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-056"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-077"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-087"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-091"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-098"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-105"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-118"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-119"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-114"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-116"
+       }
+      ],
+      "rule": "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of this run with the same model double and script, its intake reached a pending approval request (that route) and the case then ended (finalized) when the controller approved it; the drills' task pool (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an approval request even with every dependency healthy (the double's chooser judges no text, so a payment term it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery whatever the failure; the judges are unchanged",
+      "started_utc": "2026-12-06T11:06:39.378742Z",
+      "tasks_tried": 120,
+      "viable_per_route": {
+       "individual_approval": 80,
+       "payment_run": 7
+      }
+     },
+     "criterion_pass": false,
+     "failures": [
+      "T-GATE-37:desk/database/hang failed"
+     ],
+     "file": "t-gate-37.json",
+     "sha256": "432fafa5634094a8f401fff6b105117e8dca3b02378eb1b53356b033648c18e1",
+     "summary": {
+      "cases": 24,
+      "failed": 1,
+      "passed": 23
+     }
+    },
+    {
+     "calibration": {
+      "file": "gate42-task-calibration.json",
+      "left_out": [
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-004"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-006"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-018"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-028"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-036"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-046"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-065"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-067"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-080"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-081"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-083"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-086"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-089"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-092"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-102"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-106"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-107"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-002"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-020"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-030"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-038"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-041"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-049"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-056"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-077"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-087"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-091"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-098"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-105"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-118"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-119"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-114"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-116"
+       }
+      ],
+      "rule": "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of this run with the same model double and script, its intake reached a pending approval request (that route) and the case then ended (finalized) when the controller approved it; the drills' task pool (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an approval request even with every dependency healthy (the double's chooser judges no text, so a payment term it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery whatever the failure; the judges are unchanged",
+      "started_utc": "2026-12-06T11:06:39.378742Z",
+      "tasks_tried": 120,
+      "viable_per_route": {
+       "individual_approval": 80,
+       "payment_run": 7
+      }
+     },
+     "criterion_pass": true,
+     "failures": [],
+     "file": "t-gate-38.json",
+     "sha256": "68619e97426cc9f7435f7722623669f1985577330d2cd25f5c6421b890ff2b69",
+     "summary": {
+      "cases": 20,
+      "failed": 0,
+      "passed": 20
+     }
+    },
+    {
+     "calibration": {
+      "file": "gate42-task-calibration.json",
+      "left_out": [
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-004"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-006"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-018"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-028"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-036"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-046"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-065"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-067"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-080"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-081"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-083"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-086"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-089"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-092"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-102"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-106"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-107"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-002"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-020"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-030"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-038"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-041"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-049"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-056"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-077"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-087"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-091"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-098"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-105"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-118"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-119"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-114"
+       },
+       {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-116"
+       }
+      ],
+      "rule": "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of this run with the same model double and script, its intake reached a pending approval request (that route) and the case then ended (finalized) when the controller approved it; the drills' task pool (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an approval request even with every dependency healthy (the double's chooser judges no text, so a payment term it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery whatever the failure; the judges are unchanged",
+      "started_utc": "2026-12-06T11:06:39.378742Z",
+      "tasks_tried": 120,
+      "viable_per_route": {
+       "individual_approval": 80,
+       "payment_run": 7
+      }
+     },
+     "criterion_pass": true,
+     "failures": [],
+     "file": "t-gate-39.json",
+     "sha256": "e7bcf64046177eb13f68d2a61167671f4fde56475c8a393743580992dc666cbf",
+     "summary": {
+      "cases": 14,
+      "failed": 0,
+      "passed": 14
+     }
+    }
+   ]
+  }
+ ],
+ "schema": "a4-gate42-compose-runs/1"
+}

@@ -493,6 +493,165 @@ class JudgeTests(unittest.TestCase):
         self.assertTrue(g.embedder_failures(None))
 
 
+def calibrated(task: str, *, route: str | None, status: str, after: str | None) -> dict[str, Any]:
+    pending = "pending" if route else None
+    return {"task": task, "status": status, "route": route, "request_status": pending, "after": after}
+
+
+class CalibrationTests(unittest.TestCase):
+    """The in-flight cases' supply: only tasks that reach an approval request and end on a healthy stack."""
+
+    ROWS = (
+        calibrated("dev-003", route="individual_approval", status="waiting_approval", after="finalized"),
+        calibrated("dev-004", route=None, status="parked", after="parked"),
+        calibrated("dev-013", route="payment_run", status="waiting_approval", after="finalized"),
+        calibrated("dev-005", route="individual_approval", status="waiting_approval", after="parked"),
+        calibrated("dev-010", route="individual_approval", status="waiting_approval", after="finalized"),
+    )
+
+    def test_viable_tasks_reach_a_pending_request_and_end(self) -> None:
+        viable = g.viable_tasks(self.ROWS)
+        self.assertEqual(viable, {"individual_approval": ["dev-003", "dev-010"], "payment_run": ["dev-013"]})
+
+    def test_the_calibrated_pool_offers_the_route_first_and_never_a_left_out_task(self) -> None:
+        pool = g.CalibratedTaskPool(g.viable_tasks(self.ROWS))
+        self.assertEqual(pool.take("payment_run")["task_id"], "dev-013")
+        self.assertEqual(pool.take("payment_run")["task_id"], "dev-003")
+        self.assertEqual(pool.take("individual_approval")["task_id"], "dev-010")
+        with self.assertRaises(drills.DrillError):
+            pool.take("individual_approval")
+        self.assertNotIn("dev-004", pool.used)
+        self.assertNotIn("dev-005", pool.used)
+
+    def test_the_calibration_order_is_the_drills_pool_order(self) -> None:
+        pool = drills.TaskPool()
+        order = g.calibration_order(pool)
+        self.assertEqual(sorted(order), sorted(pool.tasks))
+        self.assertEqual(len(order), len(set(order)))
+        self.assertEqual(order[: len(drills.INDIVIDUAL_HINTS)], [t for t in drills.INDIVIDUAL_HINTS if t in pool.tasks])
+
+    def test_the_summary_lists_each_left_out_task_with_its_outcome(self) -> None:
+        payload = {"tasks": list(self.ROWS), "viable": g.viable_tasks(self.ROWS)}
+        summary = g.calibration_summary(payload)
+        self.assertEqual(summary["viable_per_route"], {"individual_approval": 2, "payment_run": 1})
+        self.assertEqual([row["task"] for row in summary["left_out"]], ["dev-004", "dev-005"])
+        self.assertEqual(summary["rule"], g.CALIBRATION_RULE)
+
+    def test_only_a_double_run_with_a_case_after_start_up_calibrates(self) -> None:
+        plan = g.build_cases(dependency_inventory.inventory())
+        startup = [case for case in plan.cases if case.check == "T-GATE-36"]
+        request = [case for case in plan.cases if case.check == "T-GATE-37"]
+        self.assertTrue(g.needs_calibration(g.MODEL_DOUBLE, startup[:1] + request[:1]))
+        self.assertFalse(g.needs_calibration(g.MODEL_DOUBLE, startup))
+        self.assertFalse(g.needs_calibration(g.MODEL_PLACEHOLDER, request))
+
+
+def bare_stack() -> Any:
+    """A Gate42Stack without its constructor (which reads the images): no Docker, every command recorded."""
+    stack: Any = object.__new__(g.Gate42Stack)
+    stack.double, stack.double_script = True, None
+    stack.double_started, stack.double_broken = True, False
+    stack.calls = []
+    stack.docker = lambda *arguments, **kwargs: stack.calls.append(("docker", *arguments))
+    stack.post_double_script = lambda: stack.calls.append(("post",))
+    return stack
+
+
+class SupplyTests(unittest.TestCase):
+    """A volume with no task left for a case: the case runs again once on a fresh volume, and says so."""
+
+    def phase(self, outcomes: list[Any], check: str = "T-GATE-38") -> tuple[dict[str, Any], list[str]]:
+        plan = g.build_cases(dependency_inventory.inventory())
+        case = next(case for case in plan.cases if case.check == check and case.service == "gate")
+        events: list[str] = []
+        stack: Any = object.__new__(g.Gate42Stack)
+        stack.fresh = lambda: events.append("fresh")
+        stack.heal = lambda: events.append("heal")
+        stack.containers = lambda: []
+        drill: Any = object.__new__(g.Gate42Drill)
+        drill.stack, drill.calibration, drill.calibration_error = stack, None, None
+        drill.phase_header = lambda check, context: {}
+        drill.write = lambda name, payload: None
+        drill.result_name = lambda check: "result.json"
+        drill.log = events.append
+        drill.texts = []
+
+        def run_unit(check: str, group: Any, baseline: Any) -> list[dict[str, Any]]:
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return [{**case.as_dict(), "pass": outcome}]
+
+        drill.run_unit = run_unit
+        with tempfile.TemporaryDirectory() as folder:
+            context = g.PhaseContext(plan, [], {}, "double", Path(folder))
+            return drill.run_phase(check, [case], context), events
+
+    def test_a_spent_supply_gets_one_fresh_volume(self) -> None:
+        payload, events = self.phase([drills.DrillError("no case reached a pending payment_run request"), True])
+        self.assertEqual(events.count("fresh"), 2)
+        self.assertTrue(payload["cases"][0]["pass"])
+        self.assertIn("fresh volume", payload["cases"][0]["fresh_volume"])
+
+    def test_another_drill_error_or_a_second_spent_supply_fails_the_case(self) -> None:
+        payload, events = self.phase([drills.DrillError("the stack did not come back")])
+        self.assertEqual(events.count("fresh"), 1)
+        self.assertFalse(payload["cases"][0]["pass"])
+        spent = drills.DrillError("no unused development task is left")
+        payload, events = self.phase([spent, spent])
+        self.assertEqual(events.count("fresh"), 2)
+        self.assertEqual(payload["cases"][0]["failures"], [f"drill error: {spent}"])
+
+    def test_supply_errors(self) -> None:
+        self.assertTrue(g.supply_ran_out(drills.DrillError("no case reached a pending individual_approval request")))
+        self.assertTrue(
+            g.supply_ran_out(
+                drills.DrillError("no development task calibrated to reach an approval request is left (payment_run)")
+            )
+        )
+        self.assertFalse(g.supply_ran_out(drills.DrillError("sign-in to desk failed: ConnectError")))
+
+
+class DoubleLifeTests(unittest.TestCase):
+    """The model double: brought back where the drills restore the provider, never after it is removed."""
+
+    def test_a_removed_double_is_not_revived(self) -> None:
+        stack = bare_stack()
+        stack.remove_double()
+        stack.calls.clear()
+        stack.revive_double()
+        self.assertEqual(stack.calls, [])
+
+    def test_desk_made_again_normally_brings_a_broken_double_back_after_it(self) -> None:
+        stack = bare_stack()
+        stack.double_broken = True
+        with mock.patch.object(drills.Stack, "recreate", lambda self, *a, **k: self.calls.append(("recreate", *a))):
+            stack.recreate(["desk"], overrides=[Path("/tmp/case.yaml")])
+            self.assertEqual(stack.calls, [("recreate", ["desk"])])
+            stack.recreate(["desk"])
+        self.assertEqual(
+            stack.calls[1:],
+            [("recreate", ["desk"]), *[("docker", v, stack.double_container) for v in ("unpause", "start")], ("post",)],
+        )
+        self.assertFalse(stack.double_broken)
+
+    def test_restore_model_makes_desk_again_before_the_double_answers(self) -> None:
+        stack = bare_stack()
+        stack.remove_tarpit = lambda: stack.calls.append(("remove_tarpit",))
+        stack.wait_live = lambda services, timeout=120.0: True
+        drill = object.__new__(g.Gate42Drill)
+        drill.stack, drill.double = stack, True
+        with mock.patch.object(drills.Stack, "docker", lambda self, *a, **k: None):
+            drill.break_model(drills.REFUSE)
+        self.assertTrue(stack.double_broken)
+        stack.calls.clear()
+        with mock.patch.object(drills.Stack, "recreate", lambda self, *a, **k: self.calls.append(("recreate", *a))):
+            drill.restore_model()
+        self.assertEqual(stack.calls[0], ("recreate", ["desk"]))
+        self.assertEqual(stack.calls.index(("post",)), 3)
+        self.assertEqual(stack.calls.count(("post",)), 1)
+
+
 class MainTests(unittest.TestCase):
     def write_inventory(self, folder: Path, extra: bool = False) -> Path:
         inventory = copy.deepcopy(dependency_inventory.inventory())

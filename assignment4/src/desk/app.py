@@ -464,10 +464,10 @@ def create_app(
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
-        columns = await case_columns(case_id)
-        evidence = await case_evidence(case_id)
-        plans = await case_plans(case_id)
-        hits = await case_memory_hits(case_id)
+        # The four reads run together, so a hung database costs one connect timeout, not four (ADR 0168).
+        columns, evidence, plans, hits = await asyncio.gather(
+            case_columns(case_id), case_evidence(case_id), case_plans(case_id), case_memory_hits(case_id)
+        )
         if columns is None:
             empty = panel_columns([])
             return render(

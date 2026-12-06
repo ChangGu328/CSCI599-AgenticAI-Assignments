@@ -102,10 +102,28 @@ request_failures: within 15 s, never 500 or a reset, 503 with a reason), and the
 (broken_page_failures). A signed-in page whose sign-in needs the file is not requested; its sign-in page is judged.
 The tables of deploy/drills.py are unchanged: its own cases never break a start-up file.
 
+The in-flight cases under the model double. The drills' task pool takes any development task, but under the double's
+script some never reach an approval request even with every dependency healthy (the double's chooser judges no
+text, so a payment term it cites may be refused and the case parks with evidence_gap); such a task cannot be an
+in-flight case that "ends after recovery". So a --model double run with a case of T-GATE-37 to 39 first calibrates
+the tasks (CALIBRATION_RULE, Gate42Drill.calibrate_tasks): on a fresh healthy stack each task's intake, its request
+and, after the controller's approval, whether the case ended. Each phase then takes its tasks from the calibrated
+ones (CalibratedTaskPool), and records the calibration's counts and every task left out. A case's route also
+depends on what the volume has paid before, so a phase's volume can run out of tasks that reach a payment-run
+request; when the drill finds no task for a case (SUPPLY_ERRORS), the case runs again once on a fresh volume, and its
+result says so (fresh_volume). The judges are unchanged.
+
+The double as the broken model provider. The drills break the provider through desk's configuration, so desk made
+again with its normal configuration restores it (restore_model, and the restart of deploy/drills.py shutdown_case
+before its parked case must finish). With the double, refused and hung stop and pause the double itself, which
+therefore comes back whenever desk is made again with its normal configuration, right after desk (Gate42Stack.
+recreate), as the drills remove the tarpit after desk: a call that hung in the old process dies with it.
+
 Outputs, into DIR (outside the repository): one JSON per phase, t-gate-36.json to t-gate-39.json (schema
 a4-gate42-compose/1; a run with --case writes names of its own), each holding the inventory's file name and SHA-256,
 the planned cases of the phase built from it, the not-applicable list, the coverage (every inventory dependency and
-whether it has a case), the stack, the results and the criterion. Each file is scrubbed of the local secret values as
+whether it has a case), the stack, the task calibration's summary, the results and the criterion; and the task
+calibration itself, gate42-task-calibration.json. Each file is scrubbed of the local secret values as
 deploy/drills.py scrubs. Case overrides and files are written under DIR/overrides/. --dry-run prints the cases and
 the Docker commands and runs nothing.
 
@@ -1221,6 +1239,10 @@ class Gate42Stack(drills.Stack):
         self.env = compose_up.up_environment(env, self.build_id, self.image_ids, str(model_key_file), commit)
         self.double = double
         self.double_script: str | None = None
+        # The double's life: started (start_double) until removed (remove_double); broken while a model case has
+        # stopped or paused it (Gate42Drill.break_model) and until it is revived.
+        self.double_started = False
+        self.double_broken = False
 
     def run(
         self,
@@ -1266,6 +1288,7 @@ class Gate42Stack(drills.Stack):
             DOUBLE_SOURCE.read_text(encoding="utf-8"),
             "8080",
         )
+        self.double_started, self.double_broken = True, False
         self.post_double_script()
 
     def post_double_script(self) -> None:
@@ -1295,14 +1318,33 @@ class Gate42Stack(drills.Stack):
         raise drills.DrillError("the model double did not take its script")
 
     def revive_double(self) -> None:
-        if not self.double:
+        """The double back after a model case stopped or paused it. A double that was removed (remove_double: the
+        teardown, a fresh volume) is not revived: there is no container to start, and start_double makes a new
+        one when the stack needs it."""
+        if not self.double or not self.double_started:
             return
         self.docker("unpause", self.double_container, check=False)
         self.docker("start", self.double_container, check=False)
         self.post_double_script()
+        self.double_broken = False
 
     def remove_double(self) -> None:
         self.docker("rm", "-f", self.double_container, check=False)
+        self.double_started = self.double_broken = False
+
+    def recreate(
+        self, services: Sequence[str], *, overrides: Sequence[Path] = (), extra: Mapping[str, str] | None = None
+    ) -> None:
+        """deploy/drills.py Stack.recreate; when desk is made again with the normal configuration while a model
+        case has the double stopped or paused, the double comes back right after it. The drills' model breaks are
+        a configuration of desk, so desk's next start with the normal configuration restores the provider (that is
+        how deploy/drills.py shutdown_case restores it before the parked case must finish); with the double the
+        break is the double itself, which therefore comes back at that start. It comes back after desk is made
+        again, as the drills' restore_model removes the tarpit after it: a model call that hung in the old process
+        dies with it and is not answered late."""
+        super().recreate(services, overrides=overrides, extra=extra)
+        if self.double_broken and "desk" in services and not overrides and not extra:
+            self.revive_double()
 
     def containers(self) -> list[str]:
         listed = self.docker(
@@ -1389,6 +1431,110 @@ def poll_rich(service: str, started: float, within: float, test: Callable[[Any],
     return polls
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The development tasks that reach an approval request under the model double (the in-flight cases' supply)
+
+CALIBRATION_FILE = "gate42-task-calibration.json"
+ROUTES = ("individual_approval", "payment_run")
+CALIBRATION_RULE = (
+    "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of"
+    " this run with the same model double and script, its intake reached a pending approval request (that route)"
+    " and the case then ended (finalized) when the controller approved it; the drills' task pool"
+    " (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an"
+    " approval request even with every dependency healthy (the double's chooser judges no text, so a payment term"
+    " it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery"
+    " whatever the failure; the judges are unchanged"
+)
+
+
+def calibration_order(pool: drills.TaskPool) -> list[str]:
+    """Every development task, in the order the drills' pool offers them (deploy/drills.py TaskPool.take)."""
+    return list(
+        dict.fromkeys(
+            task
+            for task in (*drills.INDIVIDUAL_HINTS, *drills.PAYMENT_RUN_HINTS, *sorted(pool.tasks))
+            if task in pool.tasks
+        )
+    )
+
+
+def viable_tasks(rows: Sequence[Mapping[str, Any]]) -> dict[str, list[str]]:
+    """The calibrated tasks per route: intake reached a pending request on the route and the case ended."""
+    viable: dict[str, list[str]] = {route: [] for route in ROUTES}
+    for row in rows:
+        route = row.get("route")
+        if (
+            row.get("status") == "waiting_approval"
+            and row.get("request_status") == "pending"
+            and route in viable
+            and row.get("after") == "finalized"
+        ):
+            viable[str(route)].append(str(row["task"]))
+    return viable
+
+
+def calibration_summary(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """What a phase records of the calibration: the rule, the counts and every task left out with its outcome."""
+    viable = payload.get("viable", {})
+    taken = {task for tasks in viable.values() for task in tasks}
+    return {
+        "file": CALIBRATION_FILE,
+        "rule": CALIBRATION_RULE,
+        "started_utc": payload.get("started_utc"),
+        "tasks_tried": len(payload.get("tasks", [])),
+        "viable_per_route": {route: len(tasks) for route, tasks in viable.items()},
+        "left_out": [
+            {
+                key: row.get(key)
+                for key in ("task", "http", "status", "park_reason", "route", "after", "after_park_reason")
+            }
+            for row in payload.get("tasks", [])
+            if row.get("task") not in taken
+        ],
+    }
+
+
+# The errors of deploy/drills.py (open_case, TaskPool.take) and of CalibratedTaskPool when a volume has no task left
+# for a case: the drill's supply, never an answer of a service.
+SUPPLY_ERRORS = (
+    "no case reached a pending ",
+    "no unused development task is left",
+    "no development task calibrated to reach an approval request is left",
+)
+
+
+def supply_ran_out(error: BaseException) -> bool:
+    return str(error).startswith(SUPPLY_ERRORS)
+
+
+class CalibratedTaskPool(drills.TaskPool):
+    """deploy/drills.py TaskPool restricted to the calibrated tasks: those of the asked route first, then those of
+    the other route (a case on either route ends when the controller approves it), the drills' hints of the asked
+    route first among them (a case's route also depends on what the volume has paid before: an invoice whose
+    order an earlier case has paid can raise an exception that sends it to an individual approval); a task the
+    calibration left out is never offered."""
+
+    def __init__(self, viable: Mapping[str, Sequence[str]]) -> None:
+        super().__init__()
+        self.viable = {route: [task for task in tasks if task in self.tasks] for route, tasks in viable.items()}
+
+    def order(self, route: str) -> list[str]:
+        hints = drills.PAYMENT_RUN_HINTS if route == "payment_run" else drills.INDIVIDUAL_HINTS
+        other = [task for name, tasks in self.viable.items() if name != route for task in tasks]
+        return [
+            *self.viable.get(route, ()),
+            *(task for task in other if task in hints),
+            *(task for task in other if task not in hints),
+        ]
+
+    def take(self, route: str) -> dict[str, Any]:
+        for task_id in self.order(route):
+            if task_id not in self.used:
+                self.used.add(task_id)
+                return dict(self.tasks[task_id])
+        raise drills.DrillError(f"no development task calibrated to reach an approval request is left ({route})")
+
+
 @dataclass
 class Gate42Drill(drills.Drill):
     """The drills' Drill with this module's breaks: counterparty as desk's peer (through the rebound CONTAINER_OF),
@@ -1396,6 +1542,8 @@ class Gate42Drill(drills.Drill):
 
     double: bool = False
     weights_state: dict[str, str | None] = field(default_factory=dict)
+    calibration: dict[str, Any] | None = None
+    calibration_error: str | None = None
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -1432,15 +1580,21 @@ class Gate42Drill(drills.Drill):
         if not self.double or kind in (HTTP_429, HTTP_5XX):
             super().break_model(kind)
             return
+        self.gstack.double_broken = True
         if kind == REFUSE:
             self.stack.docker("stop", "-t", "5", self.gstack.double_container)
         else:
             self.stack.docker("pause", self.gstack.double_container)
 
     def restore_model(self) -> None:
-        if self.double:
-            self.gstack.revive_double()
+        """deploy/drills.py restore_model (desk made again with the normal configuration), then the double back.
+        The order is the drills': their restore makes desk again and only then removes the tarpit, so a run that
+        hung on the provider dies with the old process and the next tick takes its case up (T-GATE-38). Reviving
+        the double first would let the old process's hung call be answered and finish the case behind the
+        tick's back."""
         super().restore_model()
+        if self.double and self.gstack.double_broken:  # Gate42Stack.recreate has revived it already otherwise
+            self.gstack.revive_double()
 
     def write_plan(self, plan: BreakPlan, name: str) -> list[Path]:
         for path, data in plan.files.items():
@@ -1566,6 +1720,47 @@ class Gate42Drill(drills.Drill):
             signed.close()
         return pages
 
+    # -- the in-flight cases' supply
+
+    def calibrate_tasks(self) -> dict[str, Any]:
+        """CALIBRATION_RULE on a fresh healthy stack: every development task's intake, its request and, after the
+        controller's approval (deploy/drills.py finish), whether the case ended; written to CALIBRATION_FILE. The
+        phases start on fresh volumes of their own, so the tasks used here are used again there."""
+        payload: dict[str, Any] = {"schema": SCHEMA, "check": CHECK_ID, "rule": CALIBRATION_RULE}
+        payload["started_utc"] = drills.utc_now()
+        self.stack.fresh()
+        people = self.people()
+        pool = drills.TaskPool()
+        rows: list[dict[str, Any]] = []
+        for task_id in calibration_order(pool):
+            answer = self.intake(people.clerk, pool.tasks[task_id])
+            body = drills.mapping(answer.get("body"))
+            case_id = str(body["case_id"]) if body.get("case_id") else None
+            request = self.remembered(case_id) if case_id else None
+            row: dict[str, Any] = {
+                "task": task_id,
+                "http": answer.get("http_status"),
+                "seconds": answer.get("seconds"),
+                "status": body.get("status"),
+                "park_reason": body.get("park_reason"),
+                "route": request["route"] if request else None,
+                "request_status": request["status"] if request else None,
+            }
+            if case_id:
+                final = self.finish(people, case_id)
+                row.update(after=final.get("status"), after_park_reason=final.get("park_reason"))
+            rows.append(row)
+        payload.update(tasks=rows, viable=viable_tasks(rows), finished_utc=drills.utc_now())
+        self.write(CALIBRATION_FILE, payload)
+        self.calibration = payload
+        self.log(f"task calibration: {calibration_summary(payload)['viable_per_route']}")
+        return payload
+
+    def task_pool(self) -> drills.TaskPool:
+        if self.calibration is None:
+            return drills.TaskPool()
+        return CalibratedTaskPool(self.calibration["viable"])
+
     # -- phases
 
     def phase_header(self, check: str, context: PhaseContext) -> dict[str, Any]:
@@ -1597,6 +1792,9 @@ class Gate42Drill(drills.Drill):
             "not_applicable": [item for item in context.plan.not_applicable if item["check"] == check],
             "coverage": context.plan.coverage,
             "uncovered": context.plan.uncovered,
+            "task_calibration": calibration_summary(self.calibration)
+            if self.calibration is not None and check != "T-GATE-36"
+            else None,
         }
 
     def run_phase(self, check: str, cases: Sequence[Gate42Case], context: PhaseContext) -> dict[str, Any]:
@@ -1608,9 +1806,15 @@ class Gate42Drill(drills.Drill):
             payload["criterion"] = criterion(results, cases, context.plan)
             self.write(self.result_name(check), payload)
 
+        if self.calibration_error is not None and check != "T-GATE-36" and cases:
+            results += [
+                failed(case, f"drill error: the task calibration failed: {self.calibration_error}") for case in cases
+            ]
+            save()
+            return payload
         self.stack.fresh()
         context.record_containers(self.gstack.containers())
-        self.tasks = drills.TaskPool()
+        self.tasks = self.task_pool()
         baseline: Mapping[str, Any] = {}
         if check == "T-GATE-37" and cases:
             try:
@@ -1623,7 +1827,20 @@ class Gate42Drill(drills.Drill):
         for label, group in self.units(check, cases):
             self.log(f"{check} {label}: {[case.case_id for case in group]}")
             try:
-                results += self.run_unit(check, group, baseline)
+                try:
+                    results += self.run_unit(check, group, baseline)
+                except drills.DrillError as error:
+                    if check == "T-GATE-36" or not supply_ran_out(error):
+                        raise
+                    # The drill found no development task for the case on this volume: the supply is spent, which
+                    # no request of the case has judged. A fresh volume (fresh undoes every break) and the case
+                    # again, once; the result's note says so.
+                    self.log(f"  {error}: a fresh volume and the case again")
+                    self.stack.fresh()
+                    context.record_containers(self.gstack.containers())
+                    self.tasks = self.task_pool()
+                    note = f"run on a fresh volume after the phase's volume had no task left for it ({error})"
+                    results += [{**result, "fresh_volume": note} for result in self.run_unit(check, group, baseline)]
             except (drills.DrillError, subprocess.TimeoutExpired, KeyError, LookupError, OSError) as error:
                 results += [failed(case, f"drill error: {error}") for case in group]
                 self.log(f"  drill error: {error}")
@@ -1796,6 +2013,12 @@ def dry_run(plan: CasePlan, cases: Sequence[Gate42Case], out: Path, files: Seque
     return lines
 
 
+def needs_calibration(model: str, cases: Sequence[Gate42Case]) -> bool:
+    """The model double runs the agent to an approval request, so the in-flight cases of T-GATE-37 to 39 come from
+    the calibrated tasks (CALIBRATION_RULE); with the placeholder no intake gets past the model."""
+    return model == MODEL_DOUBLE and any(case.check != "T-GATE-36" for case in cases)
+
+
 HARNESS_VARIABLES = (
     "A4_HARNESS_CLERK",
     "A4_HARNESS_CLERK_PASSWORD",
@@ -1895,6 +2118,14 @@ def main(argv: Sequence[str] | None = None, run: Runner = subprocess_runner) -> 
         )
         context = PhaseContext(plan, files, record, model_label, out, read_state(out))
         try:
+            if needs_calibration(arguments.model, cases):
+                try:
+                    drill.calibrate_tasks()
+                except (drills.DrillError, subprocess.TimeoutExpired, KeyError, LookupError, OSError) as error:
+                    drill.calibration_error = str(error)
+                    drill.log(f"task calibration failed: {error}")
+                finally:
+                    context.record_containers(stack.containers())
             for check in checks:
                 payload = drill.run_phase(check, [case for case in cases if case.check == check], context)
                 passed = passed and bool(payload.get("criterion", {}).get("pass"))

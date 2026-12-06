@@ -981,5 +981,76 @@ class CounterpartyLinkTest(unittest.TestCase):
         self.assertTrue(short[0].startswith("GEMINI_API_KEY is not in the form of an API key"))
 
 
+class ReleaseCandidateThreeTest(unittest.TestCase):
+    """The service defects the T-GATE-42 Compose run found on the release-candidate images (ADR 0168).
+
+    Checks: T-GATE-36, T-GATE-37, T-GATE-42
+    Targets: counterparty.tokens:VendorTokens, counterparty.app:create_app, desk.app:create_app
+    """
+
+    def test_the_token_file_variable_is_not_the_token_of_a_vendor_coded_file(self) -> None:
+        from counterparty.tokens import VendorTokens
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "vendor-tokens.env"
+            path.write_text(MALFORMED, encoding="ascii")
+            tokens = VendorTokens.from_env({"A4_VENDOR_TOKEN_FILE": str(path)})
+            self.assertEqual(tokens.vendor_codes, ())
+            self.assertIsNone(tokens.vendor_of(str(path)))
+            path.write_text("A4_VENDOR_TOKEN_V001=" + "t" * 32 + "\n", encoding="ascii")
+            self.assertEqual(VendorTokens.from_env({"A4_VENDOR_TOKEN_FILE": str(path)}).vendor_codes, ("V001",))
+
+    def test_a_broken_database_password_is_named_on_the_link_too(self) -> None:
+        for kind, env in (
+            ("absent", {k: v for k, v in COUNTERPARTY_ENV.items() if k != "A4_DB_PASSWORD"}),
+            ("malformed", {**COUNTERPARTY_ENV, "A4_DB_PASSWORD": "short"}),
+        ):
+            with self.subTest(kind=kind):
+                application = counterparty_app.create_app(env, database_probe=database_answers, probe_timeout=0.2)
+                report = report_of(TestClient(application))
+                link = report["dependencies"]["a2a_link"]
+                self.assertEqual(link["state"], "degraded")
+                self.assertIn("secret:database", link["reason"])
+                self.assertIn(kind, link["reason"])
+
+    def test_the_case_page_reads_its_four_panels_together(self) -> None:
+        import threading
+        import time as clock
+
+        delay = 0.4
+        running: list[int] = []
+        peak: list[int] = [0]
+        lock = threading.Lock()
+
+        def slow(value: Any) -> Any:
+            def read(case_id: Any) -> Any:
+                del case_id
+                with lock:
+                    running.append(1)
+                    peak[0] = max(peak[0], len(running))
+                clock.sleep(delay)
+                with lock:
+                    running.pop()
+                return value
+
+            return read
+
+        ports = desk_app.DeskPorts(
+            trace_sink=MemorySink(),
+            users=FakeUsers(),
+            trace_reader=SimpleNamespace(events_for=slow([])),
+            evidence=SimpleNamespace(evidence_for=slow({})),
+            plans=SimpleNamespace(plans_for=slow([])),
+            memory_hits=SimpleNamespace(hits_for=slow({})),
+        )
+        client = TestClient(desk_app.create_app(service_env(), ports))
+        sign_in(client, "clerk.fixture", FIXTURE_PASSWORD)
+        started = clock.monotonic()
+        client.get("/cases/00000000-0000-4000-8000-000000000001")
+        elapsed = clock.monotonic() - started
+        self.assertEqual(peak[0], 4)
+        self.assertLess(elapsed, 3 * delay)
+
+
 if __name__ == "__main__":
     unittest.main()
