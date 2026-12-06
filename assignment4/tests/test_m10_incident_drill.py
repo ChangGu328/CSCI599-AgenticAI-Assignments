@@ -82,7 +82,7 @@ def check_item() -> dict[str, Any]:
         "httpCheck": {"path": "/health", "port": 443, "useSsl": True, "validateSsl": True, "requestMethod": "GET"},
         "contentMatchers": [
             {
-                "content": "ok",
+                "content": '"ok"',  # as the Monitoring API lists it: a JSON value (ADR 0167)
                 "matcher": "MATCHES_JSON_PATH",
                 "jsonPathMatcher": {"jsonPath": "$.status", "jsonMatcher": "EXACT_MATCH"},
             }

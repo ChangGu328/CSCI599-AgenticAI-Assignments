@@ -128,6 +128,7 @@ class DefinitionTests(unittest.TestCase):
             "no label": {"user_labels": {}},
             "another path": {"path": "/healthz"},
             "plain HTTP": {"protocol": "http"},
+            "an unquoted JSON path content": {"matcher": good["matcher"] | {"content": "ok"}},
         }
         with tempfile.TemporaryDirectory() as folder:
             for label, change in changes.items():
@@ -174,7 +175,7 @@ class CommandTests(unittest.TestCase):
             "--regions=usa-iowa,usa-oregon,usa-virginia",
             "--matcher-type=matches-json-path",
             "--json-path=$.status",
-            "--matcher-content=ok",
+            '--matcher-content="ok"',
             "--user-labels=app=csci599-a4",
             f"--project={PROJECT}",
         ):

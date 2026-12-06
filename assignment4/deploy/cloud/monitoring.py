@@ -175,11 +175,22 @@ def load_uptime_check(path: Path = UPTIME_FILE) -> dict[str, Any]:
             path,
             "a JSON path matcher names its path and its match type",
         )
+        # The Monitoring API parses a JSON path matcher's content as a JSON value ("Unable to parse
+        # 'required_content' as JSON value"), so a string is quoted: "\"ok\"" (ADR 0167).
+        _require(_json_value(matcher["content"]), path, "a JSON path matcher's content is a JSON value")
     else:
         _require(set(matcher) == {"type", "content"}, path, "only a JSON path matcher has a path")
     _require(check["user_labels"] == names.LABELS, path, f"user_labels are {names.LABEL_KEY}={names.LABEL_VALUE}")
     _require(not contact_details(text), path, "no email address or phone number")
     return check
+
+
+def _json_value(text: str) -> bool:
+    try:
+        json.loads(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _conditions(policy: Mapping[str, Any]) -> list[Any]:
