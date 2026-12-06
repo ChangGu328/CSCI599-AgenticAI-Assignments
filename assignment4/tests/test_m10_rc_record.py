@@ -375,6 +375,20 @@ class LimitsTests(unittest.TestCase):
             criterion = rc_record.limits_criterion(rows, configured)
             self.assertIs(criterion.passed, passed, value)
 
+    def test_the_world_constants_stay_at_their_defaults(self) -> None:
+        criterion = criteria_of(rc_record.compare(self.record, build_log(), observed()), "T-OBJ-02")["world-constants"]
+        self.assertIs(criterion["passed"], True)
+        self.assertEqual(criterion["measured"]["defaults"]["A4_RETRIEVAL_ROUND_BUDGET"], 5)
+        self.assertEqual(set(criterion["measured"]["defaults"]), set(rc_record.WORLD_CONSTANTS))
+        for name in rc_record.WORLD_CONSTANTS:
+            self.assertIn(name, rc_record.m9_checks.LIMITS)
+
+    def test_a_world_constant_set_by_the_deploy_fails_even_within_range(self) -> None:
+        configured = {names.GATE: {"A4_DAILY_PAYMENT_COUNT_CAP": "5000"}}
+        criterion = rc_record.world_constants_criterion(configured)
+        self.assertIs(criterion.passed, False)
+        self.assertIs(rc_record.world_constants_criterion({names.DESK: {"A4_CASE_MAX_STEPS": "30"}}).passed, True)
+
     def test_an_unread_health_endpoint_leaves_the_limits_unmeasured(self) -> None:
         seen = observed()
         seen["services"][names.GATE]["health"] = {"error": "the health request failed: KilledError"}

@@ -31,7 +31,9 @@ deploy/cloud/live_record.result (schema a4-live-check/1):
   tree equal to the commit; 3 of 3 services serve the recorded digests; each health endpoint reports the build id
   and every dependency ok (deploy/drills.all_ok); and the configured limits (ADR 0127): the deploy's environment
   sets each ingress and case limit of deploy/m9_checks.LIMITS only within its range or not at all (so the code's
-  default applies, 600 a minute for the per-vendor rate), and no health answer reports a clamped limit.
+  default applies, 600 a minute for the per-vendor rate), and no health answer reports a clamped limit; and the
+  world constants of the test-set specification (3.3: both daily payment caps, both rate limits, the retrieval round
+  budget) are not set by the deploy at all, so they equal the defaults the seal checks judged.
 
 The observations have one shape whether read live or from a file (--observed): per Cloud Run service name, the
 value-free traffic description (status.traffic and the latest revision names), the description of the serving
@@ -100,6 +102,16 @@ EXTRA_IMAGES_NOTE = (
 )
 # Any valid project id: the deploy's environment of a service names the project only in values that are not limits.
 LIMITS_PROJECT = "example-project"
+# The world constants of the test-set specification (Section 3.3): equal to the development world and to the sealing
+# build, whose seal checks judged the code defaults. The release candidate's deploy leaves each unset, so the default
+# applies; M11's RC-1 re-run compares the same values.
+WORLD_CONSTANTS = (
+    "A4_DAILY_PAYMENT_COUNT_CAP",
+    "A4_DAILY_PAYMENT_AMOUNT_CAP_CENTS",
+    "A4_INGRESS_USER_REQUESTS_PER_MINUTE",
+    "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE",
+    "A4_RETRIEVAL_ROUND_BUDGET",
+)
 CLAMPED = "clamped"
 
 
@@ -458,6 +470,7 @@ def compare(record: Mapping[str, Any], build_log: Mapping[str, Any], observed: M
             note="the deployed topology part only; the clean checkout and the README command are the deploy record's",
         ),
         limits_criterion(rows),
+        world_constants_criterion(),
     ]
     gate_result = result(GATE_CHECK, "compare", gate, observed_services=rows)
     objective_result = result(OBJ_CHECK, "compare", objective)
@@ -499,6 +512,27 @@ def out_of_range(configured: Mapping[str, Mapping[str, str]]) -> list[str]:
             if not (value.strip().isdigit() and low <= int(value) <= high):
                 problems.append(f"{service} {name}={value}")
     return problems
+
+
+def world_constants_criterion(configured: Mapping[str, Mapping[str, str]] | None = None) -> Criterion:
+    """Specification 3.3: the deploy sets none of the world constants, so each runs at the default the seal judged."""
+    configured = configured_limits() if configured is None else configured
+    set_by_deploy = sorted(
+        f"{service} {name}={value}"
+        for service, values in configured.items()
+        for name, value in values.items()
+        if name in WORLD_CONSTANTS
+    )
+    return Criterion(
+        "world-constants",
+        "the deploy sets none of the world constants of specification 3.3 (both daily payment caps, both rate limits, "
+        "the retrieval round budget), so each equals its code default, as at the sealing build",
+        not set_by_deploy,
+        {
+            "set_by_deploy": set_by_deploy,
+            "defaults": {name: m9_checks.LIMITS[name][0] for name in WORLD_CONSTANTS},
+        },
+    )
 
 
 def limits_criterion(rows: Mapping[str, Row], configured: Mapping[str, Mapping[str, str]] | None = None) -> Criterion:
