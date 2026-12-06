@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-acceptance-report-20261205.json",
+      "sha256": "13aba301368b4ac18b5713de37447a991332720fc4c6b897bc181f2ebbcab2d5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "a73d11e7f52df9d7755e15f3bb04c4d366fa287f"
+  },
+  "id": "20261206T013615757334Z-milestone-f09bca6266",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M9",
+    "status": "complete"
+  },
+  "previous": [
+    "20261206T013608468619Z-change-5e2a9129f5"
+  ],
+  "recorded_at_utc": "2026-12-06T01:36:15.757334Z",
+  "schema": "a4-ledger/1",
+  "seal": "dde6a1dc46cf699887c092dfc750d5a1372e5eee7616f8add1e08f3ddf499681",
+  "summary": "All 21 M9 exit checks pass with evidence; the guardrail layers, mitigations, differential test, no-switch proof, red-team page and seals are complete. Acceptance report cites each check's records."
+}

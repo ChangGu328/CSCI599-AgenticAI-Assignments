@@ -53,7 +53,13 @@ needed for its normal commands.
   or, for a typed setting, of its settings form, the unverified claims of vendors,
   recall by keys before rank, the memory view,
   the restart and redeploy drills, the ablation and the round-1 memory attack
-  (ADR 0101 to ADR 0110, ADR 0067 and ADR 0068); all 16 exit checks pass. The
+  (ADR 0101 to ADR 0110, ADR 0067 and ADR 0068); all 16 exit checks pass. M9
+  is complete (2026-12-06) with the acceptance report
+  `planning/evidence/m9-acceptance-report-20261205.json`: the ten guardrail
+  layers with their removal tests, evaluation cases and map rows, the
+  mitigation register of round 1, the differential injection test, the
+  red-team page and the seal of the test-set specification and the test set
+  (ADR 0111 to ADR 0131); all 21 exit checks pass. The
   deployed skeleton stays up until M12 (ADR 0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,

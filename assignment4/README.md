@@ -53,7 +53,15 @@ reads those rows and keeps what a vendor says only as an unverified claim,
 and a later case of the same vendor plans with the fact after a restart of the
 Compose stack and after new Cloud Run revisions; the 16 exit checks pass
 (decision records 0101 to 0110; the vendor channel on Cloud Run is in 0067, the
-question given to the vendor reply reader in 0068). Setup, run
+question given to the vendor reply reader in 0068). The safety subsystem and
+its mitigations (M9) are complete as of 2026-12-06 (UTC): each of the ten
+guardrail layers below has its module, removal tests, an evaluation case on
+the Compose stack and its map row; no shipped setting disables a guardrail;
+every round-1 attack record names what was done about it; the differential
+injection test holds its invariants on the development set; desk's red-team
+page lists every attack run with its trace ids; the test-set specification
+and the test set are sealed with their hashes in the ledger; the 21 exit
+checks pass (decision records 0111 to 0131). Setup, run
 and deployment instructions come with the release candidate (M10). The
 Capability-to-Code Map below lists what is implemented and verified; an
 advanced feature gets its row only after its milestone's exit checks pass.
