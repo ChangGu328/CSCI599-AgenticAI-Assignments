@@ -28,7 +28,15 @@ only through the context (open, submit, click, fetch, call), so that every HTTP 
 by method, service label and path, for the route-coverage part of T-GATE-81. A beat that returns no assertion
 fails; a beat that raises is recorded as `error` and stops the run: the storyboard is one sequence, so later beats
 are recorded as `not run` (a failed assertion does not stop the run unless --stop-on-failure is given). A run
-passes only if every beat passes.
+passes only if every beat passes. Beats hand values on (case ids, request ids) through the stage's memo, one per
+run, and know the run id (BeatContext.run_id).
+
+Pending database assertions. Where the database is reachable only at a cost (the deployed release candidate, read
+through executions of the migration job), a beat may return pending database assertions (pending_assertion: a name
+and a callable that returns the Assertion). Such a beat is `pending` until the last beat has played; then every
+pending assertion is decided, in beat order, and each beat's verdict is set from all its assertions (a callable that
+raises gives a failed assertion with the error). The content batches its reads behind those callables, so the first
+one decided may run them all. A beat with a failed page assertion fails at once, whatever is pending.
 
 Run log. One JSON file per run, `<out>/<run id>.json`, schema a4-demo-run/1: the run id, the commit and image
 digests of the release-candidate record (a4-rc-record/1, read as JSON: rc_record.py is not imported, since its
@@ -90,6 +98,7 @@ FAIL = "fail"
 NOT_IMPLEMENTED = "not implemented"
 ERROR = "error"
 NOT_RUN = "not run"
+PENDING = "pending"
 PAGE = "page"
 DATABASE = "database"
 LIVE_MODE = "live"
@@ -252,6 +261,18 @@ def database_assertion(name: str, passed: bool, detail: Any = None) -> Assertion
     return Assertion(DATABASE, name, bool(passed), detail)
 
 
+@dataclass(frozen=True)
+class Pending:
+    """A database assertion decided after the last beat: decide() returns it (see the module docstring)."""
+
+    name: str
+    decide: Callable[[], Assertion]
+
+
+def pending_assertion(name: str, decide: Callable[[], Assertion]) -> Pending:
+    return Pending(name, decide)
+
+
 class PageSession(Protocol):
     """What the driver uses of deploy.headless.Session."""
 
@@ -289,7 +310,8 @@ def utc_text(moment: dt.datetime) -> str:
 class Stage:
     """What the beats work on: the page session, the services' base URLs by label, signed-in HTTP clients by label
     (each with a `request(method, path, **kwargs)` method, as httpx.Client has), the database reader, the
-    model-call reader and the secret values the log must never hold."""
+    model-call reader, the secret values the log must never hold, and the memo in which beats hand values on to later
+    beats of the same run (never written to the log)."""
 
     session: PageSession | None = None
     services: Mapping[str, str] = field(default_factory=dict)
@@ -297,6 +319,7 @@ class Stage:
     database: DatabaseReader | None = None
     model_calls: ModelCallReader | None = None
     secrets: Collection[str] = ()
+    memo: dict[str, Any] = field(default_factory=dict)
 
 
 class BeatContext:
@@ -306,6 +329,8 @@ class BeatContext:
         self.beat = beat
         self.stage = stage
         self.clock = clock
+        self.run_id = prefix
+        self.memo = stage.memo
         self.database = stage.database
         self.routes: list[dict[str, Any]] = []
         self.cuts: list[dict[str, Any]] = []
@@ -425,7 +450,7 @@ class BeatContext:
         return relative
 
 
-BeatContent = Callable[[BeatContext], Sequence[Assertion]]
+BeatContent = Callable[[BeatContext], Sequence[Assertion | Pending]]
 
 
 class Registry:
@@ -535,6 +560,7 @@ def _beat_entry(beat: Beat, verdict: str, **fields: Any) -> dict[str, Any]:
         "finished_at_utc": None,
         "seconds": None,
         "assertions": [],
+        "pending": 0,
         "screenshot": None,
         "screenshots": [],
         "cuts": [],
@@ -544,10 +570,51 @@ def _beat_entry(beat: Beat, verdict: str, **fields: Any) -> dict[str, Any]:
     return entry
 
 
-def _assertions(returned: Any) -> list[Assertion]:
-    if not isinstance(returned, list | tuple) or not all(isinstance(item, Assertion) for item in returned):
+def _assertions(returned: Any) -> tuple[list[Assertion], list[Pending]]:
+    if not isinstance(returned, list | tuple) or not all(isinstance(item, Assertion | Pending) for item in returned):
         raise DriverError("beat content returns a list of assertions")
-    return list(returned)
+    return [item for item in returned if isinstance(item, Assertion)], [
+        item for item in returned if isinstance(item, Pending)
+    ]
+
+
+def _verdict(assertions: Sequence[Assertion], pending: int) -> tuple[str, str | None]:
+    if not assertions and not pending:
+        return FAIL, "the beat returned no assertion"
+    if not all(item.passed for item in assertions):
+        return FAIL, "an assertion failed"
+    if pending:
+        return PENDING, "database assertions are decided after the last beat"
+    return PASS, None
+
+
+def _decide(pending: Pending) -> Assertion:
+    """A pending assertion decided; one whose callable raises, or returns no Assertion, fails with the reason."""
+    try:
+        decided: Any = pending.decide()
+    except Exception as error:
+        return database_assertion(pending.name, False, {"error": f"{type(error).__name__}: {_message(error)}"})
+    if isinstance(decided, Assertion):
+        return decided
+    return database_assertion(pending.name, False, {"error": "the pending assertion decided nothing"})
+
+
+def settle(entries: list[dict[str, Any]], pending: Mapping[str, list[Pending]]) -> int:
+    """Decides every pending assertion, in beat order, and sets each such beat's verdict from all its assertions;
+    returns the number decided."""
+    decided = 0
+    for entry in entries:
+        items = pending.get(entry["beat"]) or []
+        if not items:
+            continue
+        results = [_decide(item) for item in items]
+        decided += len(results)
+        entry["assertions"] = [*entry["assertions"], *(item.as_json() for item in results)]
+        entry["pending"] = 0
+        if entry["verdict"] == PENDING:
+            failed = not all(item["passed"] for item in entry["assertions"])
+            entry["verdict"], entry["reason"] = (FAIL, "an assertion failed") if failed else (PASS, None)
+    return decided
 
 
 def _model_calls(reader: ModelCallReader | None) -> tuple[list[dict[str, Any]] | None, str | None]:
@@ -587,6 +654,7 @@ def run_storyboard(
     commit, digests = rc_identity(rc)
     run_start_m, run_start_u = clock.monotonic(), clock.utc()
     entries: list[dict[str, Any]] = []
+    waiting: dict[str, list[Pending]] = {}
     stopped = False
     for beat in storyboard.beats:
         if stopped:
@@ -599,20 +667,22 @@ def run_storyboard(
         context = BeatContext(beat, stage, out / run_id, run_id, clock, secrets)
         start_m, start_u = clock.monotonic(), clock.utc()
         assertions: list[Assertion] = []
+        pending: list[Pending] = []
         error: dict[str, str] | None = None
         try:
-            assertions = _assertions(content(context))
+            assertions, pending = _assertions(content(context))
         except Exception as caught:
             error = {"type": type(caught).__name__, "message": _message(caught)}
         end_m, end_u = clock.monotonic(), clock.utc()
+        verdict: str
+        reason: str | None
         if error is not None:
             verdict, reason = ERROR, "the beat raised an exception"
-        elif not assertions:
-            verdict, reason = FAIL, "the beat returned no assertion"
-        elif all(item.passed for item in assertions):
-            verdict, reason = PASS, None
+            pending = []
         else:
-            verdict, reason = FAIL, "an assertion failed"
+            verdict, reason = _verdict(assertions, len(pending))
+        if pending:
+            waiting[beat.id] = pending
         shot: str | None = None
         shot_error: str | None = None
         if stage.session is not None:
@@ -632,6 +702,7 @@ def run_storyboard(
                 finished_at_utc=utc_text(end_u),
                 seconds=round(end_m - start_m, 3),
                 assertions=[item.as_json() for item in assertions],
+                pending=len(pending),
                 screenshot=shot,
                 screenshot_error=shot_error,
                 screenshots=[path for path in context.screenshots if path != shot],
@@ -641,6 +712,9 @@ def run_storyboard(
         )
         if verdict == ERROR or (verdict == FAIL and stop_on_failure):
             stopped = True
+    settle_start_m, settle_start_u = clock.monotonic(), clock.utc()
+    decided = settle(entries, waiting)
+    settle_seconds = round(clock.monotonic() - settle_start_m, 3)
     calls, calls_error = _model_calls(stage.model_calls)
     run_end_m, run_end_u = clock.monotonic(), clock.utc()
     routes = sorted(
@@ -660,6 +734,9 @@ def run_storyboard(
         "beats_passed": sum(entry["verdict"] == PASS for entry in entries),
         "beats_total": len(entries),
         "content_for_unknown_beats": unknown,
+        "pending_decided": decided,
+        "settled_at_utc": utc_text(settle_start_u) if decided else None,
+        "settle_seconds": settle_seconds if decided else None,
         "routes": [{"method": method, "service": service, "path": path} for method, service, path in routes],
         "model_calls": calls,
         "model_calls_error": calls_error,
@@ -1041,4 +1118,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Run as `python -m`, this module is __main__; a content module that imports evals.release.demo_driver must get
+    # this same module, or its Registry and Assertion classes would not be the ones the run checks against.
+    sys.modules.setdefault("evals.release.demo_driver", sys.modules[__name__])
     sys.exit(main(sys.argv[1:]))

@@ -369,6 +369,86 @@ class RunTest(DriverCase):
         self.assertEqual(log["beats"][1]["error"]["message"], f"sign-in with {dd.REDACTED} refused")
 
 
+class PendingTest(DriverCase):
+    """Database assertions decided after the last beat (the deployed reads of a cloud run)."""
+
+    def test_pending_assertions_are_decided_after_the_last_beat_in_beat_order(self) -> None:
+        order: list[str] = []
+        registry = full_registry(self.clock)
+
+        def later(name: str, passed: bool) -> dd.Pending:
+            def decide() -> dd.Assertion:
+                order.append(name)
+                return dd.database_assertion(name, passed, {"rows": int(passed)})
+
+            return dd.pending_assertion(name, decide)
+
+        def beat(name: str, passed: bool) -> dd.BeatContent:
+            def content(context: dd.BeatContext) -> list[dd.Assertion | dd.Pending]:
+                order.append(context.beat.id)
+                self.clock.advance(10.0)
+                return [dd.page_assertion("page", True), later(name, passed)]
+
+            return content
+
+        registry._content["beat-2"] = beat("upload row", True)
+        registry._content["beat-7"] = beat("canary row", False)
+        _, log = self.run_board(registry)
+        self.assertEqual(order, ["beat-2", "beat-7", "upload row", "canary row"])
+        beats = log["beats"]
+        self.assertEqual((beats[1]["verdict"], beats[1]["pending"]), (dd.PASS, 0))
+        self.assertEqual([item["name"] for item in beats[1]["assertions"]], ["page", "upload row"])
+        self.assertEqual(beats[6]["verdict"], dd.FAIL)
+        self.assertEqual(beats[6]["reason"], "an assertion failed")
+        self.assertEqual(log["pending_decided"], 2)
+        self.assertIsNotNone(log["settled_at_utc"])
+        self.assertEqual(log["verdict"], dd.FAIL)
+
+    def test_a_raising_or_empty_decision_fails_and_a_failed_page_assertion_fails_at_once(self) -> None:
+        registry = full_registry(self.clock)
+
+        def raising() -> dd.Assertion:
+            raise RuntimeError("the deployed read exited 2")
+
+        registry._content["beat-3"] = lambda context: [dd.pending_assertion("mismatch row", raising)]
+        registry._content["beat-4"] = lambda context: [dd.pending_assertion("frames", lambda: None)]  # type: ignore[arg-type,return-value]
+        registry._content["beat-5"] = lambda context: [
+            dd.page_assertion("viewer", False),
+            dd.pending_assertion("rounds", lambda: dd.database_assertion("rounds", True)),
+        ]
+        _, log = self.run_board(registry)
+        beats = log["beats"]
+        self.assertEqual(beats[2]["verdict"], dd.FAIL)
+        self.assertEqual(beats[2]["assertions"][0]["detail"], {"error": "RuntimeError: the deployed read exited 2"})
+        self.assertEqual(beats[3]["verdict"], dd.FAIL)
+        self.assertEqual(beats[3]["assertions"][0]["detail"], {"error": "the pending assertion decided nothing"})
+        self.assertEqual(beats[4]["verdict"], dd.FAIL)
+        self.assertEqual(len(beats[4]["assertions"]), 2)
+
+    def test_a_run_without_pending_assertions_records_no_settling(self) -> None:
+        _, log = self.run_board(full_registry(self.clock))
+        self.assertEqual((log["pending_decided"], log["settled_at_utc"], log["settle_seconds"]), (0, None, None))
+        self.assertEqual({beat["pending"] for beat in log["beats"]}, {0})
+
+    def test_beats_share_the_run_id_and_a_memo_that_never_reaches_the_log(self) -> None:
+        registry = full_registry(self.clock)
+        seen: list[Any] = []
+
+        def first(context: dd.BeatContext) -> list[dd.Assertion]:
+            context.memo["case"] = SENTINEL
+            return [dd.page_assertion("stored", True)]
+
+        def second(context: dd.BeatContext) -> list[dd.Assertion]:
+            seen.extend([context.run_id, context.memo.get("case")])
+            return [dd.page_assertion("read", True)]
+
+        registry._content["beat-1"] = first
+        registry._content["beat-2"] = second
+        path, _ = self.run_board(registry, run_id="run-memo")
+        self.assertEqual(seen, ["run-memo", SENTINEL])
+        self.assertNotIn(SENTINEL, path.read_text(encoding="ascii"))
+
+
 def run_log(run: str, verdict: str = dd.PASS, **overrides: Any) -> dict[str, Any]:
     """A run log as the driver writes it, with beats of 50 s and one cut in beat 2."""
     beats = []
