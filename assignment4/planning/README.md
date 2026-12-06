@@ -156,6 +156,7 @@ record's status cell names the later record and the part it changes.
 | [0151](decisions/0151-coordination-of-m10-and-m11-around-m9.md) | Coordination of M10 and M11 around M9 | accepted; agent decisions under the owner's instruction to start the M9-independent parts |
 | [0152](decisions/0152-the-owners-release-candidate-choices.md) | The owner's release-candidate choices | accepted; the owner decided each item, the agent wrote the method |
 | [0154](decisions/0154-the-dependency-corpus-and-generator-output-for-t-src-08.md) | The dependency corpus and generator output for T-SRC-08 | accepted; the owner allowed the downloads and chose the rule, the agent built the corpus |
+| [0155](decisions/0155-t-safe-20-is-judged-outside-the-round-2-attack-window.md) | T-SAFE-20 is judged outside the round-2 attack window | accepted; agent decisions agreed with M11 |
 
 ## Routine commands
 
