@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T014310Z-owner-chooses-the-analysis-plan-methods.md",
+      "sha256": "5e1b3af736d2c4560669e9f196e87d4cac3bc4b0449ed6318049e5b4d87b937b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "6beb1867b0cf744fb7de01bb1d089af6b3796c2c"
+  },
+  "id": "20261206T014326693828Z-prompt-673eab3324",
+  "kind": "prompt",
+  "previous": [
+    "20261205T210334649101Z-change-636604ac20"
+  ],
+  "recorded_at_utc": "2026-12-06T01:43:26.693828Z",
+  "schema": "a4-ledger/1",
+  "seal": "7d6f5ed85fcd71c663723c829c01787fbffa1229680fa01389e32ff8b0bc450e",
+  "summary": "Owner chose the analysis-plan methods for M11: nearest-rank quantiles, the cluster-robust pooled interval with the cluster bootstrap as sensitivity, and billed tokens per FULL-T session with vendor-agent tokens on their own line"
+}
