@@ -140,6 +140,12 @@ class StepsTest(unittest.TestCase):
             self.assertTrue(rd.removes_volumes(removing), removing)
         self.assertFalse(rd.removes_volumes(rd.volume_argv(PROJECT)))
 
+    def test_the_probe_kinds_are_the_kinds_db_report_reads(self) -> None:
+        from deploy import db_report
+
+        self.assertEqual((*rd.PROBE_KINDS, rd.A2A_PROBE_KIND), tuple(db_report.PROBE_TABLES))
+        self.assertEqual(rd.A2A_PROBE_KIND, "vendor_wait")
+
     def test_the_guard_refuses_before_the_runner_sees_the_command(self) -> None:
         docker = FakeDocker()
         call, issued = rd.guarded(docker)

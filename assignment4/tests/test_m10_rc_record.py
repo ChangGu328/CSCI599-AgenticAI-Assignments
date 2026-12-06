@@ -25,6 +25,7 @@ from typing import Any
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT))
 
+from deploy import m9_checks  # noqa: E402
 from deploy.cloud import names  # noqa: E402
 from evals.release import rc_record  # noqa: E402
 
@@ -381,7 +382,7 @@ class LimitsTests(unittest.TestCase):
         self.assertEqual(criterion["measured"]["defaults"]["A4_RETRIEVAL_ROUND_BUDGET"], 5)
         self.assertEqual(set(criterion["measured"]["defaults"]), set(rc_record.WORLD_CONSTANTS))
         for name in rc_record.WORLD_CONSTANTS:
-            self.assertIn(name, rc_record.m9_checks.LIMITS)
+            self.assertIn(name, m9_checks.LIMITS)
 
     def test_a_world_constant_set_by_the_deploy_fails_even_within_range(self) -> None:
         configured = {names.GATE: {"A4_DAILY_PAYMENT_COUNT_CAP": "5000"}}

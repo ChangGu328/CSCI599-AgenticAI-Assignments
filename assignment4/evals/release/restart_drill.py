@@ -23,8 +23,9 @@ Before the first step the probe reader gives the records (kind, probe id, conten
 after each step both are read again and compared: every record of the first read must come back with an equal hash.
 At the end the completion reader states whether each parked case and each vendor-task wait completed and how many
 messages were sent again. The probe module exposes `read_probes(env)` (a list of objects with kind, probe and
-sha256) and `completion(env)` (an object with cases, each with kind, probe and completed, and resends); that
-interface is an assumption the probe package must confirm.
+sha256) and `completion(env)` (an object with cases, each with kind, probe and completed, and resends); the probe
+package evals/release/probes.py implements it (its env names the probe file in A4_PROBE_FILE), with the kind names
+of deploy/db_report.py PROBE_TABLES.
 
 The report (schema a4-restart-drill/1) holds the steps with their commands (absolute paths shown by name, the key
 file as [path]), exit statuses, health, probe comparison and volume, and the criteria; it is written to a new file.
@@ -65,7 +66,7 @@ HEALTH_FORMAT = "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.St
 HEALTHY = frozenset({"healthy"})
 NO_HEALTH_CHECK = "running"
 PROBE_KINDS = ("paid_case", "pending_approval", "parked_case", "memory_fact")
-A2A_PROBE_KIND = "vendor_task_wait"
+A2A_PROBE_KIND = "vendor_wait"  # the kind names of deploy/db_report.py PROBE_TABLES
 COMPLETING_KINDS = ("parked_case", A2A_PROBE_KIND)
 DEFAULT_TIMEOUT = 300.0
 POLL_SECONDS = 2.0
