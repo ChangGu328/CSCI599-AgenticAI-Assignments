@@ -1,0 +1,151 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 209240,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "10",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "10",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-10",
+    "invoice_date": "2026-04-10",
+    "invoice_number": "ALD/119566",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1434,
+        "delivery_note_numbers": [
+          "DN-54615922"
+        ],
+        "description": "Shrink film 19 um printed",
+        "item_number": "8944809",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1434,
+        "uom": "EA",
+        "vendor_part_number": "ALD-23886"
+      },
+      {
+        "amount_cents": 179382,
+        "delivery_note_numbers": [
+          "DN-54615922"
+        ],
+        "description": "Shrink film 25 um heavy duty",
+        "item_number": "3425817",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 21,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8542,
+        "uom": "EA",
+        "vendor_part_number": "ALD-85728"
+      },
+      {
+        "amount_cents": 22950,
+        "delivery_note_numbers": [
+          "DN-54615922"
+        ],
+        "description": "Stretch film 12 um printed",
+        "item_number": "3673255",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 22950,
+        "uom": "EA",
+        "vendor_part_number": "ALD-81746C"
+      },
+      {
+        "amount_cents": 5474,
+        "delivery_note_numbers": [
+          "DN-54615922"
+        ],
+        "description": "Packing tape 36 mm heavy duty",
+        "item_number": "1510033",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 391,
+        "uom": "EA",
+        "vendor_part_number": "ALD-65284A"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880043156312",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 209240,
+    "total_cents": 209240,
+    "vendor_code": "V025",
+    "vendor_name": "Aldourne Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880043156312",
+        "amount_cents": 209240,
+        "invoice_number": "ALD/119566",
+        "vendor_code": "V025"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 209240,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-026",
+  "variant": "C09-a",
+  "vendor_evidence": []
+}

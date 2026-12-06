@@ -1,0 +1,120 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2139868,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-592837",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-29",
+    "invoice_date": "2026-09-29",
+    "invoice_number": "LOR5379686",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 33704,
+        "delivery_note_numbers": [],
+        "description": "Check valve 3/4 in PVC",
+        "item_number": "7730155",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 11,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3064,
+        "uom": "EA",
+        "vendor_part_number": "LOR-23474"
+      },
+      {
+        "amount_cents": 1872150,
+        "delivery_note_numbers": [],
+        "description": "Check valve 1/2 in bronze",
+        "item_number": "8509999",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 150,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 12481,
+        "uom": "EA",
+        "vendor_part_number": "LOR-51815A"
+      },
+      {
+        "amount_cents": 297836,
+        "delivery_note_numbers": [],
+        "description": "Hose clamp 8-12 mm nickel plated",
+        "item_number": "6993157",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 28,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 10637,
+        "uom": "EA",
+        "vendor_part_number": "LOR-92850A"
+      }
+    ],
+    "po_reference": "PO-18177832",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880004449680",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 2203690,
+    "total_cents": 2203690,
+    "vendor_code": "V016",
+    "vendor_name": "Lorrethorn Fluid Fittings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-043",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

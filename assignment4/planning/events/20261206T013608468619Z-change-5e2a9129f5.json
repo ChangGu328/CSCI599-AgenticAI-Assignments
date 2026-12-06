@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-check-results-a73d11e7-20261205.json",
+      "sha256": "63c24de86919d73f525cdd7ef31a5cfc24928255b8e2ebbaab6ed621ff00ebd2"
+    },
+    {
+      "path": "planning/evidence/m9-check-results-a73d11e7-first-attempt-20261205.json",
+      "sha256": "c415762b336f1fb346134a6c240d998849bc888d57c936686dd59cfc36affd5c"
+    },
+    {
+      "path": "planning/evidence/m9-check-map-a73d11e7-20261205.json",
+      "sha256": "40d1a7107c32dd1b0406ef76e4ca7b821cb4d51213e82a66b1202d58f1114644"
+    },
+    {
+      "path": "planning/evidence/m9-check-results-wrapper-20261205.py.txt",
+      "sha256": "9613fc955d079f27716be7244270e99a01a2f83a1878c191efd75c114be6c43d"
+    },
+    {
+      "path": "planning/evidence/m9-final-index-20261205.md",
+      "sha256": "06b2274190b37d72033bb1939261393095842d3505aaeb64f9773355a73862aa"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "a73d11e7f52df9d7755e15f3bb04c4d366fa287f"
+  },
+  "id": "20261206T013608468619Z-change-5e2a9129f5",
+  "kind": "change",
+  "previous": [
+    "20261206T012951844985Z-prompt-629d8ec1c7"
+  ],
+  "recorded_at_utc": "2026-12-06T01:36:08.468619Z",
+  "schema": "a4-ledger/1",
+  "seal": "3cd5cc9ed353eef7b92280f6e2fd02e97976c9b480fdeae155b90f86c68d6322",
+  "summary": "M9 check results on a73d11e7: 21 of 21 checks pass and the suite runs 4280 tests with no failure, error or skip; the first attempt, the map, the wrapper and the final evidence index are kept beside it."
+}

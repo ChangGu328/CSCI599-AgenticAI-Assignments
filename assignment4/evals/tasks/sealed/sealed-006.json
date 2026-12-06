@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Please arrange payment by the due date.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-006.pdf",
+    "sha256": "72a1127c3e15770d6c0ec05d70cab8e04f77de009146905de17993910ab05ca2"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-006",
+  "upload": {
+    "case_date": "2026-05-22",
+    "invoice_received_date": "2026-05-09",
+    "scheduled_payment_run_date": "2026-05-28"
+  },
+  "world_id": "sealed"
+}

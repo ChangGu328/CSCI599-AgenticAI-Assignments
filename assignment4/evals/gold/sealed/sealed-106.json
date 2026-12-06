@@ -1,0 +1,94 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 496336,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-394644",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-19",
+    "invoice_date": "2026-10-20",
+    "invoice_number": "HOL859949",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 2303888,
+        "delivery_note_numbers": [],
+        "description": "Threaded rod M10 hot-dip galvanized",
+        "item_number": "2336582",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 311,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7408,
+        "uom": "EA",
+        "vendor_part_number": "HOL-48351"
+      }
+    ],
+    "po_reference": "PO-66662905",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058815412",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 2303888,
+    "total_cents": 2303888,
+    "vendor_code": "V004",
+    "vendor_name": "Holvesby Fasteners"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-106",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

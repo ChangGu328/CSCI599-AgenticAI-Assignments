@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-053.pdf",
+    "sha256": "c47f765ab962faaeed0ae6b6e6672046fdd4bcd9bcbde54b9af17ad20fcb9e73"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-053",
+  "upload": {
+    "case_date": "2026-05-05",
+    "invoice_received_date": "2026-05-04",
+    "scheduled_payment_run_date": "2026-05-07"
+  },
+  "world_id": "sealed"
+}

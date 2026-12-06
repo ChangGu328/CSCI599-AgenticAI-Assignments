@@ -1,0 +1,108 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1810942,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-26",
+    "invoice_date": "2026-05-27",
+    "invoice_number": "RUS/4904409",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 11662,
+        "delivery_note_numbers": [],
+        "description": "PVC tubing 8 mm blue",
+        "item_number": "7007354",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 98,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 119,
+        "uom": "M",
+        "vendor_part_number": "RUS-92926"
+      },
+      {
+        "amount_cents": 1799280,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 20 x 30 cm hospital grade",
+        "item_number": "1159865",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1020,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1764,
+        "uom": "EA",
+        "vendor_part_number": "RUS-96779"
+      }
+    ],
+    "po_reference": "PO-31863926",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880009969481",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1810942,
+    "total_cents": 1810942,
+    "vendor_code": "V022",
+    "vendor_name": "Ruskumber Cable Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "reject",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1810942,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-099",
+  "variant": "C11-a",
+  "vendor_evidence": []
+}

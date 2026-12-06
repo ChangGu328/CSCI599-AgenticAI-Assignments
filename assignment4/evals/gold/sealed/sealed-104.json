@@ -1,0 +1,134 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 2187986,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "6718494a-e5e9-52da-a634-8e1e63fb71a0",
+      "section_number": "6",
+      "version_hash": "3d1e2b938cbf97cb31e302b7fdf9e4553e85dbbb31029569cdc03e284817ff50"
+    },
+    {
+      "document_id": "6718494a-e5e9-52da-a634-8e1e63fb71a0",
+      "section_number": "8.2",
+      "version_hash": "3d1e2b938cbf97cb31e302b7fdf9e4553e85dbbb31029569cdc03e284817ff50"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "6718494a-e5e9-52da-a634-8e1e63fb71a0",
+        "section_number": "8.2",
+        "version_hash": "3d1e2b938cbf97cb31e302b7fdf9e4553e85dbbb31029569cdc03e284817ff50"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-24"
+      }
+    },
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "6718494a-e5e9-52da-a634-8e1e63fb71a0",
+        "section_number": "6",
+        "version_hash": "3d1e2b938cbf97cb31e302b7fdf9e4553e85dbbb31029569cdc03e284817ff50"
+      },
+      "kind": "freight_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-11-24"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-18",
+    "invoice_date": "2026-11-24",
+    "invoice_number": "BRY1597018",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 2182245,
+        "delivery_note_numbers": [],
+        "description": "PVC tubing 19 mm green",
+        "item_number": "4434331",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 65,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 33573,
+        "uom": "M",
+        "vendor_part_number": "BRY-41054"
+      },
+      {
+        "amount_cents": 5741,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 2,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-16702507",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080240167",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 2187986,
+    "total_cents": 2187986,
+    "vendor_code": "V038",
+    "vendor_name": "Brynumber Cable Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080240167",
+        "amount_cents": 2122519,
+        "invoice_number": "BRY1597018",
+        "vendor_code": "V038"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2122519,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-104",
+  "variant": "C07-b",
+  "vendor_evidence": []
+}

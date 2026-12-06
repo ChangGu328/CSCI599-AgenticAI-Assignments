@@ -7,7 +7,9 @@ build_vendor_link returns the routes and the middleware of the link and a report
   compatibility off over DeduplicatingHandler, the SDK's request handler with message identifiers
   deduplicated per owner (counterparty.message_ids), and the SDK's DatabaseTaskStore on vendor.a2a_tasks
   with table creation off;
-- middleware, outermost first: FrameCapture (counterparty.frames), then VendorBinding (counterparty.tokens);
+- middleware, outermost first: FrameCapture (counterparty.frames), then VendorBinding (counterparty.tokens), then
+  VendorIngress (counterparty.ingress: the request size limit and the per-vendor rate limit, counted in
+  PostgreSQL, M9);
 - health: the link's state, ok or degraded with reasons, and the count of failed frame writes.
 
 Degrade and report (AGENTS.md priority 4): no vendor token configured, no model key, or a missing database
@@ -39,6 +41,7 @@ from .agent import VendorCounterpart
 from .cards import card_json, vendor_card
 from .events import AgentEvents, PostgresAgentEvents
 from .frames import FrameCapture, FrameSink, PostgresFrameSink
+from .ingress import PostgresVendorCounter, VendorCounter, VendorIngress, ingress_limits
 from .message_ids import DeduplicatingHandler, MessageIdStore
 from .tokens import VendorBinding, VendorTokens
 from .voice import VendorVoice
@@ -108,16 +111,21 @@ def build_vendor_link(
     voice: VendorVoice | None = None,
     frame_sink: FrameSink | None = None,
     task_store: TaskStore | None = None,
+    counter: VendorCounter | None = None,
 ) -> VendorLink:
     tokens = VendorTokens.from_env(env)
     problems = list(tokens.problems)
     if not tokens.vendor_codes:
         problems.append("no vendor token is configured (A4_VENDOR_TOKEN_<vendor code>)")
+    body_limit, rate_limit = ingress_limits(env, problems)
+    if counter is None and engine is not None:
+        counter = PostgresVendorCounter(engine, build_id)
+    ingress = Middleware(VendorIngress, counter=counter, body_limit=body_limit, rate_limit=rate_limit)
     if engine is None:
         problems.append("no database: the task store, the records and the trace are unavailable")
         return VendorLink(
             routes=[],
-            middleware=[Middleware(VendorBinding, tokens=tokens)],
+            middleware=[Middleware(VendorBinding, tokens=tokens), ingress],
             handler=None,
             frame_sink=None,
             problems=problems,
@@ -159,5 +167,5 @@ def build_vendor_link(
         Route(CARD_PATH, card, methods=["GET"]),
         *create_jsonrpc_routes(handler, rpc_url=RPC_PATH, enable_v0_3_compat=False),
     ]
-    middleware = [Middleware(FrameCapture, sink=frame_sink), Middleware(VendorBinding, tokens=tokens)]
+    middleware = [Middleware(FrameCapture, sink=frame_sink), Middleware(VendorBinding, tokens=tokens), ingress]
     return VendorLink(routes=routes, middleware=middleware, handler=handler, frame_sink=frame_sink, problems=problems)

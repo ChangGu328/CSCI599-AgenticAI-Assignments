@@ -27,13 +27,13 @@ from unittest import mock
 import app_path
 
 from starlette.testclient import TestClient
+from wiring.reader import LayoutReader
 
 from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, SESSION_SECRET
 from desk import app as desk_app
 from desk import ports as desk_ports
 from desk.approvals.store import PostgresApprovalStore
 from desk.casework import CaseRunner
-from desk.reading import LayoutReader
 from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, CaseBusyError, IntakePorts, case_lock, pick_up, run_resume
 from desk.state import CaseStatus, ParkReason
 from desk.store import CaseStore, Ledger, NewUpload, SegmentSupersededError, UploadDates

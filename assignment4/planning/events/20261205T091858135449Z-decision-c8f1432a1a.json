@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0112-daily-payment-caps-inside-the-payment-transaction.md",
+      "sha256": "cb8ac83b4a247b5355cc8714780517033fdb7941a8a8539b46d330d889c8b028"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091858135449Z-decision-c8f1432a1a",
+  "kind": "decision",
+  "previous": [
+    "20261205T091857780590Z-decision-6eb6e2e152"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:58.135449Z",
+  "schema": "a4-ledger/1",
+  "seal": "20693710bbd57f74f60f39d8a9b0ed34b036c6f09c33c5648bca851187ee7ac7",
+  "summary": "ADR 0112: Daily Payment Caps Inside the Payment Transaction"
+}

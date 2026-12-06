@@ -1,0 +1,133 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 307499,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "10",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "10",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-453890",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-14",
+    "invoice_date": "2026-01-28",
+    "invoice_number": "INV/1671142",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 5325,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 3/4 in nickel plated",
+        "item_number": "8103245",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1775,
+        "uom": "EA",
+        "vendor_part_number": "ULR-49457"
+      },
+      {
+        "amount_cents": 266679,
+        "delivery_note_numbers": [],
+        "description": "Pipe reducer 1 x 3/4 in nickel plated",
+        "item_number": "1028806",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 9,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 29631,
+        "uom": "EA",
+        "vendor_part_number": "ULR-10479"
+      },
+      {
+        "amount_cents": 35495,
+        "delivery_note_numbers": [],
+        "description": "Hose clamp 10-16 mm brass",
+        "item_number": "7348354",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 229,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 155,
+        "uom": "EA",
+        "vendor_part_number": "ULR-72800"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880096269433",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 307499,
+    "total_cents": 307499,
+    "vendor_code": "V013",
+    "vendor_name": "Ulrewick Valve Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880096269433",
+        "amount_cents": 307499,
+        "invoice_number": "INV/1671142",
+        "vendor_code": "V013"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 307499,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-079",
+  "variant": "C09-c",
+  "vendor_evidence": [
+    {
+      "buyer_po_number": "PO-16265506",
+      "delivery_note_number": "DN-27727648",
+      "question": "the purchase order that the shipment of the invoiced delivery names"
+    }
+  ]
+}

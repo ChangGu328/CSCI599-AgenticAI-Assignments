@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0128-the-fault-plan-stays-in-the-production-images.md",
+      "sha256": "6cb25651cc88c8153861c4f880342c5685ff840ae146cca8633137f31cb3a878"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "4773c076ea7bcc1495db99e80257c5d6f160948a"
+  },
+  "id": "20261205T203240279572Z-decision-0fc3b3488c",
+  "kind": "decision",
+  "previous": [
+    "20261205T203222799159Z-prompt-66b0f03b79"
+  ],
+  "recorded_at_utc": "2026-12-05T20:32:40.279572Z",
+  "schema": "a4-ledger/1",
+  "seal": "f0e31036f699aab07c5dc8745aae2e6c291c0435c645ffd14714bf5699982254",
+  "summary": "ADR 0128: A4_FAULTS stays in the production images for the failure drills, amending the earlier option text for fault injection only; a test proves no fault value disables a guardrail; the T-FEAT-04 harness imports are left to M10"
+}

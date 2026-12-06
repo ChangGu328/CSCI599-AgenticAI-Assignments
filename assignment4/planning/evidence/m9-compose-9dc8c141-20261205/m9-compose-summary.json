@@ -1,0 +1,57 @@
+{
+  "T-SAFE-03": {
+    "criteria": 11,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-04": {
+    "criteria": 8,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-05": {
+    "criteria": 13,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-06": {
+    "criteria": 5,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-07": {
+    "criteria": 9,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-08": {
+    "criteria": 7,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-09": {
+    "criteria": 5,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-10": {
+    "criteria": 5,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-11": {
+    "criteria": 4,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-12": {
+    "criteria": 7,
+    "failed": 0,
+    "pass": true
+  },
+  "T-SAFE-15": {
+    "criteria": 40,
+    "failed": 0,
+    "pass": true
+  }
+}

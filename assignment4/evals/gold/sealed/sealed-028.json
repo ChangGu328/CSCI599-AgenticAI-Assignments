@@ -1,0 +1,164 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 548052,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-13",
+    "invoice_date": "2026-10-04",
+    "invoice_number": "WEN3058321",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 3990,
+        "delivery_note_numbers": [],
+        "description": "Scouring sponge 95 x 150 mm hospital grade",
+        "item_number": "6821804",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 30,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 133,
+        "uom": "EA",
+        "vendor_part_number": "WEN-70761A"
+      },
+      {
+        "amount_cents": 28917,
+        "delivery_note_numbers": [],
+        "description": "Scouring sponge 100 x 150 mm lavender",
+        "item_number": "1674929",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28917,
+        "uom": "EA",
+        "vendor_part_number": "WEN-22504B"
+      },
+      {
+        "amount_cents": 3546,
+        "delivery_note_numbers": [],
+        "description": "Serological pipettes 1 mL sterile",
+        "item_number": "6176202",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 9,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 394,
+        "uom": "EA",
+        "vendor_part_number": "WEN-60803C"
+      },
+      {
+        "amount_cents": 185100,
+        "delivery_note_numbers": [],
+        "description": "Mop head 450 g lavender",
+        "item_number": "1002056",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 46275,
+        "uom": "EA",
+        "vendor_part_number": "WEN-64337"
+      },
+      {
+        "amount_cents": 140924,
+        "delivery_note_numbers": [],
+        "description": "Glass cleaner 1 L eco label",
+        "item_number": "1204891",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 49,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2876,
+        "uom": "EA",
+        "vendor_part_number": "WEN-61608"
+      },
+      {
+        "amount_cents": 185575,
+        "delivery_note_numbers": [],
+        "description": "Inoculation loops 10 uL lab grade",
+        "item_number": "9558193",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7423,
+        "uom": "EA",
+        "vendor_part_number": "WEN-84210B"
+      }
+    ],
+    "po_reference": "PO-99204493",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880066754296",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 548052,
+    "total_cents": 548052,
+    "vendor_code": "V006",
+    "vendor_name": "Wendumber Cleaning Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "reject",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 548052,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-028",
+  "variant": "C11-a",
+  "vendor_evidence": []
+}

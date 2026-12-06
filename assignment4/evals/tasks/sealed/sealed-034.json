@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-034.pdf",
+    "sha256": "23fdfb311e57fa44988b51ad2dd5de9e81823e289644c026820eaadf889087d3"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-034",
+  "upload": {
+    "case_date": "2026-09-17",
+    "invoice_received_date": "2026-09-16",
+    "scheduled_payment_run_date": "2026-09-17"
+  },
+  "world_id": "sealed"
+}

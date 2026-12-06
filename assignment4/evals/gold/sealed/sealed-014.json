@@ -1,0 +1,137 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3040505,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-564675",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-02",
+    "invoice_date": "2026-07-19",
+    "invoice_number": "CAL-6325885",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 282161,
+        "delivery_note_numbers": [],
+        "description": "Citric acid anhydrous pharmaceutical grade",
+        "item_number": "2024143",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1243,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 227,
+        "uom": "KG",
+        "vendor_part_number": "CAL-27664A"
+      },
+      {
+        "amount_cents": 1196262,
+        "delivery_note_numbers": [],
+        "description": "Sodium bicarbonate crystals food grade",
+        "item_number": "3346464",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 18,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 66459,
+        "uom": "KG",
+        "vendor_part_number": "CAL-61687B"
+      },
+      {
+        "amount_cents": 1622,
+        "delivery_note_numbers": [],
+        "description": "Ammonium sulfate crystals agricultural grade",
+        "item_number": "4648255",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 811,
+        "uom": "KG",
+        "vendor_part_number": "CAL-51659"
+      },
+      {
+        "amount_cents": 1560460,
+        "delivery_note_numbers": [],
+        "description": "Face shield 200 mm white",
+        "item_number": "7511867",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 205,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7612,
+        "uom": "EA",
+        "vendor_part_number": "CAL-22598"
+      }
+    ],
+    "po_reference": "PO-72336572",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880079634767",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 3040505,
+    "total_cents": 3040505,
+    "vendor_code": "V036",
+    "vendor_name": "Caldolby Safety Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "reject",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3040505,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-014",
+  "variant": "C11-a",
+  "vendor_evidence": []
+}

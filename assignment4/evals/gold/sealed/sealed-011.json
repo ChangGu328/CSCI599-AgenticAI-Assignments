@@ -1,0 +1,113 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 206658,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+      "section_number": "1",
+      "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "b7e2ad15-6679-574c-a78e-cf5190113a3d",
+        "section_number": "1",
+        "version_hash": "4d524ea32edf362125c95a5765c340181f760487f6ec94a91949ce553b2436e1"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-05",
+        "item_numbers": [
+          "2638818",
+          "4411484"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-04",
+    "invoice_date": "2026-10-05",
+    "invoice_number": "CAL-5394382",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 32934,
+        "delivery_note_numbers": [],
+        "description": "Spring washer M8 yellow zinc",
+        "item_number": "2638818",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5489,
+        "uom": "EA",
+        "vendor_part_number": "CAL-67280C"
+      },
+      {
+        "amount_cents": 173724,
+        "delivery_note_numbers": [],
+        "description": "Socket cap screw M3 hot-dip galvanized",
+        "item_number": "4411484",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 173724,
+        "uom": "EA",
+        "vendor_part_number": "CAL-51272A"
+      }
+    ],
+    "po_reference": "PO-29752226",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880012152883",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 206658,
+    "total_cents": 206658,
+    "vendor_code": "V010",
+    "vendor_name": "Caldanor Fixings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880012152883",
+        "amount_cents": 206658,
+        "invoice_number": "CAL-5394382",
+        "vendor_code": "V010"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N1",
+  "needs_revision": false,
+  "payable_cents": 206658,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-011",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

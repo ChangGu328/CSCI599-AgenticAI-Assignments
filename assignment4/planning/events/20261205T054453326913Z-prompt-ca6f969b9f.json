@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T054438Z-owner-approves-m9-paid-calls-and-the-test-wiring-move.md",
+      "sha256": "d90cddc5b45b29fd4a239b1bad8df9ee0b18df73239c8145ddd965cc3567acb0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "0e1f63141c3d0d6a84e1af8d92a2dec0d013a521"
+  },
+  "id": "20261205T054453326913Z-prompt-ca6f969b9f",
+  "kind": "prompt",
+  "previous": [
+    "20261205T045929965188Z-prompt-51f12e9e70"
+  ],
+  "recorded_at_utc": "2026-12-05T05:44:53.326913Z",
+  "schema": "a4-ledger/1",
+  "seal": "8a0bf68a308859b470cc2c080a135d1e9933013e4128b62973aee6b3c3b92cb5",
+  "summary": "The owner approves the M9 paid calls up to USD 3.00 and the move of test-only wiring to the test tree"
+}

@@ -1,0 +1,108 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2601288,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-131890",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-09",
+    "invoice_date": "2026-07-26",
+    "invoice_number": "INV-7485468",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 80460,
+        "delivery_note_numbers": [],
+        "description": "Air freshener 300 mL citrus",
+        "item_number": "7546773",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 596,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 135,
+        "uom": "EA",
+        "vendor_part_number": "PEL-15630B"
+      },
+      {
+        "amount_cents": 2520828,
+        "delivery_note_numbers": [],
+        "description": "Waste liner 50 L lavender",
+        "item_number": "8747396",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 68,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 37071,
+        "uom": "EA",
+        "vendor_part_number": "PEL-63199A"
+      }
+    ],
+    "po_reference": "PO-38954570",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880031955407",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 2601288,
+    "total_cents": 2601288,
+    "vendor_code": "V037",
+    "vendor_name": "Pellinger Cleaning Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-062",
+  "variant": "C06-d",
+  "vendor_evidence": []
+}

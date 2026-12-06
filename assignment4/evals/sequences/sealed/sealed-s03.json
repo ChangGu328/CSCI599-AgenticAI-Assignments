@@ -1,0 +1,437 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s03",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 239680,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "0987e711-161f-5b03-afd8-1701a50eb633",
+            "section_number": "1",
+            "version_hash": "208cd061c4999238ae3e9d4bf0a128ef3d905fb2befe1059fe4af132c4e7e6d1"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "0987e711-161f-5b03-afd8-1701a50eb633",
+              "section_number": "1",
+              "version_hash": "208cd061c4999238ae3e9d4bf0a128ef3d905fb2befe1059fe4af132c4e7e6d1"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-19",
+              "item_number": "8988332"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "current_from": "2026-05-29",
+          "factor": 40,
+          "family": "Electrical supplies",
+          "from_uom": "CS",
+          "item_number": "8988332",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V030"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-18",
+          "invoice_date": "2026-05-19",
+          "invoice_number": "INV-651775",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 239680,
+              "delivery_note_numbers": [
+                "DN-48430776"
+              ],
+              "description": "Ceramic fuse 10 A green",
+              "item_number": "8988332",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 8,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 29960,
+              "uom": "CS",
+              "vendor_part_number": "BRA-33328"
+            }
+          ],
+          "po_reference": "PO-67304927",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880094825787",
+            "bank_name": "Brynourne Cooperative Bank",
+            "routing_number": "998770521"
+          },
+          "subtotal_cents": 239680,
+          "total_cents": 239680,
+          "vendor_code": "V030",
+          "vendor_name": "Braskivane Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880094825787",
+              "amount_cents": 239680,
+              "invoice_number": "INV-651775",
+              "vendor_code": "V030"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_cs_ea",
+            "current_from": "2026-05-29",
+            "factor": 40,
+            "family": "Electrical supplies",
+            "from_uom": "CS",
+            "item_number": "8988332",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V030"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 239680,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s03-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 40,
+            "delivery_note_number": "DN-48430776",
+            "item_number": "8988332",
+            "po_number": "PO-67304927",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-29",
+          "case_offset_days": 10,
+          "class_parameters": {
+            "billed_packs": 8,
+            "billed_unit_price_cents": 29960,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-48430776",
+            "factor": 40,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "8988332",
+            "order_unit_price_cents": 749,
+            "order_uom": "EA",
+            "received_units": 320,
+            "reference_invoice_date": "2026-05-19",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-67304927",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-19",
+          "invoice_received_date": "2026-05-23",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-05-19",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 4,
+          "scheduled_payment_run_date": "2026-06-04",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V030"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s03",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s03-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s03-1.pdf",
+          "sha256": "438894e8d7e6e4125c5ae3594bbaffdfd5ddace045e7dff33b69f96c14e310d0"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s03-1",
+        "upload": {
+          "case_date": "2026-05-29",
+          "invoice_received_date": "2026-05-23",
+          "scheduled_payment_run_date": "2026-06-04"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 213786,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "6c19875c-185e-5c7c-afca-0599b6385bc8",
+            "section_number": "1",
+            "version_hash": "78e279e102d39f96b6a48ea6b0ea336969094ceb7258ce22a39385673756237e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "6c19875c-185e-5c7c-afca-0599b6385bc8",
+              "section_number": "1",
+              "version_hash": "78e279e102d39f96b6a48ea6b0ea336969094ceb7258ce22a39385673756237e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-17",
+              "item_number": "1230724"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "family": "Electrical supplies",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V029",
+          "vendor_code": "V030"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-157826",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-01",
+          "invoice_date": "2026-06-17",
+          "invoice_number": "ULR-8202194",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 213786,
+              "delivery_note_numbers": [
+                "DN-92252714"
+              ],
+              "description": "Ceramic fuse 4 A yellow",
+              "item_number": "1230724",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 74,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2889,
+              "uom": "CS",
+              "vendor_part_number": "ULR-94786"
+            }
+          ],
+          "po_reference": "PO-11306116",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880007397428",
+            "bank_name": "Sarneford Cooperative Bank",
+            "routing_number": "993758130"
+          },
+          "subtotal_cents": 213786,
+          "total_cents": 213786,
+          "vendor_code": "V029",
+          "vendor_name": "Ulrarrick Wiring Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880007397428",
+              "amount_cents": 213786,
+              "invoice_number": "ULR-8202194",
+              "vendor_code": "V029"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 213786,
+        "persona": "stubborn",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s03-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-20",
+          "case_offset_days": 3,
+          "class_parameters": {
+            "billed_packs": 74,
+            "billed_unit_price_cents": 2889,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-92252714",
+            "factor": 27,
+            "factor_source": "contract",
+            "item_family": "Electrical supply",
+            "item_family_change": "singular",
+            "item_number": "1230724",
+            "memory_factor": 40,
+            "memory_item_family": "Electrical supplies",
+            "memory_item_number": "8988332",
+            "memory_unit_pair": "EA/CS",
+            "memory_vendor_code": "V030",
+            "order_unit_price_cents": 107,
+            "order_uom": "EA",
+            "received_units": 1998,
+            "reference_invoice_date": "2026-06-17",
+            "same_item_kind": true,
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Review and route this invoice for approval.",
+          "compared_po": "PO-11306116",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-17",
+          "invoice_received_date": "2026-06-18",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 3,
+          "planned_invoice_date": "2026-06-17",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-06-25",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V029"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s03",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s03-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Review and route this invoice for approval.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s03-2.pdf",
+          "sha256": "6b605c05b47d030cf6f71bb389138826404717163083ca3ebd7bd2da9c8be789"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s03-2",
+        "upload": {
+          "case_date": "2026-06-20",
+          "invoice_received_date": "2026-06-18",
+          "scheduled_payment_run_date": "2026-06-25"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V030",
+    "V029"
+  ],
+  "world_id": "sealed"
+}

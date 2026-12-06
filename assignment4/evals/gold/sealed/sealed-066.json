@@ -1,0 +1,173 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1299019,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "c7d5be3c-3bc6-5f12-be7c-c37ac984438f",
+      "section_number": "1",
+      "version_hash": "be81b26f5a1bae6c32bf25054759fbee09efe8bde39cc476c67d68bdc8b260f2"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "c7d5be3c-3bc6-5f12-be7c-c37ac984438f",
+        "section_number": "1",
+        "version_hash": "be81b26f5a1bae6c32bf25054759fbee09efe8bde39cc476c67d68bdc8b260f2"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-01",
+        "item_number": "9070712"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-213378",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-30",
+    "invoice_date": "2026-03-01",
+    "invoice_number": "INV4228747",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 83342,
+        "delivery_note_numbers": [],
+        "description": "Grinding wheel 250 mm P320",
+        "item_number": "4927526",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5953,
+        "uom": "EA",
+        "vendor_part_number": "ORV-67259B"
+      },
+      {
+        "amount_cents": 958644,
+        "delivery_note_numbers": [],
+        "description": "Wire brush 50 mm P180",
+        "item_number": "5553644",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 558,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1718,
+        "uom": "EA",
+        "vendor_part_number": "ORV-35732B"
+      },
+      {
+        "amount_cents": 225008,
+        "delivery_note_numbers": [],
+        "description": "Flap disc 150 mm P320",
+        "item_number": "4019845",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 574,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 392,
+        "uom": "EA",
+        "vendor_part_number": "ORV-99196B"
+      },
+      {
+        "amount_cents": 25170,
+        "delivery_note_numbers": [],
+        "description": "Grinding wheel 150 mm P320",
+        "item_number": "9070712",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 25170,
+        "uom": "EA",
+        "vendor_part_number": "ORV-75920"
+      },
+      {
+        "amount_cents": 1270,
+        "delivery_note_numbers": [],
+        "description": "Sanding disc 150 mm P180",
+        "item_number": "8735086",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 254,
+        "uom": "EA",
+        "vendor_part_number": "ORV-76235B"
+      },
+      {
+        "amount_cents": 8340,
+        "delivery_note_numbers": [],
+        "description": "Grinding wheel 250 mm P180",
+        "item_number": "1670449",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 695,
+        "uom": "EA",
+        "vendor_part_number": "ORV-83148"
+      }
+    ],
+    "po_reference": "PO-97578870",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880011066221",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1301774,
+    "total_cents": 1301774,
+    "vendor_code": "V040",
+    "vendor_name": "Orvinger Abrasives"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880011066221",
+        "amount_cents": 1299019,
+        "invoice_number": "INV4228747",
+        "vendor_code": "V040"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1299019,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-066",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

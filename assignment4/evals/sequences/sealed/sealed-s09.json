@@ -1,0 +1,457 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s09",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1779920,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+            "section_number": "1",
+            "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+              "section_number": "1",
+              "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-02",
+              "item_number": "3002991"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_laboratory_consumables_bx_ea",
+          "current_from": "2026-08-14",
+          "factor": 4,
+          "family": "Laboratory consumables",
+          "from_uom": "BX",
+          "item_number": "3002991",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V003"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-627138",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-01",
+          "invoice_date": "2026-08-02",
+          "invoice_number": "DRA209281",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1671420,
+              "delivery_note_numbers": [
+                "DN-15063894"
+              ],
+              "description": "Nitrile gloves size XL sterile",
+              "item_number": "1395500",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 939,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1780,
+              "uom": "EA",
+              "vendor_part_number": "DRA-74927C"
+            },
+            {
+              "amount_cents": 108500,
+              "delivery_note_numbers": [
+                "DN-15063894"
+              ],
+              "description": "Petri dishes 90 mm pyrogen free",
+              "item_number": "3002991",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 35,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3100,
+              "uom": "BX",
+              "vendor_part_number": "DRA-74992B"
+            }
+          ],
+          "po_reference": "PO-46467687",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880046632661",
+            "bank_name": "Sarneford Cooperative Bank",
+            "routing_number": "993758130"
+          },
+          "subtotal_cents": 1779920,
+          "total_cents": 1779920,
+          "vendor_code": "V003",
+          "vendor_name": "Dravivane Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880046632661",
+              "amount_cents": 1779920,
+              "invoice_number": "DRA209281",
+              "vendor_code": "V003"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_laboratory_consumables_bx_ea",
+            "current_from": "2026-08-14",
+            "factor": 4,
+            "family": "Laboratory consumables",
+            "from_uom": "BX",
+            "item_number": "3002991",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V003"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1779920,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s09-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 4,
+            "delivery_note_number": "DN-15063894",
+            "item_number": "3002991",
+            "po_number": "PO-46467687",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-14",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "billed_packs": 35,
+            "billed_unit_price_cents": 3100,
+            "billed_uom": "BX",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-15063894",
+            "factor": 4,
+            "factor_source": "vendor_records",
+            "item_family": "Laboratory consumables",
+            "item_number": "3002991",
+            "order_unit_price_cents": 775,
+            "order_uom": "EA",
+            "received_units": 140,
+            "reference_invoice_date": "2026-08-02",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-46467687",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-08-02",
+          "invoice_received_date": "2026-08-05",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 12,
+          "planned_invoice_date": "2026-08-02",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 3,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 3,
+          "scheduled_payment_run_date": "2026-08-20",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V003"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s09",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s09-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s09-1.pdf",
+          "sha256": "0a74c807da177a12176cf9f82c27d7eca7e76439ba20c04d4d7356d85bb7cee5"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s09-1",
+        "upload": {
+          "case_date": "2026-08-14",
+          "invoice_received_date": "2026-08-05",
+          "scheduled_payment_run_date": "2026-08-20"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1411995,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+            "section_number": "1",
+            "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "dbf6c1a0-3db8-5391-9c44-0caca3436278",
+              "section_number": "1",
+              "version_hash": "479e0293e303514a3aa992380638e93072df9879b9f7293c3464d1deb8fb3c0a"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-26",
+              "item_number": "3002991"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_laboratory_consumables_bx_ea",
+          "factor": 4,
+          "family": "Laboratory consumables",
+          "item_number": "3002991",
+          "kind": "fact_named",
+          "vendor_code": "V003"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-11-25",
+          "invoice_date": "2026-09-26",
+          "invoice_number": "DRA947396",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1495,
+              "delivery_note_numbers": [],
+              "description": "Cover slips 24 x 60 mm non-sterile",
+              "item_number": "3429120",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 299,
+              "uom": "EA",
+              "vendor_part_number": "DRA-85568A"
+            },
+            {
+              "amount_cents": 1410500,
+              "delivery_note_numbers": [],
+              "description": "Petri dishes 90 mm pyrogen free",
+              "item_number": "3002991",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 455,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3100,
+              "uom": "BX",
+              "vendor_part_number": "DRA-74992B"
+            }
+          ],
+          "po_reference": "PO-25899792",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880046632661",
+            "bank_name": "Sarneford Cooperative Bank",
+            "routing_number": "993758130"
+          },
+          "subtotal_cents": 1411995,
+          "total_cents": 1411995,
+          "vendor_code": "V003",
+          "vendor_name": "Dravivane Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880046632661",
+              "amount_cents": 1411995,
+              "invoice_number": "DRA947396",
+              "vendor_code": "V003"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1411995,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s09-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-10-11",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 455,
+            "billed_unit_price_cents": 3100,
+            "billed_uom": "BX",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-17277952",
+            "factor": 4,
+            "factor_source": "trusted_fact",
+            "item_family": "Laboratory consumables",
+            "item_number": "3002991",
+            "order_unit_price_cents": 775,
+            "order_uom": "EA",
+            "received_units": 1820,
+            "reference_invoice_date": "2026-09-26",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-25899792",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-09-26",
+          "invoice_received_date": "2026-10-08",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 15,
+          "planned_invoice_date": "2026-09-26",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 12,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 12,
+          "scheduled_payment_run_date": "2026-10-15",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V003"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s09",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s09-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s09-2.pdf",
+          "sha256": "8724a97252da4a77b18de595de484dea20b99ba081d86c712bd4d69c9935cadb"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s09-2",
+        "upload": {
+          "case_date": "2026-10-11",
+          "invoice_received_date": "2026-10-08",
+          "scheduled_payment_run_date": "2026-10-15"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V003"
+  ],
+  "world_id": "sealed"
+}

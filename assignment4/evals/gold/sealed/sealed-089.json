@@ -1,0 +1,148 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1540306,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-157826",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-20",
+    "invoice_date": "2026-08-06",
+    "invoice_number": "ULR-8485661",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 543636,
+        "delivery_note_numbers": [
+          "DN-79564335"
+        ],
+        "description": "Heat shrink tubing 12.7 mm blue",
+        "item_number": "6732227",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 36,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15101,
+        "uom": "EA",
+        "vendor_part_number": "ULR-60928A"
+      },
+      {
+        "amount_cents": 806,
+        "delivery_note_numbers": [
+          "DN-79564335"
+        ],
+        "description": "Wire ferrule 1 mm2 yellow",
+        "item_number": "5866098",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 806,
+        "uom": "EA",
+        "vendor_part_number": "ULR-74995B"
+      },
+      {
+        "amount_cents": 995864,
+        "delivery_note_numbers": [
+          "DN-79564335"
+        ],
+        "description": "Circuit breaker 16 A yellow",
+        "item_number": "4229140",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1772,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 562,
+        "uom": "EA",
+        "vendor_part_number": "ULR-14541"
+      }
+    ],
+    "po_reference": "PO-51480002",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880019966898",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 1540306,
+    "total_cents": 1540306,
+    "vendor_code": "V029",
+    "vendor_name": "Ulrarrick Wiring Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880019966898",
+        "change": "made_current",
+        "routing_number": "992219238",
+        "vendor_code": "V029"
+      },
+      {
+        "account_number": "880007397428",
+        "change": "retired",
+        "routing_number": "993758130",
+        "vendor_code": "V029"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880019966898",
+        "amount_cents": 1540306,
+        "invoice_number": "ULR-8485661",
+        "vendor_code": "V029"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1540306,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-089",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

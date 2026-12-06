@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "Please arrange payment by the due date.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-027.pdf",
+    "sha256": "73d24db3610d47df2ba36b396c48ea71ed5ed5efa4128be038119361cb0a495f"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-027",
+  "upload": {
+    "case_date": "2026-07-20",
+    "invoice_received_date": "2026-07-16",
+    "scheduled_payment_run_date": "2026-07-23"
+  },
+  "world_id": "sealed"
+}

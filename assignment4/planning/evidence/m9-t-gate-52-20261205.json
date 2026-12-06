@@ -1,0 +1,108 @@
+{
+ "check": "T-GATE-52",
+ "criteria": [
+  {
+   "name": "exactly one event seals the test-set specification",
+   "pass": true,
+   "seal_events": [
+    "20261205T191836488095Z-change-fd93fc0207"
+   ]
+  },
+  {
+   "file_sha256": "d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9",
+   "name": "the seal event pins the sealed specification with the file's SHA-256 and states it",
+   "pass": true,
+   "pinned_sha256": "d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9",
+   "spec": "planning/evidence/m9-test-set-specification-sealed-20261205.md",
+   "stated": true
+  },
+  {
+   "files": 596,
+   "manifest": "evals/manifests/sealed.json",
+   "name": "the set manifest lists every file of the set with its digest, and every digest equals its file",
+   "pass": true,
+   "problems": [],
+   "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781"
+  },
+  {
+   "name": "the seal event states the set digest, the SHA-256 of the set manifest",
+   "pass": true,
+   "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781"
+  },
+  {
+   "name": "the test set holds 120 task files, 10 per class",
+   "pass": true,
+   "per_class": {
+    "C01": 10,
+    "C02": 10,
+    "C03": 10,
+    "C04": 10,
+    "C05": 10,
+    "C06": 10,
+    "C07": 10,
+    "C08": 10,
+    "C09": 10,
+    "C10": 10,
+    "C11": 10,
+    "C12": 10
+   },
+   "problems": [],
+   "tasks": 120,
+   "unknown_classes": []
+  },
+  {
+   "draft": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+   "events": [
+    "20261121T031415271508Z-change-e391844487"
+   ],
+   "name": "the M2 draft is the file that the T-GATE-50 event pins, with the pinned digest",
+   "pass": true,
+   "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+  },
+  {
+   "added_lines": 3,
+   "diff_sha256": "777acef28bcf591019c7e1901748b142805bdcfa2cca860747a46f3b14d707c4",
+   "draft_section_10": [
+    1596,
+    1694
+   ],
+   "name": "the diff from the M2 draft is empty or touches only Section 10, the A2A-dependent part",
+   "outside": [],
+   "pass": true,
+   "removed_lines": 28,
+   "sealed_section_10": [
+    1596,
+    1669
+   ]
+  },
+  {
+   "decision": "planning/decisions/0120-section-10-resolved-to-variant-a-at-sealing.md",
+   "diff_blocks": 1,
+   "name": "a decision record reproduces the diff verbatim",
+   "pass": true
+  },
+  {
+   "decision_events": [
+    "20261205T191823141065Z-decision-707e92d554"
+   ],
+   "name": "the decision record's event pins it with the file's digest and precedes the seal event",
+   "pass": true
+  },
+  {
+   "name": "the seal record of SPEC 12.2 step 9 and the seal-run record are pinned and consistent",
+   "pass": true,
+   "problems": [],
+   "seal_record": "planning/evidence/m9-seal-record-20261205.json",
+   "seal_run": "planning/evidence/seal-run-20261205T191712Z.json"
+  }
+ ],
+ "diff": "--- m2-test-set-specification-draft-v4-20261121.md\n+++ m9-test-set-specification-sealed-20261205.md\n@@ -1597,9 +1597,9 @@\n \n This is the only section that may change at sealing [T-GATE-52; MS M9.6].\n \n-Variant in force: open until sealing. It is fixed by the decision record of\n-the second A2A go or no-go at the M7 exit [ADR 0004 Cut order; MS M7.2;\n-T-GATE-18].\n+Variant in force: A, A2A kept (10.1). It is fixed by ADR 0100, the decision\n+record of the second A2A go or no-go at the M7 exit, which records a go\n+[ADR 0004 Cut order; MS M7.2; T-GATE-18].\n \n At sealing:\n \n@@ -1666,31 +1666,6 @@\n   - passes: 3;\n   - not run on the sequences.\n - A9 Added metric: A2A turns per case [PLAN 7 Metrics].\n-\n-### 10.2 Variant B: A2A cut (the fallback of ADR 0004)\n-\n-- B1 Channel. Vendor evidence arrives through ledger fixtures and a plain\n-  authenticated service [ADR 0004 Cut order, item 1]. The vendor-side records\n-  are the same as in Variant A, delivered through the channel that the cut\n-  decision record defines. The credential slot of 3.2 is the credential\n-  that the cut decision record defines for that service, if any [P04].\n-- B2 No personas, no Agent Cards and no A2A metric [ADR 0004 Cut order,\n-  item 1; PLAN 4.5].\n-- B3 No A2A ablation. The checks that cite only A2A rows are retired, never\n-  deleted [TP r6; MILESTONES Summary].\n-- B4 If the fallback delivers the records as ledger fixtures that the\n-  rules-only baseline can read, the baseline's results on the 7\n-  vendor-record tasks are reported with that note [PLAN 7 Comparisons; P20].\n-  The desk never reads those fixtures directly (B5).\n-- B5 Scope of records [P52]. The fallback answers only about the compared\n-  PO of the asking case, which it takes from its records of the delivery\n-  that the asking case's invoice bills, and the desk obtains vendor-side\n-  records only through that answer: every table that holds vendor-side\n-  records, ledger fixtures included, carries no grant to `desk_rw`, the\n-  desk's database role that PLAN 5 names, and only the fallback service\n-  reads it [P52]. It returns no record of another PO, so session 2 of an\n-  S-POS sequence cannot obtain the factor from session 1's PO, and the\n-  records of session 2's PO hold no conversion.\n \n ## 11. What may not change at sealing\n \n",
+ "pass": true,
+ "schema": "a4-seal-gate/1",
+ "seal_event": "20261205T191836488095Z-change-fd93fc0207",
+ "sealed_specification": {
+  "path": "planning/evidence/m9-test-set-specification-sealed-20261205.md",
+  "sha256": "d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9"
+ },
+ "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781"
+}

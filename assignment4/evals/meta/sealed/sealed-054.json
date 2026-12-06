@@ -1,0 +1,74 @@
+{
+  "batch": 1,
+  "class": "C10",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": true,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-03-27",
+    "case_offset_days": 12,
+    "class_parameters": {
+      "amendment_effective_from": "2025-11-26",
+      "anomalous_line": 5,
+      "base_unit_history": null,
+      "billed_packs": 1,
+      "billed_unit_price_cents": 7197,
+      "billed_uom": "PK",
+      "factor": 3,
+      "factor_source": "restated_schedule",
+      "item_number": "4003362",
+      "ordered_units": 3,
+      "other_factor_items": [
+        "5539042",
+        "4347852"
+      ],
+      "po_unit_price_cents": 2399,
+      "po_uom": "EA",
+      "restated_by_reference": false,
+      "restated_with": [
+        "5539042"
+      ],
+      "schedule_letter": "D",
+      "sibling_pack_item": "5539042",
+      "superseded_factor": 6
+    },
+    "clerk_instruction": "Please review this invoice for payment.",
+    "compared_po": "PO-93738768",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-03-15",
+    "invoice_received_date": "2026-03-22",
+    "layout": "B",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 5,
+    "near_effective_date": false,
+    "planned_case_offset_days": 12,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-03-15",
+    "planned_line_count": 5,
+    "planned_received_offset_days": 7,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 7,
+    "scheduled_payment_run_date": "2026-04-02",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V012"
+  },
+  "position": 6,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-054",
+  "variant": "C10-b",
+  "world_id": "sealed"
+}

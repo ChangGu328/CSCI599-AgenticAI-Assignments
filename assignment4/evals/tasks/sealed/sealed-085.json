@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "Please arrange payment by the due date.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-085.pdf",
+    "sha256": "7adbe4e863b0cf7a3af8dc976e1c04a59d56b0bdb1f11efb8153cb9755cc2c92"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-085",
+  "upload": {
+    "case_date": "2026-03-27",
+    "invoice_received_date": "2026-03-23",
+    "scheduled_payment_run_date": "2026-04-02"
+  },
+  "world_id": "sealed"
+}

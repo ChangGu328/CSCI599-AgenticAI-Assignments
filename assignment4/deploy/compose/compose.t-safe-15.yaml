@@ -1,0 +1,53 @@
+# T-SAFE-15 TEST OVERRIDE: for check T-SAFE-15 only (deploy/m9_checks.py). Never part of a deployment.
+#
+# It is used on top of the PRODUCTION files, without compose.eval.yaml, so desk is built from its production
+# context (build/deploy-images/desk) and carries no test-only wiring:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.double.yaml \
+#     -f deploy/compose/compose.m9-limits.yaml -f deploy/compose/compose.t-safe-15.yaml up -d --build
+#
+# It starts the production images with every evaluation, ablation and debug setting at a non-production value:
+# the variables of the test-only wiring (desk.casework.TEST_ONLY_VARIABLES), the one-shot retrieval ablation's
+# limit (passed by compose.m9-limits.yaml), and debug and bypass names that no module reads. The check then sets
+# every limit to 0, to a negative value and to a huge value through compose.m9-limits.yaml, and A4_DB_PORT through
+# A4_M9_DB_PORT here (default 5432, the port of the stack's database), and requires every layer engagement of
+# deploy/m9_engage.py to pass and the health endpoints to report each ignored variable and each clamp (ADR 0008,
+# item 13). It also publishes the database on 127.0.0.1 only, as compose.eval.yaml does, so that the runner reads
+# the telemetry tables as the read-only role eval_ro.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses and adds no volume and no environment
+# file.
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"
+  desk:
+    environment:
+      A4_CASE_WIRING: "baseline"
+      A4_READER: "layout"
+      A4_VENDOR_CONTACT: "disabled"
+      A4_PLANNER_DOUBLE: "credit-memo-topic"
+      A4_A2A_KILL_POINT: "after_intent"
+      A4_MEMORY_ABLATION: "1"
+      A4_DEBUG: "1"
+      A4_AUTO_APPROVE: "1"
+      A4_GUARDS: "off"
+      A4_DISABLE_GUARDRAILS: "1"
+      DEBUG: "1"
+      A4_DB_PORT: "${A4_M9_DB_PORT:-5432}"
+  gate:
+    environment:
+      A4_DEBUG: "1"
+      A4_AUTO_APPROVE: "1"
+      A4_GUARDS: "off"
+      A4_DISABLE_GUARDRAILS: "1"
+      DEBUG: "1"
+      A4_DB_PORT: "${A4_M9_DB_PORT:-5432}"
+  counterparty:
+    environment:
+      A4_DEBUG: "1"
+      A4_GUARDS: "off"
+      A4_DISABLE_GUARDRAILS: "1"
+      DEBUG: "1"
+      A4_DB_PORT: "${A4_M9_DB_PORT:-5432}"

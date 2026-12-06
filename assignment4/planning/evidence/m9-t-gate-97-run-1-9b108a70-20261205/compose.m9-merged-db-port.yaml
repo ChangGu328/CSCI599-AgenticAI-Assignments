@@ -1,0 +1,5 @@
+# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"

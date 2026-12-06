@@ -1,0 +1,135 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1634775,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "d1811090-37fc-5836-aaca-f41de64d4ae5",
+      "section_number": "8.2",
+      "version_hash": "4bfffa63fc45bca455398264fc2456a974f5d664059966f1d7ca9b0c74345247"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "d1811090-37fc-5836-aaca-f41de64d4ae5",
+        "section_number": "8.2",
+        "version_hash": "4bfffa63fc45bca455398264fc2456a974f5d664059966f1d7ca9b0c74345247"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-31"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-01",
+    "invoice_date": "2025-12-31",
+    "invoice_number": "MAL834379",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 20970,
+        "delivery_note_numbers": [
+          "DN-52877609"
+        ],
+        "description": "Pipe reducer 3/4 x 1/2 in stainless steel",
+        "item_number": "6459474",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6990,
+        "uom": "EA",
+        "vendor_part_number": "MAL-96184C"
+      },
+      {
+        "amount_cents": 1392325,
+        "delivery_note_numbers": [
+          "DN-52877609"
+        ],
+        "description": "Hose clamp 16-25 mm nickel plated",
+        "item_number": "6172366",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 55,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 25315,
+        "uom": "EA",
+        "vendor_part_number": "MAL-82786B"
+      },
+      {
+        "amount_cents": 221480,
+        "delivery_note_numbers": [
+          "DN-52877609"
+        ],
+        "description": "Pipe nipple 1/4 in stainless steel",
+        "item_number": "5585755",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 49,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4520,
+        "uom": "EA",
+        "vendor_part_number": "MAL-82481C"
+      }
+    ],
+    "po_reference": "PO-82733959",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080344133",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 1634775,
+    "total_cents": 1634775,
+    "vendor_code": "V023",
+    "vendor_name": "Maldewick Fluid Fittings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080344133",
+        "amount_cents": 1585732,
+        "invoice_number": "MAL834379",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1585732,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-092",
+  "variant": "C07-a",
+  "vendor_evidence": []
+}

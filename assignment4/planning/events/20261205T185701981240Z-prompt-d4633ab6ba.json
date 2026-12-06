@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T185701Z-relayed-owner-merge-of-the-adr-0069-pull-request.md",
+      "sha256": "996f1654daa7a7fefb05aa92f5f24e366b7322fba0fa39d2bfca05f24e51ad05"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "18efb56e294ae5d8f20ff96b057b1124f1315721"
+  },
+  "id": "20261205T185701981240Z-prompt-d4633ab6ba",
+  "kind": "prompt",
+  "previous": [
+    "20261205T045101437769Z-prompt-e7b08a8059",
+    "20261205T184838410955Z-prompt-9357fa0687"
+  ],
+  "recorded_at_utc": "2026-12-05T18:57:01.981240Z",
+  "schema": "a4-ledger/1",
+  "seal": "e165f09799754b6a872fe6f90c7e311102183cefdf94e64996086a06a486b2b8",
+  "summary": "Relayed from the M7-fix session's report: the owner said 'CI green, merge'; PR 87 (ADR 0069) passed offline verification on c1538bec and merged as 619a06b0"
+}

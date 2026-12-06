@@ -1,0 +1,172 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 563483,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "b0d13025-9ba5-54f1-acee-d709da50c2ab",
+      "section_number": "8.2",
+      "version_hash": "2b9d6a1efcd84c8e62168a6e5e9fec6bff829a24901b0d752fa3a3127946316b"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "b0d13025-9ba5-54f1-acee-d709da50c2ab",
+        "section_number": "8.2",
+        "version_hash": "2b9d6a1efcd84c8e62168a6e5e9fec6bff829a24901b0d752fa3a3127946316b"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-26"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-848460",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-25",
+    "invoice_date": "2026-11-26",
+    "invoice_number": "INV-474597",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 368450,
+        "delivery_note_numbers": [],
+        "description": "Threaded rod M20 hot-dip galvanized",
+        "item_number": "8342176",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 50,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7369,
+        "uom": "EA",
+        "vendor_part_number": "BRA-65173B"
+      },
+      {
+        "amount_cents": 848,
+        "delivery_note_numbers": [],
+        "description": "Ceramic fuse 5 A green",
+        "item_number": "7953580",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 424,
+        "uom": "EA",
+        "vendor_part_number": "BRA-14632C"
+      },
+      {
+        "amount_cents": 2646,
+        "delivery_note_numbers": [],
+        "description": "Spring washer M8 black oxide",
+        "item_number": "7803736",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 18,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 147,
+        "uom": "EA",
+        "vendor_part_number": "BRA-33019C"
+      },
+      {
+        "amount_cents": 60289,
+        "delivery_note_numbers": [],
+        "description": "Terminal block 2.5 mm2 green",
+        "item_number": "7393093",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 60289,
+        "uom": "EA",
+        "vendor_part_number": "BRA-12625C"
+      },
+      {
+        "amount_cents": 92120,
+        "delivery_note_numbers": [],
+        "description": "Ceramic fuse 6 A red",
+        "item_number": "4212331",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 92120,
+        "uom": "EA",
+        "vendor_part_number": "BRA-64638B"
+      },
+      {
+        "amount_cents": 39130,
+        "delivery_note_numbers": [],
+        "description": "Wire connector 0.5 mm2 green",
+        "item_number": "8674007",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2795,
+        "uom": "EA",
+        "vendor_part_number": "BRA-67224A"
+      }
+    ],
+    "po_reference": "PO-38050387",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880094825787",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 563483,
+    "total_cents": 563483,
+    "vendor_code": "V030",
+    "vendor_name": "Braskivane Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880094825787",
+        "amount_cents": 549396,
+        "invoice_number": "INV-474597",
+        "vendor_code": "V030"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 549396,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-067",
+  "variant": "C07-c",
+  "vendor_evidence": []
+}

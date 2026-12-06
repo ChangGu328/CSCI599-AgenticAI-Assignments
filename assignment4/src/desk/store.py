@@ -45,6 +45,8 @@ class NewUpload:
     uploaded_by: str
     dates: UploadDates
     cover_note: str = ""
+    # Raised by the hidden-text scan of upload validation (desk.safety.upload_scan); gate shows it on the packet.
+    tamper_flag: bool = False
 
 
 @dataclass(frozen=True)
@@ -144,8 +146,8 @@ class CaseStore:
         status = CaseStatus.PARKED if park_reason is not None else CaseStatus.OPEN
         with self._write() as connection:
             connection.execute(
-                "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status, park_reason)"
-                " VALUES (%s, %s, %s, %s, %s, %s)",
+                "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status, park_reason,"
+                " tamper_flag) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                 [
                     case_id,
                     vendor.vendor_id if vendor is not None else None,
@@ -153,6 +155,7 @@ class CaseStore:
                     upload.uploaded_by,
                     status.value,
                     park_reason.value if park_reason is not None else None,
+                    upload.tamper_flag,
                 ],
             )
             connection.execute(
@@ -426,6 +429,17 @@ class Ledger:
     def vendor_by_code(self, code: str) -> Vendor | None:
         row = self._one("SELECT vendor_id, vendor_code, status FROM erp.vendors WHERE vendor_code = %s", [code])
         return None if row is None else Vendor(row["vendor_id"], row["vendor_code"], row["status"])
+
+    def vendor_catalog(self, vendor_id: uuid.UUID) -> dict[str, str]:
+        """The vendor's catalog: each item number the vendor sells under a part number, mapped to that part number
+        (desk.columns, ADR 0130)."""
+        rows = self._all(
+            "SELECT i.item_number, vi.vendor_part_number FROM erp.vendor_items vi"
+            " JOIN erp.items i ON i.item_id = vi.item_id"
+            " WHERE vi.vendor_id = %s AND vi.vendor_part_number IS NOT NULL ORDER BY i.item_number",
+            [vendor_id],
+        )
+        return {str(row["item_number"]): str(row["vendor_part_number"]) for row in rows}
 
     @property
     def database(self) -> Database:

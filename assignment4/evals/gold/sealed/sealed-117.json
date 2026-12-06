@@ -1,0 +1,103 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 800730,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-03",
+    "invoice_date": "2025-12-05",
+    "invoice_number": "INV/952936",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1018908,
+        "delivery_note_numbers": [
+          "DN-76807750"
+        ],
+        "description": "Shipping label 100 x 150 mm black",
+        "item_number": "5023344",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1826,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 558,
+        "uom": "EA",
+        "vendor_part_number": "HOL-61648"
+      }
+    ],
+    "po_reference": "PO-97064838",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002054039",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1018908,
+    "total_cents": 1018908,
+    "vendor_code": "V014",
+    "vendor_name": "Holvimore Packaging"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002054039",
+        "amount_cents": 800730,
+        "invoice_number": "INV/952936",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 800730,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-117",
+  "variant": "C02-a",
+  "vendor_evidence": []
+}

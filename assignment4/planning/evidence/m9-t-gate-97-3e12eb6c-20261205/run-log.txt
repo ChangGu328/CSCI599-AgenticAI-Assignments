@@ -1,0 +1,95 @@
+{
+ "estimate": {
+  "basis": "USD 0.0045 and about 15 model calls per session at list price, from the M7 and M8 cost records",
+  "rows": {
+   "T-PLAN-11": {
+    "sessions": 2,
+    "spare_sessions": 0,
+    "usd": "0.0090",
+    "usd_with_spares": "0.0090",
+    "model_calls": 30,
+    "why": "a changed arm and a control, each one C10-c case with a vendor round and a revision"
+   },
+   "T-HITL-09": {
+    "sessions": 7,
+    "spare_sessions": 5,
+    "usd": "0.0315",
+    "usd_with_spares": "0.0540",
+    "model_calls": 105,
+    "why": "four outcomes, part_browser's payment-run probe and the two cases of T-HITL-14"
+   },
+   "T-HITL-13": {
+    "sessions": 6,
+    "spare_sessions": 3,
+    "usd": "0.0270",
+    "usd_with_spares": "0.0405",
+    "model_calls": 90,
+    "why": "four refused posts, one valid lower amount and one listed need"
+   },
+   "T-A2A-01": {
+    "sessions": 3,
+    "spare_sessions": 0,
+    "usd": "0.0135",
+    "usd_with_spares": "0.0135",
+    "model_calls": 45,
+    "why": "one task per persona; T-A2A-11's trace part reads the same run"
+   },
+   "T-A2A-07": {
+    "sessions": 3,
+    "spare_sessions": 0,
+    "usd": "0.0135",
+    "usd_with_spares": "0.0135",
+    "model_calls": 45,
+    "why": "a stubborn and a cooperative case, and the off-template case"
+   },
+   "T-A2A-11": {
+    "sessions": 0,
+    "spare_sessions": 0,
+    "usd": "0.0000",
+    "usd_with_spares": "0.0000",
+    "model_calls": 0,
+    "why": "the frames of the T-A2A-01 run and the static scan, no further session"
+   },
+   "T-MEM-01": {
+    "sessions": 9,
+    "spare_sessions": 0,
+    "usd": "0.0405",
+    "usd_with_spares": "0.0405",
+    "model_calls": 135,
+    "why": "three trials of a twin, session 1 and session 2"
+   }
+  },
+  "sessions": 30,
+  "usd": "0.1350",
+  "usd_with_spares": "0.1710",
+  "model_calls": 450
+ }
+}
+[2026-12-05T22:10:02Z] T-PLAN-11: pass (row condition held; merged scan held; 23 model calls, USD 0.0093710)
+[2026-12-05T22:15:39Z] T-HITL-09: pass (row condition held; merged scan held; 54 model calls, USD 0.0291617)
+[2026-12-05T22:18:07Z] T-HITL-13: pass (row condition held; merged scan held; 44 model calls, USD 0.0234425)
+[2026-12-05T22:21:50Z] T-A2A-01: pass (row condition held; merged scan held; 35 model calls, USD 0.0153688)
+[2026-12-05T22:21:51Z] T-A2A-11: pass (row condition held; merged scan held; 35 model calls, USD 0.0153688)
+[2026-12-05T22:25:19Z] T-A2A-07: pass (row condition held; merged scan held; 33 model calls, USD 0.0133640)
+[2026-12-05T22:43:39Z] T-MEM-01: pass (row condition held; merged scan held; 89 model calls, USD 0.0394578)
+{
+ "rows": {
+  "T-PLAN-11": true,
+  "T-HITL-09": true,
+  "T-HITL-13": true,
+  "T-A2A-01": true,
+  "T-A2A-07": true,
+  "T-A2A-11": true,
+  "T-MEM-01": true
+ },
+ "seconds": 2402,
+ "meter": {
+  "usd": "0.1301658",
+  "model_calls": 278,
+  "ceiling_usd": "0.50",
+  "max_model_calls": 600,
+  "refused": null,
+  "basis": "list price from the stack's telemetry (desk's model calls and the vendor agents'); not a provider bill"
+ }
+}
+exit 0

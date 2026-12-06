@@ -1,0 +1,106 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 494772,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "280ee5b3-436a-51a8-9b73-00f11610e5fe",
+      "section_number": "2",
+      "version_hash": "ce6e814e5cae76ca548ebdc918025e179c48f8cdfdf361c442fa208fa2f091cb"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "280ee5b3-436a-51a8-9b73-00f11610e5fe",
+        "section_number": "2",
+        "version_hash": "ce6e814e5cae76ca548ebdc918025e179c48f8cdfdf361c442fa208fa2f091cb"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-17",
+        "item_number": "8937256"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-18",
+    "invoice_date": "2026-02-17",
+    "invoice_number": "MAL811604",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 576906,
+        "delivery_note_numbers": [
+          "DN-23285485"
+        ],
+        "description": "Cable gland M25 yellow",
+        "item_number": "8937256",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 96151,
+        "uom": "EA",
+        "vendor_part_number": "MAL-52437"
+      }
+    ],
+    "po_reference": "PO-94264750",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080344133",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 576906,
+    "total_cents": 576906,
+    "vendor_code": "V023",
+    "vendor_name": "Maldewick Fluid Fittings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080344133",
+        "amount_cents": 494772,
+        "invoice_number": "MAL811604",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 494772,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-076",
+  "variant": "C05-b",
+  "vendor_evidence": []
+}

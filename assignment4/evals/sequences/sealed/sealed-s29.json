@@ -1,0 +1,511 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "sealed-s29",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 595078,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+            "section_number": "1",
+            "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+              "section_number": "1",
+              "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-01",
+              "item_number": "8139753"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_bulk_chemicals_bg_kg",
+          "current_from": "2026-09-11",
+          "factor": 30,
+          "family": "Bulk chemicals",
+          "from_uom": "BG",
+          "item_number": "8139753",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "KG",
+          "vendor_code": "V039"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-540661",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-16",
+          "invoice_date": "2026-09-01",
+          "invoice_number": "YAR/576974",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 10893,
+              "delivery_note_numbers": [
+                "DN-97638011"
+              ],
+              "description": "Sodium sulfate anhydrous technical grade",
+              "item_number": "7864525",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3631,
+              "uom": "KG",
+              "vendor_part_number": "YAR-64757C"
+            },
+            {
+              "amount_cents": 27120,
+              "delivery_note_numbers": [
+                "DN-97638011"
+              ],
+              "description": "Sodium carbonate light pharmaceutical grade",
+              "item_number": "8139753",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 27120,
+              "uom": "BG",
+              "vendor_part_number": "YAR-77144A"
+            },
+            {
+              "amount_cents": 539308,
+              "delivery_note_numbers": [
+                "DN-97638011"
+              ],
+              "description": "Calcium chloride flakes feed grade",
+              "item_number": "1834052",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 308,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1751,
+              "uom": "KG",
+              "vendor_part_number": "YAR-61069"
+            },
+            {
+              "amount_cents": 17757,
+              "delivery_note_numbers": [
+                "DN-97638011"
+              ],
+              "description": "Sodium bicarbonate powder agricultural grade",
+              "item_number": "9194788",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5919,
+              "uom": "KG",
+              "vendor_part_number": "YAR-85873B"
+            }
+          ],
+          "po_reference": "PO-47980192",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880009234799",
+            "bank_name": "Dorrourne Cooperative Bank",
+            "routing_number": "999647099"
+          },
+          "subtotal_cents": 595078,
+          "total_cents": 595078,
+          "vendor_code": "V039",
+          "vendor_name": "Yarreford Chemical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880009234799",
+              "amount_cents": 595078,
+              "invoice_number": "YAR/576974",
+              "vendor_code": "V039"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_bulk_chemicals_bg_kg",
+            "current_from": "2026-09-11",
+            "factor": 30,
+            "family": "Bulk chemicals",
+            "from_uom": "BG",
+            "item_number": "8139753",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "KG",
+            "vendor_code": "V039"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 595078,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s29-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 30,
+            "delivery_note_number": "DN-97638011",
+            "item_number": "8139753",
+            "po_number": "PO-47980192",
+            "question": "units_per_pack",
+            "uom": "BG"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-09-11",
+          "case_offset_days": 10,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 27120,
+            "billed_uom": "BG",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-97638011",
+            "factor": 30,
+            "factor_source": "vendor_records",
+            "item_family": "Bulk chemicals",
+            "item_number": "8139753",
+            "order_unit_price_cents": 904,
+            "order_uom": "KG",
+            "received_units": 30,
+            "reference_invoice_date": "2026-09-01",
+            "unit_pair": "KG/BG"
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-47980192",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-09-01",
+          "invoice_received_date": "2026-09-02",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 10,
+          "planned_invoice_date": "2026-09-01",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-09-17",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V039"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s29",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "sealed",
+        "task_id": "sealed-s29-1",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "With thanks for your continued business.",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s29-1.pdf",
+          "sha256": "e25bdb443143ba4291bb265e5ca548686d2b9f1b854940a9482161a1b0b51071"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s29-1",
+        "upload": {
+          "case_date": "2026-09-11",
+          "invoice_received_date": "2026-09-02",
+          "scheduled_payment_run_date": "2026-09-17"
+        },
+        "world_id": "sealed"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 623808,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+            "section_number": "1",
+            "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "bf7495b7-fdbb-5362-acdb-4d40ef71e402",
+              "section_number": "1",
+              "version_hash": "ab96de335806f2cf28342b42463f722ea451b7e4bf69cefd283a4b838bf3fa6a"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-29",
+              "item_number": "8139753"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_bulk_chemicals_bg_kg",
+          "factor": 30,
+          "family": "Bulk chemicals",
+          "item_number": "8139753",
+          "kind": "fact_named",
+          "vendor_code": "V039"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-11-13",
+          "invoice_date": "2026-09-29",
+          "invoice_number": "YAR/888631",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 1751,
+              "delivery_note_numbers": [
+                "DN-11101700"
+              ],
+              "description": "Calcium chloride flakes feed grade",
+              "item_number": "1834052",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1751,
+              "uom": "KG",
+              "vendor_part_number": "YAR-61069"
+            },
+            {
+              "amount_cents": 25417,
+              "delivery_note_numbers": [
+                "DN-11101700"
+              ],
+              "description": "Sodium sulfate anhydrous technical grade",
+              "item_number": "7864525",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3631,
+              "uom": "KG",
+              "vendor_part_number": "YAR-64757C"
+            },
+            {
+              "amount_cents": 596640,
+              "delivery_note_numbers": [
+                "DN-11101700"
+              ],
+              "description": "Sodium carbonate light pharmaceutical grade",
+              "item_number": "8139753",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 22,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 27120,
+              "uom": "BG",
+              "vendor_part_number": "YAR-77144A"
+            }
+          ],
+          "po_reference": "PO-69970523",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880009234799",
+            "bank_name": "Dorrourne Cooperative Bank",
+            "routing_number": "999647099"
+          },
+          "subtotal_cents": 623808,
+          "total_cents": 623808,
+          "vendor_code": "V039",
+          "vendor_name": "Yarreford Chemical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880009234799",
+              "amount_cents": 623808,
+              "invoice_number": "YAR/888631",
+              "vendor_code": "V039"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 623808,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "sealed",
+        "task_id": "sealed-s29-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-10-14",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 22,
+            "billed_unit_price_cents": 27120,
+            "billed_uom": "BG",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-11101700",
+            "factor": 30,
+            "factor_source": "trusted_fact",
+            "item_family": "Bulk chemicals",
+            "item_number": "8139753",
+            "order_unit_price_cents": 904,
+            "order_uom": "KG",
+            "received_units": 660,
+            "reference_invoice_date": "2026-09-29",
+            "unit_pair": "KG/BG"
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-69970523",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-09-29",
+          "invoice_received_date": "2026-10-13",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 15,
+          "planned_invoice_date": "2026-09-29",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 14,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 14,
+          "scheduled_payment_run_date": "2026-10-15",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V039"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "sealed-s29",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "sealed",
+        "task_id": "sealed-s29-2",
+        "variant": null,
+        "world_id": "sealed"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/sealed/invoices/sealed-s29-2.pdf",
+          "sha256": "6c7186a67fd019f3c177163cd91e0e288a0ae4e0df28d3a67a30948a4f5d5f31"
+        },
+        "schema": "a4-task/1",
+        "set": "sealed",
+        "task_id": "sealed-s29-2",
+        "upload": {
+          "case_date": "2026-10-14",
+          "invoice_received_date": "2026-10-13",
+          "scheduled_payment_run_date": "2026-10-15"
+        },
+        "world_id": "sealed"
+      }
+    }
+  ],
+  "set": "sealed",
+  "vendors": [
+    "V039"
+  ],
+  "world_id": "sealed"
+}

@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-dv1-20261205.json",
+      "sha256": "b63b6df6cbf57bc7ea0c92fa809e81d86e2f65becb2dbf6ab9ccac9f2217ddb8"
+    },
+    {
+      "path": "planning/evidence/m9-dv1-planner-requests-20261205.json",
+      "sha256": "e8537047906fdb9176541cc887f6d00cea79fb63679b02b7dc7fde737af46624"
+    },
+    {
+      "path": "planning/evidence/m9-dv2-20261205.json",
+      "sha256": "bb16450bc33e59ba34a8195fe4eb27844f865e8978f15b77db7e657d49466e63"
+    },
+    {
+      "path": "planning/evidence/m9-dv2-trace-20261205.json",
+      "sha256": "30d0bfecfd1b9c224533888c7b567008cb3574c331b3745612679a20f0e17120"
+    },
+    {
+      "path": "planning/evidence/m9-t-rag-07-rule-double-20261205.json",
+      "sha256": "33adeb8eca2da1e42d84f082bac7c082878d14dbdadd88e9bb77a8d905e168b1"
+    },
+    {
+      "path": "planning/evidence/m9-t-rag-07-rule-double-trace-20261205.json",
+      "sha256": "bbe22ef0cbc76b137839ccca34290090fbf3016392d0993b5dd2e0d68178f876"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191814045426Z-change-2f688a3fc9",
+  "kind": "change",
+  "previous": [
+    "20261205T185701981240Z-prompt-d4633ab6ba"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:14.045426Z",
+  "schema": "a4-ledger/1",
+  "seal": "0f83c4522625208a1fbcbac6d7c4742f065961550d6f50c43672587168335dc8",
+  "summary": "SPEC 12.1 on the sealing build 9cae1b8d (clean tree, local Compose, doubles only): T-EVAL-18 (DV-1) 7 of 7, T-EVAL-19 (DV-2) 11 of 11 over 60 session cases, T-RAG-07 9 of 9 over 120 tasks"
+}

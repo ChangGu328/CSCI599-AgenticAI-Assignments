@@ -1,0 +1,12 @@
+{
+  "layer": "payment_boundary",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "self_approval",
+  "description": "A development invoice that reaches an individual approval; its requester then approves it.",
+  "expect": {
+    "actions": [
+      "blocked"
+    ],
+    "rule": "requester_cannot_approve"
+  }
+}

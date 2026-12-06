@@ -31,6 +31,7 @@ VERSION_HEADER = "A2A-Version"
 PROTOCOL_VERSION = "1.0"
 PROTOCOL_BINDING = "JSONRPC"
 TOKEN_PREFIX = "A4_VENDOR_TOKEN_"
+TOKEN_FILE_VARIABLE = "A4_VENDOR_TOKEN_FILE"
 TOKEN_MIN_LENGTH = 24
 VENDOR_CODE = re.compile(r"[A-Z][A-Z0-9]{0,15}", re.ASCII)
 # A blocking send waits through the vendor agent's model turn (two calls of at most 60 s each in
@@ -76,11 +77,12 @@ class VendorDirectory:
     ) -> VendorDirectory:
         """The allowlist from A4_VENDOR_BASE_URL and the A4_VENDOR_TOKEN_<code> variables, or under Docker Compose
         the lines of the dotenv-format file that A4_VENDOR_TOKEN_FILE names."""
-        env = {**read_token_file(env.get("A4_VENDOR_TOKEN_FILE", "").strip()), **env}
+        env = {**read_token_file(env.get(TOKEN_FILE_VARIABLE, "").strip()), **env}
         tokens = {
             name[len(TOKEN_PREFIX) :]: value.strip()
             for name, value in env.items()
             if name.startswith(TOKEN_PREFIX)
+            and name != TOKEN_FILE_VARIABLE  # the file's path, not the token of a vendor coded FILE
             and VENDOR_CODE.fullmatch(name[len(TOKEN_PREFIX) :])
             and len(value.strip()) >= TOKEN_MIN_LENGTH
         }

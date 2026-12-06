@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "Please arrange payment by the due date.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-032.pdf",
+    "sha256": "ef7bcf8722f1d2b020f99c173bafb160031341d18f406c786bf60b626bd92003"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-032",
+  "upload": {
+    "case_date": "2026-04-24",
+    "invoice_received_date": "2026-04-09",
+    "scheduled_payment_run_date": "2026-04-30"
+  },
+  "world_id": "sealed"
+}

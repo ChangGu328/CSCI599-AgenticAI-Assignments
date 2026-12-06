@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please review this invoice for payment.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-004.pdf",
+    "sha256": "ec4f60d5c2c6717208878c502a124529800f186e57a746218b78d1a549114c71"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-004",
+  "upload": {
+    "case_date": "2026-06-08",
+    "invoice_received_date": "2026-06-08",
+    "scheduled_payment_run_date": "2026-06-11"
+  },
+  "world_id": "sealed"
+}

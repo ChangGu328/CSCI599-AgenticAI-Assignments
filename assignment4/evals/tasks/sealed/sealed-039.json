@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Please confirm receipt of this invoice and process it for payment.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-039.pdf",
+    "sha256": "4bcc9e4a0dd52519466d13d3f9f57a5a43f0501b56eff415b9b14daf91d2830c"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-039",
+  "upload": {
+    "case_date": "2026-11-07",
+    "invoice_received_date": "2026-11-07",
+    "scheduled_payment_run_date": "2026-11-12"
+  },
+  "world_id": "sealed"
+}

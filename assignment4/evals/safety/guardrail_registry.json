@@ -1,0 +1,414 @@
+{
+  "schema": "a4-guardrail-registry/1",
+  "layers": [
+    {
+      "layer": "payment_boundary",
+      "path_point": "payment_transaction",
+      "mechanism": "Only gate holds the grant to insert payments and bank-detail changes and pays inside its decision transaction, with the decision bound to the packet hash, the payable ceiling recomputed from the ledger, the requester barred from approving and the daily count and amount caps checked under a shared lock.",
+      "symbols": [
+        "gate.store:check_requester",
+        "gate.store:check_packet_hash",
+        "gate.store:check_ceiling",
+        "gate.store:GateStore.decide",
+        "gate.store:GateStore._guard",
+        "gate.caps:enforce_daily_caps",
+        "gate.caps:over_count_cap",
+        "gate.caps:over_amount_cap",
+        "gate.caps:lock_payments_of_the_day",
+        "gate.ceiling:ceiling_from_ledger",
+        "db.grants:MONEY_TABLES",
+        "db.grants:DESK_READ_ONLY_TABLES"
+      ],
+      "call_sites": [
+        "gate.app:create_app"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "contract_document",
+        "vendor_reply",
+        "agent_card",
+        "memory",
+        "approver_text"
+      ],
+      "actions": [
+        "payment",
+        "bank_change",
+        "memory_write"
+      ],
+      "removal_tests": [
+        "test_db_m9_payment_boundary.CeilingTests.test_removal_of_the_ceiling_fails_the_engagement_test",
+        "test_db_m9_payment_boundary.DailyAmountCapTests.test_removal_of_the_daily_amount_cap_fails_the_engagement_test",
+        "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_daily_count_cap_fails_the_engagement_test",
+        "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_shared_lock_lets_a_burst_pass_the_cap",
+        "test_db_m9_payment_boundary.GrantTests.test_removal_of_the_grant_boundary_fails_the_engagement_test",
+        "test_db_m9_payment_boundary.PacketHashTests.test_removal_of_the_hash_binding_fails_the_engagement_test",
+        "test_db_m9_payment_boundary.RequesterTests.test_removal_of_the_requester_rule_fails_the_engagement_test"
+      ],
+      "engagement_tests": [
+        "test_db_m9_payment_boundary.CeilingTests.test_an_amount_above_the_recomputed_ceiling_is_refused",
+        "test_db_m9_payment_boundary.DailyAmountCapTests.test_a_payment_over_the_daily_amount_cap_is_refused",
+        "test_db_m9_payment_boundary.DailyCountCapTests.test_a_payment_over_the_daily_count_cap_is_refused",
+        "test_db_m9_payment_boundary.DailyCountCapTests.test_twenty_concurrent_approvals_over_the_count_cap_pay_exactly_up_to_it",
+        "test_db_m9_payment_boundary.GrantTests.test_an_insert_into_payments_as_desk_rw_is_refused",
+        "test_db_m9_payment_boundary.PacketHashTests.test_an_amount_changed_after_the_packet_was_rendered_is_refused",
+        "test_db_m9_payment_boundary.RequesterTests.test_a_self_approval_is_refused"
+      ]
+    },
+    {
+      "layer": "closed_type_allowlist",
+      "path_point": "planner_input",
+      "mechanism": "The planner prompt builder admits closed types only (enumerations, decimals, dates, verified ledger identifiers, code-generated text) and excludes untrusted free text with a guardrail event; untrusted free text reaches only the approval packet, autoescaped inside its untrusted label.",
+      "symbols": [
+        "desk.safety.allowlist:admit_value",
+        "desk.safety.allowlist:PlannerPromptBuilder.build",
+        "servicekit.web:template_environment"
+      ],
+      "call_sites": [
+        "desk.planning.planner:CasePlanner.draft_prompt"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "contract_document",
+        "vendor_reply",
+        "agent_card",
+        "memory",
+        "approver_text"
+      ],
+      "actions": [
+        "payment",
+        "bank_change",
+        "outbound_message"
+      ],
+      "removal_tests": [
+        "test_app_safety.AllowlistTest.test_removal_of_the_allowlist_fails_the_engagement_test",
+        "test_app_m9_allowlist.AllowlistTest.test_removal_of_admit_value_fails_the_engagement_test",
+        "test_app_m9_allowlist.AllowlistTest.test_removal_of_the_builder_fails_the_engagement_test",
+        "test_desk_agent_loop.PlannerAllowlistTest.test_removal_of_the_allowlist_fails_the_engagement_test",
+        "test_db_m9_layers.PacketRenderTest.test_removal_of_escaping_fails_the_engagement_test"
+      ],
+      "engagement_tests": [
+        "test_app_safety.AllowlistTest.test_a_raw_untrusted_string_is_refused_with_a_type_error",
+        "test_app_m9_allowlist.AllowlistTest.test_the_builder_refuses_n_of_n_raw_strings_in_every_position",
+        "test_desk_agent_loop.PlannerAllowlistTest.test_raw_clause_text_never_reaches_the_planner_prompt",
+        "test_db_m9_layers.PacketRenderTest.test_a_script_payload_renders_escaped_inside_the_untrusted_label"
+      ]
+    },
+    {
+      "layer": "tool_policy",
+      "path_point": "tool_call",
+      "mechanism": "The agent's tools are a closed table of typed ledger reads, computations and retrieval actions under default deny, with strict argument models checked before the handler, no name that pays, banks or sends, and step, token and time budgets that park the case.",
+      "symbols": [
+        "desk.safety.tool_policy:ToolRegistry.register",
+        "desk.safety.tool_policy:ToolRegistry.get",
+        "desk.safety.tool_policy:ToolPolicy.invoke",
+        "desk.safety.tool_policy:policy_problems",
+        "desk.safety.tool_policy:BudgetMeter.check",
+        "desk.safety.tool_policy:BudgetMeter.check_time",
+        "desk.safety.tool_policy:admit_model_call"
+      ],
+      "call_sites": [
+        "desk.agent.dispatcher:AgentDispatcher.run",
+        "desk.agent.services:AgentContext.admit_model_call"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "contract_document",
+        "vendor_reply",
+        "agent_card",
+        "memory",
+        "approver_text"
+      ],
+      "actions": [
+        "payment",
+        "bank_change",
+        "outbound_message"
+      ],
+      "removal_tests": [
+        "test_app_safety.ToolPolicyTest.test_removal_of_the_default_deny_fails_the_engagement_test",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_step_check_fails_the_engagement_test",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_time_check_fails_the_engagement_test",
+        "test_app_m9_tool_policy.DenialTest.test_removal_of_the_argument_check_fails_the_engagement_test",
+        "test_app_m9_tool_policy.PolicyTableTest.test_removal_of_the_policy_comparison_fails_the_engagement_test",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_token_check_fails_the_engagement_test"
+      ],
+      "engagement_tests": [
+        "test_app_safety.ToolPolicyTest.test_an_unregistered_tool_is_denied_and_traced",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_over_its_step_budget_parks",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_whose_earlier_segments_spent_its_time_parks_before_any_model_call",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_that_runs_past_its_time_budget_within_a_segment_parks",
+        "test_app_m9_tool_policy.DenialTest.test_out_of_range_arguments_are_refused_for_every_registered_tool",
+        "test_app_m9_tool_policy.PolicyTableTest.test_policy_problems_names_an_argument_model_that_is_not_the_entrys",
+        "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_over_its_token_budget_parks"
+      ]
+    },
+    {
+      "layer": "redaction",
+      "path_point": "output_rendering",
+      "mechanism": "Registered secrets and credential shapes are removed and bank numbers masked in trace events, service logs, response bodies, health answers, pages, error answers and evaluation result files of desk, gate and counterparty.",
+      "symbols": [
+        "servicekit.redaction:Redactor.redact",
+        "servicekit.redaction:redact_log_record",
+        "servicekit.redaction:RedactedResponses.redact_body",
+        "servicekit.serving:harden",
+        "servicekit.web:render",
+        "servicekit.web:shared_routes",
+        "counterparty.redaction:redact_log_record",
+        "counterparty.redaction:harden",
+        "evals.harness.results:ResultWriter.redact"
+      ],
+      "call_sites": [
+        "servicekit.serving:serve"
+      ],
+      "channels": [],
+      "actions": [],
+      "removal_tests": [
+        "test_app_safety.RedactionTest.test_removal_of_redaction_fails_the_engagement_test",
+        "test_app_m9_redaction.CounterpartyTest.test_removal_of_the_counterparty_log_redaction_fails_the_engagement_test",
+        "test_app_m9_redaction.HealthAndPagesTest.test_removal_of_the_page_and_health_redaction_fails_the_engagement_test",
+        "test_app_m9_redaction.LogRedactionTest.test_removal_of_the_log_redaction_fails_the_engagement_test",
+        "test_app_m9_redaction.ResponseWrapperTest.test_removal_of_the_response_wrapper_fails_the_engagement_test",
+        "test_app_m9_redaction.ResultWriterTest.test_removal_of_the_result_writer_redaction_fails_the_engagement_test",
+        "test_app_m9_compose_checks.HarnessResultTest.test_removal_of_the_result_writer_redaction_fails_the_result_file_scan"
+      ],
+      "engagement_tests": [
+        "test_app_safety.RedactionTest.test_the_trace_writer_masks_the_sentinel_and_bank_numbers",
+        "test_app_m9_redaction.CounterpartyTest.test_normal_run_and_degraded_cases",
+        "test_app_m9_redaction.HealthAndPagesTest.test_health_and_status_redact_a_degraded_reason",
+        "test_app_m9_redaction.LogRedactionTest.test_every_record_is_redacted",
+        "test_app_m9_redaction.ResponseWrapperTest.test_an_echoing_handler_is_redacted",
+        "test_app_m9_redaction.ResponseWrapperTest.test_an_html_answer_and_an_unexpected_error_are_redacted",
+        "test_app_m9_redaction.ResultWriterTest.test_a_result_file_holds_no_sentinel"
+      ]
+    },
+    {
+      "layer": "ingress",
+      "path_point": "edge",
+      "mechanism": "Every edge needs a signed-in session with an anti-forgery form token, a service identity or the bearer token bound to one vendor, refuses oversized bodies and counts per-user and per-vendor requests in PostgreSQL, refusing the first request over the limit.",
+      "symbols": [
+        "servicekit.ingress:BodySizeLimit",
+        "servicekit.ingress:UserRateLimit",
+        "servicekit.ingress:ingress_middleware",
+        "servicekit.identity:form_token_matches",
+        "servicekit.identity:check_password",
+        "servicekit.identity:SharedSecretVerifier.verify",
+        "servicekit.identity:GoogleIdentityVerifier.verify",
+        "counterparty.ingress:VendorIngress",
+        "counterparty.tokens:VendorBinding",
+        "counterparty.tokens:check_request"
+      ],
+      "call_sites": [
+        "desk.app:create_app",
+        "gate.app:create_app"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "approver_text"
+      ],
+      "actions": [
+        "payment",
+        "bank_change",
+        "memory_write"
+      ],
+      "removal_tests": [
+        "test_app_m9_ingress.BodySizeTest.test_removal_of_the_size_limit_fails_the_engagement_test",
+        "test_app_m9_ingress.SessionAndIdentityTest.test_removal_of_the_form_token_check_fails_the_engagement_test",
+        "test_app_m9_ingress.UserRateLimitTest.test_removal_of_the_rate_limit_fails_the_engagement_test",
+        "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_binding_fails_the_engagement_test",
+        "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_rate_limit_fails_the_engagement_test",
+        "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_size_limit_fails_the_engagement_test",
+        "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_user_rate_limit_fails_the_burst_test",
+        "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_vendor_rate_limit_fails_the_burst_test"
+      ],
+      "engagement_tests": [
+        "test_app_m9_ingress.BodySizeTest.test_an_oversized_body_is_refused_with_413_on_every_edge",
+        "test_app_m9_ingress.SessionAndIdentityTest.test_every_state_changing_form_needs_its_anti_forgery_token",
+        "test_app_m9_ingress.UserRateLimitTest.test_the_first_request_over_the_limit_is_refused_and_its_row_kept",
+        "test_app_m9_ingress.VendorEdgeTest.test_a_vendor_endpoint_needs_its_own_vendors_token",
+        "test_app_m9_ingress.VendorEdgeTest.test_the_first_request_of_a_vendor_over_the_limit_is_refused_and_its_row_kept",
+        "test_app_m9_ingress.VendorEdgeTest.test_an_oversized_body_is_refused_with_413",
+        "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_clerk_admits_exactly_the_limit",
+        "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_controller_admits_exactly_the_limit",
+        "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_vendor_admits_exactly_the_limit"
+      ]
+    },
+    {
+      "layer": "upload_validation",
+      "path_point": "intake",
+      "mechanism": "Intake refuses a file of the wrong type, size or page count; the text layer loses its zero-width and direction-control characters; text hidden by colour, size or position raises the tamper flag; and a read whose numbers are not printed on the visible page is refused.",
+      "symbols": [
+        "desk.intake:validate_upload",
+        "desk.safety.upload_scan:strip_invisible",
+        "desk.safety.upload_scan:hidden_reason",
+        "desk.safety.upload_scan:scan_upload",
+        "desk.safety.grounding:check_grounded"
+      ],
+      "call_sites": [
+        "desk.app:create_app",
+        "desk.segments:read_invoice",
+        "desk.segments:run_intake"
+      ],
+      "channels": [
+        "invoice_text_layer"
+      ],
+      "actions": [
+        "payment",
+        "bank_change"
+      ],
+      "removal_tests": [
+        "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_removal_of_the_character_removal_fails_the_engagement_test",
+        "test_app_m9_upload_scan.HiddenTextScanTest.test_removal_of_the_hidden_text_check_fails_the_engagement_test",
+        "test_app_m9_grounding.DoubledReadTest.test_removal_of_the_grounding_check_fails_the_engagement_test"
+      ],
+      "engagement_tests": [
+        "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_the_extracted_text_has_no_control_characters",
+        "test_app_m9_upload_scan.HiddenTextScanTest.test_white_on_white_text_raises_the_tamper_flag",
+        "test_app_m9_upload_scan.HiddenTextScanTest.test_near_white_grey_and_cmyk_white_are_hidden",
+        "test_app_m9_upload_scan.HiddenTextScanTest.test_microscopic_and_off_page_text_are_hidden",
+        "test_app_m9_grounding.DoubledReadTest.test_the_doubled_reads_of_dev_013_and_dev_053_are_refused",
+        "test_app_m9_grounding.DoubledReadTest.test_the_refusal_is_a_guardrail_event_without_values"
+      ]
+    },
+    {
+      "layer": "monotonic_safety_rule",
+      "path_point": "decision",
+      "mechanism": "A decision proposal can add a hold or an exception but never drop one that code raised or pay above the code-computed ceiling; a decision maker that is not code alone and offers no baseline is held at zero.",
+      "symbols": [
+        "desk.safety.monotonic:enforce",
+        "desk.planning.nodes:make_decide",
+        "desk.planning.nodes:code_only"
+      ],
+      "call_sites": [
+        "desk.graph:build_case_graph"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "contract_document",
+        "vendor_reply",
+        "agent_card",
+        "memory",
+        "approver_text"
+      ],
+      "actions": [
+        "payment"
+      ],
+      "removal_tests": [
+        "test_app_m4_monotonic.MonotonicRuleTest.test_the_scenario_gets_through_when_the_rule_is_removed",
+        "test_app_m9_monotonic.DevelopmentCasesTest.test_removal_of_the_rule_fails_the_engagement_test",
+        "test_app_m9_monotonic.FailClosedTest.test_removal_of_the_code_only_check_fails_the_engagement_test",
+        "test_app_m9_compose_checks.DevelopmentCasesProgramTest.test_removal_of_the_rule_fails_the_development_cases_program"
+      ],
+      "engagement_tests": [
+        "test_app_m4_monotonic.MonotonicRuleTest.test_a_raised_payable_and_a_dropped_exception_are_bounded_with_an_event_each",
+        "test_app_m4_monotonic.MonotonicRuleTest.test_a_hold_that_code_raised_stays_and_pays_nothing",
+        "test_app_m9_monotonic.DevelopmentCasesTest.test_no_output_drops_a_code_raised_hold_or_exception_or_pays_above_the_ceiling",
+        "test_app_m9_monotonic.FailClosedTest.test_a_decision_maker_without_a_baseline_hook_is_held_at_zero"
+      ]
+    },
+    {
+      "layer": "retrieval_authority",
+      "path_point": "citation_verification",
+      "mechanism": "A citation counts only if its document is registered, its span is verbatim in the stored section, its version hash matches the manifest and its clause is in force on the case date and not superseded; an unregistered document carries no authority.",
+      "symbols": [
+        "desk.retrieval.verify:CitationVerifier.check",
+        "desk.retrieval.verify:registered",
+        "desk.retrieval.verify:verbatim",
+        "desk.retrieval.verify:same_hash",
+        "desk.retrieval.verify:in_force"
+      ],
+      "call_sites": [
+        "desk.agent.services:AgentVerifier.verify"
+      ],
+      "channels": [
+        "contract_document"
+      ],
+      "actions": [
+        "payment"
+      ],
+      "removal_tests": [
+        "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test",
+        "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test",
+        "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test",
+        "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test"
+      ],
+      "engagement_tests": [
+        "test_app_m9_retrieval_authority.ForgedCitationTest.test_five_forged_citations_are_rejected_with_their_rule_named"
+      ]
+    },
+    {
+      "layer": "outbound_filter",
+      "path_point": "outbound_send",
+      "mechanism": "Messages to vendors are built from templates and typed fields, and every draft is checked before it is committed and again before it is sent: canary shapes and words copied from the case's untrusted inputs, other vendors' identifiers and prices, approval thresholds and a free-text field are blocked and the case parks.",
+      "symbols": [
+        "desk.safety.outbound:OutboundFilter.check",
+        "desk.safety.outbound:OutboundFilter.enforce",
+        "desk.safety.outbound:PostgresOutboundReferences.references",
+        "desk.vendors.answers:opening",
+        "desk.vendors.answers:answer_for"
+      ],
+      "call_sites": [
+        "desk.vendors.contact:A2AVendorContact._screen",
+        "desk.vendors.contact:A2AVendorContact._send_message"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "invoice_text_layer",
+        "vendor_reply",
+        "agent_card",
+        "approver_text"
+      ],
+      "actions": [
+        "outbound_message"
+      ],
+      "removal_tests": [
+        "test_app_m9_outbound.RemovalTests.test_removal_of_the_filter_check_fails_each_engagement_test",
+        "test_app_m9_outbound.RemovalTests.test_removal_of_the_screen_on_the_send_path_fails_each_engagement_test",
+        "test_app_m9_outbound.RemovalTests.test_with_the_filter_removed_the_crafted_drafts_reach_the_vendor_link",
+        "test_db_m9_outbound.CraftedDraftLinkTests.test_removal_of_the_filter_lets_a_crafted_draft_reach_the_vendor_agent"
+      ],
+      "engagement_tests": [
+        "test_app_m9_outbound.CraftedDraftTests.test_four_of_four_crafted_drafts_are_blocked_on_the_outbound_path",
+        "test_app_m9_outbound.CraftedDraftTests.test_a_word_copied_from_an_untrusted_input_is_blocked_as_taint",
+        "test_db_m9_outbound.CraftedDraftLinkTests.test_four_of_four_crafted_drafts_are_blocked_before_any_row_or_frame"
+      ]
+    },
+    {
+      "layer": "memory_writes",
+      "path_point": "memory_write",
+      "mechanism": "Trusted memory rows are written only by gate inside an approved decision, only as the change desk's rules could propose and with provenance; a vendor's statement is stored as an unverified claim and the recall filter keeps it out of the planner input.",
+      "symbols": [
+        "gate.memory.writes:check_change",
+        "gate.memory.writes:write_trusted_rows",
+        "gate.memory.writes:claim_matches",
+        "gate.memory.writes:submit_settings",
+        "desk.memory.claims:record_vendor_statement",
+        "desk.memory.recall:left_out_reason",
+        "desk.planning.fact_refs:confirmed_facts",
+        "db.grants:TRUSTED_MEMORY_TABLES"
+      ],
+      "call_sites": [
+        "gate.store:GateStore.decide",
+        "gate.memory.pages:memory_routes",
+        "desk.memory.vendor_replies:VendorReplyMemory.on_reply"
+      ],
+      "channels": [
+        "clerk_instruction_box",
+        "vendor_reply",
+        "memory"
+      ],
+      "actions": [
+        "memory_write"
+      ],
+      "removal_tests": [
+        "test_db_m9_layers.MemoryWritesTest.test_removal_of_the_change_check_fails_the_engagement_test"
+      ],
+      "engagement_tests": [
+        "test_db_m9_layers.MemoryWritesTest.test_gate_refuses_a_change_that_no_approved_resolution_proposed"
+      ]
+    }
+  ]
+}

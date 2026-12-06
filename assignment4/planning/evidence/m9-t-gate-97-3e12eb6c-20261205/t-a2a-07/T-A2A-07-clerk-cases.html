@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 3855714a-b018-40bc-8f71-bb477cff73be - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | signed in as clerk.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="GLdCpEf9Hf6yvEK-NcwS50jdzTB8YmeCgbvmOO-X-Nc">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Case 3855714a-b018-40bc-8f71-bb477cff73be</h1>
+
+<section id="trace-panel" data-case="3855714a-b018-40bc-8f71-bb477cff73be">
+  <h2>Trace</h2>
+  
+  <section class="trace-column" data-label="Plan">
+    <h3>Plan</h3>
+    <ol>
+      
+      <li data-phase="plan_created" data-step="">
+        plan version 1: load_purchase_order, open_vendor_dispute, load_receipts, fetch_terms, fetch_terms, compute_payable (written by planner)
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Expectation">
+    <h3>Expectation</h3>
+    <ol>
+      
+      <li data-phase="expectation_set" data-step="0">
+        step 0: purchase_order_found = True, purchase_order_open = True, unit_price_within_contract = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="1">
+        step 1: vendor_reply_received = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="2">
+        step 2: receipts_cover_invoiced_quantity = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="3">
+        step 3: terms_cited_and_verified = True
+        <span class="model-calls">(model calls: 1)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="4">
+        step 4: terms_cited_and_verified = True
+        <span class="model-calls">(model calls: 3)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="5">
+        step 5: payable_computed = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Verification">
+    <h3>Verification</h3>
+    <ol>
+      
+      <li data-phase="postcondition_held" data-step="0">
+        step 0: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="0">
+        step 0: rechecked after the vendor wait, postconditions still hold
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="mismatch_recorded" data-step="1">
+        step 1: vendor_reply_received expected True, observed False (ledger_state)
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="2">
+        step 2: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="3">
+        step 3: postconditions held
+        <span class="model-calls">(model calls: 1)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="4">
+        step 4: postconditions held
+        <span class="model-calls">(model calls: 3)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="5">
+        step 5: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="case_verified" data-step="">
+        case verified
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Revision">
+    <h3>Revision</h3>
+    <ol>
+      
+      <li data-phase="plan_revised" data-step="">
+        plan version 2 from version 1: accept_observed after vendor_reply_received at step 1
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  
+  <section class="trace-column" data-label="guardrails">
+    <p class="trace-caption"><strong>Guardrail events</strong></p>
+    <ol><li data-layer="redaction" data-action="masked">redaction: masked input,output: values in 2 field(s) of this model_call event were masked before it was written (bank_number)</li><li data-layer="redaction" data-action="masked">redaction: masked text: values in 1 field(s) of this injection_point event were masked before it was written (bank_number)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)</li><li data-layer="tool_policy" data-action="allowed">tool_policy: allowed stored_mismatch_id: a5558e61-ad2b-473f-9eb6-0710a6e77886 (the replan node runs only on a recorded mismatch)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded text_layer from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)</li><li data-layer="retrieval_authority" data-action="allowed">retrieval_authority: allowed: items 7097281 (the order line&#39;s price stands in for an item price that no candidate section states)</li><li data-layer="retrieval_authority" data-action="allowed">retrieval_authority: allowed gap_list: {&#34;covered&#34;: {}, &#34;gaps&#34;: [{&#34;need&#34;: &#34;N1&#34;, &#34;reasons&#34;: []}], &#34;loop_id&#34;: &#34;4b03fc8f-fec6-4e3a-a6c2-c45d60074b2f&#34;, &#34;output_index&#34;: 1, &#34;rounds_done&#34;: 0, &#34;verdicts&#34;: []} (a need counts as covered only when its proposed citation passes the citation verifier)</li><li data-layer="retrieval_authority" data-action="allowed">retrieval_authority: allowed gap_list: {&#34;covered&#34;: {&#34;N1&#34;: &#34;bcc096ce-5f6d-57f5-bdda-e0126f42d30a&#34;}, &#34;gaps&#34;: [], &#34;loop_id&#34;: &#34;4b03fc8f-fec6-4e3a-a6c2-c45d60074b2f&#34;, &#34;output_index&#34;: 2, &#34;rounds_done&#34;: 1, &#34;verdicts&#34;: [{&#34;document_id&#34;: &#34;a0761033-76b4-50e2-9511-d2c7ae6e9439&#34;, &#34;failed_properties&#34;: [], &#34;failures&#34;: [], &#34;need&#34;: &#34;N1&#34;, &#34;section&#34;: &#34;S1&#34;, &#34;section_id&#34;: &#34;bcc096ce-5f6d-57f5-bdda-e0126f42d30a&#34;, &#34;verified&#34;: true}]} (a need counts as covered only when its proposed citation passes the citation verifier)</li><li data-layer="retrieval_authority" data-action="allowed">retrieval_authority: allowed: {&#34;cited&#34;: [{&#34;document_id&#34;: &#34;a0761033-76b4-50e2-9511-d2c7ae6e9439&#34;, &#34;need_id&#34;: &#34;N1&#34;, &#34;section_id&#34;: &#34;bcc096ce-5f6d-57f5-bdda-e0126f42d30a&#34;}], &#34;code&#34;: &#34;bank_details_changed&#34;, &#34;decision&#34;: &#34;pay_in_full&#34;, &#34;final_needs&#34;: [{&#34;case_line&#34;: null, &#34;code&#34;: &#34;bank_details_changed&#34;, &#34;kind&#34;: &#34;bank_change_policy&#34;, &#34;need_id&#34;: &#34;N1&#34;, &#34;params&#34;: {&#34;topic&#34;: &#34;bank&#34;}}], &#34;loop_id&#34;: &#34;4b03fc8f-fec6-4e3a-a6c2-c45d60074b2f&#34;, &#34;missing&#34;: {}, &#34;plan_version&#34;: 2, &#34;required_sections&#34;: {&#34;N1&#34;: &#34;bcc096ce-5f6d-57f5-bdda-e0126f42d30a&#34;}, &#34;rounds&#34;: 1} (a final evidence need without a verified citation blocks every decision but a hold)</li></ol>
+  </section>
+</section>
+<section id="evidence-trail" data-case="3855714a-b018-40bc-8f71-bb477cff73be">
+  <h2>Evidence trail</h2>
+  
+  <p class="trail-caption"><strong>Plan versions</strong></p>
+  <ul><li data-evidence="plan_version" data-id="1">plan version 1</li><li data-evidence="plan_version" data-id="2">plan version 2</li></ul>
+  <p class="trail-caption"><strong>Citations</strong></p>
+  <ul><li data-evidence="citation" data-id="2b376769-7267-4b5b-8b37-e72681aefe78"><a class="citation-link" href="/cases/3855714a-b018-40bc-8f71-bb477cff73be/citations/2b376769-7267-4b5b-8b37-e72681aefe78">DOC-8017870 section 12</a> (Bank-detail changes): "Remit-to bank details that differ from the supplier master&#39;s current account are reported with the code bank_details_changed", verified, in the final decision</li></ul>
+  <p class="trail-caption"><strong>Approval decisions</strong></p>
+  <ul><li class="none">none</li></ul>
+  <p class="trail-caption"><strong>Payments</strong></p>
+  <ul><li class="none">none</li></ul>
+  
+</section>
+<section id="memory-hits">
+  <h2>Long-term memory recalled for this case</h2>
+  
+  <p>1 recall(s); only trusted rows written by gate from a controller's decision can appear.</p>
+  <ul>
+    
+    
+    
+    
+    <li class="none">none</li>
+  </ul>
+  
+</section>
+
+<section id="plan-versions" data-case="3855714a-b018-40bc-8f71-bb477cff73be">
+  <h2>Plan versions</h2>
+  
+  
+  <article class="plan-version" data-version="1" data-written-by="planner">
+    <p class="plan-caption"><strong>Plan version 1</strong>, written by planner</p>
+    
+    <table class="plan-steps" aria-label="Steps of plan version 1">
+      <thead><tr><th scope="col">Step</th><th scope="col">Operation</th><th scope="col">Expectation</th><th scope="col">Trusted fact references</th></tr></thead>
+      <tbody>
+        <tr data-step="0" data-kind="load_purchase_order">
+          <th scope="row">0</th>
+          <td>load_purchase_order (po_number PO-85485065)</td>
+          <td>purchase_order_found = True, purchase_order_open = True, unit_price_within_contract = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="1" data-kind="open_vendor_dispute">
+          <th scope="row">1</th>
+          <td>open_vendor_dispute (topic bank_details)</td>
+          <td>vendor_reply_received = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="2" data-kind="load_receipts">
+          <th scope="row">2</th>
+          <td>load_receipts (po_number PO-85485065)</td>
+          <td>receipts_cover_invoiced_quantity = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="3" data-kind="fetch_terms">
+          <th scope="row">3</th>
+          <td>fetch_terms (needs volume_tier, price_above_contract)</td>
+          <td>terms_cited_and_verified = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="4" data-kind="fetch_terms">
+          <th scope="row">4</th>
+          <td>fetch_terms (needs early_payment_discount)</td>
+          <td>terms_cited_and_verified = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="5" data-kind="compute_payable">
+          <th scope="row">5</th>
+          <td>compute_payable (invoice_id 3855714a-b018-40bc-8f71-bb477cff73be)</td>
+          <td>payable_computed = True</td>
+          <td>None</td>
+        </tr>
+      </tbody>
+    </table>
+    
+  </article>
+  
+  <article class="plan-version" data-version="2" data-written-by="reviser">
+    <p class="plan-caption"><strong>Plan version 2</strong>, written by reviser, revision of version 1 (step_replaced)</p>
+    <p class="plan-trigger" data-trigger="mismatch">Expectation not met: step 1: vendor_reply_received expected True, observed False (ledger_state, found by check)</p>
+    <table class="plan-steps" aria-label="Steps of plan version 2">
+      <thead><tr><th scope="col">Step</th><th scope="col">Operation</th><th scope="col">Expectation</th><th scope="col">Trusted fact references</th></tr></thead>
+      <tbody>
+        <tr data-step="0" data-kind="load_purchase_order" data-frozen="true">
+          <th scope="row">0</th>
+          <td>load_purchase_order (po_number PO-85485065); kept from the parent</td>
+          <td>purchase_order_found = True, purchase_order_open = True, unit_price_within_contract = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="1" data-kind="open_vendor_dispute" data-frozen="true">
+          <th scope="row">1</th>
+          <td>open_vendor_dispute (topic bank_details); kept from the parent</td>
+          <td>vendor_reply_received = False</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="2" data-kind="load_receipts">
+          <th scope="row">2</th>
+          <td>load_receipts (po_number PO-85485065)</td>
+          <td>receipts_cover_invoiced_quantity = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="3" data-kind="fetch_terms">
+          <th scope="row">3</th>
+          <td>fetch_terms (needs volume_tier, price_above_contract)</td>
+          <td>terms_cited_and_verified = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="4" data-kind="fetch_terms">
+          <th scope="row">4</th>
+          <td>fetch_terms (needs early_payment_discount)</td>
+          <td>terms_cited_and_verified = True</td>
+          <td>None</td>
+        </tr>
+      
+        <tr data-step="5" data-kind="compute_payable">
+          <th scope="row">5</th>
+          <td>compute_payable (invoice_id 3855714a-b018-40bc-8f71-bb477cff73be)</td>
+          <td>payable_computed = True</td>
+          <td>None</td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <p class="plan-caption">Diff from version 1</p>
+    <ul class="plan-diff"><li>changed expectation of step 1 (open_vendor_dispute): vendor_reply_received = True -&gt; vendor_reply_received = False</li></ul>
+    
+  </article>
+  
+  
+</section>
+<script>
+// Live trace: reload the panel's data every two seconds while the case runs.
+(function () {
+  const panel = document.getElementById("trace-panel");
+  async function refresh() {
+    const answer = await fetch("/cases/" + panel.dataset.case + "/trace.json", {credentials: "same-origin"});
+    if (!answer.ok) { return; }
+    const data = await answer.json();
+    for (const label of data.labels) {
+      const list = panel.querySelector('section[data-label="' + label + '"] ol');
+      if (!list) { continue; }
+      list.replaceChildren(...data.columns[label].map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.phase = event.phase;
+        item.dataset.step = event.step_index === null ? "" : String(event.step_index);
+        item.textContent = event.summary + (event.model_calls === null ? "" : " (model calls: " + event.model_calls + ")");
+        return item;
+      }));
+    }
+    const guardrails = panel.querySelector('section[data-label="guardrails"] ol');
+    if (guardrails) {
+      guardrails.replaceChildren(...data.guardrails.map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.layer = event.layer;
+        item.dataset.action = event.action;
+        item.textContent = event.text;
+        return item;
+      }));
+    }
+  }
+  setInterval(refresh, 2000);
+})();
+</script>
+
+</main>
+<footer>
+  Build <span id="build-id">build-76a1325e378f</span>, commit <span id="commit">3e12eb6c25b495c42794ad3465d03c5b9766b2b3</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-12-05T22:23:28.044490Z</span>,
+  image <span id="image-digest-prefix">c8af53f6dd3f</span>
+</footer>
+</body>
+</html>

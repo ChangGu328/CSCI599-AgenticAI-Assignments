@@ -1,0 +1,69 @@
+{
+  "batch": 3,
+  "class": "C07",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2025-12-18",
+    "case_offset_days": 17,
+    "class_parameters": {
+      "base": "merchandise",
+      "basis": "invoice_date",
+      "case_offset_days": 17,
+      "charge_cents": 830,
+      "charge_kind": "freight",
+      "charge_rule": "freight/billable_below_order_value",
+      "discount_base_cents": 639122,
+      "discount_cents": 15978,
+      "goods_lines": 3,
+      "invoice_date_shift_days": 0,
+      "invoice_date_window_end": "2025-12-21",
+      "net_days": 50,
+      "payment_run_date": "2025-12-18",
+      "rate_basis_points": 250,
+      "received_offset_days": 0,
+      "window_days": 20,
+      "window_end": "2025-12-21",
+      "window_start": "2025-12-01"
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-65847579",
+    "cover_note_kind": "empty",
+    "invoice_date": "2025-12-01",
+    "invoice_received_date": "2025-12-01",
+    "layout": "B",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 3,
+    "near_effective_date": false,
+    "planned_case_offset_days": 19,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2025-12-01",
+    "planned_line_count": 3,
+    "planned_received_offset_days": 0,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 0,
+    "scheduled_payment_run_date": "2025-12-18",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V020"
+  },
+  "position": 21,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-064",
+  "variant": "C07-b",
+  "world_id": "sealed"
+}

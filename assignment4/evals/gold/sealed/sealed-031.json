@@ -1,0 +1,107 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2730756,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-472374",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-13",
+    "invoice_date": "2026-06-13",
+    "invoice_number": "JOR8754792",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 3934140,
+        "delivery_note_numbers": [
+          "DN-35103236",
+          "DN-68542714",
+          "DN-22170742",
+          "DN-34240154"
+        ],
+        "description": "Pipette tips 200 uL RNase free",
+        "item_number": "9994405",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 255,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15428,
+        "uom": "EA",
+        "vendor_part_number": "JOR-26843"
+      }
+    ],
+    "po_reference": "PO-35268489",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880054668227",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 3934140,
+    "total_cents": 3934140,
+    "vendor_code": "V001",
+    "vendor_name": "Jorvenby Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880054668227",
+        "amount_cents": 2730756,
+        "invoice_number": "JOR8754792",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2730756,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-031",
+  "variant": "C02-b",
+  "vendor_evidence": []
+}

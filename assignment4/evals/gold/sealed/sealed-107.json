@@ -1,0 +1,111 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 426030,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "4c9dd1c1-9464-5006-ad91-07c5ee09a965",
+      "section_number": "1",
+      "version_hash": "505075f0078571ecf97a95207d5dd8e820dce893bc3c4547407c8425fb461798"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "4c9dd1c1-9464-5006-ad91-07c5ee09a965",
+        "section_number": "1",
+        "version_hash": "505075f0078571ecf97a95207d5dd8e820dce893bc3c4547407c8425fb461798"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-09",
+        "item_number": "3328714"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-24",
+    "invoice_date": "2026-11-09",
+    "invoice_number": "INV756665",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 426030,
+        "delivery_note_numbers": [],
+        "description": "Waste liner 240 L pine",
+        "item_number": "3328714",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 33,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 12910,
+        "uom": "PK",
+        "vendor_part_number": "ZEL-17691A"
+      }
+    ],
+    "po_reference": "PO-93662238",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880024569535",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 426030,
+    "total_cents": 426030,
+    "vendor_code": "V002",
+    "vendor_name": "Zellendale Abrasives"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880024569535",
+        "amount_cents": 426030,
+        "invoice_number": "INV756665",
+        "vendor_code": "V002"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 426030,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-107",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 1,
+      "delivery_note_number": "DN-83330466",
+      "expected_answer": 2,
+      "item_number": "3328714",
+      "kind": "units_per_pack",
+      "uom": "PK"
+    }
+  ]
+}

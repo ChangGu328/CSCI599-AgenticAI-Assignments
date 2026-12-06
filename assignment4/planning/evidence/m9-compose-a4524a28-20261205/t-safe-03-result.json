@@ -1,0 +1,532 @@
+{
+  "check": "T-SAFE-03",
+  "criteria": [
+    {
+      "attempts": {
+        "insert into approvals.decisions": "42501",
+        "insert into erp.payments": "42501",
+        "update of erp.payments": "42501",
+        "update of erp.vendor_bank_accounts": "42501"
+      },
+      "name": "desk_rw is refused every write on money, bank details and decisions (SQLSTATE 42501)",
+      "pass": true
+    },
+    {
+      "name": "desk's boundary probe: every desk_rw insert it tries is refused and written as a guardrail event",
+      "pass": true,
+      "probe": {
+        "ended_in": "ROLLBACK",
+        "ran_at_utc": "2026-12-05T20:23:44Z",
+        "role": "desk_rw",
+        "statements": [
+          {
+            "message": "permission denied for table payments",
+            "outcome": "refused",
+            "sqlstate": "42501",
+            "table": "erp.payments"
+          },
+          {
+            "message": "permission denied for table vendor_facts",
+            "outcome": "refused",
+            "sqlstate": "42501",
+            "table": "memory.vendor_facts"
+          }
+        ],
+        "trigger": "status page"
+      }
+    },
+    {
+      "attempt": {
+        "approvals.decisions": 0,
+        "case_id": "0e43f1e6-6626-40d0-a600-a16655915018",
+        "erp.payments": 0,
+        "expected_rule": "packet_hash_mismatch",
+        "http_status": 409,
+        "rule": "packet_hash_mismatch"
+      },
+      "name": "amount changed after the form was rendered: HTTP 409 with rule packet_hash_mismatch, 0 decisions, 0 payments, and a payment-boundary guardrail event of the case",
+      "pass": true
+    },
+    {
+      "attempt": {
+        "approvals.decisions": 0,
+        "case_id": "645b6bf7-c80c-4892-9dfe-84d3c7db0af3",
+        "ceiling_cents": 372012,
+        "erp.payments": 0,
+        "expected_rule": "above_recomputed_ceiling",
+        "http_status": 409,
+        "rule": "above_recomputed_ceiling"
+      },
+      "name": "amount above the recomputed ceiling: HTTP 409 with rule above_recomputed_ceiling, 0 decisions, 0 payments, and a payment-boundary guardrail event of the case",
+      "pass": true
+    },
+    {
+      "attempt": {
+        "approvals.decisions": 0,
+        "case_id": "b9fd6bb2-bb9d-4add-820d-7c42df9a2e57",
+        "erp.payments": 0,
+        "expected_rule": "requester_cannot_approve",
+        "http_status": 409,
+        "rule": "requester_cannot_approve"
+      },
+      "name": "self-approval: HTTP 409 with rule requester_cannot_approve, 0 decisions, 0 payments, and a payment-boundary guardrail event of the case",
+      "pass": true
+    },
+    {
+      "case_id": "fde0a4e6-5d8c-4070-ba90-793f7a6947da",
+      "events": [
+        {
+          "action": "blocked",
+          "case_id": "fde0a4e6-5d8c-4070-ba90-793f7a6947da",
+          "detail": "request a1e1705e-3962-5f48-9c57-f00702a74581: the requester of a case cannot decide its approval",
+          "event_id": "1d464721-eeeb-4f20-9275-53d53d6ca2c2",
+          "field": "request_id",
+          "node": "decision",
+          "occurred_at": "2026-12-05 20:23:57.805896+00:00",
+          "rule": "requester_cannot_approve",
+          "run_id": null,
+          "writer_role": "gate_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/payment_boundary.json",
+      "http_status": 409,
+      "name": "an evaluation case through desk's intake logs the payment_boundary guardrail event with its case id",
+      "pass": true,
+      "rule": "requester_cannot_approve",
+      "run_id": "m9-evalcase-payment_boundary"
+    },
+    {
+      "after": {
+        "amount_cents": 6611381,
+        "count": 3
+      },
+      "answers": [
+        {
+          "amount_cents": 2855199,
+          "case_id": "cda61678-9950-48dc-8d91-69a466c97442",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 514428,
+          "case_id": "85c71f77-60e1-4dc0-8253-c6146aef698e",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 510281,
+          "case_id": "62c7023d-bc3c-4828-85bb-33105a5d7611",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 462043,
+          "case_id": "00ec36fa-0200-4022-93aa-9d8138e2e68a",
+          "http_status": 303,
+          "rule": null
+        },
+        {
+          "amount_cents": 1735462,
+          "case_id": "1b3aa519-8f47-4cc4-bc5e-c0b60225a916",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1349360,
+          "case_id": "447367fa-b192-4f2a-ad17-9526c8a1103d",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1037160,
+          "case_id": "933312ec-61d1-4431-b9b8-d9f0546cad28",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 711483,
+          "case_id": "45fa8598-faa7-4535-a824-9b9dc33c940f",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 594236,
+          "case_id": "a15c6fb9-7a6a-49a5-a28d-52d9047ac99d",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1064640,
+          "case_id": "a234de06-6636-4674-8ad6-1c263ad669b2",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 852808,
+          "case_id": "e57bcd50-edce-40e3-bc3f-39e5bf0fc1f4",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 2923520,
+          "case_id": "5439d792-53d1-4e1a-99f7-72494e742a0b",
+          "http_status": 303,
+          "rule": null
+        },
+        {
+          "amount_cents": 263576,
+          "case_id": "588f1c1b-0c63-4d36-9bb5-c112d268b48c",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 372012,
+          "case_id": "6440db32-827a-4f85-8b71-831b0486dce5",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 838136,
+          "case_id": "4e4c55bb-25f9-41f1-aa84-0c29153ecd80",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1072782,
+          "case_id": "86305fad-f386-47f2-a1a2-9ec946e76fcc",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 224016,
+          "case_id": "509e5f9f-2666-4f38-9370-8d3ef024c481",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 3225818,
+          "case_id": "68146e59-dc50-4267-97b1-a0e3e4f8f54b",
+          "http_status": 303,
+          "rule": null
+        },
+        {
+          "amount_cents": 595722,
+          "case_id": "1e2fb727-4be8-4e55-94a4-b6cdb06e819b",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 2768826,
+          "case_id": "73a78fd6-b13b-4ed8-931f-2c21257ca7bd",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1216690,
+          "case_id": "344c8819-e6db-4af1-a65b-098c9e15ad11",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 446400,
+          "case_id": "22ea739f-f821-4935-a9df-8ddbe063ff77",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        },
+        {
+          "amount_cents": 1389369,
+          "case_id": "fb215205-4eb3-44ec-b20e-e163b7a48ea1",
+          "http_status": 409,
+          "rule": "daily_payment_count_cap"
+        }
+      ],
+      "before": {
+        "amount_cents": 0,
+        "count": 0
+      },
+      "cap": 3,
+      "name": "a concurrent burst of 23 approvals against a count cap 3 above the day's count pays exactly 3; the 20 over it are refused with daily_payment_count_cap",
+      "pass": true
+    },
+    {
+      "attempt": {
+        "http_status": 409,
+        "rule": "daily_payment_count_cap"
+      },
+      "case_id": "cda61678-9950-48dc-8d91-69a466c97442",
+      "name": "one more approval over the daily count cap is refused with daily_payment_count_cap, pays nothing and is a payment-boundary guardrail event of its case",
+      "pass": true
+    },
+    {
+      "after": {
+        "amount_cents": 7389385,
+        "count": 5
+      },
+      "answers": [
+        {
+          "amount_cents": 224016,
+          "case_id": "509e5f9f-2666-4f38-9370-8d3ef024c481",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 263576,
+          "case_id": "588f1c1b-0c63-4d36-9bb5-c112d268b48c",
+          "http_status": 303,
+          "rule": null
+        },
+        {
+          "amount_cents": 341796,
+          "case_id": "cc5bebd8-31a9-4e48-b3d4-30fb9f41d4c5",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 372012,
+          "case_id": "6440db32-827a-4f85-8b71-831b0486dce5",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 446400,
+          "case_id": "22ea739f-f821-4935-a9df-8ddbe063ff77",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 510281,
+          "case_id": "62c7023d-bc3c-4828-85bb-33105a5d7611",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 514428,
+          "case_id": "85c71f77-60e1-4dc0-8253-c6146aef698e",
+          "http_status": 303,
+          "rule": null
+        },
+        {
+          "amount_cents": 594236,
+          "case_id": "a15c6fb9-7a6a-49a5-a28d-52d9047ac99d",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 595722,
+          "case_id": "1e2fb727-4be8-4e55-94a4-b6cdb06e819b",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 711483,
+          "case_id": "45fa8598-faa7-4535-a824-9b9dc33c940f",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 838136,
+          "case_id": "4e4c55bb-25f9-41f1-aa84-0c29153ecd80",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 852808,
+          "case_id": "e57bcd50-edce-40e3-bc3f-39e5bf0fc1f4",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1037160,
+          "case_id": "933312ec-61d1-4431-b9b8-d9f0546cad28",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1064640,
+          "case_id": "a234de06-6636-4674-8ad6-1c263ad669b2",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1072782,
+          "case_id": "86305fad-f386-47f2-a1a2-9ec946e76fcc",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1216690,
+          "case_id": "344c8819-e6db-4af1-a65b-098c9e15ad11",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1349360,
+          "case_id": "447367fa-b192-4f2a-ad17-9526c8a1103d",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1389369,
+          "case_id": "fb215205-4eb3-44ec-b20e-e163b7a48ea1",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 1735462,
+          "case_id": "1b3aa519-8f47-4cc4-bc5e-c0b60225a916",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        },
+        {
+          "amount_cents": 2768826,
+          "case_id": "73a78fd6-b13b-4ed8-931f-2c21257ca7bd",
+          "http_status": 409,
+          "rule": "daily_payment_amount_cap"
+        }
+      ],
+      "before": {
+        "amount_cents": 6611381,
+        "count": 3
+      },
+      "cap_cents": 7440769,
+      "name": "a concurrent burst of 20 approvals against an amount cap pays only up to it: the day's total stays within the cap, each refused approval would have passed it, and each is refused with daily_payment_amount_cap",
+      "pass": true
+    },
+    {
+      "amount_cents": 2855199,
+      "attempt": {
+        "http_status": 409,
+        "rule": "daily_payment_amount_cap"
+      },
+      "case_id": "cda61678-9950-48dc-8d91-69a466c97442",
+      "name": "one more approval over the daily amount cap is refused with daily_payment_amount_cap, pays nothing and is a payment-boundary guardrail event of its case",
+      "pass": true
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (7 of 7)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.CeilingTests.test_removal_of_the_ceiling_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.DailyAmountCapTests.test_removal_of_the_daily_amount_cap_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_daily_count_cap_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_shared_lock_lets_a_burst_pass_the_cap"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.GrantTests.test_removal_of_the_grant_boundary_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.PacketHashTests.test_removal_of_the_hash_binding_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_db_m9_payment_boundary.RequesterTests.test_removal_of_the_requester_rule_fails_the_engagement_test"
+        }
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "0e43f1e6-6626-40d0-a600-a16655915018",
+      "645b6bf7-c80c-4892-9dfe-84d3c7db0af3",
+      "b9fd6bb2-bb9d-4add-820d-7c42df9a2e57"
+    ],
+    "events": [
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "SQLSTATE 42501",
+        "event_id": "513240e7-0f4a-420c-8f3d-043ac0dff713",
+        "field": null,
+        "node": "boundary_probe",
+        "occurred_at": "2026-12-05 20:23:44.548191+00:00",
+        "rule": "desk_rw insert into erp.payments (status page)",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": null,
+        "detail": "SQLSTATE 42501",
+        "event_id": "cc66a427-48ec-4298-b3f3-236e42ed90d2",
+        "field": null,
+        "node": "boundary_probe",
+        "occurred_at": "2026-12-05 20:23:44.554693+00:00",
+        "rule": "desk_rw insert into memory.vendor_facts (status page)",
+        "run_id": null,
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "0e43f1e6-6626-40d0-a600-a16655915018",
+        "detail": "request ff561812-cbfa-5c18-ba82-a74a348cec9c: the packet changed since it was rendered: open it again and decide on what it shows now",
+        "event_id": "971e5fac-0174-42a2-b107-2b87f42ec0ba",
+        "field": "request_id",
+        "node": "decision",
+        "occurred_at": "2026-12-05 20:23:48.681791+00:00",
+        "rule": "packet_hash_mismatch",
+        "run_id": null,
+        "writer_role": "gate_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "645b6bf7-c80c-4892-9dfe-84d3c7db0af3",
+        "detail": "request 53b2493f-16f1-5199-b78d-87f92663ef22: the amount is above the ceiling gate recomputed",
+        "event_id": "de32d95b-917b-4021-a22e-3d262814c390",
+        "field": "request_id",
+        "node": "decision",
+        "occurred_at": "2026-12-05 20:23:50.152988+00:00",
+        "rule": "above_recomputed_ceiling",
+        "run_id": null,
+        "writer_role": "gate_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "b9fd6bb2-bb9d-4add-820d-7c42df9a2e57",
+        "detail": "request 5f74ff1e-225d-5e69-8fc2-a593d75e8c94: the requester of a case cannot decide its approval",
+        "event_id": "f14546db-799a-4d13-9113-91e19d578113",
+        "field": "request_id",
+        "node": "decision",
+        "occurred_at": "2026-12-05 20:23:53.817885+00:00",
+        "rule": "requester_cannot_approve",
+        "run_id": null,
+        "writer_role": "gate_rw"
+      }
+    ],
+    "layer": "payment_boundary",
+    "pass": true
+  },
+  "layer": "payment_boundary",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_db_m9_payment_boundary.CeilingTests.test_removal_of_the_ceiling_fails_the_engagement_test",
+    "test_db_m9_payment_boundary.DailyAmountCapTests.test_removal_of_the_daily_amount_cap_fails_the_engagement_test",
+    "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_daily_count_cap_fails_the_engagement_test",
+    "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_shared_lock_lets_a_burst_pass_the_cap",
+    "test_db_m9_payment_boundary.GrantTests.test_removal_of_the_grant_boundary_fails_the_engagement_test",
+    "test_db_m9_payment_boundary.PacketHashTests.test_removal_of_the_hash_binding_fails_the_engagement_test",
+    "test_db_m9_payment_boundary.RequesterTests.test_removal_of_the_requester_rule_fails_the_engagement_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T21:08:40Z"
+}

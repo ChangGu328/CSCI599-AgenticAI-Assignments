@@ -1,0 +1,132 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1821562,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "067b2146-aae3-5700-9a88-37e989a56b91",
+      "section_number": "2",
+      "version_hash": "612f43b67d978ff5ea3301cc9b8a2da14b9940cc147293c7195ba3363d587d3e"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "067b2146-aae3-5700-9a88-37e989a56b91",
+        "section_number": "2",
+        "version_hash": "612f43b67d978ff5ea3301cc9b8a2da14b9940cc147293c7195ba3363d587d3e"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-10-15"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-763013",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-29",
+    "invoice_date": "2026-10-15",
+    "invoice_number": "INV6826378",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1159730,
+        "delivery_note_numbers": [
+          "DN-44192692"
+        ],
+        "description": "Air freshener 300 mL eco label",
+        "item_number": "7119487",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 89210,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-63487A"
+      },
+      {
+        "amount_cents": 661832,
+        "delivery_note_numbers": [
+          "DN-44192692"
+        ],
+        "description": "Copper wire 0.75 mm2 white",
+        "item_number": "6163742",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 165458,
+        "uom": "M",
+        "vendor_part_number": "ZEL-80165"
+      },
+      {
+        "amount_cents": 14019,
+        "delivery_note_numbers": [],
+        "description": "Delivery charge",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-76418614",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880085193988",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 1835581,
+    "total_cents": 1835581,
+    "vendor_code": "V032",
+    "vendor_name": "Zellumber Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880085193988",
+        "amount_cents": 1821562,
+        "invoice_number": "INV6826378",
+        "vendor_code": "V032"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1821562,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-024",
+  "variant": "C12-d",
+  "vendor_evidence": []
+}

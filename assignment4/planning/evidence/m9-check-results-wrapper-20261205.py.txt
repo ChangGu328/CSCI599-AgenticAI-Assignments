@@ -1,0 +1,15 @@
+"""Diagnosis wrapper: run scripts/check_results.py unchanged, but also print each failing or erroring test."""
+import sys, traceback, importlib.util
+from pathlib import Path
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("check_results", root / "scripts" / "check_results.py")
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+orig_f, orig_e = mod.Recorder.addFailure, mod.Recorder.addError
+def f(self, test, err):
+    sys.__stderr__.write(f"\nDIAG FAIL {test.id()}\n{''.join(traceback.format_exception(*err))[-3000:]}\n"); sys.__stderr__.flush()
+    orig_f(self, test, err)
+def e(self, test, err):
+    sys.__stderr__.write(f"\nDIAG ERROR {test.id()}\n{''.join(traceback.format_exception(*err))[-3000:]}\n"); sys.__stderr__.flush()
+    orig_e(self, test, err)
+mod.Recorder.addFailure, mod.Recorder.addError = f, e
+sys.exit(mod.main(sys.argv[1:]))

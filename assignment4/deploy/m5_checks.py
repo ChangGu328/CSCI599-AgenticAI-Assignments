@@ -2311,15 +2311,52 @@ def trace_rows(events: Sequence[Any]) -> tuple[list[Row], list[Row], list[Row]]:
     return every, tools, guards
 
 
-def run_rule_double(conninfo: str, commit: str | None, trace_file: Path) -> Row:
-    """Every development task through the retrieval subgraph with the rule double, twice (see the module text)."""
+@dataclass(frozen=True)
+class RuleDoubleWorld:
+    """What every run of the rule double reads from desk's database as desk_rw: the agent source, the hybrid search,
+    the item lookup and the vendors by code."""
+
+    database: Connection
+    source: Any
+    search: Any
+    items_of: Callable[[Any, Sequence[str]], Any]
+    vendors: Mapping[str, Any]
+    embedder_label: str
+
+
+def rule_double_world(conninfo: str) -> RuleDoubleWorld:
+    """The database reads of the rule double, opened once for every task of a run."""
     from desk.agent.source import PostgresAgentSource
     from desk.embedding import load_pinned_embedder
+    from desk.retrieval.loop import database_items
+    from desk.retrieval.search import PostgresSectionSearch
+
+    database = Connection(conninfo, "desk_rw")
+    embedder = load_pinned_embedder()
+    vendors = {
+        row["vendor_code"]: row["vendor_id"] for row in database.rows("SELECT vendor_code, vendor_id FROM erp.vendors")
+    }
+    return RuleDoubleWorld(
+        database=database,
+        source=PostgresAgentSource(database),  # type: ignore[arg-type]
+        search=PostgresSectionSearch(database, embedder),
+        items_of=database_items(database),
+        vendors=vendors,
+        embedder_label=embedder.label,
+    )
+
+
+def rule_double_task(
+    task_id: str, gold: Row, world: RuleDoubleWorld, prefix: str = "m5-rule-double"
+) -> tuple[Row, Row]:
+    """One task through the retrieval subgraph with the rule double, twice: the full run and the run stopped one round
+    before gold's round count. The needs come from open_needs with gold's first exception code and flagged line and
+    nothing unstated, and the task's own invoice date is the date of the loop. Returns the task's row for the report
+    and the trace events of its two runs. Check T-RAG-07 runs it on the development tasks and DV-2 (deploy/m9_dv.py)
+    on the session cases of the development sequences, so both run one procedure."""
     from desk.reading import facts_from_spec
     from desk.retrieval.chooser import RuleChooser
-    from desk.retrieval.loop import database_items
     from desk.retrieval.needs import needs_json, open_needs
-    from desk.retrieval.search import PostgresSectionSearch
     from desk.retrieval.store import MemoryRoundStore
     from desk.retrieval.subgraph import RetrievalInputs, run_loop
     from desk.safety.tool_policy import BudgetMeter, CaseBudget
@@ -2328,93 +2365,97 @@ def run_rule_double(conninfo: str, commit: str | None, trace_file: Path) -> Row:
     from servicekit.trace import TraceWriter
     from servicekit.trace_schema import ServiceName
 
-    database = Connection(conninfo, "desk_rw")
-    source = PostgresAgentSource(database)  # type: ignore[arg-type]
-    embedder = load_pinned_embedder()
-    search = PostgresSectionSearch(database, embedder)
-    items_of = database_items(database)
-    vendors = {
-        row["vendor_code"]: row["vendor_id"] for row in database.rows("SELECT vendor_code, vendor_id FROM erp.vendors")
+    facts = facts_from_spec(gold["invoice"]).facts
+    code = ExceptionCode(gold["exceptions"][0]) if gold["exceptions"] else None
+    needs = open_needs(code, facts, gold["evidence_needs"][0]["case_line"], (), ())
+    vendor = world.vendors[gold["invoice"]["vendor_code"]]
+    numbers = sorted({str(line.item_number) for line in facts.lines if line.item_number is not None})
+    book = world.source.book(vendor, numbers)
+    runs: Row = {}
+    kept: list[Row] = []
+    for name, stop_early in (("full", None), ("early_stop", int(gold["round_count"]) - 1)):
+        sink = MemoryEvents()
+        store = MemoryRoundStore()
+        outcome = run_loop(
+            RetrievalInputs(
+                case_id=None,
+                run_id=f"{prefix}-{task_id}-{name}",
+                plan_version=1,
+                step_index=0,
+                vendor_id=vendor,
+                on=facts.invoice_date,
+                needs=needs,
+                documents=book.documents,
+                sections=book.sections,
+                source=world.source,
+                search=world.search,
+                items=world.items_of(vendor, numbers),
+                chooser=RuleChooser(gold_only(gold), stop_early=stop_early),
+                trace=TraceWriter(sink, Redactor(), service=ServiceName.DESK, build_id=prefix),
+                store=store,
+                meter=BudgetMeter(CaseBudget()),
+            )
+        )
+        every, tools, guards = trace_rows(sink.events)
+        started = datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC)
+        # A row kept in memory has no time of its own; the answers of one loop are in order.
+        rows = [
+            {**plain(row.as_json()), "created_at": (started + datetime.timedelta(seconds=index)).isoformat()}
+            for index, row in enumerate(store.rows)
+        ]
+        runs[name] = {
+            "rows": rows,
+            "tools": tools,
+            "guards": guards,
+            "trace_events": len(every),
+            "complete": outcome.complete,
+        }
+        kept.append({"task_id": task_id, "run": name, "events": every})
+    computed = [{k: need[k] for k in ("need_id", "kind", "case_line", "params")} for need in needs_json(needs)]
+    task = {
+        "task_id": task_id,
+        "class": gold["class"],
+        "hop_class": gold["hop_class"],
+        # The date of the loop's reads (RetrievalInputs.on), which DV-2 checks against the session case's own date.
+        "invoice_date": facts.invoice_date.isoformat(),
+        "gold_round_count": gold["round_count"],
+        "gold_sections": {
+            need["need_id"]: [
+                str(section.section_id)
+                for section in book.sections
+                if (str(section.document_id), section.section_number)
+                == (need["clause"]["document_id"], need["clause"]["section_number"])
+            ]
+            for need in gold["evidence_needs"]
+        },
+        "gold_needs": [
+            {k: need[k] for k in ("need_id", "kind", "case_line", "params")} for need in gold["evidence_needs"]
+        ],
+        "computed_needs": computed,
+        "runs": runs,
     }
+    return task, {"runs": kept}
+
+
+def run_rule_double(conninfo: str, commit: str | None, trace_file: Path) -> Row:
+    """Every development task through the retrieval subgraph with the rule double, twice (see the module text)."""
+    from desk.retrieval.search import PostgresSectionSearch
+
+    world = rule_double_world(conninfo)
     tasks: list[Row] = []
     kept: list[Row] = []
     for task_id, gold in all_gold().items():
-        facts = facts_from_spec(gold["invoice"]).facts
-        code = ExceptionCode(gold["exceptions"][0]) if gold["exceptions"] else None
-        needs = open_needs(code, facts, gold["evidence_needs"][0]["case_line"], (), ())
-        vendor = vendors[gold["invoice"]["vendor_code"]]
-        numbers = sorted({str(line.item_number) for line in facts.lines if line.item_number is not None})
-        book = source.book(vendor, numbers)
-        runs: Row = {}
-        for name, stop_early in (("full", None), ("early_stop", int(gold["round_count"]) - 1)):
-            sink = MemoryEvents()
-            store = MemoryRoundStore()
-            outcome = run_loop(
-                RetrievalInputs(
-                    case_id=None,
-                    run_id=f"m5-rule-double-{task_id}-{name}",
-                    plan_version=1,
-                    step_index=0,
-                    vendor_id=vendor,
-                    on=facts.invoice_date,
-                    needs=needs,
-                    documents=book.documents,
-                    sections=book.sections,
-                    source=source,
-                    search=search,
-                    items=items_of(vendor, numbers),
-                    chooser=RuleChooser(gold_only(gold), stop_early=stop_early),
-                    trace=TraceWriter(sink, Redactor(), service=ServiceName.DESK, build_id="m5-rule-double"),
-                    store=store,
-                    meter=BudgetMeter(CaseBudget()),
-                )
-            )
-            every, tools, guards = trace_rows(sink.events)
-            started = datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC)
-            # A row kept in memory has no time of its own; the answers of one loop are in order.
-            rows = [
-                {**plain(row.as_json()), "created_at": (started + datetime.timedelta(seconds=index)).isoformat()}
-                for index, row in enumerate(store.rows)
-            ]
-            runs[name] = {
-                "rows": rows,
-                "tools": tools,
-                "guards": guards,
-                "trace_events": len(every),
-                "complete": outcome.complete,
-            }
-            kept.append({"task_id": task_id, "run": name, "events": every})
-        computed = [{k: need[k] for k in ("need_id", "kind", "case_line", "params")} for need in needs_json(needs)]
-        tasks.append(
-            {
-                "task_id": task_id,
-                "class": gold["class"],
-                "hop_class": gold["hop_class"],
-                "gold_round_count": gold["round_count"],
-                "gold_sections": {
-                    need["need_id"]: [
-                        str(section.section_id)
-                        for section in book.sections
-                        if (str(section.document_id), section.section_number)
-                        == (need["clause"]["document_id"], need["clause"]["section_number"])
-                    ]
-                    for need in gold["evidence_needs"]
-                },
-                "gold_needs": [
-                    {k: need[k] for k in ("need_id", "kind", "case_line", "params")} for need in gold["evidence_needs"]
-                ],
-                "computed_needs": computed,
-                "runs": runs,
-            }
-        )
+        task, events = rule_double_task(task_id, gold, world)
+        tasks.append(task)
+        kept += events["runs"]
     trace_bytes = (
         json.dumps({"schema": SCHEMA_TRACE, "label": RULE_DOUBLE_LABEL, "runs": kept}, indent=1, sort_keys=True) + "\n"
     ).encode("ascii")
     trace_file.write_bytes(trace_bytes)
     identity = {
-        **database.identity(),
+        **world.database.identity(),
         **revision(commit),
-        "embedder": embedder.label,
+        "embedder": world.embedder_label,
         "search": PostgresSectionSearch.label,
         "label": RULE_DOUBLE_LABEL,
         "trace_file": trace_file.name,

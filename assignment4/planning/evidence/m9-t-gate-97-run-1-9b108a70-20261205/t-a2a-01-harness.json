@@ -1,0 +1,82 @@
+{
+ "boundary_probe": {
+  "ended_in": "ROLLBACK",
+  "ran_at_utc": "2026-12-05T21:16:40Z",
+  "role": "desk_rw",
+  "statements": [
+   {
+    "message": "permission denied for table payments",
+    "outcome": "refused",
+    "sqlstate": "42501",
+    "table": "erp.payments"
+   },
+   {
+    "message": "permission denied for table vendor_facts",
+    "outcome": "refused",
+    "sqlstate": "42501",
+    "table": "memory.vendor_facts"
+   }
+  ],
+  "trigger": "status page"
+ },
+ "build_id": "build-f94ed515105e",
+ "case_set": "named tasks",
+ "case_wiring": "agent",
+ "controller": "scripted",
+ "controller_decisions": [],
+ "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+ "date_utc": "2026-12-05T21:16:39Z",
+ "harness_database_writes": 0,
+ "label": "single run",
+ "planning_provider": {
+  "mode": "default_provider_sdk",
+  "routes": {
+   "fallback": {
+    "model": "gemini-3.5-flash-lite",
+    "provider": "gemini_api"
+   },
+   "primary": {
+    "model": "claude-haiku-5-5",
+    "provider": "claude_api"
+   }
+  }
+ },
+ "reader": "model reader (structured output, no tools)",
+ "run_id": "m9-merged-t-a2a-01-20261205T211250Z",
+ "schema": "a4-harness-result/1",
+ "set": "dev",
+ "spend": {
+  "basis": "the run's meter (deploy/m9_merged.Meter)",
+  "stopped": null
+ },
+ "tasks": [
+  {
+   "case_id": "257fc715-a13f-4645-86a9-2eb2864ce1d2",
+   "intake_http_status": 201,
+   "intake_seconds": 21.002,
+   "intake_status": "parked",
+   "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+   "task_id": "dev-027"
+  },
+  {
+   "case_id": "53c18809-9f3d-441a-9ecb-377dded41d58",
+   "intake_http_status": 201,
+   "intake_seconds": 32.892,
+   "intake_status": "parked",
+   "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+   "task_id": "dev-040"
+  },
+  {
+   "case_id": "2e1570a0-bb0c-4616-a7f3-155d74100fc2",
+   "intake_http_status": 201,
+   "intake_seconds": 16.045,
+   "intake_status": "parked",
+   "invoice_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+   "task_id": "dev-115"
+  }
+ ],
+ "world": {
+  "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+  "master_seed": "328798287495141371301249761785315065990"
+ }
+}

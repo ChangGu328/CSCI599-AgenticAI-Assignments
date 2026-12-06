@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0129-the-merged-run-waits-for-a-slow-resumed-segment.md",
+      "sha256": "fb20959774d5c6194b5161d2f868424c7b1d687714f53ed50580a750235262b5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "f273c541f42401834857df0e54aeffd6d2e812a9"
+  },
+  "id": "20261205T220227489553Z-decision-d2bff8642c",
+  "kind": "decision",
+  "previous": [
+    "20261205T214628196242Z-prompt-8dd260264b"
+  ],
+  "recorded_at_utc": "2026-12-05T22:02:27.489553Z",
+  "schema": "a4-ledger/1",
+  "seal": "314f2ff1c6b1df7781d0eedae17427b3a3a4abf9b79bdfb26cb19819ae8edb29",
+  "summary": "ADR 0129: the T-GATE-97 runner keeps ticking up to 240 s after its six ticks so a live resumed segment reaches its next request; T-HITL-13's condition is unchanged."
+}

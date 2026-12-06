@@ -17,8 +17,9 @@ A decision is one transaction, with no savepoint:
    writes nothing;
 4. the insert of the decision; for more evidence, the evidence request; for an approval of a packet whose bank
    change the ledger confirms, the new vendor-master account, the retirement of the old one and the change record
-   marked applied; the memory hook of M8; the payment under its unique key per vendor invoice; and the outbox row
-   that the resume is delivered from.
+   marked applied; the memory hook of M8; the daily count and amount caps, checked under one lock that all payments
+   share (gate.caps, M9); the payment under its unique key per vendor invoice; and the outbox row that the resume is
+   delivered from.
 
 The database enforces the same boundary from its side: only gate_rw may insert a payment, and triggers of
 db/approvals.sql refuse a payment or a bank-detail change without a controller's approval in the same transaction.
@@ -37,6 +38,7 @@ from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
 from servicekit.packet import PacketFields, evidence_choices, packet_digest, parse_evidence_choice
 from servicekit.pg import Database
 
+from .caps import DailyCapRefusedError, DailyCaps, enforce_daily_caps
 from .ceiling import Ceiling, ceiling_from_ledger, load_view
 from .ledger_rules import already_paid, confirmed_change, current_on, lock_vendor
 from .memory.writes import (
@@ -71,11 +73,13 @@ class NotPendingError(Exception):
 
 
 class DecisionRefusedError(ValueError):
-    """The decision cannot be recorded as given; nothing was written and the request stays pending."""
+    """The decision cannot be recorded as given; nothing was written and the request stays pending. case_id names the
+    request's case once gate has read it, for the trace."""
 
-    def __init__(self, rule: str, message: str) -> None:
+    def __init__(self, rule: str, message: str, case_id: uuid.UUID | None = None) -> None:
         super().__init__(message)
         self.rule = rule
+        self.case_id = case_id
 
 
 @dataclass(frozen=True)
@@ -159,11 +163,45 @@ def _as_of(packet: dict[str, Any]) -> datetime.date | None:
     return packet.get("case_date") or _invoice_date(packet["facts"])
 
 
+# The guards of the payment boundary that its removal tests name (T-SAFE-03); each raises before any insert.
+
+
+def check_requester(packet: dict[str, Any], controller: str) -> None:
+    """The requester of a case cannot decide its approval."""
+    if controller.strip().casefold() == str(packet.get("requester") or "").strip().casefold():
+        raise DecisionRefusedError(REQUESTER_RULE, "the requester of a case cannot decide its approval")
+
+
+def check_packet_hash(packet: dict[str, Any], outcome: str, packet_hash: str | None) -> None:
+    """Every decision is bound to the stored hash the form showed. An approval also needs the hash recomputed from the
+    ledger to match; reject and more evidence pay nothing, so they stay open for a packet whose rows changed, which
+    could otherwise never be decided (ADR 0082 item 1)."""
+    if packet_hash != packet["packet_hash"] or (outcome in APPROVING and not packet["hash_matches"]):
+        raise DecisionRefusedError(
+            HASH_RULE, "the packet changed since it was rendered: open it again and decide on what it shows now"
+        )
+
+
+def check_ceiling(packet: dict[str, Any], outcome: str, approved_amount_cents: int | None) -> None:
+    """An approval or a lower amount may not pay above the ceiling gate recomputed from the ledger."""
+    if (
+        outcome == "approve_lower"
+        and approved_amount_cents is not None
+        and approved_amount_cents > packet["ceiling_cents"]
+    ):
+        raise DecisionRefusedError(CEILING_RULE, "the lower amount is above the ceiling gate recomputed")
+    paying = packet["proposed_decision"] in PAYING_DECISIONS
+    if outcome == "approve" and paying and int(packet["amount_cents"]) > packet["ceiling_cents"]:
+        raise DecisionRefusedError(CEILING_RULE, "the amount is above the ceiling gate recomputed")
+
+
 class GateStore:
-    def __init__(self, database: Database, revision: str = "unset") -> None:
+    def __init__(self, database: Database, revision: str = "unset", caps: DailyCaps | None = None) -> None:
         self._database = database
         # gate's revision, stamped on every trusted memory row this store writes (M8).
         self._revision = revision
+        # The daily payment caps (M9); without a configured value the code's defaults apply, never no cap.
+        self.caps = caps if caps is not None else DailyCaps()
 
     # -- reads
 
@@ -328,8 +366,13 @@ class GateStore:
                 )
             row = connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone()
             packet = self._enrich(connection, row)
-            choice = self._guard(packet, outcome, controller, approved_amount_cents, packet_hash, evidence)
-            return self._record(connection, packet, outcome, controller, approved_amount_cents, choice)
+            try:
+                choice = self._guard(packet, outcome, controller, approved_amount_cents, packet_hash, evidence)
+                return self._record(connection, packet, outcome, controller, approved_amount_cents, choice)
+            except DecisionRefusedError as refusal:
+                if refusal.case_id is None:
+                    refusal.case_id = packet["case_id"]
+                raise
 
     def _guard(
         self,
@@ -340,25 +383,15 @@ class GateStore:
         packet_hash: str | None,
         evidence: str | None,
     ) -> Any:
-        if controller.strip().casefold() == str(packet.get("requester") or "").strip().casefold():
-            raise DecisionRefusedError(REQUESTER_RULE, "the requester of a case cannot decide its approval")
-        # Every decision is bound to the stored hash the form showed. An approval also needs the hash recomputed from
-        # the ledger to match; reject and more evidence pay nothing, so they stay open for a packet whose rows changed,
-        # which could otherwise never be decided (ADR 0082 item 1).
-        if packet_hash != packet["packet_hash"] or (outcome in APPROVING and not packet["hash_matches"]):
-            raise DecisionRefusedError(
-                HASH_RULE, "the packet changed since it was rendered: open it again and decide on what it shows now"
-            )
+        check_requester(packet, controller)
+        check_packet_hash(packet, outcome, packet_hash)
         paying = packet["proposed_decision"] in PAYING_DECISIONS
         amount = int(packet["amount_cents"])
         if outcome == "approve_lower":
             assert approved_amount_cents is not None
             if not 0 < approved_amount_cents < amount:
                 raise DecisionRefusedError(LOWER_RULE, "a lower amount must be above zero and below the packet amount")
-            if approved_amount_cents > packet["ceiling_cents"]:
-                raise DecisionRefusedError(CEILING_RULE, "the lower amount is above the ceiling gate recomputed")
-        if outcome == "approve" and paying and amount > packet["ceiling_cents"]:
-            raise DecisionRefusedError(CEILING_RULE, "the amount is above the ceiling gate recomputed")
+        check_ceiling(packet, outcome, approved_amount_cents)
         if outcome in APPROVING and paying and packet.get("account_id") is None:
             raise DecisionRefusedError(PAYEE_RULE, "the request names no bank account to pay")
         # An invoice is paid to a retired account only when it prints that account itself: then the packet warns and
@@ -415,6 +448,13 @@ class GateStore:
             if packet["bank_change"] and packet["bank_change_confirmed"]:
                 account_id = self._apply_bank_change(connection, packet, decision_id)
             memory_rows = self._after_decision(connection, packet, decision_id, outcome, controller)
+            paid_cents = approved_amount_cents or packet["amount_cents"]
+            # The caps last, right before the insert: the lock they take, which every payment shares, is then held
+            # only for the payment and the outbox row.
+            try:
+                enforce_daily_caps(connection, self.caps, int(paid_cents))
+            except DailyCapRefusedError as refusal:
+                raise DecisionRefusedError(refusal.rule, str(refusal)) from refusal
             payment_id = uuid.uuid4()
             try:
                 connection.execute(
@@ -427,7 +467,7 @@ class GateStore:
                         packet["vendor_id"],
                         packet["vendor_invoice_number"],
                         account_id,
-                        approved_amount_cents or packet["amount_cents"],
+                        paid_cents,
                         packet["route"],
                     ],
                 )

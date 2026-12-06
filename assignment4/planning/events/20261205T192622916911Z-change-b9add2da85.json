@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-13-matrix-20261205.json",
+      "sha256": "3c64761e12265be9352d321c0076a7365d7b6ab26f23be10bc243da674ba42f5"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-21-purity-20261205.json",
+      "sha256": "fcfdbb5f4c5cdc51fe5c4b2cddddd1426fb3ad6b90485099ac7915f0289b22d9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "918808fde7dc8bdc99eeea0298744b0c4d81b0b2"
+  },
+  "id": "20261205T192622916911Z-change-b9add2da85",
+  "kind": "change",
+  "previous": [
+    "20261205T191853283054Z-change-d07238f239"
+  ],
+  "recorded_at_utc": "2026-12-05T19:26:22.916911Z",
+  "schema": "a4-ledger/1",
+  "seal": "4292f4ecfbd463cc8c9e62e63d767ced0cfd04fb969ee89668f63654f3d1942d",
+  "summary": "T-SAFE-13 and T-SAFE-21 pass on 918808fd (code of the sealing build 9cae1b8d, clean tree): the guardrail layering matrix (every channel and action behind two counting layers, 0 problems) and the purity scan (0 model calls in any layer's engagement tests, 0 forbidden imports)"
+}

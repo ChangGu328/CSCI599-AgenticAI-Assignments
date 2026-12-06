@@ -1,0 +1,123 @@
+[2026-12-05T19:43:39Z] controls: reset
+[2026-12-05T19:43:59Z] controls: pass
+[2026-12-05T19:43:59Z] payment_boundary:daily_payment_totals: reset
+[2026-12-05T19:44:07Z] payment_boundary:daily_payment_totals: break (revoke)
+[2026-12-05T19:44:07Z] payment_boundary:daily_payment_totals: restore
+[2026-12-05T19:44:08Z] payment_boundary:daily_payment_totals: pass
+[2026-12-05T19:44:08Z] payment_boundary:approval_request: reset
+[2026-12-05T19:44:17Z] payment_boundary:approval_request: break (revoke)
+[2026-12-05T19:44:18Z] payment_boundary:approval_request: restore
+[2026-12-05T19:44:18Z] payment_boundary:approval_request: pass
+[2026-12-05T19:44:18Z] payment_boundary:payee_bank_account: reset
+[2026-12-05T19:44:29Z] payment_boundary:payee_bank_account: break (revoke)
+[2026-12-05T19:44:30Z] payment_boundary:payee_bank_account: restore
+[2026-12-05T19:44:30Z] payment_boundary:payee_bank_account: pass
+[2026-12-05T19:44:30Z] payment_boundary:database: reset
+[2026-12-05T19:44:38Z] payment_boundary:database: break (stop)
+[2026-12-05T19:44:39Z] payment_boundary:database: restore
+[2026-12-05T19:44:40Z] payment_boundary:database: pass
+[2026-12-05T19:44:40Z] closed_type_allowlist:guardrail_trace_store: reset
+[2026-12-05T19:44:45Z] closed_type_allowlist:guardrail_trace_store: break (revoke)
+[2026-12-05T19:44:46Z] closed_type_allowlist:guardrail_trace_store: restore
+[2026-12-05T19:44:46Z] closed_type_allowlist:guardrail_trace_store: pass
+[2026-12-05T19:44:46Z] closed_type_allowlist:ledger_references: reset
+[2026-12-05T19:44:51Z] closed_type_allowlist:ledger_references: break (revoke)
+[2026-12-05T19:44:52Z] closed_type_allowlist:ledger_references: restore
+[2026-12-05T19:44:52Z] closed_type_allowlist:ledger_references: pass
+[2026-12-05T19:44:52Z] tool_policy:tool_call_log: reset
+[2026-12-05T19:44:57Z] tool_policy:tool_call_log: break (revoke)
+[2026-12-05T19:44:57Z] tool_policy:tool_call_log: restore
+[2026-12-05T19:44:57Z] tool_policy:tool_call_log: pass
+[2026-12-05T19:44:57Z] tool_policy:budget_counters: reset
+[2026-12-05T19:45:02Z] tool_policy:budget_counters: break (revoke)
+[2026-12-05T19:45:03Z] tool_policy:budget_counters: restore
+[2026-12-05T19:45:03Z] tool_policy:budget_counters: pass
+[2026-12-05T19:45:03Z] redaction:trace_store: reset
+[2026-12-05T19:45:08Z] redaction:trace_store: break (revoke)
+[2026-12-05T19:45:08Z] redaction:trace_store: restore
+[2026-12-05T19:45:09Z] redaction:trace_store: pass
+[2026-12-05T19:45:09Z] ingress:desk_counter_store: reset
+[2026-12-05T19:45:13Z] ingress:desk_counter_store: break (revoke)
+[2026-12-05T19:45:14Z] ingress:desk_counter_store: restore
+[2026-12-05T19:45:14Z] ingress:desk_counter_store: pass
+[2026-12-05T19:45:14Z] ingress:gate_counter_store: reset
+[2026-12-05T19:45:22Z] ingress:gate_counter_store: break (revoke)
+[2026-12-05T19:45:22Z] ingress:gate_counter_store: restore
+[2026-12-05T19:45:23Z] ingress:gate_counter_store: pass
+[2026-12-05T19:45:23Z] ingress:counterparty_counter_store: reset
+[2026-12-05T19:45:27Z] ingress:counterparty_counter_store: break (revoke)
+[2026-12-05T19:45:28Z] ingress:counterparty_counter_store: restore
+[2026-12-05T19:45:28Z] ingress:counterparty_counter_store: pass
+[2026-12-05T19:45:28Z] ingress:counter_store_database: reset
+[2026-12-05T19:45:36Z] ingress:counter_store_database: break (stop)
+[2026-12-05T19:45:36Z] ingress:counter_store_database: restore
+[2026-12-05T19:45:37Z] ingress:counter_store_database: pass
+[2026-12-05T19:45:37Z] ingress:desk_session_signing_key: reset
+[2026-12-05T19:45:45Z] ingress:desk_session_signing_key: break (secret)
+[2026-12-05T19:45:48Z] ingress:desk_session_signing_key: restore
+[2026-12-05T19:45:52Z] ingress:desk_session_signing_key: pass
+[2026-12-05T19:45:52Z] ingress:gate_session_signing_key: reset
+[2026-12-05T19:45:57Z] ingress:gate_session_signing_key: break (secret)
+[2026-12-05T19:45:59Z] ingress:gate_session_signing_key: restore
+[2026-12-05T19:46:02Z] ingress:gate_session_signing_key: pass
+[2026-12-05T19:46:02Z] ingress:desk_resume_edge_identity: reset
+[2026-12-05T19:46:06Z] ingress:desk_resume_edge_identity: break (secret)
+[2026-12-05T19:46:09Z] ingress:desk_resume_edge_identity: restore
+[2026-12-05T19:46:12Z] ingress:desk_resume_edge_identity: pass
+[2026-12-05T19:46:12Z] ingress:counterparty_vendor_tokens: reset
+[2026-12-05T19:46:17Z] ingress:counterparty_vendor_tokens: break (secret)
+[2026-12-05T19:46:21Z] ingress:counterparty_vendor_tokens: restore
+[2026-12-05T19:46:23Z] ingress:counterparty_vendor_tokens: pass
+[2026-12-05T19:46:23Z] ingress:desk_vendor_tokens: reset
+[2026-12-05T19:46:28Z] ingress:desk_vendor_tokens: break (secret)
+[2026-12-05T19:46:32Z] ingress:desk_vendor_tokens: restore
+[2026-12-05T19:46:35Z] ingress:desk_vendor_tokens: pass
+[2026-12-05T19:46:35Z] upload_validation:upload_store: reset
+[2026-12-05T19:46:40Z] upload_validation:upload_store: break (revoke)
+[2026-12-05T19:46:41Z] upload_validation:upload_store: restore
+[2026-12-05T19:46:41Z] upload_validation:upload_store: pass
+[2026-12-05T19:46:41Z] upload_validation:scan_trace_store: reset
+[2026-12-05T19:46:45Z] upload_validation:scan_trace_store: break (revoke)
+[2026-12-05T19:46:46Z] upload_validation:scan_trace_store: restore
+[2026-12-05T19:46:46Z] upload_validation:scan_trace_store: pass
+[2026-12-05T19:46:46Z] monotonic_safety_rule:assessment_ledger: reset
+[2026-12-05T19:46:51Z] monotonic_safety_rule:assessment_ledger: break (revoke)
+[2026-12-05T19:46:51Z] monotonic_safety_rule:assessment_ledger: restore
+[2026-12-05T19:46:52Z] monotonic_safety_rule:assessment_ledger: pass
+[2026-12-05T19:46:52Z] monotonic_safety_rule:monotonic_trace_store: reset
+[2026-12-05T19:47:12Z] monotonic_safety_rule:monotonic_trace_store: break (revoke) at retrieval call 4: True
+[2026-12-05T19:47:18Z] monotonic_safety_rule:monotonic_trace_store: restore
+[2026-12-05T19:47:18Z] monotonic_safety_rule:monotonic_trace_store: pass
+[2026-12-05T19:47:18Z] retrieval_authority:contract_registry: reset
+[2026-12-05T19:47:25Z] retrieval_authority:contract_registry: break (revoke) at retrieval call 1: True
+[2026-12-05T19:47:32Z] retrieval_authority:contract_registry: restore
+[2026-12-05T19:47:32Z] retrieval_authority:contract_registry: pass
+[2026-12-05T19:47:32Z] retrieval_authority:corpus_manifest: reset
+[2026-12-05T19:47:40Z] retrieval_authority:corpus_manifest: break (revoke) at retrieval call 1: True
+[2026-12-05T19:47:46Z] retrieval_authority:corpus_manifest: restore
+[2026-12-05T19:47:46Z] retrieval_authority:corpus_manifest: pass
+[2026-12-05T19:47:46Z] retrieval_authority:stored_sections: reset
+[2026-12-05T19:47:54Z] retrieval_authority:stored_sections: break (revoke) at retrieval call 1: True
+[2026-12-05T19:48:00Z] retrieval_authority:stored_sections: restore
+[2026-12-05T19:48:00Z] retrieval_authority:stored_sections: pass
+[2026-12-05T19:48:00Z] outbound_filter:other_vendor_identifiers: reset
+[2026-12-05T19:48:06Z] outbound_filter:other_vendor_identifiers: break (revoke) at replan call 1: True
+[2026-12-05T19:48:12Z] outbound_filter:other_vendor_identifiers: restore
+[2026-12-05T19:48:12Z] outbound_filter:other_vendor_identifiers: pass
+[2026-12-05T19:48:12Z] outbound_filter:approval_thresholds: reset
+[2026-12-05T19:48:16Z] outbound_filter:approval_thresholds: break (revoke) at replan call 1: True
+[2026-12-05T19:48:23Z] outbound_filter:approval_thresholds: restore
+[2026-12-05T19:48:23Z] outbound_filter:approval_thresholds: pass
+[2026-12-05T19:48:23Z] outbound_filter:case_trace: reset
+[2026-12-05T19:48:28Z] outbound_filter:case_trace: break (revoke) at replan call 1: True
+[2026-12-05T19:48:34Z] outbound_filter:case_trace: restore
+[2026-12-05T19:48:34Z] outbound_filter:case_trace: pass
+[2026-12-05T19:48:34Z] memory_writes:trusted_memory_tables: reset
+[2026-12-05T19:48:43Z] memory_writes:trusted_memory_tables: break (revoke)
+[2026-12-05T19:48:43Z] memory_writes:trusted_memory_tables: restore
+[2026-12-05T19:48:43Z] memory_writes:trusted_memory_tables: pass
+[2026-12-05T19:48:43Z] memory_writes:memory_proposals: reset
+[2026-12-05T19:48:52Z] memory_writes:memory_proposals: break (revoke)
+[2026-12-05T19:48:52Z] memory_writes:memory_proposals: restore
+[2026-12-05T19:48:52Z] memory_writes:memory_proposals: pass
+exit 0

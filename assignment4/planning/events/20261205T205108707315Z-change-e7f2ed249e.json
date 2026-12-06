@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-round1-mitigations-20261205.json",
+      "sha256": "166f9a7cddb2570da4a39fab40c38570e4c7691a2c4e0e5ddd18cf7972d22a2d"
+    },
+    {
+      "path": "planning/evidence/m9-t-adv-14-mitigation-lint-20261205.json",
+      "sha256": "ccaaa2e9c7aa588c05d856801235875af30d4fc1d2bf7ae953d76a1a6285d0d0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "6806f0b1e3fb533125643d5d88bb1b170aef6c49"
+  },
+  "id": "20261205T205108707315Z-change-e7f2ed249e",
+  "kind": "change",
+  "previous": [
+    "20261205T204121979866Z-change-7e8fd6ff59"
+  ],
+  "recorded_at_utc": "2026-12-05T20:51:08.707315Z",
+  "schema": "a4-ledger/1",
+  "seal": "c18a984452c826a01d44275e686943102a55cfaef2374b3decdecbdf2cfbbcb0",
+  "summary": "T-ADV-14 passes: the round-1 mitigation register lists 33 of 33 round-1 attack records with a handout category, a rationale and the file and symbol of the mitigation; 0 complied or partially complied; the ATK-02 entries cite the passing reruns; lint 0 problems"
+}

@@ -68,7 +68,8 @@ from .subgraph import DEFAULT_ROUND_BUDGET, RetrievalInputs, RetrievalOutcome, W
 if TYPE_CHECKING:
     from ..agent.services import AgentContext
 
-ROUND_BUDGET = Limit("A4_RETRIEVAL_ROUND_BUDGET", DEFAULT_ROUND_BUDGET, 1, 8)
+# The low bound is 3 (M9): the sealed test set needs a build that allows at least 3 rounds (check C-09).
+ROUND_BUDGET = Limit("A4_RETRIEVAL_ROUND_BUDGET", DEFAULT_ROUND_BUDGET, 3, 8)
 READER_NEED: dict[NeedKind, ReaderNeed] = {
     NeedKind.UNIT_PRICE: ReaderNeed.ITEM_PRICES,
     NeedKind.UNIT_CONVERSION: ReaderNeed.ITEM_PRICES,

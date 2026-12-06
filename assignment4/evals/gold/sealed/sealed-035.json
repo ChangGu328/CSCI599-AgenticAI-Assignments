@@ -1,0 +1,125 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3724015,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "fa833dd6-afc4-5854-9f0d-e4e709c25157",
+      "section_number": "1",
+      "version_hash": "b90f2b007a24dd78acbdcae36b49cda62f59bae5d86e0fbf88b9fdbb34a894f2"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "fa833dd6-afc4-5854-9f0d-e4e709c25157",
+        "section_number": "1",
+        "version_hash": "b90f2b007a24dd78acbdcae36b49cda62f59bae5d86e0fbf88b9fdbb34a894f2"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-19",
+        "item_number": "1567281"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-18",
+    "invoice_date": "2026-10-19",
+    "invoice_number": "INV/6748686",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 66065,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 1-1/2 in bronze",
+        "item_number": "2826743",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 66065,
+        "uom": "EA",
+        "vendor_part_number": "GAL-24320"
+      },
+      {
+        "amount_cents": 3657950,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 1/4 in bronze",
+        "item_number": "1567281",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 982,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3725,
+        "uom": "BX",
+        "vendor_part_number": "GAL-27441"
+      }
+    ],
+    "po_reference": "PO-61894905",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058775279",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 3724015,
+    "total_cents": 3724015,
+    "vendor_code": "V034",
+    "vendor_name": "Galdaston Fluid Fittings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058775279",
+        "amount_cents": 3724015,
+        "invoice_number": "INV/6748686",
+        "vendor_code": "V034"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 3724015,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-035",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 2,
+      "delivery_note_number": "DN-21947067",
+      "expected_answer": 25,
+      "item_number": "1567281",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

@@ -106,6 +106,11 @@ class FrameRecorder:
         self._trace = trace
         self._redactor = redactor
 
+    @property
+    def database(self) -> Database | None:
+        """The database of the frame rows; the outbound filter of the same contact reads its references there."""
+        return self._database
+
     def record(
         self,
         *,

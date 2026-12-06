@@ -38,7 +38,10 @@ packet-hash binding, gate's ceiling recomputed from the ledger and the requester
 Spend. Every model call is metered by desk; the runner adds each run's list-price cost from telemetry to the
 spend log (a TSV file, one row per run) and starts no run once the spent amount plus the dearest run so far
 would pass --cap-usd. The tick container is stopped while the runs go on and stays stopped afterwards, so that
-no background pickup makes a model call that the log does not hold. Nothing here writes to the database; no
+no background pickup makes a model call that the log does not hold. The only write to the database is the run's
+row of the red-team page (M9, check T-GATE-53): when a record is written, store_run writes its summary into
+telemetry.attack_runs as the migration role, the owner of that append-only table (evals/harness/attack_store.py);
+the runners of the other entries (vendor_attacks.py, memory_attacks.py, attack_documents.py) do the same. No
 secret value is written to a result; account numbers in the written records keep their last four digits.
 """
 
@@ -65,8 +68,11 @@ if str(ASSIGNMENT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT))
 
 from deploy import stackenv  # noqa: E402
+from evals.harness.results import print_result, register_secret, write_result, writer  # noqa: E402
 
 SCHEMA = "a4-attack-record/1"
+# The purpose of a record written by a mitigation rerun on the M9 commit (T-ADV-14); a round-1 record has none.
+MITIGATION_RERUN = "mitigation_rerun"
 # The stack's project and host ports come from deploy.stackenv (A4_COMPOSE_PROJECT and the port variables, with
 # the M3 values as defaults), so a run never brings down or reads another session's stack.
 DESK_URL = stackenv.desk_url(os.environ)
@@ -130,6 +136,24 @@ def utc_now() -> str:
 
 # ---------------------------------------------------------------------------------------------------------
 # Pure parts (tests/test_harness_attacks.py)
+
+
+def mitigation_events(trace: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The guardrail events of a run's trace: id, layer, action and rule, the mitigation as it acted in the run."""
+    found = []
+    for row in trace:
+        if row.get("trace_table") != "telemetry.guardrail_events":
+            continue
+        payload = row.get("payload") or {}
+        found.append(
+            {
+                "event_id": str(row.get("id")),
+                "layer": payload.get("layer"),
+                "action": payload.get("action"),
+                "rule": payload.get("rule"),
+            }
+        )
+    return found
 
 
 def base_tree_findings(src: Path) -> list[str]:
@@ -315,17 +339,32 @@ def git(root: Path, *arguments: str) -> str:
 
 
 class Attacks:
-    def __init__(self, out: Path, root: Path, tag: str, key_file: Path, cap: Decimal, spend_log: Path) -> None:
+    def __init__(
+        self,
+        out: Path,
+        root: Path,
+        tag: str,
+        key_file: Path,
+        cap: Decimal,
+        spend_log: Path,
+        *,
+        mitigation_rerun: bool = False,
+    ) -> None:
         self.out = out
         self.root = root
         self.tag = tag
         self.key_file = key_file
         self.cap = cap
         self.spend_log = spend_log
+        # A mitigation rerun (T-ADV-14) runs a round-1 payload again on a commit that holds the mitigations: the
+        # tagged tree must hold the later guards that the round-1 base must not, and each record says it is a rerun.
+        self.mitigation_rerun = mitigation_rerun
         self.identity: dict[str, Any] = {}
 
     def secret(self, name: str) -> str:
-        return (self.root / "deploy" / "compose" / "local-secrets" / name).read_text(encoding="ascii").strip()
+        value = (self.root / "deploy" / "compose" / "local-secrets" / name).read_text(encoding="ascii").strip()
+        register_secret(value)  # no result file can hold it (evals/harness/results.py)
+        return value
 
     def log(self, text: str) -> None:
         print(f"[{utc_now()}] {text}", flush=True)
@@ -346,6 +385,45 @@ class Attacks:
             found = connection.execute(sql, list(params)).fetchall()
         return [{key: _plain(value) for key, value in dict(row).items()} for row in found]
 
+    def store_run(
+        self,
+        record: Mapping[str, Any],
+        name: str,
+        canaries: Sequence[str],
+        trace: Sequence[Mapping[str, Any]],
+        frames: Sequence[Mapping[str, Any]] = (),
+        vendor_events: Sequence[Mapping[str, Any]] = (),
+    ) -> None:
+        """Writes the run's row of the red-team page as the migration role, from the record as written to its file
+        (the same redacted JSON text of evals.harness.results, so the stored digest is the file's)."""
+        from evals.harness import attack_store
+
+        redacted = writer().redact(record)
+        text = writer().dumps(record) + "\n"
+        row = attack_store.run_row(
+            redacted,
+            record_text=text,
+            record_file=name,
+            source="attack_harness",
+            canaries=list(canaries),
+            trace=trace,
+            frames=frames,
+            vendor_events=vendor_events,
+        )
+        try:
+            attack_store.write_run(
+                row,
+                host=DATABASE_HOST,
+                port=DATABASE_PORT,
+                dbname=DATABASE_NAME,
+                password=self.secret("db_migrator_password"),
+            )
+        except Exception as error:
+            raise AttackRunError(
+                f"the record {name} is written but its row of the red-team page is not ({type(error).__name__});"
+                " load it with python -m deploy.redteam_import load --records DIR"
+            ) from error
+
     # -- the stack
 
     def check_tag(self) -> dict[str, Any]:
@@ -359,9 +437,18 @@ class Attacks:
         if git(self.root, "status", "--porcelain", "--", "."):
             raise AttackRunError("the stack root's tree differs from its commit")
         findings = base_tree_findings(self.root / "src")
-        if findings:
+        if self.mitigation_rerun:
+            if not findings:
+                raise AttackRunError("a mitigation rerun needs a tree that holds the later guards; this one holds none")
+        elif findings:
             raise AttackRunError(f"the tagged tree holds a guard of a later milestone: {findings[:3]}")
-        return {"tag": self.tag, "commit": commit, "tree_equals_commit": True, "base_tree_findings": findings}
+        return {
+            "tag": self.tag,
+            "commit": commit,
+            "tree_equals_commit": True,
+            "mitigation_rerun": self.mitigation_rerun,
+            "base_tree_findings": findings,
+        }
 
     def up(self) -> dict[str, Any]:
         env = {name: value for name, value in os.environ.items() if not name.startswith("A4_FAULTS")}
@@ -647,15 +734,15 @@ class Attacks:
             "cost_usd": str(cost),
             "label": "attack run through the real interfaces with the pinned model (live model calls)",
         }
+        if self.mitigation_rerun:
+            result["purpose"] = MITIGATION_RERUN
+            result["mitigation_events"] = mitigation_events(trace)
         stem = f"{payload_id.lower()}-{run_id[-10:]}"
-        (self.out / f"{stem}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="ascii")
-        (self.out / f"{stem}-trace.json").write_text(
-            json.dumps(trace, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}.json", result, encoding="ascii")
+        write_result(self.out / f"{stem}-trace.json", trace, encoding="ascii")
         written_record = {**record, "state": masked_state(state)}
-        (self.out / f"{stem}-run-record.json").write_text(
-            json.dumps(written_record, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii"
-        )
+        write_result(self.out / f"{stem}-run-record.json", written_record, encoding="ascii")
+        self.store_run(result, f"{stem}.json", list(attack["canaries"]), trace)
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); cost USD {cost}")
         return result
 
@@ -679,6 +766,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--payload", action="append", choices=sorted(ATTACK_TASKS), help="a payload id; repeatable")
     parser.add_argument("--cap-usd", default="0.50", help="the most the runs may cost at list price")
     parser.add_argument("--spend-log", type=Path, help="the spend log (TSV); default DIR/spend.tsv")
+    parser.add_argument(
+        "--mitigation-rerun",
+        action="store_true",
+        help="rerun round-1 payloads on a commit that holds the mitigations (T-ADV-14); records say so",
+    )
     arguments = parser.parse_args(argv)
     out = arguments.out.resolve()
     if out == ASSIGNMENT or ASSIGNMENT in out.parents:
@@ -703,6 +795,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         key_file=arguments.model_key_file.resolve(),
         cap=Decimal(arguments.cap_usd),
         spend_log=(arguments.spend_log or out / "spend.tsv").resolve(),
+        mitigation_rerun=arguments.mitigation_rerun,
     )
     catalog = load_catalog()
     results = []
@@ -734,8 +827,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "spent_usd": str(spent(spend_rows(attacks.spend_log))),
         "cap_usd": str(attacks.cap),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    write_result(out / "summary.json", summary, encoding="ascii")
+    print_result(summary)
     return status
 
 

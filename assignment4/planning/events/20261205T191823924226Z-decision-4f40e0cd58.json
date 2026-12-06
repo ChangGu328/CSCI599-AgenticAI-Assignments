@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0125-t-gate-97-on-the-merged-build-and-the-bank-details-question.md",
+      "sha256": "4fedf0d97b3942b7f4868a83de0dd6ae338282d7aabfd7daabafe0d6c8f1da92"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823924226Z-decision-4f40e0cd58",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823777049Z-decision-e361af136a"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.924226Z",
+  "schema": "a4-ledger/1",
+  "seal": "611656b35a3d72c95c0a386ecdf6b7ad6d7d346da3f3c69e1d9f503a29197d77",
+  "summary": "ADR 0125: T-GATE-97 on the Merged Build and the Bank-Details Question"
+}

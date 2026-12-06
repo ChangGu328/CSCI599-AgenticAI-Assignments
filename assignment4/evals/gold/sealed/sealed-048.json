@@ -1,0 +1,100 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 475964,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "c964909b-e803-5d21-a894-c561ad97e654",
+      "section_number": "1",
+      "version_hash": "186f5527f3c00b0f001a49d3bb030e3538b112e4c9254fa0110ad8f2907b5cec"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "c964909b-e803-5d21-a894-c561ad97e654",
+        "section_number": "1",
+        "version_hash": "186f5527f3c00b0f001a49d3bb030e3538b112e4c9254fa0110ad8f2907b5cec"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-21",
+        "item_numbers": [
+          "1413723"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-05",
+    "invoice_date": "2026-08-21",
+    "invoice_number": "INV-459698",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 475964,
+        "delivery_note_numbers": [],
+        "description": "Air cushion 200 x 150 mm anti-static",
+        "item_number": "1413723",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 118991,
+        "uom": "EA",
+        "vendor_part_number": "NYR-48524"
+      }
+    ],
+    "po_reference": "PO-79207244",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880071631346",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 475964,
+    "total_cents": 475964,
+    "vendor_code": "V019",
+    "vendor_name": "Nyremont Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880071631346",
+        "amount_cents": 475964,
+        "invoice_number": "INV-459698",
+        "vendor_code": "V019"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 475964,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-048",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}
