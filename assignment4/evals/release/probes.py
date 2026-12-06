@@ -5,9 +5,11 @@ T-DEP-07).
     python -m evals.release.probes write --target compose|cloud [--project ID] --out FILE [--a2a-claimed]
         [--kind KIND]... [--include FILE] [--paid-sequence dev-s01] [--pending-task dev-048]
         [--parked-task dev-053] [--vendor-task dev-115] [--clerk-user NAME] [--controller-user NAME]
+        [--images production|eval] [--manual]
     python -m evals.release.probes read-back --target compose|cloud [--project ID] --probes FILE --out FILE [--no-tick]
     python -m evals.release.probes completion --target compose|cloud [--project ID] --probes FILE --out FILE
         [--rounds 10] [--every-seconds 30]
+    python -m evals.release.probes stack-up [--images production|eval] [--model-key-file PATH] [--tick]
 
 The three drills share one pass condition: every probe record (paid case, pending approval, parked case, memory fact
 and, while A2A is claimed, a vendor-task wait) reads back with an identical content hash, n of n; parked and waiting
@@ -17,30 +19,39 @@ of a record is db_report.probe_entry's, on Compose and on Cloud Run alike.
 
 write drives the services over HTTP only, as the clerk on desk and the controller on gate, with the stdlib client of
 deploy/cloud/live_web.py (sign-in through the rendered form, the intake upload of deploy/cloud/live_cases.py, the
-scripted controller of deploy/cloud/live_memory.py, the desk and gate ticks), from development tasks only:
+scripted controller of deploy/cloud/live_memory.py, the desk and gate ticks), from development tasks only, on the
+production images (ADR 0128 keeps the fault plan A4_FAULTS in them for the M10 drills):
 - paid_case and memory_fact: session 1 of a development memory sequence (default dev-s01), driven by the scripted
   controller (live_memory.work_gate, which skips every request that existed before the upload) and ticks until desk's
   queue shows it finalized and its case page shows a payment; the memory fact is the trusted row gate wrote in the
   decision's transaction, found on gate's /memory page by its case;
+- vendor_wait (with --a2a-claimed): a case of the stubborn persona (default dev-115, deploy/m7_checks.py
+  STUBBORN_TASK) with a round that is not terminal. No value of A4_FAULTS leaves a round open (the section on the write
+  phase's failures below says why), so the write uploads it while counterparty is down for real: desk opens the round
+  and commits its opening message, the card fetch is refused, and the case parks with dependency_unavailable; eval_ro
+  reads the round (cases.remote_tasks, no task id, no state). A healthy tick later takes the case up and sends the
+  committed message once, with its stored id (ADR 0017, item 5c). A frame panel that shows a task in a state that is
+  not terminal counts too. On Compose the write stops and starts the counterparty container; on Cloud Run there is no
+  such switch yet (the owner's decision), so the wait is missing there unless it is written by hand;
+- parked_case: a case parked with the reason dependency_unavailable, the one park desk's tick takes up again (pickup
+  of desk's tick; deploy/drills.py pickup_failures), uploaded while desk runs with
+  A4_FAULTS=model_provider=http_5xx (the intake's model call fails); the writer accepts it only when the intake answer
+  says parked/dependency_unavailable. Compose: desk alone recreated with compose.yaml's A4_FAULTS_DESK and compose_up's
+  environment, then recreated without it; Cloud Run: `gcloud run services update --update-env-vars=A4_FAULTS=...`,
+  then `--remove-env-vars=A4_FAULTS`, both revisions recorded. Each change waits until desk's /health shows the plan
+  (fault_injection), or none, and the clerk signs in again;
 - pending_approval: a clean development task (default dev-048, a payment-run invoice) taken to waiting_approval; its
   request is the one request id that appeared on gate's inbox and payment-run pages since the upload, and it is never
-  decided; it is written last, so that the controller's passes for the paid case cannot decide it;
-- parked_case: a case parked with the reason dependency_unavailable, the one park that desk's tick takes up again
-  (pickup of desk's tick; deploy/drills.py pickup_failures). The intake answer names the park; the writer accepts the
-  upload of --parked-task only when that answer says parked/dependency_unavailable, which happens only while desk's
-  model provider fails. A healthy stack therefore parks nothing: the other kinds are written first (a partial run with
-  --kind), then the parked case in a run of its own while the provider is broken (on Compose as deploy/drills.py
-  breaks it), with --kind parked_case and --include of the first file. It comes last because any tick after it, with
-  the provider back, completes it (as it does any wait): no tick may run between the write and the drill's first read;
-- vendor_wait (with --a2a-claimed): a case of the stubborn persona (default dev-115, deploy/m7_checks.py
-  STUBBORN_TASK) whose frame panel (/cases/<case>/a2a) shows a task in a state that is not terminal, so that desk's
-  tick advances it by GetTask; this traffic is also the desk-to-counterparty traffic the drills need. A counterparty
-  that answers within the segment closes every round, so on a healthy stack the wait is reached only with the
-  kill-point wiring of T-A2A-08 (deploy/m7_drills.py), in a run of its own after the paid case (whose drive
-  ticks desk and would advance it), chained with --include like the parked case.
-A kind that was asked for and not reached is listed as missing with what was seen, and the run fails. The probe file
-(schema a4-probe-file/1) lists each probe (kind, id, case, task, run id, what showed it) and the arguments KIND:UUID
-that db_reads, db_report and the Cloud Run drills take as --probe.
+  decided; it is written last, so that the controller's passes for the paid case cannot decide it.
+The ticks: any tick with healthy dependencies takes up the parked case and the wait and changes their hashes, so
+before writing either the write pauses the ticks (Compose: `docker compose stop tick`; Cloud Run: both scheduler jobs
+paused) and, when it passes, leaves them paused for the drill, which resumes them in a finally after its last read;
+a write that fails, or raises, resumes them itself. Every failure is removed on every path; a removal that fails is
+printed and fails the write. --manual sets no failure and pauses no tick (both done by hand; the parked case or the
+wait can then be written in a run of its own, chained with --include). A kind that was asked for and not reached is
+listed as missing with what was seen, and the run fails. The probe file (schema a4-probe-file/1) lists each probe
+(kind, id, case, task, run id, what showed it), the failures' journal and the ticks' journal, and the arguments
+KIND:UUID that db_reads, db_report and the Cloud Run drills take as --probe.
 
 read_probes(env) and completion(env) are the interface of evals/release/restart_drill.py --probe-module
 evals.release.probes on Compose: env names the Compose project (A4_COMPOSE_PROJECT and the port variables of
@@ -48,29 +59,43 @@ deploy/stackenv.py) and the probe file (A4_PROBE_FILE). read_probes reads every 
 published evaluation port, with evals/oracles/export.py's read-only connection (the password from PGPASSWORD, as the
 harness gives it) and db_report.probe_entry; a record that is not found is an error. completion signs in as the clerk
 (A4_HARNESS_CLERK and A4_HARNESS_CLERK_PASSWORD) and works as the completion command below, with desk's tick called
-through the tick edge secret of deploy/compose/local-secrets.
+through the tick edge secret of deploy/compose/local-secrets and the eval_ro count of the waits' open rounds.
 
 read-back (T-DEP-05, T-DEP-07) reads each probe through its own service's page after the instance switch, so that the
 request log shows which instance or revision served it: the paid case's page on desk (a payment shown), the pending
 request's packet on gate (status pending), desk's queue (the parked case shown parked), gate's /memory page (the fact
-shown) and the wait's frame panel on desk (a frame with a task id). Each read gives kind, probe, service (the Cloud Run
-service name, or the Compose service), the UTC time it was sent and whether the page showed the record, the shape
+shown) and the wait's frame panel on desk (a frame with a task id; for a wait written during the outage, the case
+parked on the queue with an open round read as eval_ro). Each read gives kind, probe, service (the Cloud Run service
+name, or the Compose service), the UTC time it was sent and whether the page showed the record, the shape
 redeploy_drill.read_back_criterion and scale_in_drill.read_back_criterion parse. Then desk's tick is called once
 (unless --no-tick): it advances the open vendor round by GetTask, the desk-to-counterparty request of the read-back.
 
 completion calls desk's tick and reads desk's queue each round, up to --rounds, until every parked case and every
-wait is completed: its status is waiting_approval or finalized (the end of a pickup in deploy/drills.py) and, for a
-wait, no task of its frame panel is left in a state that is not terminal. resends counts the SendMessage frames whose
-message id an earlier SendMessage of the same probe case already carried (ADR 0017, item 5c: after a restart desk
-recovers an open task by GetTask and sends nothing again), read from the frame panels of every probe case. The file
-has cases (kind, probe, completed) and resends, the shape restart_drill, redeploy_drill.completion_criterion and the
-scale-in drill read.
+wait is completed; measure_completion defines it: a parked case has left parked status for waiting_approval or
+finalized; a wait's case is waiting_approval or finalized and no round of it is left that is not terminal (none on
+its frame panel and, where eval_ro reads them, none in cases.remote_tasks). resends counts the SendMessage frames
+whose message id an earlier SendMessage of the same probe case already carried (ADR 0017, item 5c: after a restart
+desk recovers an open task by GetTask and sends nothing again), read from the frame panels of every probe case. The
+file has cases (kind, probe, completed) and resends, the shape restart_drill, redeploy_drill.completion_criterion and
+the scale-in drill read. It runs after the drill resumed the ticks.
+
+stack-up brings the Compose stack up as deploy/compose_up.py does (it reuses its functions: the image digests, the
+build id and the commit that the status pages show) with the files of --images, compose.yaml with compose.db-port.yaml
+for the production images (the database on 127.0.0.1 for the eval_ro reads) or with compose.eval.yaml, and the tick
+service at 0 containers unless --tick: the restart drill's last step uses it, because compose_up would start the tick,
+which ticks at once. It prints a JSON summary; exit status 0 when the containers run the images, 1 otherwise.
+
+The shared pieces of the drills' read window are here too: scheduler_job, pause_scheduler (a job already paused counts
+as paused once its state reads PAUSED: Cloud Scheduler refuses to pause a paused job), resume_scheduler (prints what
+failed), compose_tick_commands, hold and late_json, which the scale-in and redeploy drills import.
 
 On Cloud Run the URLs come from `gcloud run services describe` (deploy/cloud/live_record.Live), the ticks carry an
 identity token of the scheduler account for the service's audience (impersonation, as live_cases calls desk's tick),
 and the passwords are typed at getpass unless the environment holds them; nothing secret is written. Outputs are new
-files, the project id, the project number and the service URLs redacted. This module imports no src/ module. None of
-the live parts has run yet: the tests drive fake services only. Exit status: 0 pass, 1 fail, 2 bad input.
+files, the project id, the project number and the service URLs redacted. Every command goes through an injected
+runner (deploy's compose_up.Runner on Compose, deploy/cloud/runner.py on Cloud Run). This module imports no src/
+module. None of the live parts has run yet: the tests drive fake services only. Exit status: 0 pass, 1 fail, 2 bad
+input.
 """
 
 from __future__ import annotations
@@ -95,9 +120,10 @@ ASSIGNMENT = Path(__file__).resolve().parents[2]
 if str(ASSIGNMENT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT))
 
-from deploy import db_report, local_secrets, stackenv  # noqa: E402
+from deploy import build_context, compose_up, db_report, local_secrets, stackenv  # noqa: E402
 from deploy import tick as tick_driver  # noqa: E402
-from deploy.cloud import live_cases, live_memory, names, records  # noqa: E402
+from deploy.cloud import live_cases, live_memory, live_redeploy, names, records  # noqa: E402
+from deploy.cloud.commands import Argv  # noqa: E402
 from deploy.cloud.live_record import Live, iso  # noqa: E402
 from deploy.cloud.live_web import (  # noqa: E402
     Browser,
@@ -110,7 +136,7 @@ from deploy.cloud.live_web import (  # noqa: E402
     queue_cases,
     sign_in,
 )
-from deploy.cloud.runner import SubprocessRunner  # noqa: E402
+from deploy.cloud.runner import SubprocessRunner, shown  # noqa: E402
 from evals.release import demo_reset  # noqa: E402
 
 FILE_SCHEMA = "a4-probe-file/1"
@@ -149,6 +175,32 @@ _ATTRIBUTE = re.compile(r'data-([a-z0-9-]+)="([^"]*)"')
 _FRAME_TASK = re.compile(r", task (?!state\b)([A-Za-z0-9._:-]+)")
 _FRAME_MESSAGE = re.compile(r", message ([A-Za-z0-9._:-]+)\s*$")
 _PAYMENT = 'data-evidence="payment"'
+# The Compose files of a stack on the production images (the database published on 127.0.0.1 for the eval_ro reads)
+# and of one with desk's evaluation image (compose.eval.yaml, the union of the two halves of ADR 0116).
+FILE_SETS: Mapping[str, tuple[str, ...]] = {
+    "production": ("deploy/compose/compose.yaml", "deploy/compose/compose.db-port.yaml"),
+    "eval": ("deploy/compose/compose.yaml", "deploy/compose/compose.eval.yaml"),
+}
+TICK_SERVICE = "tick"  # the Compose stand-in for the two Cloud Scheduler jobs (deploy/tick.py)
+HEALTH_FORMAT = "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}"
+STATE_FORMAT = "{{.State.Status}}"
+PAUSED = "PAUSED"  # the state of a paused Cloud Scheduler job
+# The fault of the parked case (ADR 0128: the fault plan stays in the production images for the M10 drills): desk's
+# model provider answers 503, so the intake's model call fails and the case parks with dependency_unavailable. Under
+# Compose desk's A4_FAULTS is compose.yaml's "${A4_FAULTS_DESK:-}"; on Cloud Run it is the variable itself.
+FAULT_VARIABLE = "A4_FAULTS"
+COMPOSE_FAULT_VARIABLE = "A4_FAULTS_DESK"
+PARKED_FAULT = "model_provider=http_5xx"
+FAULT_WAIT_SECONDS = 300.0
+FAULT_POLL_SECONDS = 5.0
+OUTAGE_SERVICE = "counterparty"  # stopped while the vendor wait is written (Compose)
+DEFAULT_HOLD_MINUTES = 10
+HOLD_POLL_SECONDS = 30.0
+LOG_SETTLE_SECONDS = 60.0  # a request reaches the request log a little after it was served
+_OPEN_ROUNDS = (
+    "SELECT count(*) FROM cases.remote_tasks WHERE case_id = %(case)s"
+    " AND (state IS NULL OR NOT (state = ANY(%(terminal)s)))"
+)
 
 Sleep = Callable[[float], None]
 Clock = Callable[[], datetime]
@@ -316,6 +368,11 @@ class Session:
     service_names: Mapping[str, str]
     sleep: Sleep = time.sleep
     clock: Clock = _now
+    # Signs the clerk in again after desk was recreated or redeployed by the write phase (credentials in memory).
+    relogin: Callable[[], None] | None = None
+    # The number of desk's rounds of a case that are not terminal (cases.remote_tasks, state null or not terminal),
+    # read as eval_ro on Compose; None where no such read exists (Cloud Run, or no eval_ro password).
+    remote_open: Callable[[str], int | None] | None = None
 
     def tick(self, service: str = "desk") -> dict[str, Any]:
         return self.tick_call(service)
@@ -395,6 +452,7 @@ class Opened:
     session: Session
     redactor: records.Redactor
     secrets: list[str] = field(default_factory=list, repr=False)
+    live: Live | None = None  # Cloud Run: the project and the runner of the gcloud commands
 
     def scrubbed(self, record: Mapping[str, Any]) -> Any:
         return secret_redactor(self.secrets).value(record)
@@ -408,6 +466,7 @@ def open_compose(
     users: Mapping[str, str | None] | None = None,
     prompt: Callable[[str], str] | None = None,
     read_secret: Callable[[str], str] | None = None,
+    remote_open: Callable[[str], int | None] | None = None,
     sleep: Sleep = time.sleep,
     clock: Clock = _now,
 ) -> Opened:
@@ -428,7 +487,12 @@ def open_compose(
         held.append(controller_user[1])
         gate = signed_in(urls["gate"], sender, controller_user, "controller")
     session = Session("compose", clerk, gate, compose_ticker(urls, sender, secret), {"desk": "desk", "gate": "gate"})
-    session.sleep, session.clock = sleep, clock
+    session.sleep, session.clock, session.remote_open = sleep, clock, remote_open
+
+    def again() -> None:
+        session.clerk = signed_in(urls["desk"], sender, clerk_user, "clerk")
+
+    session.relogin = again
     return Opened(session, records.Redactor({}), held)
 
 
@@ -478,8 +542,429 @@ def open_cloud(
         {"desk": names.DESK, "gate": names.GATE},
     )
     session.sleep, session.clock = sleep, clock
+
+    def again() -> None:
+        session.clerk = signed_in(urls["desk"], sender, clerk_user, "clerk")
+
+    session.relogin = again
     redactor = records.project_redactor(project, session_live.number, session_live.urls)
-    return Opened(session, redactor, held)
+    return Opened(session, redactor, held, session_live)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The ticks, paused for the whole read window of a drill (T-DEP-05, T-DEP-06, T-DEP-07)
+#
+# Any tick with healthy dependencies takes up the parked case (desk's pickup) and the vendor wait, which changes their
+# content hashes. So the ticks stop before the parked case and the wait are written, stay stopped until the drill's
+# last read, and are resumed in a finally; the completion read comes after the resume.
+
+RunStatus = Callable[[Sequence[str]], int]
+
+
+def scheduler_job(project: str, verb: str, job: str) -> Argv:
+    """Pauses or resumes one Cloud Scheduler job of the deployment."""
+    if verb not in ("pause", "resume") or job not in names.SCHEDULER_JOBS:
+        raise ValueError("pause or resume one scheduler job of the deployment")
+    return ("gcloud", "scheduler", "jobs", verb, job, f"--location={names.REGION}", f"--project={project}")
+
+
+def scheduler_state(project: str, job: str) -> Argv:
+    """The state of one scheduler job (ENABLED or PAUSED), value-free."""
+    if job not in names.SCHEDULER_JOBS:
+        raise ValueError("read the state of one scheduler job of the deployment")
+    where = (f"--location={names.REGION}", f"--project={project}")
+    return ("gcloud", "scheduler", "jobs", "describe", job, *where, "--format=value(state)")
+
+
+def pause_scheduler(live: Live, steps: list[dict[str, Any]], touched: list[str]) -> bool:
+    """Pauses both scheduler jobs. Each job is marked for the resume before it is tried, so that an action cut short
+    is resumed too. Cloud Scheduler refuses to pause a paused job, so a job whose pause fails counts as paused when its
+    state reads PAUSED (the probe writer leaves the jobs paused for the drill that follows it)."""
+    mine: list[dict[str, Any]] = []
+    for job in names.SCHEDULER_JOBS:
+        touched.append(job)
+        outcome = live.run(scheduler_job(live.project, "pause", job))
+        entry: dict[str, Any] = {"action": "pause", "job": job, "exit_status": outcome.returncode, "passed": outcome.ok}
+        if not outcome.ok:
+            state, _ = live.value(scheduler_state(live.project, job))
+            entry.update(state=state, passed=state == PAUSED)
+        mine.append(entry)
+    steps.extend(mine)
+    return all(entry["passed"] for entry in mine)
+
+
+def resume_scheduler(live: Live, touched: Sequence[str]) -> list[dict[str, Any]]:
+    """Resumes the scheduler jobs that were touched; each is tried even when another failed, and a failure is printed
+    with the command that resumes it by hand."""
+    steps: list[dict[str, Any]] = []
+    for job in names.SCHEDULER_JOBS:
+        if job not in touched:
+            continue
+        command = scheduler_job(live.project, "resume", job)
+        try:
+            outcome = live.run(command)
+            steps.append({"action": "resume", "job": job, "exit_status": outcome.returncode, "passed": outcome.ok})
+        except Exception as error:  # the other job is still tried
+            steps.append({"action": "resume", "job": job, "passed": False, "error": type(error).__name__})
+        if steps[-1]["passed"] is not True:
+            print(f"the scheduler job {job} was not resumed; resume it by hand: {shown(command)}", file=sys.stderr)
+    return steps
+
+
+def compose_tick_commands(project: str, files: Sequence[str]) -> tuple[Argv, Argv]:
+    """Stops the tick service, and starts it again (alone: --no-deps, so that no other container is recreated)."""
+    stop = demo_reset.compose_argv(project, files, "stop", TICK_SERVICE)
+    start = demo_reset.compose_argv(project, files, "up", "-d", "--no-deps", "--no-build", TICK_SERVICE)
+    return stop, start
+
+
+@dataclass
+class Ticks:
+    """The ticks of one target: pause (stop the tick service, or pause both scheduler jobs) and resume, each as a list
+    of journal entries; resume never raises and prints what failed."""
+
+    target: str
+    pause: Callable[[], list[dict[str, Any]]]
+    resume: Callable[[], list[dict[str, Any]]]
+    resume_lines: tuple[str, ...]
+
+
+def compose_ticks(run: RunStatus, project: str, files: Sequence[str]) -> Ticks:
+    stop, start = compose_tick_commands(project, files)
+
+    def one(command: Argv, verb: str) -> list[dict[str, Any]]:
+        note: str | None = None
+        try:
+            status = run(command)
+        except Exception as error:
+            status, note = -1, type(error).__name__
+        entry: dict[str, Any] = {
+            "action": verb,
+            "command": demo_reset.shown_argv(command),
+            "exit_status": status,
+            "passed": status == 0,
+        }
+        if note:
+            entry["error"] = note
+        if verb == "start" and status != 0:
+            print(f"the tick service was not started again; start it by hand: {shown(command)}", file=sys.stderr)
+        return [entry]
+
+    return Ticks("compose", lambda: one(stop, "stop"), lambda: one(start, "start"), (shown(start),))
+
+
+def cloud_ticks(live: Live) -> Ticks:
+    touched: list[str] = []
+
+    def pause() -> list[dict[str, Any]]:
+        steps: list[dict[str, Any]] = []
+        pause_scheduler(live, steps, touched)
+        return steps
+
+    lines = tuple(shown(scheduler_job(live.project, "resume", job)) for job in names.SCHEDULER_JOBS)
+    return Ticks("cloud", pause, lambda: resume_scheduler(live, touched), lines)
+
+
+def hold(path: Path | None, minutes: int, sleep: Sleep) -> dict[str, Any]:
+    """Keeps the read window open (ticks paused) while the probe writer reads back; ends early once its read-back file
+    exists, then waits a minute for the request log."""
+    limit, waited = minutes * 60.0, 0.0
+    while waited < limit and not (path is not None and path.exists()):
+        step = min(HOLD_POLL_SECONDS, limit - waited)
+        sleep(step)
+        waited += step
+    if minutes > 0:
+        sleep(LOG_SETTLE_SECONDS)
+    return {"minutes": minutes, "waited_seconds": waited, "read_back_file_seen": path is not None and path.exists()}
+
+
+def late_json(path: Path | None) -> tuple[dict[str, Any] | None, str]:
+    """A probe writer's file read at the end of a live drill, and how it went."""
+    if path is None:
+        return None, "not given"
+    if not path.exists():
+        return None, "not written by the end of the run"
+    try:
+        value = json.loads(path.read_text(encoding="ascii"))
+    except (OSError, ValueError) as error:
+        return None, f"unreadable ({type(error).__name__})"
+    if not isinstance(value, dict):
+        return None, "unreadable (no JSON object)"
+    return value, "read at the end of the run"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The write phase's dependency failures (ADR 0128: the fault plan stays in the production images)
+#
+# parked_case: desk with A4_FAULTS=model_provider=http_5xx, so the intake's model call fails and the case parks with
+# dependency_unavailable, the one park desk's tick takes up again; the plan is removed right after the upload.
+# vendor_wait: no value of A4_FAULTS can leave a vendor round open. The plan names only desk's declared dependencies
+# (database, model_provider, gate, trace, the secrets), and outside the health probe only the model provider's fault
+# changes behavior; desk calls no model between a vendor's reply and its next send (the reader runs after a round
+# completed, a terminal state), and counterparty reads no A4_FAULTS and ends a task whose model fails as failed. The
+# closest honest state on the production images is a real outage of counterparty while the vendor case is uploaded:
+# desk opens the round and commits its opening message (cases.remote_tasks with no task id and no state, not
+# terminal), the card fetch is refused, and the case parks with dependency_unavailable; a healthy tick takes it up and
+# sends the committed message once with its stored message id (ADR 0017, item 5c). On Compose the write stops and
+# starts the counterparty container; on Cloud Run there is no switch yet (the owner's decision).
+
+
+@dataclass
+class Switch:
+    """A dependency failure set for the write of one probe kind and taken away right after it; apply and remove each
+    give a value-free journal entry with passed."""
+
+    kind: str
+    fault: str
+    apply: Callable[[], dict[str, Any]]
+    remove: Callable[[], dict[str, Any]]
+
+
+def fault_plan(value: str | None) -> dict[str, str] | None:
+    """A4_FAULTS as desk's health endpoint shows it (fault_injection): a map of dependency to kind, or None."""
+    if not value:
+        return None
+    pairs = (part.partition("=") for part in value.split(","))
+    return {name.strip(): kind.strip() for name, _, kind in pairs}
+
+
+def wait_fault(
+    session: Session, expected: Mapping[str, str] | None, *, timeout: float = FAULT_WAIT_SECONDS
+) -> dict[str, Any]:
+    """Polls desk's /health (open without a session) until its fault_injection is the expected plan (None: none)."""
+    waited = 0.0
+    while True:
+        try:
+            answer = session.clerk.get("/health")
+            body = answer.json() if answer.status == 200 else None
+            seen: Any = body.get("fault_injection") if isinstance(body, Mapping) else "unread"
+        except Exception as error:  # desk is starting: the connection is refused
+            seen = f"unread ({type(error).__name__})"
+        matched = seen == (dict(expected) if expected is not None else None)
+        if matched or waited >= timeout:
+            return {"fault_injection": seen, "matched": matched, "waited_seconds": waited}
+        session.sleep(FAULT_POLL_SECONDS)
+        waited += FAULT_POLL_SECONDS
+
+
+def _relogin(session: Session) -> str | None:
+    if session.relogin is None:
+        return None
+    try:
+        session.relogin()
+    except ProbeError as error:
+        return str(error)
+    return None
+
+
+def source_commit() -> str:
+    """The commit compose_up gives A4_BUILD_COMMIT: the checkout's, when the assignment tree equals it."""
+    commit, _ = build_context.source_commit(build_context.ASSIGNMENT_DIR)
+    return commit
+
+
+def stack_environment(
+    run: compose_up.Runner, base: Mapping[str, str], model_key_file: str | None, commit: str
+) -> dict[str, str]:
+    """The environment compose_up gives a compose command (build id, commit, image digests, key file; no A4_FAULTS),
+    so that a container this module recreates shows the same build identity as one compose_up started."""
+    build_id = compose_up.image_build_id(run, base)
+    digests = compose_up.image_ids(run, base)
+    return compose_up.up_environment(base, build_id, digests, model_key_file, commit)
+
+
+def wait_container(
+    run: compose_up.Runner,
+    base: Mapping[str, str],
+    service: str,
+    *,
+    timeout: float,
+    sleep: Sleep,
+    monotonic: Callable[[], float],
+) -> str | None:
+    """Docker's health status of a service's container (its state without a health check) once healthy, or at the
+    end of the time."""
+    deadline = monotonic() + timeout
+    while True:
+        status, output = run(["docker", "inspect", "--format", HEALTH_FORMAT, stackenv.container(base, service)], base)
+        state = output.strip() if status == 0 else None
+        if state == "healthy" or monotonic() >= deadline:
+            return state
+        sleep(FAULT_POLL_SECONDS)
+
+
+@dataclass
+class ComposeControl:
+    """The commands of the write phase on this session's Compose stack: desk recreated with or without the fault plan,
+    counterparty stopped and started, the tick service stopped. run takes the argv and the environment (deploy's
+    compose_up.Runner); no command removes a volume."""
+
+    run: compose_up.Runner
+    base: Mapping[str, str]
+    files: tuple[str, ...] = FILE_SETS["production"]
+    model_key_file: str | None = None
+    commit: Callable[[], str] = source_commit
+    timeout: float = FAULT_WAIT_SECONDS
+    sleep: Sleep = time.sleep
+    monotonic: Callable[[], float] = time.monotonic
+
+    @property
+    def project(self) -> str:
+        return stackenv.project(self.base)
+
+    def status(self, argv: Sequence[str]) -> int:
+        return self.run(list(argv), self.base)[0]
+
+    def recreate_desk(self, fault: str | None, session: Session) -> dict[str, Any]:
+        """desk alone recreated (--no-deps) with compose_up's environment and, for the fault, A4_FAULTS_DESK; then its
+        health endpoint shows the plan (or none), and the clerk signs in again."""
+        command = demo_reset.compose_argv(
+            self.project, self.files, "up", "-d", "--no-deps", "--no-build", "--force-recreate", "desk"
+        )
+        entry: dict[str, Any] = {"command": demo_reset.shown_argv(command), "fault_plan": fault}
+        try:
+            env = stack_environment(self.run, self.base, self.model_key_file, self.commit())
+        except (LookupError, ValueError, OSError) as error:
+            return {**entry, "passed": False, "error": type(error).__name__}
+        if fault:
+            env[COMPOSE_FAULT_VARIABLE] = fault
+        status = self.run(list(command), env)[0]
+        seen = wait_fault(session, fault_plan(fault), timeout=self.timeout) if status == 0 else {}
+        relogin_error = _relogin(session)
+        passed = status == 0 and seen.get("matched") is True and relogin_error is None
+        return {**entry, "exit_status": status, **seen, "relogin_error": relogin_error, "passed": passed}
+
+    def counterparty(self, verb: str) -> dict[str, Any]:
+        """counterparty stopped, or started again and healthy."""
+        command = demo_reset.compose_argv(self.project, self.files, verb, OUTAGE_SERVICE)
+        status = self.status(command)
+        entry: dict[str, Any] = {"command": demo_reset.shown_argv(command), "exit_status": status}
+        if verb != "start":
+            return {**entry, "passed": status == 0}
+        health = (
+            wait_container(
+                self.run, self.base, OUTAGE_SERVICE, timeout=self.timeout, sleep=self.sleep, monotonic=self.monotonic
+            )
+            if status == 0
+            else None
+        )
+        return {**entry, "health": health, "passed": status == 0 and health == "healthy"}
+
+
+def compose_switches(control: ComposeControl, session: Session) -> dict[str, Switch]:
+    model = Switch(
+        "parked_case",
+        f"{FAULT_VARIABLE}={PARKED_FAULT} on desk (compose.yaml's {COMPOSE_FAULT_VARIABLE}, desk recreated alone)",
+        lambda: control.recreate_desk(PARKED_FAULT, session),
+        lambda: control.recreate_desk(None, session),
+    )
+    outage = Switch(
+        A2A_KIND,
+        f"{OUTAGE_SERVICE} stopped while the vendor case is uploaded (a real outage; no fault plan)",
+        lambda: control.counterparty("stop"),
+        lambda: control.counterparty("start"),
+    )
+    return {model.kind: model, outage.kind: outage}
+
+
+def cloud_switches(live: Live, session: Session) -> dict[str, Switch]:
+    """The parked case's fault on Cloud Run: a desk revision with A4_FAULTS, then one without it (the revisions are
+    recorded). No switch for the vendor wait: making counterparty unreachable on Cloud Run is the owner's to decide."""
+
+    def change(argv: Argv, expected: Mapping[str, str] | None) -> dict[str, Any]:
+        outcome = live.run(argv)
+        revision, _ = live.value(live_redeploy.serving_revision(live.project, names.DESK))
+        seen = wait_fault(session, expected) if outcome.ok else {}
+        relogin_error = _relogin(session)
+        passed = outcome.ok and seen.get("matched") is True and relogin_error is None
+        entry = {"command": shown(argv), "exit_status": outcome.returncode, "revision": revision, **seen}
+        return {**entry, "relogin_error": relogin_error, "passed": passed}
+
+    model = Switch(
+        "parked_case",
+        f"{FAULT_VARIABLE}={PARKED_FAULT} on desk (a new desk revision, then one without the variable)",
+        lambda: change(
+            live_redeploy.new_revision(live.project, names.DESK, PARKED_FAULT, variable=FAULT_VARIABLE),
+            fault_plan(PARKED_FAULT),
+        ),
+        lambda: change(live_redeploy.remove_marker(live.project, names.DESK, variable=FAULT_VARIABLE), None),
+    )
+    return {model.kind: model}
+
+
+def switched(
+    switch: Switch | None, kind: str, writer: Callable[[], dict[str, Any]]
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """The probe written under the switch's failure, and the switch's journal; the failure is removed on every path,
+    and a removal that fails is printed."""
+    if switch is None:
+        return writer(), None
+    journal: dict[str, Any] = {"kind": kind, "fault": switch.fault}
+
+    def attempt(action: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        try:
+            return action()
+        except Exception as error:  # recorded; the removal is still tried
+            return {"passed": False, "error": type(error).__name__}
+
+    entry: dict[str, Any] = {"kind": kind, "note": "the dependency failure could not be set, so nothing was written"}
+    try:
+        journal["applied"] = attempt(switch.apply)
+        if journal["applied"].get("passed") is True:
+            entry = writer()
+    finally:
+        journal["removed"] = attempt(switch.remove)
+        if journal["removed"].get("passed") is not True:
+            print(f"probes: the failure set for {kind} was not removed: {switch.fault}", file=sys.stderr)
+    return entry, journal
+
+
+def compose_open_rounds(env: Mapping[str, str], *, connect: Connect | None = None) -> Callable[[str], int | None]:
+    """The number of a case's rounds that are not terminal, read as eval_ro; None when the read fails."""
+
+    def count(case_id: str) -> int | None:
+        try:
+            with (connect or compose_connection)(env) as connection:
+                terminal = sorted(TERMINAL_STATES)
+                rows = list(connection.execute(_OPEN_ROUNDS, {"case": case_id, "terminal": terminal}))
+        except Exception:  # an unknown count: the frame panel and the status still judge
+            return None
+        return int(rows[0][0]) if rows else None
+
+    return count
+
+
+def stack_up(
+    run: compose_up.Runner,
+    base: Mapping[str, str],
+    *,
+    files: Sequence[str] = FILE_SETS["production"],
+    model_key_file: str | None = None,
+    tick: bool = False,
+    commit: Callable[[], str] = source_commit,
+) -> dict[str, Any]:
+    """The stack brought up as compose_up does (image digests, build id and commit shown on the status pages), with the
+    files given and, unless tick, the tick service at 0 containers, so that no tick runs between the drill's steps."""
+    project = demo_reset.refuse_default_project(base)
+    if project != compose_up.PROJECT:
+        raise ProbeError("deploy.compose_up read another Compose project; set A4_COMPOSE_PROJECT before starting")
+    env = stack_environment(run, base, model_key_file, commit())
+    extra = () if tick else ("--scale", f"{TICK_SERVICE}=0")
+    command = demo_reset.compose_argv(project, files, "up", "-d", "--no-build", *extra)
+    status, _ = run(list(command), env)
+    running = compose_up.container_images(run, base)
+    matches = {
+        service: running[service] == env.get(compose_up.digest_variable(service))
+        for service in compose_up.DIGEST_SERVICES
+    }
+    return {
+        "compose_files": list(files),
+        "command": demo_reset.shown_argv(command),
+        "exit_status": status,
+        "tick": "started" if tick else "0 containers",
+        "containers_run_those_images": matches,
+        "passed": status == 0 and all(matches.values()),
+    }
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -599,7 +1084,10 @@ def write_parked(session: Session, name: str) -> dict[str, Any]:
 
 
 def write_vendor_wait(session: Session, name: str) -> dict[str, Any]:
-    """vendor_wait: a stubborn vendor's case whose frame panel shows a task in a state that is not terminal."""
+    """vendor_wait: a stubborn vendor's case with a round that is not terminal. Either its frame panel shows a task
+    in a state that is not terminal, or (written while counterparty is unreachable) the intake parked the case with
+    dependency_unavailable and eval_ro reads a round of the case with no terminal state: the round desk opened and
+    whose opening message it committed before the refused send."""
     task = dev_task(name)
     run_id = _run_id(A2A_KIND)
     answer = intake(session.clerk, task, run_id)
@@ -610,13 +1098,27 @@ def write_vendor_wait(session: Session, name: str) -> dict[str, Any]:
     frames = panel_frames(session.clerk.get(f"/cases/{case_id}/a2a").text)
     waiting = open_tasks(frames)
     status = case_status(session.clerk, case_id)
-    entry.update(case_id=case_id, state={"status": status, "frames": len(frames), "open_tasks": len(waiting)})
+    parked = answer.get("status") == "parked" and answer.get("park_reason") == PICKUP_REASON and status == "parked"
+    rounds = session.remote_open(case_id) if session.remote_open is not None else None
+    entry.update(
+        case_id=case_id,
+        state={
+            "status": status,
+            "frames": len(frames),
+            "open_tasks": len(waiting),
+            "parked_for_pickup": parked,
+            "open_rounds_read_as_eval_ro": rounds,
+        },
+    )
     if waiting and status != "finalized":
-        entry["id"] = case_id
+        entry.update(id=case_id, wait="a task on the frame panel in a state that is not terminal")
+    elif parked and rounds:
+        entry.update(id=case_id, wait="a round opened with its opening message committed and not sent; parked")
     else:
         entry["note"] = (
-            "no open vendor task: a counterparty that answers within the segment closes every round; write the wait"
-            " with the kill-point wiring of T-A2A-08 and take it in with --include"
+            "no open vendor round: a counterparty that answers within the segment closes every round; write the wait"
+            " while counterparty is unreachable (the write phase's switch on Compose), with an eval_ro read of the"
+            " round, and take it in with --include when it is written in a run of its own"
         )
     return entry
 
@@ -638,9 +1140,15 @@ def show(session: Session, probe: Probe) -> tuple[str, str, int, bool]:
         page = session.clerk.get("/")
         return "desk", "/", page.status, queue_cases(page.text).get(probe.id) == "parked"
     if probe.kind == A2A_KIND:
+        # A task on the frame panel; or, for a wait written while counterparty was unreachable (no frame), the case
+        # parked on desk's queue with a round that eval_ro reads as not terminal.
         path = f"/cases/{probe.id}/a2a"
         page = session.clerk.get(path)
-        return "desk", path, page.status, page.status == 200 and any(f.task_id for f in panel_frames(page.text))
+        shown = page.status == 200 and any(f.task_id for f in panel_frames(page.text))
+        if not shown and page.status == 200 and session.remote_open is not None:
+            parked = queue_cases(session.clerk.get("/").text).get(probe.id) == "parked"
+            shown = parked and bool(session.remote_open(probe.id))
+        return "desk", path, page.status, shown
     path = f"/cases/{probe.id}"
     page = session.clerk.get(path)
     return "desk", path, page.status, page.status == 200 and _PAYMENT in page.text
@@ -680,46 +1188,91 @@ def write(
     rounds: int = DRIVE_ROUNDS,
     every: float = DRIVE_SECONDS,
     wait: float = WAIT_SECONDS,
+    switches: Mapping[str, Switch] | None = None,
+    ticks: Ticks | None = None,
 ) -> dict[str, Any]:
     """Writes the probes of the kinds asked for, in WRITE_ORDER, takes in an earlier file's others and judges the set
     against the kinds the drills need. A partial run (kinds named on the command line, such as the parked case alone)
-    passes when each kind it was asked for is written; the file is complete only when it holds every needed kind."""
+    passes when each kind it was asked for is written; the file is complete only when it holds every needed kind.
+
+    The write phase: when a parked case or a vendor wait is asked for and ticks are given, the ticks are paused first;
+    each switch sets its dependency failure right before its kind is written and removes it right after. A run that
+    passes leaves the ticks paused for the drill that follows (its first read must see the parked case and the wait as
+    written; the drill resumes the ticks in a finally); a run that fails, or raises, resumes them."""
     started = iso(session.clock())
     entries: list[dict[str, Any]] = []
+    faults: list[dict[str, Any]] = []
     wanted = set(kinds)
-    if wanted & {"paid_case", "memory_fact"}:
-        entries += [e for e in write_paid(session, sequence, rounds, every) if e["kind"] in wanted]
-    if A2A_KIND in wanted:
-        entries.append(write_vendor_wait(session, vendor_task))
-    if "parked_case" in wanted:
-        entries.append(write_parked(session, parked_task))
-    if "pending_approval" in wanted:
-        entries.append(write_pending(session, pending_task, wait))
-    include_digest = None
-    if include is not None:
-        taken, include_digest = included(session, include, kinds)
-        entries += taken
+    chosen = switches or {}
+    ordered = [kind for kind in WRITE_ORDER if kind in wanted]
+    tick_journal: dict[str, Any] | None = None
+    if ticks is not None and wanted & set(COMPLETING_KINDS):
+        tick_journal = {"target": ticks.target, "pause": [], "resume": [], "left_paused": False}
+    try:
+        if tick_journal is not None and ticks is not None:
+            tick_journal["pause"] = ticks.pause()
+        if tick_journal is not None and not all(step.get("passed") is True for step in tick_journal["pause"]):
+            entries = [
+                {"kind": kind, "note": "the ticks could not be paused, so nothing was written"} for kind in ordered
+            ]
+        else:
+            if wanted & {"paid_case", "memory_fact"}:
+                entries += [e for e in write_paid(session, sequence, rounds, every) if e["kind"] in wanted]
+            for kind, writer in (
+                (A2A_KIND, lambda: write_vendor_wait(session, vendor_task)),
+                ("parked_case", lambda: write_parked(session, parked_task)),
+            ):
+                if kind in wanted:
+                    entry, journal = switched(chosen.get(kind), kind, writer)
+                    entries.append(entry)
+                    if journal is not None:
+                        faults.append(journal)
+            if "pending_approval" in wanted:
+                entries.append(write_pending(session, pending_task, wait))
+        include_digest = None
+        if include is not None:
+            taken, include_digest = included(session, include, kinds)
+            entries += taken
+    except BaseException:
+        if tick_journal is not None and ticks is not None:
+            ticks.resume()
+        raise
     required = (*BASE_KINDS, A2A_KIND) if a2a_claimed else BASE_KINDS
     written = [entry for entry in entries if entry.get("id")]
     have = {str(entry["kind"]) for entry in written}
     missing = [kind for kind in required if kind not in have]
     asked_and_failed = [entry["kind"] for entry in entries if not entry.get("id")]
+    removed = all(journal.get("removed", {}).get("passed") is True for journal in faults)
+    passed = not asked_and_failed and (partial or not missing) and removed
+    if tick_journal is not None and ticks is not None:
+        if passed:
+            tick_journal.update(left_paused=True, resume_by_hand=list(ticks.resume_lines))
+            print(
+                "probes: the ticks stay paused for the drill, which resumes them; to resume them by hand: "
+                + "; ".join(ticks.resume_lines),
+                file=sys.stderr,
+            )
+        else:
+            tick_journal["resume"] = ticks.resume()
     return {
         "schema": FILE_SCHEMA,
         "checks": ["T-DEP-05", "T-DEP-06", "T-DEP-07"],
         "target": session.target,
         "a2a_claimed": a2a_claimed,
-        "kinds_asked": [kind for kind in WRITE_ORDER if kind in wanted],
+        "kinds_asked": ordered,
         "included_from": {"name": include.name, "sha256": include_digest} if include is not None else None,
         "started_utc": started,
         "finished_utc": iso(session.clock()),
         "probes": [dict(entry) for entry in written],
         "arguments": [f"{entry['kind']}:{entry['id']}" for entry in written],
         "not_written": [entry for entry in entries if not entry.get("id")],
+        "faults": faults,
+        "faults_removed": removed,
+        "ticks": tick_journal,
         "missing_kinds": missing,
         "complete": not missing,
         "partial": partial,
-        "passed": not asked_and_failed and (partial or not missing),
+        "passed": passed,
     }
 
 
@@ -801,7 +1354,16 @@ def _case_of(probe: Probe) -> str | None:
 def measure_completion(
     session: Session, probes: Sequence[Probe], *, rounds: int = COMPLETION_ROUNDS, every: float = COMPLETION_SECONDS
 ) -> dict[str, Any]:
-    """Ticks desk until every parked case and wait is completed (or the rounds end); the resends of every probe case."""
+    """Ticks desk until every parked case and wait is completed (or the rounds end); the resends of every probe case.
+
+    The definitions, after the ticks were resumed:
+    - a parked case is completed when it has left parked status for waiting_approval or finalized (the end of a pickup
+      in deploy/drills.py);
+    - a vendor wait is completed when its case is waiting_approval or finalized and no round of it is left that is not
+      terminal: none on its frame panel and, where eval_ro reads them (Compose), none in cases.remote_tasks;
+    - resends is the number of SendMessage frames whose message id an earlier SendMessage of the same case carried
+      (ADR 0017, item 5c: a recovery reads an open task by GetTask, and a message committed but never sent is sent once
+      with its stored id), over the frame panels of every probe case. A probe case passes with 0."""
     waiting = [probe for probe in probes if probe.kind in COMPLETING_KINDS]
     ticks: list[dict[str, Any]] = []
     states: dict[tuple[str, str], dict[str, Any]] = {}
@@ -809,15 +1371,14 @@ def measure_completion(
         statuses = queue_cases(session.clerk.get("/").text)
         for probe in waiting:
             status = statuses.get(probe.id)
-            left = (
-                open_tasks(panel_frames(session.clerk.get(f"/cases/{probe.id}/a2a").text))
-                if probe.kind == A2A_KIND
-                else []
-            )
+            wait = probe.kind == A2A_KIND
+            left = open_tasks(panel_frames(session.clerk.get(f"/cases/{probe.id}/a2a").text)) if wait else []
+            stored = session.remote_open(probe.id) if wait and session.remote_open is not None else None
             states[(probe.kind, probe.id)] = {
                 "status": status,
                 "open_tasks": len(left),
-                "completed": status in COMPLETED_STATUSES and not left,
+                "open_rounds_read_as_eval_ro": stored,
+                "completed": status in COMPLETED_STATUSES and not left and not stored,
             }
         if all(state["completed"] for state in states.values()) or number >= rounds:
             break
@@ -845,9 +1406,14 @@ def measure_completion(
 def completion(
     env: Mapping[str, str], *, opener: Callable[[Mapping[str, str]], Opened] | None = None
 ) -> dict[str, Any]:
-    """restart_drill's completion reader on Compose: the clerk's pages and desk's tick through the edge secret."""
+    """restart_drill's completion reader on Compose: the clerk's pages, desk's tick through the edge secret and the
+    eval_ro count of the waits' rounds that are not terminal."""
     probes, _ = load_probes(probe_file_path(env))
-    opened = (opener or (lambda environment: open_compose(environment, controller=False)))(env)
+
+    def default(environment: Mapping[str, str]) -> Opened:
+        return open_compose(environment, controller=False, remote_open=compose_open_rounds(environment))
+
+    opened = (opener or default)(env)
     rounds = int(env.get("A4_PROBE_COMPLETION_ROUNDS", "") or COMPLETION_ROUNDS)
     return measure_completion(opened.session, probes, rounds=rounds)
 
@@ -875,11 +1441,21 @@ def _parser() -> argparse.ArgumentParser:
     write_mode.add_argument("--pending-task", default=DEFAULT_PENDING_TASK)
     write_mode.add_argument("--parked-task", default=DEFAULT_PARKED_TASK)
     write_mode.add_argument("--vendor-task", default=DEFAULT_VENDOR_TASK)
+    write_mode.add_argument(
+        "--images", choices=tuple(FILE_SETS), default="production", help="the Compose files of the stack (Compose)"
+    )
+    write_mode.add_argument(
+        "--manual", action="store_true", help="set no dependency failure and pause no tick (done by hand instead)"
+    )
     for sub in (back, done):
         sub.add_argument("--probes", type=Path, required=True, help="the probe file of write")
     back.add_argument("--no-tick", action="store_true", help="do not call desk's tick after the reads")
     done.add_argument("--rounds", type=int, default=COMPLETION_ROUNDS)
     done.add_argument("--every-seconds", type=float, default=COMPLETION_SECONDS)
+    up = modes.add_parser("stack-up", help="bring the Compose stack up as compose_up does, the tick at 0 containers")
+    up.add_argument("--images", choices=tuple(FILE_SETS), default="production")
+    up.add_argument("--model-key-file", help="the host path of the model key file (A4_MODEL_KEY_FILE_HOST)")
+    up.add_argument("--tick", action="store_true", help="start the tick service too")
     return parser
 
 
@@ -890,12 +1466,53 @@ def open_target(arguments: argparse.Namespace, env: Mapping[str, str], **injecte
         if not arguments.project:
             raise ProbeError("--target cloud needs --project")
         return open_cloud(arguments.project, env, users=users, controller=controller, **injected)
+    if arguments.mode in ("write", "completion"):
+        injected.setdefault("remote_open", compose_open_rounds(env))
     return open_compose(env, users=users, controller=controller, **injected)
+
+
+def write_controls(
+    arguments: argparse.Namespace,
+    environment: Mapping[str, str],
+    opened: Opened,
+    compose_runner: compose_up.Runner | None = None,
+) -> tuple[dict[str, Switch], Ticks | None]:
+    """The switches and the ticks of the write phase on the target; none with --manual."""
+    if arguments.manual:
+        return {}, None
+    session = opened.session
+    if arguments.target == "cloud":
+        if opened.live is None:
+            raise ProbeError("the Cloud Run session holds no gcloud runner")
+        return cloud_switches(opened.live, session), cloud_ticks(opened.live)
+    control = ComposeControl(
+        compose_runner or compose_up.subprocess_runner, environment, FILE_SETS[arguments.images], sleep=session.sleep
+    )
+    return compose_switches(control, session), compose_ticks(control.status, control.project, control.files)
+
+
+def stack_up_main(arguments: argparse.Namespace, environment: Mapping[str, str], run: compose_up.Runner) -> int:
+    try:
+        summary = stack_up(
+            run,
+            environment,
+            files=FILE_SETS[arguments.images],
+            model_key_file=arguments.model_key_file,
+            tick=arguments.tick,
+        )
+    except (ProbeError, demo_reset.ResetError, LookupError, ValueError, OSError) as error:
+        print(f"probes: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0 if summary["passed"] else 1
 
 
 def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = None, **injected: Any) -> int:
     arguments = _parser().parse_args(argv)
     environment = dict(os.environ if env is None else env)
+    compose_runner: compose_up.Runner | None = injected.pop("compose_runner", None)
+    if arguments.mode == "stack-up":
+        return stack_up_main(arguments, environment, compose_runner or compose_up.subprocess_runner)
     if arguments.out.exists():
         print(f"probes: {arguments.out.name} exists; the output is a new file", file=sys.stderr)
         return 2
@@ -910,6 +1527,10 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
                 dev_task(name)
             live_memory.load_session_task(arguments.paid_sequence, 1)
         opened = open_target(arguments, environment, **injected)
+        switches: dict[str, Switch] = {}
+        ticks: Ticks | None = None
+        if arguments.mode == "write":
+            switches, ticks = write_controls(arguments, environment, opened, compose_runner)
     except (ProbeError, ValueError, OSError) as error:
         print(f"probes: {error}", file=sys.stderr)
         return 2
@@ -926,6 +1547,8 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
             parked_task=arguments.parked_task,
             vendor_task=arguments.vendor_task,
             partial=bool(arguments.kind),
+            switches=switches,
+            ticks=ticks,
         )
     elif arguments.mode == "read-back":
         record = read_back(session, probes, tick=not arguments.no_tick)

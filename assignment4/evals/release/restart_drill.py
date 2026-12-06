@@ -7,28 +7,46 @@ resends." The drill on the release-candidate images has not been run yet; the pr
 package, injected here.
 
     python -m evals.release.restart_drill --out FILE --probe-module MODULE [--a2a-claimed]
-        [--model-key-file PATH] [--timeout-seconds 300]
+        [--images production|eval] [--model-key-file PATH] [--timeout-seconds 300]
 
-Steps, in order, each followed by a wait until desk, gate, counterparty and db report healthy (Docker's health
-status; running for a container without a health check): `docker compose restart desk`, then gate, counterparty
-and db, then `docker compose down` WITHOUT -v and the stack brought up again with `python -m deploy.compose_up
---eval` (the command deploy/m8_live.py uses, which sets the image digests the status pages show). The compose
-arguments are those of deploy/m8_live.py (project from A4_COMPOSE_PROJECT through deploy/stackenv.py, the files
-compose.yaml and compose.eval.yaml, the services desk, gate, counterparty and db) and the volume is read as
-m8_live reads it: `docker volume inspect --format "{{.Name}} {{.CreatedAt}}" <project>_db-data`. No command that
-removes a volume is ever run: a guard refuses `down -v`, `down --volumes`, `rm -v` and `docker volume rm|prune`
-before the runner sees them.
+The whole run on the production images (ADR 0128 keeps the fault plan in them for the M10 drills), in order:
+
+    python -m evals.release.probes stack-up --tick            # compose.yaml + compose.db-port.yaml, digests shown
+    A4_PROBE_FILE=FILE python -m evals.release.probes write --target compose --out FILE [--a2a-claimed]
+    A4_PROBE_FILE=FILE python -m evals.release.restart_drill --out REPORT --probe-module evals.release.probes
+        [--a2a-claimed]                                         # (one command line)
+
+The probe writer stops the tick service, writes the paid case and its memory fact, the vendor wait while
+counterparty is stopped, the parked case while desk runs with A4_FAULTS=model_provider=http_5xx, and the pending
+approval, takes each failure away right after its upload, and leaves the tick stopped (evals/release/probes.py).
+
+The read window: before the first read the drill stops the tick service again (`docker compose stop tick`, a no-op
+when it is stopped) and reads the tick container's state; any tick would take up the parked case and the wait and
+change their hashes. Steps, in order, each followed by a wait until desk, gate, counterparty and db report healthy
+(Docker's health status; running for a container without a health check), the probe read, the volume read and the
+tick container's state (stopped, or no container): `docker compose restart desk`, then gate, counterparty and db,
+then `docker compose down` WITHOUT -v and the stack brought up again with `python -m evals.release.probes stack-up`,
+which sets the image digests the status pages show as deploy/compose_up.py does and keeps the tick service at 0
+containers (compose_up would start it, and the tick driver ticks at once). After the last step, in a finally on every
+path, the tick service is started again (`docker compose up -d --no-deps --no-build tick`; a failure is printed with
+the command), and only then the completion reader runs. The compose arguments are those of deploy/m8_live.py
+(project from A4_COMPOSE_PROJECT through deploy/stackenv.py, the files of --images: compose.yaml with
+compose.db-port.yaml for the production images, or with compose.eval.yaml for desk's evaluation image) and the
+volume is read as m8_live reads it: `docker volume inspect --format "{{.Name}} {{.CreatedAt}}" <project>_db-data`.
+No command that removes a volume is ever run: a guard refuses `down -v`, `down --volumes`, `rm -v` and
+`docker volume rm|prune` before the runner sees them.
 
 Before the first step the probe reader gives the records (kind, probe id, content hash) and the volume is read;
 after each step both are read again and compared: every record of the first read must come back with an equal hash.
 At the end the completion reader states whether each parked case and each vendor-task wait completed and how many
-messages were sent again. The probe module exposes `read_probes(env)` (a list of objects with kind, probe and
-sha256) and `completion(env)` (an object with cases, each with kind, probe and completed, and resends); the probe
-package evals/release/probes.py implements it (its env names the probe file in A4_PROBE_FILE), with the kind names
-of deploy/db_report.py PROBE_TABLES.
+messages were sent again (probes.measure_completion defines both). The probe module exposes `read_probes(env)` (a
+list of objects with kind, probe and sha256) and `completion(env)` (an object with cases, each with kind, probe and
+completed, and resends); the probe package evals/release/probes.py implements it (its env names the probe file in
+A4_PROBE_FILE), with the kind names of deploy/db_report.py PROBE_TABLES.
 
-The report (schema a4-restart-drill/1) holds the steps with their commands (absolute paths shown by name, the key
-file as [path]), exit statuses, health, probe comparison and volume, and the criteria; it is written to a new file.
+The report (schema a4-restart-drill/1) holds the tick journal, the steps with their commands (absolute paths shown
+by name, the key file as [path]), exit statuses, health, probe comparison, volume and tick state, and the criteria;
+it is written to a new file.
 The default Compose project csci599-a4 is refused by main(). The command runner is injected, so the tests run no
 Docker. This module imports no src/ module. Exit status: 0 pass, 1 fail, 2 bad input or refused.
 """
@@ -54,15 +72,16 @@ if str(ASSIGNMENT) not in sys.path:
 
 from deploy import m8_live, stackenv  # noqa: E402
 from deploy.cloud import records  # noqa: E402
-from evals.release import demo_reset  # noqa: E402
+from evals.release import demo_reset, probes  # noqa: E402
 
 SCHEMA = "a4-restart-drill/1"
 SERVICES = m8_live.SERVICES  # desk, gate, counterparty, db: the four containers restarted in turn
 APP_SERVICES = tuple(service for service in SERVICES if service != "db")
-FILES = tuple(m8_live.FILES[1::2])  # deploy/compose/compose.yaml and compose.eval.yaml
+IMAGES = "production"
+FILES = probes.FILE_SETS[IMAGES]  # deploy/compose/compose.yaml and compose.db-port.yaml: the production images
 VOLUME = "db-data"
 VOLUME_FORMAT = "{{.Name}} {{.CreatedAt}}"
-HEALTH_FORMAT = "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}"
+HEALTH_FORMAT = probes.HEALTH_FORMAT
 HEALTHY = frozenset({"healthy"})
 NO_HEALTH_CHECK = "running"
 PROBE_KINDS = ("paid_case", "pending_approval", "parked_case", "memory_fact")
@@ -139,9 +158,11 @@ class Step:
     commands: tuple[Argv, ...]
 
 
-def up_command(model_key_file: str | None = None) -> Argv:
-    """The stack brought up again as deploy/m8_live.py does: compose_up with the evaluation file."""
-    command: Argv = (sys.executable, "-m", "deploy.compose_up", "--eval")
+def up_command(model_key_file: str | None = None, images: str = IMAGES) -> Argv:
+    """The stack brought up again as compose_up does (the image digests the status pages show), with the files of the
+    drill and the tick service at 0 containers (probes stack-up): compose_up would start the tick, which ticks at
+    once and would take up the parked case and the wait before the step's read."""
+    command: Argv = (sys.executable, "-m", "evals.release.probes", "stack-up", "--images", images)
     return (*command, "--model-key-file", model_key_file) if model_key_file else command
 
 
@@ -166,6 +187,17 @@ def volume_argv(project: str) -> Argv:
 
 def health_argv(container: str) -> Argv:
     return ("docker", "inspect", "--format", HEALTH_FORMAT, container)
+
+
+def tick_argv(env: Mapping[str, str]) -> Argv:
+    return ("docker", "inspect", "--format", probes.STATE_FORMAT, stackenv.container(env, probes.TICK_SERVICE))
+
+
+def read_tick(run: Runner, env: Mapping[str, str]) -> dict[str, Any]:
+    """The tick container's state; no container (removed by down, or kept at 0 by stack-up) is stopped too."""
+    status, output = run(tick_argv(env))
+    state = output.strip() if status == 0 and output.strip() else None
+    return {"state": state or "no container", "stopped": state != "running"}
 
 
 def read_volume(run: Runner, project: str) -> str | None:
@@ -231,6 +263,55 @@ def utc_text() -> str:
     return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def run_step(
+    call: Runner,
+    env: Mapping[str, str],
+    step: Step,
+    before: Mapping[tuple[str, str], str],
+    volume_before: str | None,
+    read_probes: ProbeReader,
+    *,
+    timeout: float,
+    sleep: Callable[[float], None],
+    monotonic: Callable[[], float],
+) -> dict[str, Any]:
+    """One step: its commands, the wait for health, the probe read, the volume and the tick container's state."""
+    project = stackenv.project(env)
+    statuses = []
+    for command in step.commands:
+        status, _ = call(command)
+        statuses.append(status)
+        if status != 0:
+            break
+    commands_ok = len(statuses) == len(step.commands) and all(status == 0 for status in statuses)
+    health = wait_healthy(call, env, timeout=timeout, sleep=sleep, monotonic=monotonic) if commands_ok else {}
+    all_healthy = commands_ok and bool(health) and all(healthy(value) for value in health.values())
+    comparison: dict[str, Any] | None = None
+    read_error: str | None = None
+    if all_healthy:
+        try:
+            comparison = compare_probes(before, probe_index(read_probes()))
+        except Exception as error:
+            read_error = f"{type(error).__name__}: {str(error)[:TAIL]}"
+    volume = read_volume(call, project)
+    kept = volume_before is not None and volume == volume_before
+    tick = read_tick(call, env)
+    passed = all_healthy and comparison is not None and comparison["all_equal"] and kept and tick["stopped"]
+    return {
+        "step": step.name,
+        "ran": True,
+        "commands": [demo_reset.shown_argv(command) for command in step.commands],
+        "exit_statuses": statuses,
+        "health": health,
+        "probes": comparison,
+        "probe_read_error": read_error,
+        "volume": volume,
+        "volume_kept": kept,
+        "tick": tick,
+        "pass": passed,
+    }
+
+
 def drill(
     run: Runner,
     env: Mapping[str, str],
@@ -245,62 +326,56 @@ def drill(
     monotonic: Callable[[], float] = time.monotonic,
     clock: Callable[[], str] = utc_text,
 ) -> dict[str, Any]:
-    """The five steps with their reads; a step whose command fails or whose containers stay unhealthy stops the drill
-    (the later steps are recorded as not run)."""
+    """The five steps with their reads, inside the read window: the tick service is stopped before the first read
+    (a no-op after the probe writer, which leaves it stopped), stays stopped through every step (step 5 brings the
+    stack up with the tick at 0 containers), and is started again in a finally; the completion read comes after.
+    A step whose command fails or whose containers stay unhealthy stops the drill (later steps: not run)."""
     project = stackenv.project(env)
     call, issued = guarded(run)
     started = clock()
-    before = probe_index(read_probes())
-    volume_before = read_volume(call, project)
-    required = (*PROBE_KINDS, A2A_PROBE_KIND) if a2a_claimed else PROBE_KINDS
-    kinds = {kind: sum(1 for key in before if key[0] == kind) for kind in required}
+    stop, start = probes.compose_tick_commands(project, files)
+    ticks: dict[str, Any] = {"stop": None, "before_first_read": None, "start": None}
+    before: dict[tuple[str, str], str] = {}
+    volume_before: str | None = None
     results: list[dict[str, Any]] = []
-    stopped = False
-    for step in steps(project, files, up):
-        if stopped:
-            results.append({"step": step.name, "ran": False, "pass": False})
-            continue
-        statuses = []
-        for command in step.commands:
-            status, _ = call(command)
-            statuses.append(status)
-            if status != 0:
-                break
-        commands_ok = len(statuses) == len(step.commands) and all(status == 0 for status in statuses)
-        health = wait_healthy(call, env, timeout=timeout, sleep=sleep, monotonic=monotonic) if commands_ok else {}
-        all_healthy = commands_ok and bool(health) and all(healthy(value) for value in health.values())
-        comparison: dict[str, Any] | None = None
-        read_error: str | None = None
-        if all_healthy:
-            try:
-                comparison = compare_probes(before, probe_index(read_probes()))
-            except Exception as error:
-                read_error = f"{type(error).__name__}: {str(error)[:TAIL]}"
-        volume = read_volume(call, project)
-        kept = volume_before is not None and volume == volume_before
-        passed = all_healthy and comparison is not None and comparison["all_equal"] and kept
-        results.append(
-            {
-                "step": step.name,
-                "ran": True,
-                "commands": [demo_reset.shown_argv(command) for command in step.commands],
-                "exit_statuses": statuses,
-                "health": health,
-                "probes": comparison,
-                "probe_read_error": read_error,
-                "volume": volume,
-                "volume_kept": kept,
-                "pass": passed,
-            }
-        )
-        if not all_healthy:
-            stopped = True
+    plan = steps(project, files, up)
+    try:
+        stop_status, _ = call(stop)
+        ticks["stop"] = {"command": demo_reset.shown_argv(stop), "exit_status": stop_status}
+        ticks["before_first_read"] = read_tick(call, env)
+        if stop_status == 0 and ticks["before_first_read"]["stopped"]:
+            before = probe_index(read_probes())
+            volume_before = read_volume(call, project)
+        stopped = not before
+        for step in plan:
+            if stopped:
+                results.append({"step": step.name, "ran": False, "pass": False})
+                continue
+            result = run_step(
+                call, env, step, before, volume_before, read_probes, timeout=timeout, sleep=sleep, monotonic=monotonic
+            )
+            results.append(result)
+            stopped = not (result["health"] and all(healthy(value) for value in result["health"].values()))
+    finally:
+        try:
+            start_status, _ = call(start)
+        except Exception as error:  # printed below like a failed start
+            start_status = -1
+            ticks["start_error"] = type(error).__name__
+        ticks["start"] = {"command": demo_reset.shown_argv(start), "exit_status": start_status}
+        if start_status != 0:
+            by_hand = " ".join(demo_reset.shown_argv(start))
+            print(
+                f"restart_drill: the tick service was not started again; start it by hand: {by_hand}", file=sys.stderr
+            )
     done: Mapping[str, Any] | None = None
     completion_error: str | None = None
     try:
         done = completion()
     except Exception as error:
         completion_error = f"{type(error).__name__}: {str(error)[:TAIL]}"
+    required = (*PROBE_KINDS, A2A_PROBE_KIND) if a2a_claimed else PROBE_KINDS
+    kinds = {kind: sum(1 for key in before if key[0] == kind) for kind in required}
     cases = [case for case in (done or {}).get("cases") or [] if isinstance(case, Mapping)]
     completed = {(str(case.get("kind")), str(case.get("probe"))) for case in cases if case.get("completed") is True}
     waiting = [key for key in before if key[0] in COMPLETING_KINDS and (a2a_claimed or key[0] != A2A_PROBE_KIND)]
@@ -331,6 +406,15 @@ def drill(
             and all(healthy(value) for result in results for value in (result.get("health") or {}).values()),
         ),
         m8_live.criterion(
+            "no tick ran in the read window: the tick service was stopped before the first read and after every step,"
+            " and started again before the completion read",
+            (ticks["stop"] or {}).get("exit_status") == 0
+            and bool((ticks["before_first_read"] or {}).get("stopped"))
+            and all((result.get("tick") or {}).get("stopped") for result in results)
+            and ticks["start"]["exit_status"] == 0,
+            ticks=ticks,
+        ),
+        m8_live.criterion(
             "parked and waiting cases complete, 0 resends",
             bool(waiting) and all(key in completed for key in waiting) and resends == 0,
             waiting=len(waiting),
@@ -350,6 +434,7 @@ def drill(
         "started_at_utc": started,
         "finished_at_utc": clock(),
         "before": {"probes": len(before), "kinds": kinds, "volume": volume_before},
+        "ticks": ticks,
         "steps": results,
         "completion": {"cases": len(cases), "resends": resends, "error": completion_error},
         "criteria": criteria,
@@ -362,7 +447,10 @@ def main(argv: Sequence[str] | None = None, runner: Callable[[Mapping[str, str]]
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--probe-module", required=True, help="exposes read_probes(env) and completion(env)")
     parser.add_argument("--a2a-claimed", action="store_true", help="the A2A feature is claimed: add the vendor wait")
-    parser.add_argument("--model-key-file", help="passed to deploy.compose_up when the stack comes up again")
+    parser.add_argument("--model-key-file", help="passed to probes stack-up when the stack comes up again")
+    parser.add_argument(
+        "--images", choices=tuple(probes.FILE_SETS), default=IMAGES, help="the Compose files of the stack"
+    )
     parser.add_argument("--timeout-seconds", type=float, default=DEFAULT_TIMEOUT)
     arguments = parser.parse_args(argv)
     env = dict(os.environ)
@@ -377,7 +465,8 @@ def main(argv: Sequence[str] | None = None, runner: Callable[[Mapping[str, str]]
             lambda: module.read_probes(env),
             lambda: module.completion(env),
             a2a_claimed=arguments.a2a_claimed,
-            up=up_command(arguments.model_key_file),
+            files=probes.FILE_SETS[arguments.images],
+            up=up_command(arguments.model_key_file, arguments.images),
             timeout=arguments.timeout_seconds,
         )
     except (DrillError, demo_reset.ResetError, ValueError, ImportError, OSError) as error:

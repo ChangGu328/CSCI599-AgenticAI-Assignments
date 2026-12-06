@@ -146,13 +146,25 @@ class Mem14Tests(unittest.TestCase):
 
 
 class FakeCloud:
-    """A recording test double: probe reads by execution, revision-suffix updates and request logs."""
+    """A recording test double: probe reads by execution, revision-suffix updates, request logs and the two scheduler
+    jobs (a paused job refuses another pause, as Cloud Scheduler does)."""
 
-    def __init__(self, after_hash: str = "a" * 64) -> None:
+    def __init__(self, after_hash: str = "a" * 64, *, paused: set[str] | None = None, refuse: str = "") -> None:
         self.calls: list[tuple[str, ...]] = []
         self.executions = 0
         self.serving = {service: f"{service}-00007-abc" for service in names.SERVICES}
         self.after_hash = after_hash
+        self.paused: set[str] = set(paused or ())
+        self.refuse = refuse  # a verb that fails for every job
+
+    def scheduler(self, a: tuple[str, ...]) -> Outcome:
+        verb, job = a[3], a[4]
+        if verb == "describe":
+            return Outcome(0, ("PAUSED" if job in self.paused else "ENABLED") + "\n", "")
+        if verb == self.refuse or (verb == "pause" and job in self.paused):
+            return Outcome(1, "", "ERROR: refused")
+        (self.paused.add if verb == "pause" else self.paused.discard)(job)
+        return Outcome(0, "", "")
 
     def report(self, execution: str) -> dict[str, Any]:
         digest = "a" * 64 if execution.endswith("-1") else self.after_hash
@@ -177,6 +189,8 @@ class FakeCloud:
             suffix = next(p for p in a if p.startswith("--revision-suffix=")).split("=", 1)[1]
             self.serving[a[4]] = commands.revision_name(a[4], suffix)
             return Outcome(0, "", "")
+        if a[:3] == ("gcloud", "scheduler", "jobs"):
+            return self.scheduler(a)
         if a[:4] == ("gcloud", "run", "services", "describe"):
             name = self.serving[a[4]]
             status: dict[str, Any] = {"traffic": [{"percent": 100, "latestRevision": True}]}
@@ -278,6 +292,89 @@ class DrillTests(unittest.TestCase):
         found = {criterion["id"]: criterion["passed"] for criterion in record["criteria"]}
         self.assertTrue(found["new_revisions"])
         self.assertTrue(found["probes_equal"])
+        self.assertTrue(found["ticks_paused_in_window"])
+        self.assertEqual(cloud.paused, set())
+
+    def live(self, cloud: FakeCloud, folder: str, *extra: str) -> tuple[int, dict[str, Any], str]:
+        path = Path(folder) / "drill.json"
+        arguments = ["--project", PROJECT, "--suffix", SUFFIX, "--probe", f"parked_case:{CASE}", "--live"]
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+            status = redeploy_drill.main(
+                [*arguments, "--out", str(path), *extra], live=Live(PROJECT, cloud), sleep=lambda _s: None
+            )
+        return status, json.loads(path.read_text(encoding="ascii")), printed.getvalue()
+
+    def test_the_jobs_are_paused_before_the_first_read_and_resumed_after_the_last(self) -> None:
+        """Checks: T-DEP-07"""
+        cloud = FakeCloud()
+        with tempfile.TemporaryDirectory() as folder:
+            self.live(cloud, folder)
+        verbs = [call[3] for call in cloud.calls if call[:2] in (("gcloud", "run"), ("gcloud", "scheduler"))]
+        reads = [index for index, verb in enumerate(verbs) if verb == "execute"]
+        self.assertEqual(verbs[:2], ["pause", "pause"])
+        self.assertEqual(verbs[-2:], ["resume", "resume"])
+        self.assertLess(1, reads[0])
+        self.assertLess(reads[-1], len(verbs) - 2)
+
+    def test_jobs_the_probe_writer_left_paused_count_as_paused(self) -> None:
+        cloud = FakeCloud(paused=set(names.SCHEDULER_JOBS))
+        with tempfile.TemporaryDirectory() as folder:
+            _, record, _ = self.live(cloud, folder)
+        self.assertEqual([step["state"] for step in record["window"]["pause"]], ["PAUSED", "PAUSED"])
+        found = {criterion["id"]: criterion["passed"] for criterion in record["criteria"]}
+        self.assertTrue(found["ticks_paused_in_window"])
+        self.assertTrue(found["new_revisions"])
+        self.assertEqual(cloud.paused, set())
+
+    def test_a_job_that_cannot_be_paused_reads_and_redeploys_nothing(self) -> None:
+        cloud = FakeCloud(refuse="pause")
+        with tempfile.TemporaryDirectory() as folder:
+            status, record, _ = self.live(cloud, folder)
+        self.assertEqual(status, 1)
+        self.assertFalse(
+            any(
+                call[:4] in (("gcloud", "run", "jobs", "execute"), ("gcloud", "run", "services", "update"))
+                for call in cloud.calls
+            )
+        )
+        self.assertIn("could not be paused", record["window"]["stopped"])
+        found = {criterion["id"]: criterion["passed"] for criterion in record["criteria"]}
+        self.assertFalse(found["ticks_paused_in_window"])
+
+    def test_a_failed_resume_is_printed_and_fails_the_window(self) -> None:
+        cloud = FakeCloud(refuse="resume")
+        with tempfile.TemporaryDirectory() as folder:
+            _, record, printed = self.live(cloud, folder)
+        self.assertIn("resume it by hand", printed)
+        self.assertNotIn(PROJECT, json.dumps(record))
+        found = {criterion["id"]: criterion["passed"] for criterion in record["criteria"]}
+        self.assertFalse(found["ticks_paused_in_window"])
+
+    def test_the_probe_writers_files_are_new_paths_read_at_the_end(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            existing = Path(folder) / "read-back.json"
+            existing.write_text("{}", encoding="ascii")
+            arguments = ["--project", PROJECT, "--suffix", SUFFIX, "--probe", f"parked_case:{CASE}", "--live"]
+            arguments += ["--out", str(Path(folder) / "drill.json"), "--read-back", str(existing)]
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                redeploy_drill.main(arguments, live=Live(PROJECT, FakeCloud()))
+            cloud = FakeCloud()
+            back = Path(folder) / "late-read-back.json"
+
+            def sleep(seconds: float) -> None:
+                if not back.exists():
+                    back.write_text(json.dumps({"reads": []}), encoding="ascii")
+
+            path = Path(folder) / "drill-2.json"
+            arguments = ["--project", PROJECT, "--suffix", SUFFIX, "--probe", f"parked_case:{CASE}", "--live"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                redeploy_drill.main(
+                    [*arguments, "--out", str(path), "--read-back", str(back)], live=Live(PROJECT, cloud), sleep=sleep
+                )
+            record = json.loads(path.read_text(encoding="ascii"))
+        self.assertEqual(record["probe_writer_files"]["read_back"], "read at the end of the run")
+        self.assertTrue(record["window"]["hold"]["read_back_file_seen"])
 
 
 if __name__ == "__main__":

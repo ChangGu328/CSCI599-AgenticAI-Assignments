@@ -38,8 +38,9 @@ COMPOSE = (
     "-f",
     "deploy/compose/compose.yaml",
     "-f",
-    "deploy/compose/compose.eval.yaml",
+    "deploy/compose/compose.db-port.yaml",
 )
+TICK_CONTAINER = f"{PROJECT}-tick-1"
 
 
 def digest(word: str) -> str:
@@ -59,10 +60,20 @@ def completion(a2a: bool = False, resends: int = 0, completed: bool = True) -> d
 class FakeDocker:
     """Answers the drill's commands; counts the steps so a test can change what a later read sees."""
 
-    def __init__(self, *, unhealthy_after: str | None = None, volume_after_stack: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        unhealthy_after: str | None = None,
+        volume_after_stack: str | None = None,
+        tick_up_after: str | None = None,
+        fail_stop: bool = False,
+    ) -> None:
         self.calls: list[tuple[str, ...]] = []
         self.unhealthy_after = unhealthy_after
         self.volume_after_stack = volume_after_stack
+        self.tick_up_after = tick_up_after
+        self.fail_stop = fail_stop
+        self.tick = "running"
         self.last_step = ""
         self.t = 0.0
 
@@ -73,16 +84,28 @@ class FakeDocker:
             if self.volume_after_stack and self.last_step == "up":
                 return 0, self.volume_after_stack + "\n"
             return 0, VOLUME + "\n"
+        if argv[:2] == ("docker", "inspect") and argv[-1] == TICK_CONTAINER:
+            if self.tick == "absent":
+                return 1, ""
+            return 0, self.tick + "\n"
         if argv[:2] == ("docker", "inspect"):
             if self.unhealthy_after and self.last_step == self.unhealthy_after and argv[-1].endswith("-db-1"):
                 return 0, "starting\n"
             return 0, "healthy\n"
-        if "restart" in argv:
+        if argv[-2:] == ("stop", "tick"):
+            if self.fail_stop:
+                return 1, ""
+            self.tick = "exited"
+        elif argv[-1] == "tick" and "up" in argv:
+            self.tick = "running"
+        elif "restart" in argv:
             self.last_step = argv[-1]
         elif "down" in argv:
-            self.last_step = "down"
-        elif "deploy.compose_up" in argv:
+            self.last_step, self.tick = "down", "absent"
+        elif "stack-up" in argv:
             self.last_step = "up"
+        if self.tick_up_after and self.last_step == self.tick_up_after:
+            self.tick = "running"
         return 0, ""
 
     def sleep(self, seconds: float) -> None:
@@ -119,7 +142,9 @@ class StepsTest(unittest.TestCase):
         self.assertEqual(plan[0].commands, ((*COMPOSE, "restart", "desk"),))
         self.assertEqual(plan[3].commands, ((*COMPOSE, "restart", "db"),))
         self.assertEqual(plan[4].commands[0], (*COMPOSE, "down"))
-        self.assertEqual(plan[4].commands[1], (sys.executable, "-m", "deploy.compose_up", "--eval"))
+        self.assertEqual(
+            plan[4].commands[1], (sys.executable, "-m", "evals.release.probes", "stack-up", "--images", "production")
+        )
         self.assertEqual(rd.volume_argv(PROJECT)[-1], f"{PROJECT}_db-data")
         self.assertEqual(rd.up_command("/keys/model.env")[-2:], ("--model-key-file", "/keys/model.env"))
 
@@ -212,9 +237,76 @@ class DrillTest(unittest.TestCase):
         self.assertFalse(run_drill(FakeDocker(), done=lambda: completion(completed=False))["pass"])
         self.assertFalse(run_drill(FakeDocker(), done=lambda: {"cases": [], "resends": 0})["pass"])
 
-    def test_a_repeated_probe_record_is_refused(self) -> None:
-        with self.assertRaises(rd.DrillError):
-            run_drill(FakeDocker(), reader=lambda: probes() + probes()[:1])
+    def test_a_repeated_probe_record_is_refused_and_the_tick_is_still_started_again(self) -> None:
+        docker = FakeDocker()
+        with self.assertRaises(rd.DrillError), contextlib.redirect_stderr(io.StringIO()):
+            run_drill(docker, reader=lambda: probes() + probes()[:1])
+        self.assertEqual(docker.calls[-1], (*COMPOSE, "up", "-d", "--no-deps", "--no-build", "tick"))
+        self.assertEqual(docker.tick, "running")
+
+
+class TickWindowTest(unittest.TestCase):
+    """No tick may run between the first and the last probe read: it would complete the parked case and the wait."""
+
+    def test_the_tick_is_stopped_before_the_first_read_and_started_after_the_last(self) -> None:
+        docker = FakeDocker()
+        reads: list[int] = []
+
+        def reader() -> list[dict[str, str]]:
+            self.assertNotEqual(docker.tick, "running")
+            reads.append(len(docker.calls))
+            return probes()
+
+        def done() -> dict[str, Any]:
+            self.assertEqual(docker.tick, "running")
+            return completion()
+
+        report = run_drill(docker, reader=reader, done=done)
+        self.assertTrue(report["pass"], report["criteria"])
+        stop = docker.calls.index((*COMPOSE, "stop", "tick"))
+        start = docker.calls.index((*COMPOSE, "up", "-d", "--no-deps", "--no-build", "tick"))
+        self.assertLess(stop, reads[0])
+        self.assertGreater(start, reads[-1])
+        self.assertEqual(len(reads), 6)
+        self.assertEqual([step["tick"]["stopped"] for step in report["steps"]], [True] * 5)
+        self.assertEqual(report["steps"][4]["tick"]["state"], "no container")
+        self.assertTrue(criteria(report)[next(name for name in criteria(report) if name.startswith("no tick"))])
+
+    def test_a_tick_running_after_a_step_fails_that_step_and_the_window(self) -> None:
+        report = run_drill(FakeDocker(tick_up_after="up"))
+        self.assertFalse(report["pass"])
+        self.assertFalse(report["steps"][4]["pass"])
+        self.assertEqual(report["steps"][4]["tick"], {"state": "running", "stopped": False})
+        self.assertFalse(criteria(report)[next(name for name in criteria(report) if name.startswith("no tick"))])
+
+    def test_a_tick_that_cannot_be_stopped_reads_nothing_and_is_started_again(self) -> None:
+        docker = FakeDocker(fail_stop=True)
+        reads: list[bool] = []
+
+        def reader() -> list[dict[str, str]]:
+            reads.append(True)
+            return probes()
+
+        report = run_drill(docker, reader=reader)
+        self.assertFalse(report["pass"])
+        self.assertEqual(reads, [])
+        self.assertTrue(all(step["ran"] is False for step in report["steps"]))
+        self.assertEqual(docker.calls[-1], (*COMPOSE, "up", "-d", "--no-deps", "--no-build", "tick"))
+
+    def test_the_restored_tick_is_printed_when_it_fails(self) -> None:
+        class NoStart(FakeDocker):
+            def __call__(self, arguments: Sequence[str]) -> tuple[int, str]:
+                if tuple(arguments)[-1] == "tick" and "up" in arguments:
+                    self.calls.append(tuple(arguments))
+                    return 1, ""
+                return super().__call__(arguments)
+
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            report = run_drill(NoStart())
+        self.assertFalse(report["pass"])
+        self.assertIn("start it by hand", printed.getvalue())
+        self.assertEqual(report["ticks"]["start"]["exit_status"], 1)
 
 
 class MainTest(unittest.TestCase):

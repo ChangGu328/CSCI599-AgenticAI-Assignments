@@ -30,6 +30,7 @@ from deploy import db_report  # noqa: E402
 from deploy.cloud import monitoring, names  # noqa: E402
 from deploy.cloud.live_record import Criterion, Live, iso  # noqa: E402
 from deploy.cloud.runner import Outcome  # noqa: E402
+from evals.release import probes as pr  # noqa: E402
 from evals.release import scale_in_drill as drill  # noqa: E402
 
 PROJECT = "csci599-a4-tests"
@@ -121,12 +122,18 @@ class FakeCloud:
     """A recording test double for gcloud: the latest ready revisions, probe reads by execution of the migration job,
     the request log, the two scheduler jobs, and uptime checks and alert policies kept in memory."""
 
-    def __init__(self, *, fail: tuple[str, object] | None = None, revisions: dict[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        fail: tuple[str, object] | None = None,
+        revisions: dict[str, str] | None = None,
+        paused: set[str] | None = None,
+    ) -> None:
         self.calls: list[tuple[str, ...]] = []
         self.fail = fail  # ("execute", n) fails the n-th execution; (verb, job) fails a scheduler command
         self.revisions = revisions or dict(REVISION)
         self.executions = 0
-        self.paused: set[str] = set()
+        self.paused: set[str] = set(paused or ())
         policy = monitoring.load_alert_policy()
         self.checks: list[dict[str, Any]] = [
             {"name": f"projects/{PROJECT}/uptimeCheckConfigs/{CHECK_NAME}-old", "displayName": CHECK_NAME}
@@ -158,7 +165,9 @@ class FakeCloud:
                 return Outcome(0, json.dumps([{"jsonPayload": report()}]), "")
             return Outcome(0, json.dumps(request_entries(drill_rows())), "")
         if a[:3] == ("gcloud", "scheduler", "jobs"):
-            if self.fail == (a[3], a[4]):
+            if a[3] == "describe":
+                return Outcome(0, ("PAUSED" if a[4] in self.paused else "ENABLED") + "\n", "")
+            if self.fail == (a[3], a[4]) or (a[3] == "pause" and a[4] in self.paused):
                 return Outcome(1, "", "ERROR: denied")
             if a[3] == "pause":
                 self.paused.add(a[4])
@@ -250,7 +259,7 @@ def writes_read_back(path: Path) -> Callable[[float], None]:
     """A sleep hook standing in for the probe writer: it writes the read-back file during the hold."""
 
     def hook(seconds: float) -> None:
-        if seconds == drill.HOLD_POLL_SECONDS and not path.exists():
+        if seconds == pr.HOLD_POLL_SECONDS and not path.exists():
             path.write_text(json.dumps(read_back()), encoding="ascii")
 
     return hook
@@ -258,13 +267,13 @@ def writes_read_back(path: Path) -> Callable[[float], None]:
 
 class CommandTests(unittest.TestCase):
     def test_a_scheduler_job_is_paused_or_resumed_by_name_location_and_project(self) -> None:
-        argv = drill.scheduler_job(PROJECT, "pause", names.TICK_DESK)
+        argv = pr.scheduler_job(PROJECT, "pause", names.TICK_DESK)
         self.assertEqual(argv[:5], ("gcloud", "scheduler", "jobs", "pause", names.TICK_DESK))
         self.assertEqual(argv[5:], (f"--location={names.REGION}", f"--project={PROJECT}"))
-        self.assertEqual(drill.scheduler_job(PROJECT, "resume", names.TICK_GATE)[3], "resume")
+        self.assertEqual(pr.scheduler_job(PROJECT, "resume", names.TICK_GATE)[3], "resume")
         for verb, job in (("delete", names.TICK_DESK), ("pause", "another-job")):
             with self.subTest(verb=verb, job=job), self.assertRaises(ValueError):
-                drill.scheduler_job(PROJECT, verb, job)
+                pr.scheduler_job(PROJECT, verb, job)
 
     def test_a_dry_run_prints_the_plan_with_placeholders_and_runs_nothing(self) -> None:
         cloud = FakeCloud()
@@ -434,15 +443,14 @@ class LiveDrillTests(unittest.TestCase):
         )
         self.assertFalse(record["complete"])
         self.assertIn(f"{drill.CHECK}: incomplete", printed)
-        self.assertEqual(fake.sleeps, [IDLE, drill.HOLD_POLL_SECONDS, drill.LOG_SETTLE_SECONDS])
+        self.assertEqual(fake.sleeps, [IDLE, pr.HOLD_POLL_SECONDS, pr.LOG_SETTLE_SECONDS])
         self.assertEqual(
             steps(cloud.calls),
             [
                 "number",
-                "revision",
-                "execute",
                 "monitoring",
                 "pause",
+                "revision",
                 "execute",
                 "revision",
                 "requests",
@@ -497,18 +505,60 @@ class LiveDrillTests(unittest.TestCase):
         self.assertTrue(verdicts(record)["restored"])
         self.assertEqual(cloud.paused, set())
 
-    def test_a_failed_first_read_pauses_nothing(self) -> None:
+    def test_a_failed_first_read_skips_the_wait_and_restores(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "drill.json"
-            cloud = FakeCloud(fail=("execute", 1))
-            status, _ = run_main(live_arguments(out), cloud, FakeTime())
+            cloud, fake = FakeCloud(fail=("execute", 1)), FakeTime()
+            status, _ = run_main(live_arguments(out), cloud, fake)
             record = json.loads(out.read_text(encoding="ascii"))
         self.assertEqual(status, 1)
-        self.assertNotIn("monitoring", steps(cloud.calls))
-        self.assertNotIn("pause", steps(cloud.calls))
-        restored = next(criterion for criterion in record["criteria"] if criterion["id"] == "restored")
-        self.assertIsNone(restored["passed"])
-        self.assertEqual(restored["note"], "the drill paused nothing")
+        self.assertEqual(fake.sleeps, [])
+        self.assertIn("first probe read failed", record["journal"]["stopped"])
+        self.assertLess(steps(cloud.calls).index("pause"), steps(cloud.calls).index("execute"))
+        self.assertTrue(verdicts(record)["restored"])
+        self.assertEqual(cloud.paused, set())
+
+
+class ReadWindowTests(unittest.TestCase):
+    """Checks: T-DEP-05"""
+
+    def test_the_jobs_are_paused_before_the_first_read_and_resumed_after_the_last(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "drill.json"
+            cloud = FakeCloud()
+            run_main(live_arguments(out), cloud, FakeTime())
+        kinds = [(steps([call]) or ["job-log"])[0] for call in cloud.calls]
+        reads = [index for index, kind in enumerate(kinds) if kind == "execute"]
+        pauses = [index for index, kind in enumerate(kinds) if kind == "pause"]
+        resumes = [index for index, kind in enumerate(kinds) if kind == "resume"]
+        self.assertEqual(len(pauses), 2)
+        self.assertEqual(len(resumes), 2)
+        self.assertLess(max(pauses), min(reads))
+        self.assertGreater(min(resumes), max(reads))
+
+    def test_jobs_the_probe_writer_left_paused_count_as_paused_and_are_resumed(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "drill.json"
+            cloud, fake = FakeCloud(paused=set(names.SCHEDULER_JOBS)), FakeTime()
+            run_main(live_arguments(out), cloud, fake)
+            record = json.loads(out.read_text(encoding="ascii"))
+        pauses = [step for step in record["journal"]["pause"] if step["action"] == "pause"]
+        self.assertEqual([step["state"] for step in pauses], ["PAUSED", "PAUSED"])
+        self.assertTrue(all(step["passed"] for step in pauses))
+        self.assertEqual(fake.sleeps[0], IDLE)
+        self.assertTrue(verdicts(record)["restored"])
+        self.assertEqual(cloud.paused, set())
+
+    def test_a_failed_resume_is_printed_with_the_command(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "drill.json"
+            cloud = FakeCloud(fail=("resume", names.TICK_DESK))
+            _, printed = run_main(live_arguments(out), cloud, FakeTime())
+            record = json.loads(out.read_text(encoding="ascii"))
+        self.assertIn(
+            f"resume it by hand: gcloud scheduler jobs resume {names.TICK_DESK}", printed.replace(PROJECT, "<p>")
+        )
+        self.assertFalse(verdicts(record)["restored"])
 
     def test_a_result_that_would_hold_the_channel_id_is_not_written(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

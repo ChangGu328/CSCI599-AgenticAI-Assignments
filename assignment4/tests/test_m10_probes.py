@@ -27,11 +27,13 @@ from unittest import mock
 ASSIGNMENT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT))
 
-from deploy import db_report  # noqa: E402
+from deploy import compose_up, db_report  # noqa: E402
 from deploy.cloud import names  # noqa: E402
+from deploy.cloud.live_record import Live  # noqa: E402
 from deploy.cloud.live_web import Response  # noqa: E402
+from deploy.cloud.runner import Outcome  # noqa: E402
+from evals.release import demo_reset, redeploy_drill, restart_drill  # noqa: E402
 from evals.release import probes as pr  # noqa: E402
-from evals.release import redeploy_drill, restart_drill  # noqa: E402
 
 DESK = "http://127.0.0.1:18080"
 GATE = "http://127.0.0.1:18081"
@@ -84,6 +86,8 @@ class FakeStack:
 
     def __init__(self, *, provider_broken: bool = False, vendor_closes: bool = False, resend: bool = False) -> None:
         self.provider_broken, self.vendor_closes, self.resend = provider_broken, vendor_closes, resend
+        self.counterparty_down = False
+        self.open_rounds: dict[str, int] = {}  # what an eval_ro read of cases.remote_tasks would count
         self.cases: dict[str, dict[str, Any]] = {}
         self.requests: dict[str, dict[str, Any]] = {}
         self.facts: dict[str, str] = {}
@@ -136,9 +140,13 @@ class FakeStack:
             if service != "desk":
                 continue
             if case["status"] == "parked" and case.get("park_reason") == "dependency_unavailable":
-                if not self.provider_broken:
+                blocked = self.provider_broken or (case["kind"] == "vendor-wait" and self.counterparty_down)
+                if not blocked:
                     case["status"], case["park_reason"] = "waiting_approval", None
                     self.open_request(case_id)
+                    if case["kind"] == "vendor-wait":  # the committed opening message, sent once on the pickup
+                        self.frames[case_id] = [("SendMessage", TERMINAL, "task-2", "message-2")]
+                        self.open_rounds[case_id] = 0
                 items.append({"item": "case", "case_id": case_id})
             frames = self.frames.get(case_id, [])
             if frames and frames[-1][1] == WAITING:
@@ -150,6 +158,9 @@ class FakeStack:
         return items
 
     def desk(self, method: str, path: str, body: bytes, token: str) -> Response:
+        if path == "/health":
+            plan = {"model_provider": "http_5xx"} if self.provider_broken else None
+            return self.answer({"service": "desk", "status": "ok", "fault_injection": plan})
         if path == "/" and method == "GET":
             rows = "".join(
                 f'<tr><td><a href="/cases/{case_id}">{case_id[:8]}</a></td><td>{case["status"]}</td></tr>'
@@ -177,6 +188,10 @@ class FakeStack:
         self.cases[case_id] = case
         if kind == "parked-case" and self.provider_broken:
             case["status"], case["park_reason"] = "parked", "dependency_unavailable"
+        elif kind == "vendor-wait" and self.counterparty_down:
+            # desk opened the round and committed its opening message; the card fetch was refused, so no frame
+            case["status"], case["park_reason"] = "parked", "dependency_unavailable"
+            self.open_rounds[case_id] = 1
         elif kind == "vendor-wait":
             frames = [("card fetch", "", None, None), ("SendMessage", WAITING, "task-1", "message-1")]
             if self.vendor_closes:
@@ -541,7 +556,7 @@ class MainTest(unittest.TestCase):
 
     def test_write_read_back_and_completion_write_new_files(self) -> None:
         written = self.folder / "probes.json"
-        self.assertEqual(self.call("write", "--target", "compose", "--out", str(written)), 0)
+        self.assertEqual(self.call("write", "--target", "compose", "--out", str(written), "--manual"), 0)
         self.assertTrue(written.read_bytes().isascii())
         self.assertNotIn(PASSWORD, written.read_text(encoding="ascii"))
         self.assertNotIn(TICK_SECRET, written.read_text(encoding="ascii"))
@@ -563,6 +578,371 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.call("write", "--target", "cloud", "--out", out), 2)
         self.assertEqual(self.stack.calls, [])
         self.assertFalse(Path(out).exists())
+
+
+PROJECT = ENV["A4_COMPOSE_PROJECT"]
+COMPOSE = ("docker", "compose", "-p", PROJECT, "-f", "deploy/compose/compose.yaml", "-f")
+PRODUCTION = (*COMPOSE, "deploy/compose/compose.db-port.yaml")
+
+
+class FakeCompose:
+    """A test double for deploy's compose_up.Runner on the fake stack: the image reads of compose_up, desk recreated
+    with or without A4_FAULTS_DESK (the fake provider fails while it is set), counterparty stopped and started, the
+    tick service stopped and started, and the container reads."""
+
+    def __init__(self, stack: FakeStack, *, fail: str = "") -> None:
+        self.stack = stack
+        self.fail = fail  # a word of a command that exits 1
+        self.calls: list[tuple[str, ...]] = []
+        self.envs: list[dict[str, str]] = []
+        self.tick = "running"
+
+    @staticmethod
+    def image_id(name: str) -> str:
+        return "sha256:" + hashlib.sha256(name.encode()).hexdigest()
+
+    def __call__(self, arguments: Any, env: Mapping[str, str]) -> tuple[int, str]:
+        a = tuple(arguments)
+        self.calls.append(a)
+        self.envs.append(dict(env))
+        if self.fail and self.fail in a:
+            return 1, ""
+        if a[:3] == ("docker", "image", "inspect"):
+            if "{{.Id}}" in a:
+                return 0, self.image_id(a[-1]) + "\n"
+            return 0, json.dumps(["PATH=/usr/bin", "A4_BUILD_ID=build-m10"])
+        if a[:2] == ("docker", "inspect"):
+            if "{{.Image}}" in a:
+                return 0, self.image_id(a[-1].rsplit("-", 1)[0]) + "\n"
+            return 0, "healthy\n"
+        if "--force-recreate" in a and a[-1] == "desk":
+            self.stack.provider_broken = env.get(pr.COMPOSE_FAULT_VARIABLE) == pr.PARKED_FAULT
+        elif a[-2:] == ("stop", "counterparty"):
+            self.stack.counterparty_down = True
+        elif a[-2:] == ("start", "counterparty"):
+            self.stack.counterparty_down = False
+        elif a[-2:] == ("stop", "tick"):
+            self.tick = "exited"
+        elif a[-1] == "tick" and "up" in a:
+            self.tick = "running"
+        return 0, ""
+
+
+def compose_phase(stack: FakeStack, runner: FakeCompose, clock: Clock | None = None) -> tuple[pr.Opened, Any, Any]:
+    """A session with the eval_ro count of the fake stack, and the write phase's switches and ticks on it."""
+    opened = pr.open_compose(
+        ENV,
+        transport=stack,
+        read_secret=lambda name: TICK_SECRET,
+        remote_open=stack.open_rounds.get,
+        sleep=lambda seconds: None,
+        clock=clock or Clock(),
+    )
+    control = pr.ComposeControl(runner, ENV, commit=lambda: "", sleep=lambda s: None, monotonic=lambda: 0.0)
+    ticks = pr.compose_ticks(control.status, control.project, control.files)
+    return opened, pr.compose_switches(control, opened.session), ticks
+
+
+class WritePhaseTest(unittest.TestCase):
+    """The parked case and the vendor wait written on the production images: each failure set around its own upload
+    and taken away after it, the ticks paused first and left paused for the drill.
+
+    Checks: T-DEP-05, T-DEP-06, T-DEP-07"""
+
+    def setUp(self) -> None:
+        patcher = mock.patch.object(compose_up, "PROJECT", PROJECT)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.stack = FakeStack()
+        self.runner = FakeCompose(self.stack)
+
+    def test_one_run_writes_every_kind_with_each_failure_around_its_own_upload(self) -> None:
+        opened, switches, ticks = compose_phase(self.stack, self.runner)
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            record = pr.write(
+                opened.session, (*pr.BASE_KINDS, pr.A2A_KIND), a2a_claimed=True, switches=switches, ticks=ticks
+            )
+        self.assertTrue(record["passed"], record["not_written"])
+        self.assertTrue(record["complete"])
+        self.assertTrue(record["faults_removed"])
+        by_kind = {entry["kind"]: entry for entry in record["probes"]}
+        self.assertEqual(self.stack.cases[by_kind["parked_case"]["id"]]["status"], "parked")
+        wait = self.stack.cases[by_kind["vendor_wait"]["id"]]
+        self.assertEqual((wait["status"], wait["park_reason"]), ("parked", "dependency_unavailable"))
+        self.assertEqual(by_kind["vendor_wait"]["state"]["open_rounds_read_as_eval_ro"], 1)
+        self.assertFalse(self.stack.provider_broken)
+        self.assertFalse(self.stack.counterparty_down)
+        self.assertEqual(self.runner.tick, "exited")
+        self.assertTrue(record["ticks"]["left_paused"])
+        self.assertIn("resume them by hand", printed.getvalue())
+        self.assertEqual([journal["kind"] for journal in record["faults"]], ["vendor_wait", "parked_case"])
+        model = record["faults"][1]
+        self.assertEqual(model["applied"]["fault_injection"], {"model_provider": "http_5xx"})
+        self.assertIsNone(model["removed"]["fault_injection"])
+        self.assertTrue(model["applied"]["passed"] and model["removed"]["passed"])
+        recreate = [index for index, call in enumerate(self.runner.calls) if "--force-recreate" in call]
+        self.assertEqual(
+            self.runner.calls[recreate[0]],
+            (*PRODUCTION, "up", "-d", "--no-deps", "--no-build", "--force-recreate", "desk"),
+        )
+        self.assertEqual(self.runner.envs[recreate[0]][pr.COMPOSE_FAULT_VARIABLE], pr.PARKED_FAULT)
+        self.assertNotIn(pr.COMPOSE_FAULT_VARIABLE, self.runner.envs[recreate[1]])
+        self.assertTrue(self.runner.envs[recreate[1]]["A4_IMAGE_DIGEST_DESK"].startswith("sha256:"))
+        stop = self.runner.calls.index((*PRODUCTION, "stop", "tick"))
+        self.assertEqual(stop, 0)
+        self.assertNotIn(PASSWORD, json.dumps(record))
+
+    def test_the_drill_then_sees_both_states_and_the_resumed_tick_completes_them_once(self) -> None:
+        opened, switches, ticks = compose_phase(self.stack, self.runner)
+        with contextlib.redirect_stderr(io.StringIO()):
+            record = pr.write(
+                opened.session, (*pr.BASE_KINDS, pr.A2A_KIND), a2a_claimed=True, switches=switches, ticks=ticks
+            )
+        probes = [pr.probe_of(entry) for entry in record["probes"]]
+        back = pr.read_back(opened.session, probes, tick=False)
+        self.assertTrue(back["passed"], back["reads"])
+        ticks.resume()
+        self.assertEqual(self.runner.tick, "running")
+        done = pr.measure_completion(opened.session, probes, rounds=2, every=0.0)
+        self.assertTrue(done["passed"], done["cases"])
+        self.assertEqual(done["resends"], 0)
+        wait = next(row for row in done["cases"] if row["kind"] == "vendor_wait")
+        self.assertEqual(wait["open_rounds_read_as_eval_ro"], 0)
+
+    def test_a_wait_with_a_round_still_open_in_the_database_is_not_complete(self) -> None:
+        opened, switches, _ = compose_phase(self.stack, self.runner)
+        with contextlib.redirect_stderr(io.StringIO()):
+            record = pr.write(opened.session, [pr.A2A_KIND], a2a_claimed=True, switches=switches, partial=True)
+        probe = pr.probe_of(record["probes"][0])
+        self.stack.cases[probe.id]["status"] = "waiting_approval"
+        done = pr.measure_completion(opened.session, [probe], rounds=0, every=0.0)
+        self.assertFalse(done["passed"])
+        self.assertEqual(done["cases"][0]["open_rounds_read_as_eval_ro"], 1)
+
+    def test_a_failure_that_is_not_removed_fails_the_write_and_resumes_the_ticks(self) -> None:
+        runner = FakeCompose(self.stack, fail="start")
+        opened, switches, ticks = compose_phase(self.stack, runner)
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            record = pr.write(
+                opened.session, (*pr.BASE_KINDS, pr.A2A_KIND), a2a_claimed=True, switches=switches, ticks=ticks
+            )
+        self.assertFalse(record["passed"])
+        self.assertFalse(record["faults_removed"])
+        self.assertIn("was not removed", printed.getvalue())
+        self.assertFalse(record["ticks"]["left_paused"])
+        self.assertEqual(record["ticks"]["resume"][0]["action"], "start")
+
+    def test_a_failure_that_cannot_be_set_writes_nothing_for_its_kind(self) -> None:
+        runner = FakeCompose(self.stack, fail="--force-recreate")
+        opened, switches, _ = compose_phase(self.stack, runner)
+        with contextlib.redirect_stderr(io.StringIO()):
+            record = pr.write(opened.session, ["parked_case"], a2a_claimed=False, switches=switches, partial=True)
+        self.assertFalse(record["passed"])
+        self.assertIn("could not be set", record["not_written"][0]["note"])
+        self.assertEqual(sum(1 for case in self.stack.cases.values() if case["kind"] == "parked-case"), 0)
+
+    def test_ticks_that_cannot_be_paused_write_nothing(self) -> None:
+        runner = FakeCompose(self.stack, fail="stop")
+        opened, switches, ticks = compose_phase(self.stack, runner)
+        with contextlib.redirect_stderr(io.StringIO()):
+            record = pr.write(opened.session, pr.BASE_KINDS, a2a_claimed=False, switches=switches, ticks=ticks)
+        self.assertFalse(record["passed"])
+        self.assertEqual(self.stack.cases, {})
+        self.assertTrue(all("could not be paused" in entry["note"] for entry in record["not_written"]))
+
+    def test_an_error_inside_the_write_removes_the_failure_and_resumes_the_ticks(self) -> None:
+        opened, switches, ticks = compose_phase(self.stack, self.runner)
+        with (
+            mock.patch.object(pr, "write_parked", side_effect=RuntimeError("boom")),
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(RuntimeError),
+        ):
+            pr.write(opened.session, ["parked_case"], a2a_claimed=False, switches=switches, ticks=ticks, partial=True)
+        self.assertFalse(self.stack.provider_broken)
+        self.assertEqual(self.runner.tick, "running")
+
+    def test_a_write_without_a_parked_case_or_a_wait_pauses_no_tick(self) -> None:
+        opened, switches, ticks = compose_phase(self.stack, self.runner)
+        record = pr.write(
+            opened.session, ["pending_approval"], a2a_claimed=False, switches=switches, ticks=ticks, partial=True
+        )
+        self.assertTrue(record["passed"])
+        self.assertIsNone(record["ticks"])
+        self.assertEqual(self.runner.calls, [])
+
+
+class FakeGcloud:
+    """A recording test double for gcloud: desk's revisions under --update-env-vars and --remove-env-vars (the fake
+    provider fails while A4_FAULTS is set) and the two scheduler jobs."""
+
+    def __init__(self, stack: FakeStack, *, paused: set[str] | None = None, refuse: str = "") -> None:
+        self.stack = stack
+        self.calls: list[tuple[str, ...]] = []
+        self.revision = 7
+        self.paused: set[str] = set(paused or ())
+        self.refuse = refuse
+
+    def run(self, argv: Any, *, stdin: str | None = None) -> Outcome:
+        a = tuple(argv)
+        self.calls.append(a)
+        if a[:4] == ("gcloud", "run", "services", "update"):
+            self.revision += 1
+            self.stack.provider_broken = f"--update-env-vars={pr.FAULT_VARIABLE}={pr.PARKED_FAULT}" in a
+            return Outcome(0, "", "")
+        if "--format=value(status.latestReadyRevisionName)" in a:
+            return Outcome(0, f"{a[4]}-{self.revision:05d}-abc\n", "")
+        if a[:3] == ("gcloud", "scheduler", "jobs"):
+            if a[3] == "describe":
+                return Outcome(0, ("PAUSED" if a[4] in self.paused else "ENABLED") + "\n", "")
+            if a[3] == self.refuse or (a[3] == "pause" and a[4] in self.paused):
+                return Outcome(1, "", "ERROR: refused")
+            (self.paused.add if a[3] == "pause" else self.paused.discard)(a[4])
+            return Outcome(0, "", "")
+        return Outcome(2, "", "unexpected command")
+
+
+class CloudPhaseTest(unittest.TestCase):
+    """Checks: T-DEP-05, T-DEP-07"""
+
+    def test_the_parked_case_is_written_under_a_desk_revision_with_the_fault_plan(self) -> None:
+        stack = FakeStack()
+        cloud = FakeGcloud(stack)
+        live = Live("csci599-a4-tests", cloud)
+        session = compose(stack).session
+        switches = pr.cloud_switches(live, session)
+        self.assertEqual(set(switches), {"parked_case"})
+        with contextlib.redirect_stderr(io.StringIO()):
+            record = pr.write(
+                session, ["parked_case"], a2a_claimed=False, switches=switches, ticks=pr.cloud_ticks(live), partial=True
+            )
+        self.assertTrue(record["passed"], record["not_written"])
+        updates = [call for call in cloud.calls if call[:4] == ("gcloud", "run", "services", "update")]
+        self.assertEqual(updates[0][4:6], (names.DESK, f"--update-env-vars={pr.FAULT_VARIABLE}={pr.PARKED_FAULT}"))
+        self.assertEqual(updates[1][4:6], (names.DESK, f"--remove-env-vars={pr.FAULT_VARIABLE}"))
+        journal = record["faults"][0]
+        self.assertEqual(journal["applied"]["revision"], f"{names.DESK}-00008-abc")
+        self.assertEqual(journal["removed"]["revision"], f"{names.DESK}-00009-abc")
+        self.assertFalse(stack.provider_broken)
+        self.assertEqual(cloud.paused, set(names.SCHEDULER_JOBS))
+        self.assertLess(
+            cloud.calls.index(pr.scheduler_job("csci599-a4-tests", "pause", names.TICK_GATE)),
+            cloud.calls.index(updates[0]),
+        )
+
+    def test_a_job_already_paused_counts_as_paused_and_a_failed_resume_is_printed(self) -> None:
+        cloud = FakeGcloud(FakeStack(), paused={names.TICK_DESK}, refuse="resume")
+        live = Live("csci599-a4-tests", cloud)
+        steps: list[dict[str, Any]] = []
+        touched: list[str] = []
+        self.assertTrue(pr.pause_scheduler(live, steps, touched))
+        self.assertEqual([step.get("state") for step in steps], ["PAUSED", None])
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            resumed = pr.resume_scheduler(live, touched)
+        self.assertEqual([step["passed"] for step in resumed], [False, False])
+        self.assertIn(f"gcloud scheduler jobs resume {names.TICK_DESK}", printed.getvalue())
+
+    def test_a_scheduler_command_names_one_job_of_the_deployment(self) -> None:
+        for verb, job in (("delete", names.TICK_DESK), ("pause", "another-job")):
+            with self.subTest(verb=verb, job=job), self.assertRaises(ValueError):
+                pr.scheduler_job("csci599-a4-tests", verb, job)
+        with self.assertRaises(ValueError):
+            pr.scheduler_state("csci599-a4-tests", "another-job")
+
+
+class StackUpTest(unittest.TestCase):
+    """Checks: T-DEP-06"""
+
+    def setUp(self) -> None:
+        patcher = mock.patch.object(compose_up, "PROJECT", PROJECT)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_stack_comes_up_with_compose_ups_environment_and_no_tick(self) -> None:
+        runner = FakeCompose(FakeStack())
+        summary = pr.stack_up(runner, ENV, commit=lambda: "")
+        self.assertTrue(summary["passed"], summary)
+        up = next(index for index, call in enumerate(runner.calls) if "up" in call)
+        self.assertEqual(runner.calls[up], (*PRODUCTION, "up", "-d", "--no-build", "--scale", "tick=0"))
+        env = runner.envs[up]
+        self.assertEqual(env["A4_BUILD_ID"], "build-m10")
+        self.assertEqual(env["A4_IMAGE_DIGEST_DESK"], FakeCompose.image_id(f"{PROJECT}-desk"))
+        self.assertEqual(summary["tick"], "0 containers")
+        with_tick = pr.stack_up(runner, ENV, tick=True, files=pr.FILE_SETS["eval"], commit=lambda: "")
+        self.assertEqual(runner.calls[-4][-3:], ("up", "-d", "--no-build"))
+        self.assertIn("deploy/compose/compose.eval.yaml", with_tick["compose_files"])
+
+    def test_the_default_project_and_a_project_compose_up_did_not_read_are_refused(self) -> None:
+        runner = FakeCompose(FakeStack())
+        default = {key: value for key, value in ENV.items() if key != "A4_COMPOSE_PROJECT"}
+        with self.assertRaises(demo_reset.ResetError):
+            pr.stack_up(runner, default, commit=lambda: "")
+        with mock.patch.object(compose_up, "PROJECT", "csci599-a4-other"), self.assertRaises(pr.ProbeError):
+            pr.stack_up(runner, ENV, commit=lambda: "")
+        self.assertEqual(runner.calls, [])
+
+    def test_the_stack_up_command_prints_its_summary(self) -> None:
+        runner = FakeCompose(FakeStack())
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), mock.patch.object(pr, "source_commit", lambda: ""):
+            status = pr.main(["stack-up"], env=ENV, compose_runner=runner)
+        self.assertEqual(status, 0)
+        self.assertEqual(json.loads(printed.getvalue())["tick"], "0 containers")
+
+
+class OpenRoundsTest(unittest.TestCase):
+    def test_the_eval_ro_count_of_open_rounds_and_none_when_the_read_fails(self) -> None:
+        seen: list[Mapping[str, Any]] = []
+
+        class Counting:
+            def execute(self, sql: str, params: Mapping[str, Any]) -> list[tuple[int]]:
+                seen.append(params)
+                return [(2,)]
+
+        @contextlib.contextmanager
+        def connect(env: Mapping[str, str]) -> Iterator[Counting]:
+            yield Counting()
+
+        count = pr.compose_open_rounds(ENV, connect=connect)
+        self.assertEqual(count(ident("case")), 2)
+        self.assertEqual(seen[0]["case"], ident("case"))
+        self.assertEqual(set(seen[0]["terminal"]), pr.TERMINAL_STATES)
+
+        def broken(env: Mapping[str, str]) -> contextlib.AbstractContextManager[Counting]:
+            raise pr.ProbeError("no password")
+
+        self.assertIsNone(pr.compose_open_rounds(ENV, connect=broken)(ident("case")))
+
+
+class MainWritePhaseTest(unittest.TestCase):
+    def test_a_compose_write_runs_the_write_phase_through_the_injected_runner(self) -> None:
+        stack = FakeStack()
+        runner = FakeCompose(stack)
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "probes.json"
+            printed = io.StringIO()
+            with (
+                mock.patch.object(compose_up, "PROJECT", PROJECT),
+                mock.patch.object(pr, "source_commit", lambda: ""),
+                mock.patch.object(pr, "compose_open_rounds", lambda env: stack.open_rounds.get),
+                contextlib.redirect_stdout(printed),
+                contextlib.redirect_stderr(printed),
+            ):
+                status = pr.main(
+                    ["write", "--target", "compose", "--out", str(out), "--a2a-claimed"],
+                    env=ENV,
+                    transport=stack,
+                    read_secret=lambda name: TICK_SECRET,
+                    sleep=lambda s: None,
+                    compose_runner=runner,
+                )
+            record = json.loads(out.read_text(encoding="ascii"))
+        self.assertEqual(status, 0, printed.getvalue())
+        self.assertTrue(record["complete"])
+        self.assertEqual(runner.tick, "exited")
+        self.assertNotIn(TICK_SECRET, json.dumps(record))
 
 
 if __name__ == "__main__":

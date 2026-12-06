@@ -16,21 +16,25 @@ services run with zero minimum instances, so the drill removes what keeps them w
 stopped every instance, and the next request starts a new instance of the same revision. A decision record explains
 why this counts as forcing a new instance without a new revision.
 
-A live run, in order: read the latest ready revision of each service (`gcloud run services describe
+A live run, in order: pause what keeps the services warm and what would change the probes: delete the alert policy
+and the uptime check (deploy/cloud/monitoring.py delete_all, which is how the check is paused) and pause the two Cloud
+Scheduler jobs (`gcloud scheduler jobs pause`, evals/release/probes.py pause_scheduler; a job the probe writer left
+paused counts as paused once its state reads PAUSED). A tick with healthy dependencies would take up the parked case
+and the vendor wait and change their hashes, so the jobs stay paused from before the first read to after the last.
+Then read the latest ready revision of each service (`gcloud run services describe
 --format=value(status.latestReadyRevisionName)`) and the probe records (evals/release/db_reads.py probes: an execution
-of the migration job as eval_ro, content hashes only); pause what keeps the services warm: delete the alert policy and
-the uptime check (deploy/cloud/monitoring.py delete_all, which is how the check is paused) and pause the two Cloud
-Scheduler jobs (`gcloud scheduler jobs pause`); wait idle for --idle-minutes (default 20, at least 15: Cloud Run may
-keep an idle instance for up to 15 minutes); read the probe records again; hold up to --hold-minutes (default 10)
-while the probe writer reads the probes back through the services' own pages, which sends the first requests after
-the idle window (the hold ends early once the --read-back file exists, then waits a minute for the request log); read
-the revisions again and the request logs (evals/release/instances.py) from 30 minutes before the start, so that the
-instances serving before the idle window are seen. Then, in a `finally` on every path (error, timeout, interrupt),
-restore: resume the scheduler jobs and recreate the uptime check and the alert policy from their files
-(monitoring.create_all) with the notification channel of --channel. A live run needs --channel; the channel id is
-never printed, recorded or written, and a result that would hold it is refused. Each pause and restore action has a
-journal entry with its outcome. A failed first probe read stops the drill before anything is paused; a failed pause
-action skips the wait.
+of the migration job as eval_ro, content hashes only); wait idle for --idle-minutes (default 20, at least 15: Cloud
+Run may keep an idle instance for up to 15 minutes); read the probe records again; hold up to --hold-minutes (default
+10) while the probe writer reads the probes back through the services' own pages, which sends the first requests
+after the idle window (the hold ends early once the --read-back file exists, then waits a minute for the request
+log); read the revisions again and the request logs (evals/release/instances.py) from 30 minutes before the start,
+so that the instances serving before the idle window are seen. Then, in a `finally` on every path (error, timeout,
+interrupt), restore: resume the scheduler jobs (a failure is printed with the command) and recreate the uptime check
+and the alert policy from their files (monitoring.create_all) with the notification channel of --channel. After the
+drill the probe writer's completion command ticks desk and waits until the parked case and the wait complete
+(`python -m evals.release.probes completion --target cloud`). A live run needs --channel; the channel id is never
+printed, recorded or written, and a result that would hold it is refused. Each pause and restore action has a
+journal entry with its outcome. A failed pause action reads nothing; a failed first probe read skips the wait.
 
 The probe records are written beforehand by the probe writer, a separate package that reads them back through the
 services' pages after the idle window (--read-back: its JSON lists each probe with the service, the time and whether
@@ -89,6 +93,7 @@ from deploy.cloud.live_record import (  # noqa: E402
 from deploy.cloud.records import CredentialShapeError, project_redactor, write_record  # noqa: E402
 from deploy.cloud.runner import SubprocessRunner, shown  # noqa: E402
 from evals.release import db_reads, instances, redeploy_drill  # noqa: E402
+from evals.release.probes import hold, late_json, pause_scheduler, resume_scheduler, scheduler_job  # noqa: E402
 
 CHECK = "T-DEP-05"
 SUBCOMMAND = "scale-in-drill"
@@ -96,8 +101,6 @@ JOURNAL_SCHEMA = "a4-scale-in-journal/1"
 DEFAULT_IDLE_MINUTES = 20
 MIN_IDLE_MINUTES = 15  # Cloud Run may keep an idle instance for up to 15 minutes
 DEFAULT_HOLD_MINUTES = 10
-HOLD_POLL_SECONDS = 30.0
-LOG_SETTLE_SECONDS = 60.0  # a request reaches the request log a little after it was served
 LOOKBACK = timedelta(minutes=30)
 LOG_MARGIN = redeploy_drill.LOG_MARGIN
 READ_WINDOW_SECONDS = 5.0  # the request rows of one read-back lie this close to the time it states
@@ -129,13 +132,6 @@ def _mapping(value: Any, key: str) -> Mapping[str, Any]:
     return found if isinstance(found, Mapping) else {}
 
 
-def scheduler_job(project: str, verb: str, job: str) -> Argv:
-    """Pauses or resumes one Cloud Scheduler job of the deployment."""
-    if verb not in ("pause", "resume") or job not in names.SCHEDULER_JOBS:
-        raise ValueError("pause or resume one scheduler job of the deployment")
-    return ("gcloud", "scheduler", "jobs", verb, job, f"--location={names.REGION}", f"--project={project}")
-
-
 # The live run.
 
 
@@ -155,34 +151,24 @@ def probe_read(live: Live, command: Argv, sleep: Sleep, clock: Clock) -> dict[st
 
 
 def pause(live: Live, journal: dict[str, Any], touched: list[str]) -> bool:
-    """Deletes the monitoring resources and pauses the scheduler jobs; each action is marked for the restore before
-    it is tried, so that an action cut short is restored too."""
+    """Deletes the monitoring resources and pauses the scheduler jobs (probes.pause_scheduler, which the redeploy drill
+    and the probe writer share: a job the probe writer left paused counts as paused); each action is marked for the
+    restore before it is tried, so that an action cut short is restored too."""
     steps: list[dict[str, Any]] = journal["pause"]
     touched.append(MONITORING)
     deletion = monitoring.delete_all(live.runner, live.project)
     steps.append({"action": DELETE_ACTION, "passed": deletion["passed"], "steps": deletion["steps"]})
-    for job in names.SCHEDULER_JOBS:
-        touched.append(job)
-        outcome = live.run(scheduler_job(live.project, "pause", job))
-        steps.append({"action": "pause", "job": job, "exit_status": outcome.returncode, "passed": outcome.ok})
+    pause_scheduler(live, steps, touched)
     return all(step["passed"] for step in steps)
 
 
 def restore(
     live: Live, touched: Sequence[str], check: Mapping[str, Any], policy: Mapping[str, Any], channel: str
 ) -> list[dict[str, Any]]:
-    """Resumes the scheduler jobs and recreates the monitoring resources that the drill touched; each action is
-    tried even when another failed. The monitoring commands go to the runner directly, so the channel id is never
-    noted among the reads; create_all's journal masks it."""
-    steps: list[dict[str, Any]] = []
-    for job in names.SCHEDULER_JOBS:
-        if job not in touched:
-            continue
-        try:
-            outcome = live.run(scheduler_job(live.project, "resume", job))
-            steps.append({"action": "resume", "job": job, "exit_status": outcome.returncode, "passed": outcome.ok})
-        except Exception as error:  # the other actions are still tried
-            steps.append({"action": "resume", "job": job, "passed": False, "error": type(error).__name__})
+    """Resumes the scheduler jobs (probes.resume_scheduler, which prints a failure) and recreates the monitoring
+    resources that the drill touched; each action is tried even when another failed. The monitoring commands go to
+    the runner directly, so the channel id is never noted among the reads; create_all's journal masks it."""
+    steps = resume_scheduler(live, touched)
     if MONITORING in touched:
         try:
             created = monitoring.create_all(live.runner, live.project, check, policy, channel)
@@ -192,18 +178,6 @@ def restore(
         except Exception as error:  # recorded, never raised from the restore
             steps.append({"action": RECREATE_ACTION, "passed": False, "error": type(error).__name__})
     return steps
-
-
-def hold(path: Path | None, minutes: int, sleep: Sleep) -> dict[str, Any]:
-    """Keeps the services unwarmed while the probe writer reads back; ends early once its read-back file exists."""
-    limit, waited = minutes * 60.0, 0.0
-    while waited < limit and not (path is not None and path.exists()):
-        step = min(HOLD_POLL_SECONDS, limit - waited)
-        sleep(step)
-        waited += step
-    if minutes > 0:
-        sleep(LOG_SETTLE_SECONDS)
-    return {"minutes": minutes, "waited_seconds": waited, "read_back_file_seen": path is not None and path.exists()}
 
 
 def read_rows(live: Live, start: datetime, end: datetime) -> dict[str, Any]:
@@ -232,14 +206,16 @@ def drill(
     sleep: Sleep = time.sleep,
     clock: Clock = _now,
 ) -> dict[str, Any]:
-    """Runs the drill and returns its journal, the two probe reads and the request rows; restores on every path."""
+    """Runs the drill and returns its journal, the two probe reads and the request rows. The read window: the
+    scheduler jobs are paused (and the monitoring resources deleted) before the revisions and the first probe read,
+    and resumed (recreated) in a finally after the last read and the request rows, on every path."""
     started = clock()
     journal: dict[str, Any] = {
         "schema": JOURNAL_SCHEMA,
         "started_utc": iso(started),
         "idle_minutes": idle_minutes,
         "hold_minutes": hold_minutes,
-        "revisions": {"before": read_revisions(live), "after": {}},
+        "revisions": {"before": {}, "after": {}},
         "pause": [],
         "idle": None,
         "hold": None,
@@ -247,14 +223,18 @@ def drill(
         "stopped": None,
     }
     command = db_reads.probes_execution(live.project, probes)
-    reads: dict[str, Any] = {"before": probe_read(live, command, sleep, clock), "after": {}}
+    reads: dict[str, Any] = {"before": {}, "after": {}}
     rows: dict[str, Any] = {"rows": [], "error": "not read"}
-    if reads["before"].get("error") is not None:
-        journal["stopped"] = "the first probe read failed, so nothing was paused"
-        return {"journal": journal, "reads": reads, "rows": rows}
     touched: list[str] = []
     try:
-        if pause(live, journal, touched):
+        if not pause(live, journal, touched):
+            journal["stopped"] = "a pause action failed, so nothing was read"
+            return {"journal": journal, "reads": reads, "rows": rows}
+        journal["revisions"]["before"] = read_revisions(live)
+        reads["before"] = probe_read(live, command, sleep, clock)
+        if reads["before"].get("error") is not None:
+            journal["stopped"] = "the first probe read failed, so the drill did not wait"
+        else:
             idle_start = clock()
             sleep(idle_minutes * 60.0)
             idle_end = clock()
@@ -268,8 +248,6 @@ def drill(
             journal["hold"] = hold(read_back, hold_minutes, sleep)
             journal["revisions"]["after"] = read_revisions(live)
             rows = read_rows(live, started - LOOKBACK, clock() + LOG_MARGIN)
-        else:
-            journal["stopped"] = "a pause action failed, so the drill did not wait"
     except (Exception, KeyboardInterrupt) as stop:  # recorded; the restore below runs and the result is written
         journal["stopped"] = f"stopped by {type(stop).__name__}"
     finally:
@@ -450,18 +428,6 @@ def _read_json(path: Path | None) -> dict[str, Any] | None:
     return value
 
 
-def _late_json(path: Path | None) -> tuple[dict[str, Any] | None, str]:
-    """A probe writer's file read at the end of a live run, and how it went."""
-    if path is None:
-        return None, "not given"
-    if not path.exists():
-        return None, "not written by the end of the run"
-    try:
-        return _read_json(path), "read at the end of the run"
-    except (OSError, ValueError) as error:
-        return None, f"unreadable ({type(error).__name__})"
-
-
 def _part(value: Mapping[str, Any], key: str) -> Mapping[str, Any]:
     """A probes read: the file itself, or the read under reads.<key> of the live run's result."""
     part = _mapping(value, "reads").get(key)
@@ -579,8 +545,8 @@ def main(
         sleep=sleep,
         clock=clock,
     )
-    read_back, read_back_note = _late_json(args.read_back)
-    completion, completion_note = _late_json(args.completion)
+    read_back, read_back_note = late_json(args.read_back)
+    completion, completion_note = late_json(args.completion)
     reads = run["reads"]
     criteria = judge(
         reads["before"], reads["after"], run["journal"], rows=_rows(run), read_back=read_back, completion=completion
