@@ -338,6 +338,49 @@ class CompareTests(unittest.TestCase):
         )
 
 
+class LimitsTests(unittest.TestCase):
+    """ADR 0127: the per-vendor rate and the other limits are set within range or not at all, and none is clamped.
+
+    Checks: T-OBJ-02
+    """
+
+    def setUp(self) -> None:
+        self.record = rc_record.write(COMMIT, TAG, build_log())
+
+    def limits(self, seen: dict[str, Any]) -> dict[str, Any]:
+        criterion: dict[str, Any] = criteria_of(rc_record.compare(self.record, build_log(), seen), "T-OBJ-02")[
+            "configured-limits"
+        ]
+        return criterion
+
+    def test_the_deploy_sets_no_limit_so_the_code_defaults_apply(self) -> None:
+        self.assertEqual(rc_record.configured_limits(), {service: {} for service in names.SERVICES})
+        criterion = self.limits(observed())
+        self.assertIs(criterion["passed"], True)
+        self.assertEqual(criterion["measured"]["vendor_rate_range"], [600, 10, 6000])
+
+    def test_a_clamped_limit_on_a_health_answer_fails(self) -> None:
+        seen = observed()
+        problem = "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE is below 10; clamped to 10"
+        seen["services"][names.COUNTERPARTY]["health"]["body"]["configuration_problems"] = [problem]
+        criterion = self.limits(seen)
+        self.assertIs(criterion["passed"], False)
+        self.assertEqual(criterion["measured"]["clamped"][names.COUNTERPARTY], [problem])
+
+    def test_a_configured_value_is_judged_against_its_range(self) -> None:
+        rows = {service: {"health": {"configuration_problems": [], "http_status": 200}} for service in names.SERVICES}
+        vendor = "A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE"
+        for value, passed in (("10", True), ("6000", True), ("600", True), ("9", False), ("6001", False), ("x", False)):
+            configured = {names.COUNTERPARTY: {vendor: value}}
+            criterion = rc_record.limits_criterion(rows, configured)
+            self.assertIs(criterion.passed, passed, value)
+
+    def test_an_unread_health_endpoint_leaves_the_limits_unmeasured(self) -> None:
+        seen = observed()
+        seen["services"][names.GATE]["health"] = {"error": "the health request failed: KilledError"}
+        self.assertIsNone(self.limits(seen)["passed"])
+
+
 class CommandTests(unittest.TestCase):
     def test_the_reads_are_value_free_and_name_the_project_and_region(self) -> None:
         describe = rc_record.describe_service("example-proj", names.DESK)

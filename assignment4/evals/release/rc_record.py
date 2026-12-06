@@ -17,8 +17,8 @@ build_id, images, image_references). A build id is read, never recomputed: the f
 may change in another milestone, and the record must hold what the build produced. The log may give one build id
 for every image (build_id, as today) or one per image (a mapping build_ids). The record cites the build log by path
 and sha256. Labelled extra images (for example a desk-eval image read from the same or another build log) are
-optional and are kept apart in extra_images: they never count toward the three. Whether desk-eval belongs to the
-release candidate is an open owner decision (O4), so nothing here requires or excludes it.
+optional and are kept apart in extra_images: they never count toward the three. By the owner's choice O4 (ADR 0152
+item 1) the record names desk-eval as such an extra image, used by evaluation only and never deployed.
 
 compare writes one JSON file (schema a4-rc-comparison/1) with two results in the form of
 deploy/cloud/live_record.result (schema a4-live-check/1):
@@ -29,7 +29,9 @@ deploy/cloud/live_record.result (schema a4-live-check/1):
   prefix of their own digest (deploy/cloud/live_cases.shows_build over BUILD_KEYS).
 - T-OBJ-02, the part read here: the deploy record shows the deploy command and the migration job exiting 0 from a
   tree equal to the commit; 3 of 3 services serve the recorded digests; each health endpoint reports the build id
-  and every dependency ok (deploy/drills.all_ok).
+  and every dependency ok (deploy/drills.all_ok); and the configured limits (ADR 0127): the deploy's environment
+  sets each ingress and case limit of deploy/m9_checks.LIMITS only within its range or not at all (so the code's
+  default applies, 600 a minute for the per-vendor rate), and no health answer reports a clamped limit.
 
 The observations have one shape whether read live or from a file (--observed): per Cloud Run service name, the
 value-free traffic description (status.traffic and the latest revision names), the description of the serving
@@ -62,7 +64,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from deploy import drills
+from deploy import drills, m9_checks
 from deploy.cloud import commands, names
 from deploy.cloud.live_cases import BUILD_KEYS, shows_build
 from deploy.cloud.live_kill import TRAFFIC_FORMAT, parse_traffic
@@ -93,9 +95,12 @@ LABEL = re.compile(r"[a-z][a-z0-9-]{0,39}")
 DIGEST_PREFIX_LENGTH = 12
 REVISION_FORMAT = "json(metadata.name,spec.containers[].image,status.imageDigest)"
 EXTRA_IMAGES_NOTE = (
-    "labelled extra images are optional and never count toward the three required images; whether a desk-eval "
-    "image belongs to the release candidate is an open owner decision (O4)"
+    "labelled extra images are optional and never count toward the three required images; by the owner's choice O4 "
+    "(ADR 0152 item 1) desk-eval is one, used by evaluation only and never deployed"
 )
+# Any valid project id: the deploy's environment of a service names the project only in values that are not limits.
+LIMITS_PROJECT = "example-project"
+CLAMPED = "clamped"
 
 
 class RecordError(ValueError):
@@ -452,6 +457,7 @@ def compare(record: Mapping[str, Any], build_log: Mapping[str, Any], observed: M
             },
             note="the deployed topology part only; the clean checkout and the README command are the deploy record's",
         ),
+        limits_criterion(rows),
     ]
     gate_result = result(GATE_CHECK, "compare", gate, observed_services=rows)
     objective_result = result(OBJ_CHECK, "compare", objective)
@@ -470,6 +476,54 @@ def compare(record: Mapping[str, Any], build_log: Mapping[str, Any], observed: M
 
 
 Row = Mapping[str, Any]
+
+
+def configured_limits() -> dict[str, dict[str, str]]:
+    """Per service, each limit of deploy/m9_checks.LIMITS that the deploy's environment sets, with its value."""
+    configured: dict[str, dict[str, str]] = {}
+    for service in REQUIRED_SERVICES:
+        environment = {
+            **commands.service_environment(LIMITS_PROJECT, service),
+            **commands.url_environment(service),
+        }
+        configured[service] = {name: environment[name] for name in m9_checks.LIMITS if name in environment}
+    return configured
+
+
+def out_of_range(configured: Mapping[str, Mapping[str, str]]) -> list[str]:
+    """Each configured limit that is not an integer within its range, as "<service> <variable>=<value>"."""
+    problems = []
+    for service, values in configured.items():
+        for name, value in values.items():
+            _, low, high, _ = m9_checks.LIMITS[name]
+            if not (value.strip().isdigit() and low <= int(value) <= high):
+                problems.append(f"{service} {name}={value}")
+    return problems
+
+
+def limits_criterion(rows: Mapping[str, Row], configured: Mapping[str, Mapping[str, str]] | None = None) -> Criterion:
+    """ADR 0127: limits set by the deploy within their ranges or not at all, and 0 clamped limits on 3 of 3 health."""
+    configured = configured_limits() if configured is None else configured
+    problems = out_of_range(configured)
+    clamped = {
+        service: [item for item in row["health"].get("configuration_problems") or [] if CLAMPED in item]
+        for service, row in rows.items()
+    }
+    unread = [service for service, row in rows.items() if row["health"].get("read") is False]
+    passed: bool | None = None if unread else (not problems and not any(clamped.values()))
+    return Criterion(
+        "configured-limits",
+        "the deploy sets each ingress and case limit within its range or not at all (the per-vendor rate of "
+        "ADR 0127: unset, or 10 to 6,000 a minute), and no health endpoint reports a clamped limit",
+        passed,
+        {
+            "configured": {service: dict(values) for service, values in configured.items()},
+            "out_of_range": problems,
+            "clamped": clamped,
+            "unread": unread,
+            "vendor_rate_range": list(m9_checks.LIMITS["A4_INGRESS_VENDOR_REQUESTS_PER_MINUTE"][:3]),
+        },
+    )
 
 
 def _three(rows: Mapping[str, Row], test: Callable[[Row], bool], unread: Callable[[Row], bool]) -> bool | None:

@@ -54,8 +54,10 @@ routing restored. The broken revision is deleted with live_kill.delete_revision,
 template could not be restored, the broken revision is kept (no traffic, no tag) and the routing stays pinned to the
 old revision; the result says that the owner must redeploy.
 
-No fault-injection variable (A4_FAULTS) is used: whether it stays in production images is an open owner decision
-(O2). Every command is value-free: names of variables, secrets and the instance, never a value. The result is
+No fault-injection variable (A4_FAULTS) is used on Cloud Run: the two cases break the real dependency. ADR 0128
+(the owner's decision O2) keeps the fault plan in the production images, so the Compose half of T-GATE-42 may use
+it for the failure kinds that cannot be produced for real, such as model 429 and 5xx answers. Every command is
+value-free: names of variables, secrets and the instance, never a value. The result is
 written by live_record.write_result (schema a4-live-check/1), which redacts the project id, its number and every
 Cloud Run address; the run refuses to start when the project number cannot be read, because the redactor would then
 replace every run of ten digits, which a digest may hold.
