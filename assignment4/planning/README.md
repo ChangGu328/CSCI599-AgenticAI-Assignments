@@ -153,6 +153,7 @@ record's status cell names the later record and the part it changes.
 | [0129](decisions/0129-the-merged-run-waits-for-a-slow-resumed-segment.md) | The merged run waits for a slow resumed segment | accepted; a change to the check runner only, the row condition is unchanged |
 | [0130](decisions/0130-catalog-checked-repair-of-shifted-identifier-columns.md) | Catalog-checked repair of shifted identifier columns | accepted; the owner chose the approach, the agent designed the rule |
 | [0131](decisions/0131-the-literal-audit-before-m9-acceptance.md) | The literal audit before M9 acceptance | accepted; the agent made this decision within the M9 scope |
+| [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands
 
