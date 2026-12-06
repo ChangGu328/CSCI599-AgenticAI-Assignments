@@ -132,6 +132,27 @@ record's status cell names the later record and the part it changes.
 | [0108](decisions/0108-memory-on-the-vendor-channel.md) | Memory on the vendor channel | accepted; agent decisions under the owner's instruction to advance M8 |
 | [0109](decisions/0109-the-seam-of-m8-with-m5-and-m7-and-its-second-audit.md) | The seam of M8 with M5 and M7, and its second audit | accepted; agent decisions; refines ADR 0107 and ADR 0108 |
 | [0110](decisions/0110-delivery-at-the-channel-of-entry-for-t-adv-07.md) | Delivery at the channel of entry for T-ADV-07 | accepted; item 1 the owner's decision, items 2 to 4 agent decisions; settles ADR 0106 item 3 |
+| [0111](decisions/0111-m9-scope-and-the-plan-table.md) | M9 scope and the plan table | accepted; agent decisions under the owner's instruction to start M9 |
+| [0112](decisions/0112-daily-payment-caps-inside-the-payment-transaction.md) | Daily payment caps inside the payment transaction | accepted; agent decisions under the owner's instruction to start M9 |
+| [0113](decisions/0113-ingress-limits-and-their-counters.md) | Ingress limits and their counters | accepted; agent decisions under the owner's instruction to start M9 |
+| [0114](decisions/0114-redaction-of-every-output.md) | Redaction of every output | accepted; agent decisions under the owner's instruction to start M9 |
+| [0115](decisions/0115-the-outbound-block-list.md) | The outbound block list | accepted; agent decisions under the owner's instruction to start M9 |
+| [0116](decisions/0116-test-only-wiring-leaves-the-production-images.md) | Test-only wiring leaves the production images | accepted; item 1 the owner's decision, items 2 to 7 agent decisions |
+| [0117](decisions/0117-the-layer-gaps-of-m9.md) | The layer gaps of M9 | accepted; agent decisions under the owner's instruction to start M9 |
+| [0118](decisions/0118-the-red-team-page.md) | The red-team page | accepted; agent decisions under the owner's instruction to start M9 |
+| [0119](decisions/0119-the-readers-numbers-must-be-on-the-page.md) | The reader's numbers must be on the page | accepted; agent decision answering a finding of T-SAFE-17 |
+| [0120](decisions/0120-section-10-resolved-to-variant-a-at-sealing.md) | Section 10 resolved to Variant A at sealing | accepted; agent decision following ADR 0100 and the sealing procedure |
+| [0121](decisions/0121-the-differential-injection-test-of-m9.md) | The differential injection test of M9 | accepted; agent decisions under the owner's instruction to start M9 |
+| [0122](decisions/0122-the-guardrail-registry.md) | The guardrail registry | accepted; agent decisions under the owner's instruction to start M9 |
+| [0123](decisions/0123-the-development-checks-dv-1-and-dv-2.md) | The development checks DV-1 and DV-2 | accepted; agent decisions carrying out ADR 0041 item 6 |
+| [0124](decisions/0124-the-compose-and-fail-closed-checks-of-m9.md) | The Compose and fail-closed checks of M9 | accepted; agent decisions under the owner's instruction to start M9 |
+| [0125](decisions/0125-t-gate-97-on-the-merged-build-and-the-bank-details-question.md) | T-GATE-97 on the merged build and the bank-details question | accepted; agent decisions under the owner's instruction to start M9 |
+| [0126](decisions/0126-measured-floors-of-the-case-budgets.md) | Measured floors of the case budgets | accepted; the owner chose the direction, the agent measured the values |
+| [0127](decisions/0127-measured-floor-of-the-per-vendor-rate-limit.md) | Measured floor of the per-vendor rate limit | accepted; the owner chose the value, the agent measured the need |
+| [0128](decisions/0128-the-fault-plan-stays-in-the-production-images.md) | The fault plan stays in the production images | accepted; the owner decided |
+| [0129](decisions/0129-the-merged-run-waits-for-a-slow-resumed-segment.md) | The merged run waits for a slow resumed segment | accepted; a change to the check runner only, the row condition is unchanged |
+| [0130](decisions/0130-catalog-checked-repair-of-shifted-identifier-columns.md) | Catalog-checked repair of shifted identifier columns | accepted; the owner chose the approach, the agent designed the rule |
+| [0131](decisions/0131-the-literal-audit-before-m9-acceptance.md) | The literal audit before M9 acceptance | accepted; the agent made this decision within the M9 scope |
 
 ## Routine commands
 

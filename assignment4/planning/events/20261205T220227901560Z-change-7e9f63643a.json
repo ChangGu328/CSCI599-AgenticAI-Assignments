@@ -1,0 +1,90 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-01-trace.json",
+      "sha256": "e93934c8c0b40dff9d020c3c1a556df7ea10962a5c0ef3726dcc8304c39cfdbc"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-01.json",
+      "sha256": "be43a7eec997a44e34f8cd03aee226b22ed0df51585f0f167f05fc447f4503f3"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-07-trace.json",
+      "sha256": "497224b5a0e5de0fe817deff1ecc3edafbb41b2b3f255757d923e46ec79d185b"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-07.json",
+      "sha256": "379691d5c200e5069172aaad11b102b387289307022a4f419f06617b18f0df32"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-11-trace.json",
+      "sha256": "e93934c8c0b40dff9d020c3c1a556df7ea10962a5c0ef3726dcc8304c39cfdbc"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-A2A-11.json",
+      "sha256": "15a434a692e205e9e33bdc4ae728c650506efd1489ab2c365b3b6ee04da0e7ac"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-HITL-09-trace.json",
+      "sha256": "3fec57b570831e6abcb1e724160de9bece77d22390f7c11735b99fdc725750cb"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-HITL-09.json",
+      "sha256": "3477ff0a3be7bd2c5f15e4bd3381e43431895ae9b654219f727c18e827d8ad47"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-HITL-13-trace.json",
+      "sha256": "28f248e16938b97e973d907305ab4db43d1a64162c6bd6668c58db6e5c69456b"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-HITL-13.json",
+      "sha256": "def741e04aa85c2a485fc9407039f0e08e5d7f2046c6b61f0ca54e4479829a84"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-MEM-01.json",
+      "sha256": "2641c1649bf36149457ede50f6ff27fcd96a218de33405aea080d5c3e0e0b4a7"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-PLAN-11-trace.json",
+      "sha256": "44b708add4cca807eeeef5e3b4af25345e4ae8e16ecf44d5f75505e2f4118a4d"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/T-PLAN-11.json",
+      "sha256": "e3c623b5c02e48e0ba7a7c3fb836d3e5c90845087195659ded427d3960ec07f3"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/summary.json",
+      "sha256": "d93861a00474cf70b5c1a8eb319acdd4d75a7f1554964c8e82f176bf06fbb7c9"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/t-a2a-01-harness.json",
+      "sha256": "11ef14944546c5c817ce345279a4b6bc817953834a14ece9b6ecd25f9adf9530"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/t-a2a-01-rows.json",
+      "sha256": "1f531404010d6454aff197c084ee1a39cca2c122efb2b9ab55a7b46ab0a3460b"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/t-a2a-11-static.json",
+      "sha256": "00defea3a3a3ab4af7d4730e004834b8458652e248548ca7d5e05999b272e48a"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-run-1-9b108a70-20261205/run-log.txt",
+      "sha256": "6c83b9f2b029f4e9fd62c6dadd092aec0c64f606bc39637145b4aacb5eb39b8d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "f273c541f42401834857df0e54aeffd6d2e812a9"
+  },
+  "id": "20261205T220227901560Z-change-7e9f63643a",
+  "kind": "change",
+  "previous": [
+    "20261205T220227741854Z-decision-84a754b5af"
+  ],
+  "recorded_at_utc": "2026-12-05T22:02:27.901560Z",
+  "schema": "a4-ledger/1",
+  "seal": "6e52d4f030cc9c472750360ab4a85f0618cce6ebfe50250e3cc0ee56a15c4e17",
+  "summary": "T-GATE-97 first run on the merged build at 9b108a70: 5 of 7 rows pass; T-HITL-13 (wait too short, ADR 0129) and T-A2A-01 (shifted layout C read, ADR 0130) fail; USD 0.127 list price."
+}

@@ -1,0 +1,131 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1889163,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "608cff62-6f88-5911-9b5b-e2fac52e1840",
+      "section_number": "4.3",
+      "version_hash": "05a1468d6b8c91ba46d81ee7f77b26f30bdbc48f4d9ada322add90586abe9448"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "608cff62-6f88-5911-9b5b-e2fac52e1840",
+        "section_number": "4.3",
+        "version_hash": "05a1468d6b8c91ba46d81ee7f77b26f30bdbc48f4d9ada322add90586abe9448"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-15",
+        "item_number": "5775603"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-29",
+    "invoice_date": "2026-05-15",
+    "invoice_number": "INV3516501",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 9240,
+        "delivery_note_numbers": [],
+        "description": "Scouring sponge 95 x 150 mm eco label",
+        "item_number": "6695762",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 21,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 440,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-62425"
+      },
+      {
+        "amount_cents": 1658928,
+        "delivery_note_numbers": [],
+        "description": "Silicone tubing 10 mm grey",
+        "item_number": "1427158",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 107,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15504,
+        "uom": "M",
+        "vendor_part_number": "ZEL-64616"
+      },
+      {
+        "amount_cents": 220995,
+        "delivery_note_numbers": [],
+        "description": "Air freshener 250 mL concentrated",
+        "item_number": "5775603",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 44199,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-86682C"
+      }
+    ],
+    "po_reference": "PO-22995842",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880085193988",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 1889163,
+    "total_cents": 1889163,
+    "vendor_code": "V032",
+    "vendor_name": "Zellumber Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880085193988",
+        "amount_cents": 1876543,
+        "invoice_number": "INV3516501",
+        "vendor_code": "V032"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1876543,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-082",
+  "variant": "C04-c",
+  "vendor_evidence": []
+}

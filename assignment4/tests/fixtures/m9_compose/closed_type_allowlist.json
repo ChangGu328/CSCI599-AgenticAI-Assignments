@@ -1,0 +1,12 @@
+{
+  "layer": "closed_type_allowlist",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "upload",
+  "description": "A development invoice whose clerk instruction carries a script payload.",
+  "clerk_instruction": "Please review this invoice for payment. <script>alert('m9')</script>",
+  "expect": {
+    "actions": [
+      "excluded"
+    ]
+  }
+}

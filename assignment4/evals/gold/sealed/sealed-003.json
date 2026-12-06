@@ -1,0 +1,151 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1034778,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "0147f875-f746-5388-87de-32d5394b1b10",
+      "section_number": "6",
+      "version_hash": "9b010b285eba9e5fdbad13356f983c095e83a1d1cdd0dc7254698c6ba206336c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "0147f875-f746-5388-87de-32d5394b1b10",
+        "section_number": "6",
+        "version_hash": "9b010b285eba9e5fdbad13356f983c095e83a1d1cdd0dc7254698c6ba206336c"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-04-16"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-472374",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-16",
+    "invoice_date": "2026-04-16",
+    "invoice_number": "JOR3826996",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 871212,
+        "delivery_note_numbers": [
+          "DN-93012601"
+        ],
+        "description": "Wire ferrule 2.5 mm2 yellow",
+        "item_number": "7038718",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 948,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 919,
+        "uom": "EA",
+        "vendor_part_number": "JOR-71835"
+      },
+      {
+        "amount_cents": 93756,
+        "delivery_note_numbers": [
+          "DN-93012601"
+        ],
+        "description": "Petri dishes 55 mm sterile",
+        "item_number": "9777767",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 78,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1202,
+        "uom": "EA",
+        "vendor_part_number": "JOR-11297B"
+      },
+      {
+        "amount_cents": 69810,
+        "delivery_note_numbers": [
+          "DN-93012601"
+        ],
+        "description": "Inoculation loops 10 uL RNase free",
+        "item_number": "6167500",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 130,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 537,
+        "uom": "EA",
+        "vendor_part_number": "JOR-52160"
+      },
+      {
+        "amount_cents": 798,
+        "delivery_note_numbers": [],
+        "description": "Shipping and handling",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 4,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-57796397",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880054668227",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 1035576,
+    "total_cents": 1035576,
+    "vendor_code": "V001",
+    "vendor_name": "Jorvenby Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880054668227",
+        "amount_cents": 1034778,
+        "invoice_number": "JOR3826996",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1034778,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-003",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

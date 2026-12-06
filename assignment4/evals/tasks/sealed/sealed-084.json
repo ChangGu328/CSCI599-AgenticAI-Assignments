@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-084.pdf",
+    "sha256": "81464da560c3d0cc278b5097cbb5dbdd2a5c7f0b0d1964cd37a4abb50e0a97fc"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-084",
+  "upload": {
+    "case_date": "2026-02-26",
+    "invoice_received_date": "2026-02-25",
+    "scheduled_payment_run_date": "2026-02-26"
+  },
+  "world_id": "sealed"
+}

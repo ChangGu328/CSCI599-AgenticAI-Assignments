@@ -58,7 +58,8 @@ class _Arguments(BaseModel):
 
 
 class OrderNumberArguments(_Arguments):
-    po_number: str = Field(pattern=r"[A-Za-z0-9][A-Za-z0-9._/-]{0,63}")
+    # Anchored (M9): pydantic searches a pattern, so without ^ and $ any text that held a code passed.
+    po_number: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$")
 
 
 class VendorArguments(_Arguments):

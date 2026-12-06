@@ -1,0 +1,66 @@
+{
+  "batch": 2,
+  "class": "C12",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-11-03",
+    "case_offset_days": 19,
+    "class_parameters": {
+      "amendment": 1,
+      "amendment_days_before_invoice": 3,
+      "charge_basis_points": null,
+      "charge_cents": 14019,
+      "charge_form": "flat",
+      "charge_kind": "freight",
+      "charge_line": 3,
+      "facet": "included",
+      "goods_cents": 1821562,
+      "order_date": "2026-09-26",
+      "order_value_cents": 1821562,
+      "order_value_limit_cents": null,
+      "receipt_date": "2026-10-11",
+      "reserved_item": null,
+      "terms_schedule": "D"
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-76418614",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-10-15",
+    "invoice_received_date": "2026-10-17",
+    "layout": "A",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": true,
+    "planned_case_offset_days": 19,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-10-15",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 2,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 2,
+    "scheduled_payment_run_date": "2026-11-05",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V032"
+  },
+  "position": 4,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-024",
+  "variant": "C12-d",
+  "world_id": "sealed"
+}

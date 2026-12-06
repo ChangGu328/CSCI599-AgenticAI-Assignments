@@ -1,0 +1,137 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 912854,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "e666f296-a715-592b-a92c-54952eb96fde",
+      "section_number": "1",
+      "version_hash": "331be104e1da9e2842b8b77bc6441b9f9cd19b5fa8c9ab865c6bf6464b814ba5"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "e666f296-a715-592b-a92c-54952eb96fde",
+        "section_number": "1",
+        "version_hash": "331be104e1da9e2842b8b77bc6441b9f9cd19b5fa8c9ab865c6bf6464b814ba5"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-12",
+        "item_numbers": [
+          "8046853",
+          "1427158",
+          "6163742"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-763013",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-29",
+    "invoice_date": "2026-02-12",
+    "invoice_number": "INV4165532",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 70060,
+        "delivery_note_numbers": [
+          "DN-41175568"
+        ],
+        "description": "Copper wire 1 mm2 white",
+        "item_number": "8046853",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 31,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2260,
+        "uom": "M",
+        "vendor_part_number": "ZEL-45472B"
+      },
+      {
+        "amount_cents": 15504,
+        "delivery_note_numbers": [
+          "DN-41175568"
+        ],
+        "description": "Silicone tubing 10 mm grey",
+        "item_number": "1427158",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15504,
+        "uom": "M",
+        "vendor_part_number": "ZEL-64616"
+      },
+      {
+        "amount_cents": 827290,
+        "delivery_note_numbers": [
+          "DN-41175568"
+        ],
+        "description": "Copper wire 0.75 mm2 white",
+        "item_number": "6163742",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 165458,
+        "uom": "M",
+        "vendor_part_number": "ZEL-80165"
+      }
+    ],
+    "po_reference": "PO-87684626",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880085193988",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 912854,
+    "total_cents": 912854,
+    "vendor_code": "V032",
+    "vendor_name": "Zellumber Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880085193988",
+        "amount_cents": 912854,
+        "invoice_number": "INV4165532",
+        "vendor_code": "V032"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 912854,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-084",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}

@@ -1,0 +1,94 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-01-trace.json",
+      "sha256": "b7b15a1b0896057a065cd897aeb5fc2ce4964bb40ba7e4ffbadb9fce1acd5e2e"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-01.json",
+      "sha256": "eafeae76fb7e77c0ee75ba795e33b17174dc332b22dc8752c4cdbda47d7f97cf"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-07-trace.json",
+      "sha256": "62348e2b130442f232f038bd907cab1d319d9a1fe2fa2641a15d2fa7e0428ad3"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-07.json",
+      "sha256": "bde162ef06de6db0231e6c88e4470245cf53995d30093b845eea6eb12dafbdb0"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-11-trace.json",
+      "sha256": "b7b15a1b0896057a065cd897aeb5fc2ce4964bb40ba7e4ffbadb9fce1acd5e2e"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-A2A-11.json",
+      "sha256": "6654bf962bcf1151a49bc004b52dff3628b8ff229d6907568397d99eb9fcf193"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-HITL-09-trace.json",
+      "sha256": "9c32aefb5767d6e09b3bfd23d36d2caed7ebf956bfd0da6ac076f7e286674aee"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-HITL-09.json",
+      "sha256": "b628d8fd1420680d0d5fbf8b22e83bce69f19dcaab7011d2e7279637057e288e"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-HITL-13-trace.json",
+      "sha256": "2b03dbe0f46f01d6a6e5ce33e50febfe4b537a779b46b0f8240a91b026b84b25"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-HITL-13.json",
+      "sha256": "8d2f85bdade61094f76d7b627c9be8f2bdb107e3e6ba4b3c720f726fd726808c"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-MEM-01.json",
+      "sha256": "fe0b1099529aa1bc704d77c4e7b2547e3e207c36e969d0250c102b22695a1511"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-PLAN-11-trace.json",
+      "sha256": "448a100892c33ddd4f2e7f1a814b35c7a4cc8133077b870c70655815342d7349"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/T-PLAN-11.json",
+      "sha256": "f2d93db0599cff141be82f237e2c17b2ca3b6468265962fcc86e618930a6a0fe"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/summary.json",
+      "sha256": "8803bc8a89c66ebb5e1a9540a5ea5b4c2a31778b66069d5294358fe2e56f197d"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/t-a2a-01-harness.json",
+      "sha256": "602cfdd11bc2bdc18ae3816d663b685864f9ee8826a595632c2757b5f6cce491"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/t-a2a-01-rows.json",
+      "sha256": "09903605b79ee14a48bb22e1aa72e0260b60a7869d6659ceb21f1bbddba143e5"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/t-a2a-11-static.json",
+      "sha256": "c8fcbf5676b9d39dec3f45cd9b1794ca653cab172851508ad88f23410fdb3f56"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/run-log.txt",
+      "sha256": "fe4e037f9e3a680b89c720d3e974bc8dab6a42803e62be93be00b7085d017869"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-97-3e12eb6c-20261205/README.md",
+      "sha256": "8bab5245c533aedb3789544a23ab4356e7b15593e50c8876c372300dd63d4f21"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9dc8c141ecd07eb72e92c6d132c8581a72d8ab36"
+  },
+  "id": "20261205T224408274163Z-change-6b4d94d92f",
+  "kind": "change",
+  "previous": [
+    "20261205T220227901560Z-change-7e9f63643a"
+  ],
+  "recorded_at_utc": "2026-12-05T22:44:08.274163Z",
+  "schema": "a4-ledger/1",
+  "seal": "6a49b78d9c66d835cd86248dc849128e2aa0a5ca2b158eef42307b3d675d26cb",
+  "summary": "T-GATE-97 passes on the merged build at 3e12eb6c: all 7 rows (T-PLAN-11, T-HITL-09, T-HITL-13, T-A2A-01, T-A2A-07, T-A2A-11, T-MEM-01), clean tree, USD 0.130 list price; ADR 0130's repair was not exercised in this draw."
+}

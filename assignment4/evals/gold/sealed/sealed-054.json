@@ -1,0 +1,168 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3547199,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "9ec54cef-b064-593f-90ff-3cd747129c4b",
+      "section_number": "2",
+      "version_hash": "d8710981e3f2db657ff77baa9e76af994cbf4f09809acd205ae7e14d3a20d5cf"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 5,
+      "clause": {
+        "document_id": "9ec54cef-b064-593f-90ff-3cd747129c4b",
+        "section_number": "2",
+        "version_hash": "d8710981e3f2db657ff77baa9e76af994cbf4f09809acd205ae7e14d3a20d5cf"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-15",
+        "item_number": "4003362"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-14",
+    "invoice_date": "2026-03-15",
+    "invoice_number": "WEN/674182",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 3104402,
+        "delivery_note_numbers": [
+          "DN-53746840"
+        ],
+        "description": "Nitrile gloves size XS non-sterile",
+        "item_number": "4347852",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 322,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 9641,
+        "uom": "EA",
+        "vendor_part_number": "WEN-38472"
+      },
+      {
+        "amount_cents": 3230,
+        "delivery_note_numbers": [
+          "DN-53746840"
+        ],
+        "description": "Speaker cable 2.5 mm2 blue",
+        "item_number": "8652375",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 17,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 190,
+        "uom": "M",
+        "vendor_part_number": "WEN-54970C"
+      },
+      {
+        "amount_cents": 432168,
+        "delivery_note_numbers": [
+          "DN-53746840"
+        ],
+        "description": "Flexible conduit 32 mm red",
+        "item_number": "3175423",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 11,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 39288,
+        "uom": "M",
+        "vendor_part_number": "WEN-14425A"
+      },
+      {
+        "amount_cents": 202,
+        "delivery_note_numbers": [
+          "DN-53746840"
+        ],
+        "description": "Microscope slides 25 x 75 mm RNase free",
+        "item_number": "9674029",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 101,
+        "uom": "EA",
+        "vendor_part_number": "WEN-35077"
+      },
+      {
+        "amount_cents": 7197,
+        "delivery_note_numbers": [
+          "DN-53746840"
+        ],
+        "description": "Pipette tips 10 uL gamma irradiated",
+        "item_number": "4003362",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7197,
+        "uom": "PK",
+        "vendor_part_number": "WEN-41891A"
+      }
+    ],
+    "po_reference": "PO-93738768",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880022917570",
+      "bank_name": "Maldeford Trust Bank",
+      "routing_number": "994978704"
+    },
+    "subtotal_cents": 3547199,
+    "total_cents": 3547199,
+    "vendor_code": "V012",
+    "vendor_name": "Wendorrow Cable Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880022917570",
+        "amount_cents": 3547199,
+        "invoice_number": "WEN/674182",
+        "vendor_code": "V012"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 3547199,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-054",
+  "variant": "C10-b",
+  "vendor_evidence": []
+}

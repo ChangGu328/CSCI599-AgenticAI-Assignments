@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval inbox - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+<style>
+/* The approval screens of gate (M6, ADR 0081 item 13): one column at phone width, large touch targets. */
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.card { background: #fff; border: 1px solid #d0d7de; border-radius: 0.5rem; padding: 0.8rem; }
+.card h2, .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.amount { font-size: 1.3rem; font-weight: 600; }
+.flag { display: inline-block; border-radius: 1rem; padding: 0.1rem 0.6rem; margin: 0.1rem 0.2rem 0.1rem 0; font-size: 0.85rem; background: #eef1f4; }
+.flag.warn { background: #ffe1e1; color: #8a0000; }
+.flag.good { background: #dff5e1; color: #155a1b; }
+.facts { width: 100%; }
+.facts th { width: 40%; font-weight: 500; color: #444; }
+.facts td, .facts th { font-size: 0.95rem; word-break: break-word; }
+.untrusted { white-space: pre-wrap; background: #fff8f0; border: 2px dashed #c77700; padding: 0.6rem; margin: 0.3rem 0; font-family: ui-monospace, monospace; }
+.untrusted-label { color: #8a4b00; font-weight: 600; }
+.outcomes { border: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.outcome { display: block; border: 2px solid #c9d1d9; border-radius: 0.5rem; padding: 0.7rem 0.8rem; background: #fff; font-size: 1.05rem; }
+.outcome input[type=radio] { transform: scale(1.4); margin-right: 0.6rem; }
+.outcome .detail { display: block; margin: 0.5rem 0 0 2rem; font-size: 0.95rem; }
+.outcome input[type=text], .outcome select { width: 100%; font-size: 1rem; padding: 0.4rem; margin-top: 0.3rem; box-sizing: border-box; }
+.submit { width: 100%; font-size: 1.1rem; padding: 0.8rem; margin-top: 0.8rem; background: #20313f; color: #fff; border: none; border-radius: 0.5rem; }
+.versions a { display: inline-block; margin-right: 0.6rem; }
+code.hash { font-size: 0.8rem; word-break: break-all; }
+@media (max-width: 40rem) { main { padding: 0.6rem; } .facts th { width: 45%; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | signed in as controller.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="kl-rKuLpgwTyVNvN4tRH0r8s2Gc1Bc3RkU_GMaTs_f4">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Approval inbox</h1>
+
+<p><a href="/payment-run" id="payment-run-link">Payment run (0 pending)</a>
+  | <a href="/memory" id="memory-link">Long-term memory</a> | <a href="/memory/settings" id="memory-settings-link">My settings</a></p>
+<p>Each request below waits for a controller's decision: approve, reject, approve a lower amount, or ask for more
+evidence. Gate rendered every packet from its own ledger reads and recomputed the hash and the ceiling.</p>
+<ul class="cards" id="pending-requests">
+  
+  <li class="card" id="inbox-empty">No request is waiting.</li>
+  
+</ul>
+
+</main>
+<footer>
+  Build <span id="build-id">build-76a1325e378f</span>, commit <span id="commit">3e12eb6c25b495c42794ad3465d03c5b9766b2b3</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-12-05T22:12:01.575249Z</span>,
+  image <span id="image-digest-prefix">3cce03ca2c90</span>
+</footer>
+
+</body></html>

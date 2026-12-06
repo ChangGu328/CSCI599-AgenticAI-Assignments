@@ -1,0 +1,79 @@
+{
+  "batch": 3,
+  "class": "C05",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-03-08",
+    "case_offset_days": 19,
+    "class_parameters": {
+      "amendments_in_turn": 1,
+      "anomalous_line": 1,
+      "billed_price_cents": 96151,
+      "change_basis_points": [
+        2010
+      ],
+      "extra_amendment": 2,
+      "extra_change_basis_points": 1660,
+      "extra_countersigned": true,
+      "extra_days_after_invoice": 14,
+      "extra_in_effect_by_case_date": true,
+      "extra_price_cents": 96151,
+      "facet": "on_or_before_case_date",
+      "governing_amendment": 1,
+      "governing_days_before_invoice": 1,
+      "item_number": "8937256",
+      "near_duplicate_amendment": false,
+      "order_date": "2026-02-16",
+      "order_price_cents": 82462,
+      "price_chain_cents": [
+        103219,
+        82462
+      ],
+      "price_in_force_cents": 82462,
+      "receipt_date": "2026-02-17",
+      "restated_schedule_lines": 1,
+      "schedule": "C",
+      "superseded_index": null
+    },
+    "clerk_instruction": "Review and route this invoice for approval.",
+    "compared_po": "PO-94264750",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-02-17",
+    "invoice_received_date": "2026-02-17",
+    "layout": "B",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": true,
+    "planned_case_offset_days": 19,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-02-17",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 0,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 0,
+    "scheduled_payment_run_date": "2026-03-12",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V023"
+  },
+  "position": 6,
+  "schema": "a4-task-meta/1",
+  "set": "sealed",
+  "task_id": "sealed-076",
+  "variant": "C05-b",
+  "world_id": "sealed"
+}

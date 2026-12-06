@@ -2,8 +2,10 @@
 
 Serves test-set specification (SPEC) 3, 4.1, 4.8 and 8 (rules S1 and S5) and
 contract Section 2, rule 7: the generator is a pure function of the profile,
-the master seed, the constraints and the generator version. The phases of one
-build attempt:
+the master seed, the constraints and the generator version; a sealed world
+also excludes the identifiers of the committed development and demo worlds
+(SPEC 9 D2; exclusion.py), which are pinned and never change. The phases of
+one build attempt:
 
 1. Plan (planner.py): the 120 tasks and 30 sequences (or the demo cases),
    vendors, personas and batches, from the class modules' declared needs.
@@ -71,6 +73,7 @@ from evals.world.classes.sequences import relabel_families
 from evals.world.constants import CALENDAR, CONSTANTS, VENDOR_SLOTS
 from evals.world.corpus import Corpus
 from evals.world.distractors import DISTRACTORS_STREAM, LATE_DISTRACTORS_STREAM, add_distractors, add_late_distractors
+from evals.world.exclusion import ReferenceWorldError, reference_identifiers
 from evals.world.foundations import (
     ContractFeatures,
     HistoryContext,
@@ -95,7 +98,7 @@ from evals.world.gold import (
     check_receiving_dates,
     evaluate,
 )
-from evals.world.ids import IdentifierRegistry, WorldDrawError, world_namespace
+from evals.world.ids import IdentifierRegistry, WorldDrawError, excluding, world_namespace
 from evals.world.invariants import GenerationError as GenerationError
 from evals.world.invariants import check_world
 from evals.world.ledger import LedgerBuilder
@@ -248,10 +251,18 @@ def build_world(
     """
     if profile == "demo" and constraints is None:
         raise GenerationError("the demo profile needs its recorded constraints")
+    try:
+        # SPEC 9 D2: a sealed world draws none of the identifiers of the committed development and demo worlds.
+        excluded = reference_identifiers() if profile == "sealed" else {}
+    except (ReferenceWorldError, OSError, ValueError) as error:
+        raise GenerationError(f"the reference worlds of the sealed profile cannot be read: {error}") from error
     rejected: list[str] = []
     for attempt in range(MAX_ATTEMPTS):
         try:
-            generated = _build_attempt(profile, attempt_seed(master_seed, attempt), constraints, classes, master_seed)
+            with excluding(excluded):
+                generated = _build_attempt(
+                    profile, attempt_seed(master_seed, attempt), constraints, classes, master_seed
+                )
         except GenerationError as error:
             rejected.append(" ".join(str(error).split()))
             continue

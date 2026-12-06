@@ -1,0 +1,115 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 558762,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "2dc8a5bc-2952-52f0-b18e-f6ec74cf8cf3",
+      "section_number": "2",
+      "version_hash": "ea350f28e7240313554aa0f727f54a67b83c2354c6ceb518884cb518b42c46f3"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "2dc8a5bc-2952-52f0-b18e-f6ec74cf8cf3",
+        "section_number": "2",
+        "version_hash": "ea350f28e7240313554aa0f727f54a67b83c2354c6ceb518884cb518b42c46f3"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-29",
+        "item_number": "9535019"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-27",
+    "invoice_date": "2025-12-29",
+    "invoice_number": "ULR-2280770",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1458,
+        "delivery_note_numbers": [],
+        "description": "Braided hose 25 mm blue",
+        "item_number": "9535019",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1458,
+        "uom": "M",
+        "vendor_part_number": "ULR-95946"
+      },
+      {
+        "amount_cents": 557304,
+        "delivery_note_numbers": [],
+        "description": "Speaker cable 4 mm2 red",
+        "item_number": "6751478",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 92884,
+        "uom": "M",
+        "vendor_part_number": "ULR-75762"
+      }
+    ],
+    "po_reference": "PO-58295398",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058831020",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 558762,
+    "total_cents": 558762,
+    "vendor_code": "V007",
+    "vendor_name": "Ulrorrow Tubing Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058831020",
+        "amount_cents": 558624,
+        "invoice_number": "ULR-2280770",
+        "vendor_code": "V007"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 558624,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-080",
+  "variant": "C04-a",
+  "vendor_evidence": []
+}

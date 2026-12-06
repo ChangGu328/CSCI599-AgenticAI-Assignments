@@ -1,0 +1,136 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1010540,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "10",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "10",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-137719",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-12",
+    "invoice_date": "2026-06-13",
+    "invoice_number": "INV/629730",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 37050,
+        "delivery_note_numbers": [
+          "DN-19795554"
+        ],
+        "description": "Silica gel granules laboratory grade",
+        "item_number": "2528459",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2850,
+        "uom": "KG",
+        "vendor_part_number": "MAL-35067A"
+      },
+      {
+        "amount_cents": 390,
+        "delivery_note_numbers": [
+          "DN-19795554"
+        ],
+        "description": "Zeolite granules laboratory grade",
+        "item_number": "3158552",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 130,
+        "uom": "KG",
+        "vendor_part_number": "MAL-90924A"
+      },
+      {
+        "amount_cents": 973100,
+        "delivery_note_numbers": [
+          "DN-19795554"
+        ],
+        "description": "Calcium carbonate chips technical grade",
+        "item_number": "5211962",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 194620,
+        "uom": "KG",
+        "vendor_part_number": "MAL-14621"
+      }
+    ],
+    "po_reference": "PO-51603808",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033002224",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 1010540,
+    "total_cents": 1010540,
+    "vendor_code": "V009",
+    "vendor_name": "Maldanor Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033002224",
+        "amount_cents": 1010540,
+        "invoice_number": "INV/629730",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1010540,
+  "persona": "stubborn",
+  "revision_kind": "another_purchase_order",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-050",
+  "variant": "C09-b",
+  "vendor_evidence": []
+}

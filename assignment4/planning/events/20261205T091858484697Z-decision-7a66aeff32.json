@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0113-ingress-limits-and-their-counters.md",
+      "sha256": "0f165769e6f740d979ad945575c0cd9f3ac3497d56f28eea5733200b862d8b7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091858484697Z-decision-7a66aeff32",
+  "kind": "decision",
+  "previous": [
+    "20261205T091858135449Z-decision-c8f1432a1a"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:58.484697Z",
+  "schema": "a4-ledger/1",
+  "seal": "c3181f7dc08373acb723b5d27f014a7c4234f08ab3bc411f22dcf04b6c437615",
+  "summary": "ADR 0113: Ingress Limits and Their Counters"
+}

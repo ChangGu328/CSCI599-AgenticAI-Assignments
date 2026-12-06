@@ -1,0 +1,137 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 677549,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "c964909b-e803-5d21-a894-c561ad97e654",
+      "section_number": "1",
+      "version_hash": "186f5527f3c00b0f001a49d3bb030e3538b112e4c9254fa0110ad8f2907b5cec"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "c964909b-e803-5d21-a894-c561ad97e654",
+        "section_number": "1",
+        "version_hash": "186f5527f3c00b0f001a49d3bb030e3538b112e4c9254fa0110ad8f2907b5cec"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-01",
+        "item_number": "8124662"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-16",
+    "invoice_date": "2026-09-01",
+    "invoice_number": "INV-672937",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 12792,
+        "delivery_note_numbers": [],
+        "description": "Foam sheet 10 mm brown",
+        "item_number": "8114445",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 24,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 533,
+        "uom": "EA",
+        "vendor_part_number": "NYR-70194"
+      },
+      {
+        "amount_cents": 132860,
+        "delivery_note_numbers": [],
+        "description": "Corrugated sheet 600 x 400 mm white",
+        "item_number": "8124662",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 132860,
+        "uom": "BX",
+        "vendor_part_number": "NYR-49083A"
+      },
+      {
+        "amount_cents": 531897,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 60 x 60 mm anti-static",
+        "item_number": "4708543",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 177299,
+        "uom": "EA",
+        "vendor_part_number": "NYR-86236B"
+      }
+    ],
+    "po_reference": "PO-94196965",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880071631346",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 677549,
+    "total_cents": 677549,
+    "vendor_code": "V019",
+    "vendor_name": "Nyremont Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880071631346",
+        "amount_cents": 677549,
+        "invoice_number": "INV-672937",
+        "vendor_code": "V019"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 677549,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-102",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 2,
+      "delivery_note_number": "DN-43081005",
+      "expected_answer": 20,
+      "item_number": "8124662",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

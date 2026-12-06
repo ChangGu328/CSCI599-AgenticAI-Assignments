@@ -1,0 +1,143 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1201923,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "7",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "7",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-779304",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-19",
+    "invoice_date": "2026-05-20",
+    "invoice_number": "DOR6492712",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 401800,
+        "delivery_note_numbers": [],
+        "description": "Ceramic fuse 5 A grey",
+        "item_number": "4761197",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 350,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1148,
+        "uom": "EA",
+        "vendor_part_number": "DOR-41315"
+      },
+      {
+        "amount_cents": 327568,
+        "delivery_note_numbers": [],
+        "description": "Circuit breaker 10 A black",
+        "item_number": "5515288",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 944,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 347,
+        "uom": "EA",
+        "vendor_part_number": "DOR-29609B"
+      },
+      {
+        "amount_cents": 110599,
+        "delivery_note_numbers": [],
+        "description": "Crimp terminal 1.5 mm2 black",
+        "item_number": "2683221",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 19,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5821,
+        "uom": "EA",
+        "vendor_part_number": "DOR-12668B"
+      },
+      {
+        "amount_cents": 379176,
+        "delivery_note_numbers": [],
+        "description": "Wire ferrule 0.75 mm2 black",
+        "item_number": "2265093",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1036,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 366,
+        "uom": "EA",
+        "vendor_part_number": "DOR-72725"
+      }
+    ],
+    "po_reference": "PO-78577757",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880004729511",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 1219143,
+    "total_cents": 1219143,
+    "vendor_code": "V035",
+    "vendor_name": "Dorresby Wiring Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880004729511",
+        "amount_cents": 1201923,
+        "invoice_number": "DOR6492712",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1201923,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-072",
+  "variant": "C02-a",
+  "vendor_evidence": []
+}

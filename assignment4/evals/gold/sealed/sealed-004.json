@@ -1,0 +1,136 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3440396,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "7646b380-33db-5192-be43-dfb6e6d18e6a",
+      "section_number": "1",
+      "version_hash": "e0c2520bdc443de11635a1dd78c2c9031ebdc27614716b7095f551b8e38b0274"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "7646b380-33db-5192-be43-dfb6e6d18e6a",
+        "section_number": "1",
+        "version_hash": "e0c2520bdc443de11635a1dd78c2c9031ebdc27614716b7095f551b8e38b0274"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-06",
+        "item_number": "3009990"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-21",
+    "invoice_date": "2026-06-06",
+    "invoice_number": "INV/917966",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 167420,
+        "delivery_note_numbers": [
+          "DN-97313853"
+        ],
+        "description": "Transfer pipettes 5 mL gamma irradiated",
+        "item_number": "3009990",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 22,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7610,
+        "uom": "EA",
+        "vendor_part_number": "ULR-92217"
+      },
+      {
+        "amount_cents": 2770,
+        "delivery_note_numbers": [
+          "DN-97313853"
+        ],
+        "description": "Transfer pipettes 7 mL gamma irradiated",
+        "item_number": "4429359",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2770,
+        "uom": "EA",
+        "vendor_part_number": "ULR-87873"
+      },
+      {
+        "amount_cents": 3270712,
+        "delivery_note_numbers": [
+          "DN-97313853"
+        ],
+        "description": "Elbow fitting 1/8 in bronze",
+        "item_number": "4617675",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 778,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4204,
+        "uom": "EA",
+        "vendor_part_number": "ULR-64771C"
+      }
+    ],
+    "po_reference": "PO-61048261",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880007769937",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 3440902,
+    "total_cents": 3440902,
+    "vendor_code": "V011",
+    "vendor_name": "Ulrevale Scientific Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880007769937",
+        "amount_cents": 3440396,
+        "invoice_number": "INV/917966",
+        "vendor_code": "V011"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3440396,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-004",
+  "variant": "C03-c",
+  "vendor_evidence": []
+}

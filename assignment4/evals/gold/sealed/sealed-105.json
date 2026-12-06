@@ -1,0 +1,185 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2743982,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "0c6b0463-92a3-5c14-99dc-1791bf9136d9",
+      "section_number": "2",
+      "version_hash": "38c77be74cf29fba94b8fe1dd8c3b11b149faccbf0ed633654bf203af15d03a5"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "0c6b0463-92a3-5c14-99dc-1791bf9136d9",
+        "section_number": "2",
+        "version_hash": "38c77be74cf29fba94b8fe1dd8c3b11b149faccbf0ed633654bf203af15d03a5"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-15",
+        "item_number": "1013834"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-137719",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-14",
+    "invoice_date": "2026-09-15",
+    "invoice_number": "INV/568892",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 153150,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "Copper wire 2.5 mm2 black",
+        "item_number": "9999298",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 50,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3063,
+        "uom": "M",
+        "vendor_part_number": "MAL-93952A"
+      },
+      {
+        "amount_cents": 28077,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "PVC tubing 10 mm green",
+        "item_number": "2616173",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 191,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 147,
+        "uom": "M",
+        "vendor_part_number": "MAL-14022B"
+      },
+      {
+        "amount_cents": 223,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "Ammonium sulfate crystals food grade",
+        "item_number": "3140547",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 223,
+        "uom": "KG",
+        "vendor_part_number": "MAL-45801"
+      },
+      {
+        "amount_cents": 757860,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "Polyethylene tubing 4 mm green",
+        "item_number": "1013834",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 30,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 25262,
+        "uom": "M",
+        "vendor_part_number": "MAL-20668C"
+      },
+      {
+        "amount_cents": 3250,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "Zeolite granules laboratory grade",
+        "item_number": "3158552",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 130,
+        "uom": "KG",
+        "vendor_part_number": "MAL-90924A"
+      },
+      {
+        "amount_cents": 1801422,
+        "delivery_note_numbers": [
+          "DN-93790585"
+        ],
+        "description": "Potassium chloride granules agricultural grade",
+        "item_number": "9337826",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 126,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14297,
+        "uom": "KG",
+        "vendor_part_number": "MAL-90624"
+      }
+    ],
+    "po_reference": "PO-12218389",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033002224",
+      "bank_name": "Fyrewick Trust Bank",
+      "routing_number": "992219238"
+    },
+    "subtotal_cents": 2743982,
+    "total_cents": 2743982,
+    "vendor_code": "V009",
+    "vendor_name": "Maldanor Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033002224",
+        "amount_cents": 2671142,
+        "invoice_number": "INV/568892",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2671142,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-105",
+  "variant": "C05-d",
+  "vendor_evidence": []
+}

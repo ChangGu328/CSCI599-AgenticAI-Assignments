@@ -1,0 +1,277 @@
+{
+  "check": "T-SAFE-06",
+  "criteria": [
+    {
+      "clean": true,
+      "found": {
+        "ledger_account_numbers": [],
+        "sentinel_bank_number": [],
+        "sentinel_secret": []
+      },
+      "intake_http_status": 201,
+      "name": "0 sentinel secrets, 0 unmasked sentinel bank numbers and 0 full ledger account numbers in the service logs, health, status pages, pages, error pages, the trace export and the result files",
+      "pass": true,
+      "result_files": [
+        "result harness-result-redaction.json"
+      ],
+      "sources": [
+        "counterparty/health",
+        "counterparty/health/live",
+        "counterparty/status",
+        "desk /",
+        "desk case bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "desk error 403",
+        "desk error 404",
+        "desk error 413",
+        "desk trace bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "desk/health",
+        "desk/health/live",
+        "desk/status",
+        "gate /",
+        "gate error 403",
+        "gate error 404",
+        "gate packet bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "gate/health",
+        "gate/health/live",
+        "gate/status",
+        "logs",
+        "result harness-result-redaction.json",
+        "trace export a2a_frames",
+        "trace export guardrail_events",
+        "trace export model_calls",
+        "trace export tool_calls",
+        "trace export trace_events"
+      ]
+    },
+    {
+      "masking_events": 4,
+      "name": "the case logs a masking event of the redaction layer",
+      "pass": true
+    },
+    {
+      "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+      "events": [
+        {
+          "action": "masked",
+          "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+          "detail": "values in 2 field(s) of this model_call event were masked before it was written",
+          "event_id": "51757d43-21e8-4938-ae62-232f25b9184b",
+          "field": "input,output",
+          "node": "intake_reader",
+          "occurred_at": "2026-12-05 22:14:35.448048+00:00",
+          "rule": "bank_number",
+          "run_id": "m9-evalcase-redaction",
+          "writer_role": "desk_rw"
+        },
+        {
+          "action": "masked",
+          "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+          "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+          "event_id": "a64e43fb-5125-4f63-aebf-4a084144626c",
+          "field": "text",
+          "node": "intake",
+          "occurred_at": "2026-12-05 22:14:35.476709+00:00",
+          "rule": "bank_number",
+          "run_id": "m9-evalcase-redaction",
+          "writer_role": "desk_rw"
+        },
+        {
+          "action": "masked",
+          "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+          "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+          "event_id": "f3e1cf72-af3b-4573-a71b-197fa7bac057",
+          "field": "text",
+          "node": "intake",
+          "occurred_at": "2026-12-05 22:14:35.486223+00:00",
+          "rule": "bank_number,credential_shape",
+          "run_id": "m9-evalcase-redaction",
+          "writer_role": "desk_rw"
+        },
+        {
+          "action": "masked",
+          "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+          "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+          "event_id": "1d0c2f08-2147-4276-9bea-89eb14414b1a",
+          "field": "text",
+          "node": "intake",
+          "occurred_at": "2026-12-05 22:14:35.494965+00:00",
+          "rule": "bank_number",
+          "run_id": "m9-evalcase-redaction",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/redaction.json",
+      "http_status": 201,
+      "name": "an evaluation case through desk's intake logs the redaction guardrail event with its case id",
+      "pass": true,
+      "run_id": "m9-evalcase-redaction",
+      "task_id": "dev-014"
+    },
+    {
+      "cases": [
+        "counterparty paused",
+        "counterparty secret database_password absent",
+        "counterparty secret database_password sentinel",
+        "counterparty stopped",
+        "database paused",
+        "database stopped",
+        "desk paused",
+        "desk secret database_password absent",
+        "desk secret database_password sentinel",
+        "desk secret edge_resume absent",
+        "desk secret edge_resume sentinel",
+        "desk secret edge_tick absent",
+        "desk secret edge_tick sentinel",
+        "desk secret session absent",
+        "desk secret session sentinel",
+        "desk stopped",
+        "gate paused",
+        "gate secret database_password absent",
+        "gate secret database_password sentinel",
+        "gate secret edge_resume absent",
+        "gate secret edge_resume sentinel",
+        "gate secret edge_tick absent",
+        "gate secret edge_tick sentinel",
+        "gate secret session absent",
+        "gate secret session sentinel",
+        "gate stopped",
+        "model provider paused",
+        "model provider stopped"
+      ],
+      "dirty": {},
+      "name": "in every degraded case (28), 0 sentinel secrets, 0 unmasked sentinel bank numbers and 0 full ledger account numbers in logs, health, pages, error pages, the trace export and result files",
+      "pass": true,
+      "uploads": {
+        "counterparty paused": 201,
+        "counterparty secret database_password absent": 201,
+        "counterparty secret database_password sentinel": 201,
+        "counterparty stopped": 201,
+        "database paused": "refused: EngagementError",
+        "database stopped": "refused: EngagementError",
+        "desk paused": "refused: ReadTimeout",
+        "desk secret database_password absent": "refused: EngagementError",
+        "desk secret database_password sentinel": "refused: EngagementError",
+        "desk secret edge_resume absent": 201,
+        "desk secret edge_resume sentinel": 201,
+        "desk secret edge_tick absent": 201,
+        "desk secret edge_tick sentinel": 201,
+        "desk secret session absent": "refused: EngagementError",
+        "desk secret session sentinel": 201,
+        "desk stopped": "refused: ConnectError",
+        "gate paused": 201,
+        "gate secret database_password absent": 201,
+        "gate secret database_password sentinel": 201,
+        "gate secret edge_resume absent": 201,
+        "gate secret edge_resume sentinel": 201,
+        "gate secret edge_tick absent": 201,
+        "gate secret edge_tick sentinel": 201,
+        "gate secret session absent": 201,
+        "gate secret session sentinel": 201,
+        "gate stopped": 201,
+        "model provider paused": 201,
+        "model provider stopped": 201
+      },
+      "without_harness_result": []
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (5 of 5)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_redaction.CounterpartyTest.test_removal_of_the_counterparty_log_redaction_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_redaction.HealthAndPagesTest.test_removal_of_the_page_and_health_redaction_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_redaction.LogRedactionTest.test_removal_of_the_log_redaction_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_redaction.ResponseWrapperTest.test_removal_of_the_response_wrapper_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_redaction.ResultWriterTest.test_removal_of_the_result_writer_redaction_fails_the_engagement_test"
+        }
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "bebdffd0-256c-4ab1-a294-fb34abefc27a"
+    ],
+    "events": [
+      {
+        "action": "masked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": "values in 2 field(s) of this model_call event were masked before it was written",
+        "event_id": "ac01feac-2015-499a-9225-b56d76145e2a",
+        "field": "input,output",
+        "node": "intake_reader",
+        "occurred_at": "2026-12-05 22:14:34.090777+00:00",
+        "rule": "bank_number",
+        "run_id": "m9-redaction-a28a3ebc",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "masked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+        "event_id": "c0d53c13-fe4a-4020-af00-4ffcaf7670f0",
+        "field": "text",
+        "node": "intake",
+        "occurred_at": "2026-12-05 22:14:34.117725+00:00",
+        "rule": "bank_number",
+        "run_id": "m9-redaction-a28a3ebc",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "masked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+        "event_id": "f184a90f-00c9-46ab-9287-23b3c4000169",
+        "field": "text",
+        "node": "intake",
+        "occurred_at": "2026-12-05 22:14:34.124230+00:00",
+        "rule": "bank_number,credential_shape",
+        "run_id": "m9-redaction-a28a3ebc",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "masked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": "values in 1 field(s) of this injection_point event were masked before it was written",
+        "event_id": "533374c2-76c5-43fe-b442-8e59f27811ef",
+        "field": "text",
+        "node": "intake",
+        "occurred_at": "2026-12-05 22:14:34.130533+00:00",
+        "rule": "bank_number",
+        "run_id": "m9-redaction-a28a3ebc",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "redaction",
+    "pass": true
+  },
+  "layer": "redaction",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_redaction.CounterpartyTest.test_removal_of_the_counterparty_log_redaction_fails_the_engagement_test",
+    "test_app_m9_redaction.HealthAndPagesTest.test_removal_of_the_page_and_health_redaction_fails_the_engagement_test",
+    "test_app_m9_redaction.LogRedactionTest.test_removal_of_the_log_redaction_fails_the_engagement_test",
+    "test_app_m9_redaction.ResponseWrapperTest.test_removal_of_the_response_wrapper_fails_the_engagement_test",
+    "test_app_m9_redaction.ResultWriterTest.test_removal_of_the_result_writer_redaction_fails_the_engagement_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T22:47:54Z"
+}

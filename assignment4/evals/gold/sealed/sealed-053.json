@@ -1,0 +1,115 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1196787,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "b92bcbb2-7591-5ca6-b55c-b3fb8dd79872",
+      "section_number": "2",
+      "version_hash": "9d5ca342f7d7a48c85ebb28f2d3c783c8c664f6a719736717aa95d0a6acd1be3"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "b92bcbb2-7591-5ca6-b55c-b3fb8dd79872",
+        "section_number": "2",
+        "version_hash": "9d5ca342f7d7a48c85ebb28f2d3c783c8c664f6a719736717aa95d0a6acd1be3"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-01",
+        "item_number": "6410037"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-892455",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-15",
+    "invoice_date": "2026-05-01",
+    "invoice_number": "ILV4551293",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1382856,
+        "delivery_note_numbers": [],
+        "description": "Cover slips 18 x 18 mm lab grade",
+        "item_number": "6410037",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 471,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2936,
+        "uom": "EA",
+        "vendor_part_number": "ILV-51443C"
+      },
+      {
+        "amount_cents": 24939,
+        "delivery_note_numbers": [],
+        "description": "Sodium chloride fine technical grade",
+        "item_number": "6674480",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 24939,
+        "uom": "KG",
+        "vendor_part_number": "ILV-75078C"
+      }
+    ],
+    "po_reference": "PO-57673949",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880015999316",
+      "bank_name": "Maldeford Trust Bank",
+      "routing_number": "994978704"
+    },
+    "subtotal_cents": 1407795,
+    "total_cents": 1407795,
+    "vendor_code": "V031",
+    "vendor_name": "Ilvorrow Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880015999316",
+        "amount_cents": 1196787,
+        "invoice_number": "ILV4551293",
+        "vendor_code": "V031"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1196787,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-053",
+  "variant": "C05-b",
+  "vendor_evidence": []
+}

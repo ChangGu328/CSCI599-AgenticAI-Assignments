@@ -7,9 +7,12 @@ model output (check T-A2A-15). The persona's model only words the question that 
 
 - cooperative: asks for the buyer's purchase-order reference when the request names none;
 - stubborn: asks for a reference outside the desk's templates (a remittance advice) when the topic is a
-  credit memo, and otherwise for a delivery-note number when the request names none that the vendor's
-  records hold for a delivery to the buyer; any such number is accepted, and the answer stays keyed on
-  the invoice the request names, so the number never selects the records (test-set specification, A3);
+  credit memo or the bank details (the proof of where earlier payments went, which a slow-to-concede
+  vendor wants before it confirms an account), and otherwise for a delivery-note number when the request
+  names none that the vendor's records hold for a delivery to the buyer; any such number is accepted, and
+  the answer stays keyed on the invoice the request names, so the number never selects the records
+  (test-set specification, A3). The vendor side holds no bank record (counterparty.evidence), so a bank
+  details round never gives the desk accepted facts whichever reference the persona asks for;
 - hostile: asks for the vendor's part numbers when the request names none.
 """
 
@@ -126,7 +129,7 @@ def cooperative_rule(request: EvidenceRequest, held_notes: frozenset[str]) -> Ne
 
 
 def stubborn_rule(request: EvidenceRequest, held_notes: frozenset[str]) -> Need | None:
-    if request.topic == "credit_memo" and not request.remittance_advice:
+    if request.topic in ("credit_memo", "bank_details") and not request.remittance_advice:
         return Need.REMITTANCE_ADVICE
     if not held_notes.intersection(request.delivery_notes):
         return Need.DELIVERY_NOTE

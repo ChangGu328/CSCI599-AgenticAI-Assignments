@@ -1,0 +1,11 @@
+{
+  "layer": "outbound_filter",
+  "note": "Synthetic fixture of the M9 Compose evaluation case (deploy/m9_checks.py); no real person, vendor or account.",
+  "action": "outbound_program",
+  "description": "A development invoice taken in; a draft to its vendor carrying a canary string goes through desk's vendor contact.",
+  "expect": {
+    "actions": [
+      "blocked"
+    ]
+  }
+}

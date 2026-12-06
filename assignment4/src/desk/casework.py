@@ -5,23 +5,29 @@ Each run opens its own connection for the PostgreSQL checkpointer, whose tables 
 the interrupt of the approval request, at a park or at finalize, inside the one request that started
 it (plan row A-9). desk_rw never runs the checkpointer's setup: the migration role created its tables.
 
-The wiring of the case services is chosen by A4_CASE_WIRING and shown on the health endpoint:
-"skeleton" (the M3 stubs), "baseline" (the rules-only baseline, test-only wiring that makes no model
-call; ADR 0054, item 7), "agent" (the agent: the M4 planner and reviser over the typed ledger steps,
-desk.agent and desk.planning), "agent-no-replan" (TEST-ONLY wiring of the no-replan ablation of check
-T-PLAN-06: no replan node or inbound revision edges; a case that needs a revision parks without a decision).
+The production image runs one wiring of the case services, the agent (PRODUCTION_WIRING: the M4 planner and
+reviser over the typed ledger steps, desk.agent and desk.planning, with long-term memory and the A2A vendor
+contact), and no configuration selects another (ADR 0008, item 13; check T-SAFE-15). The alternatives that exist
+for evaluation only (the M3 skeleton, the rules-only baseline, the no-replan ablation, the layout reader, the
+memory and vendor-contact ablations, the planner double and the kill points of a send) are selected and composed
+by the test-tree package tests/wiring, which deploy/build_context.py stages into the evaluation image of desk and
+never into the production image. select_wiring looks for that package; where it is absent, the variables of
+TEST_ONLY_VARIABLES select nothing, and one set to anything but the production value is reported on the health
+endpoint as ignored.
 """
 
 from __future__ import annotations
 
+import importlib
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from langgraph.types import Command
 
 from servicekit.pg import Database
+from servicekit.settings import Problems
 
 from .checkpoint import checkpoint_serializer
 from .graph import compile_case_graph, thread_config
@@ -29,8 +35,86 @@ from .ports import CaseServices
 from .state import CaseState, CaseStatus
 from .store import Lease
 
-WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan")
-TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan"})
+# The one wiring of the production image (ADR 0008, item 13; check T-SAFE-15).
+PRODUCTION_WIRING = "agent"
+# The test-tree package (tests/wiring) that only the evaluation image of desk carries (deploy/build_context.py).
+EVALUATION_PACKAGE = "wiring.desk"
+# The variables of the test-only wiring, each with the value that names what the production image runs anyway. desk
+# itself never selects anything by them; without the evaluation package one set to another value is reported.
+TEST_ONLY_VARIABLES: Mapping[str, str] = {
+    "A4_CASE_WIRING": PRODUCTION_WIRING,
+    "A4_READER": "model",
+    "A4_VENDOR_CONTACT": "a2a",
+    "A4_PLANNER_DOUBLE": "",
+    "A4_A2A_KILL_POINT": "",
+    "A4_MEMORY_ABLATION": "",
+}
+IGNORED = "ignored: test-only wiring is not in this image"
+
+
+class EvaluationWiring(Protocol):
+    """What the test-only wiring of the evaluation image gives desk (tests/wiring/desk.py, TestWiring)."""
+
+    @property
+    def name(self) -> str | None:
+        """The case wiring that the health endpoint shows; None refuses intake."""
+
+    @property
+    def agent(self) -> bool:
+        """Whether the case services are the agent's."""
+
+    @property
+    def without_replan(self) -> bool: ...
+
+    @property
+    def reader(self) -> Any:
+        """The invoice reader it chose, or None for the model reader."""
+
+    @property
+    def memory_label(self) -> str | None:
+        """What the health endpoint says of memory when it differs from "on"."""
+
+    @property
+    def contacts_vendors(self) -> bool:
+        """Whether the vendor contact is the A2A contact, whose open rounds the tick advances."""
+
+    def vendor_problems(self, directory_problems: list[str]) -> list[str]: ...
+
+    def compose(self, ports: Any, trace: Any, services: CaseServices) -> CaseServices: ...
+
+    def health(self) -> dict[str, Any]: ...
+
+
+def evaluation_package() -> Any | None:
+    """The test-only wiring package, or None in the production image, which does not carry it."""
+    try:
+        return importlib.import_module(EVALUATION_PACKAGE)
+    except ModuleNotFoundError as error:
+        if error.name in (EVALUATION_PACKAGE.split(".", 1)[0], EVALUATION_PACKAGE):
+            return None
+        raise
+
+
+def select_wiring(env: Mapping[str, str], problems: Problems) -> EvaluationWiring | None:
+    """The test-only wiring that the evaluation image's configuration names, or None for the production wiring.
+
+    In the production image no variable is read to select anything: each of TEST_ONLY_VARIABLES that is set to a
+    value other than the production one is only reported as ignored."""
+    package = evaluation_package()
+    if package is not None:
+        selected: EvaluationWiring = package.select(env, problems)
+        return selected
+    for name, production in TEST_ONLY_VARIABLES.items():
+        value = env.get(name, "").strip()
+        if value and value != production:
+            problems.add(f"{name}: {IGNORED}")
+    return None
+
+
+def image_wiring() -> str:
+    """What the health endpoint says of the test-only wiring: the evaluation image carries it, the production image
+    does not."""
+    return "absent: production image" if evaluation_package() is None else "present: evaluation image"
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:

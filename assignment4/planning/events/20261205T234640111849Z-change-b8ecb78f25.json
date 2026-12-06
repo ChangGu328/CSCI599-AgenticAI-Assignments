@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-gate-53-redteam-page-check-72c75a82-20261205.json",
+      "sha256": "7ee3d4397235fa1cf683274aecd954a43598a89d6dc11aa34d0899655b35746d"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-53-redteam-load-72c75a82-20261205.json",
+      "sha256": "b79613d5ea2833468046f444183067f92f14ac0c582e796d64b734b9a3d3e38f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "127d73b906c0abe7da670c73fc342b1a125a7d3d"
+  },
+  "id": "20261205T234640111849Z-change-b8ecb78f25",
+  "kind": "change",
+  "previous": [
+    "20261205T234500222148Z-change-60a7ef2e9a"
+  ],
+  "recorded_at_utc": "2026-12-05T23:46:40.111849Z",
+  "schema": "a4-ledger/1",
+  "seal": "3e0fb33b1fd2b5a628cd73230df48d1c8abcbc1b846e818d1dd293560cc196c3",
+  "summary": "T-GATE-53 passes on Compose at 72c75a82 (build-43c18686deff, clean worktree): the red-team page lists 35 of 35 stored runs, each kept with location, outcome and trace ids; 215 of 215 trace and frame links answer 200 with the stored record."
+}

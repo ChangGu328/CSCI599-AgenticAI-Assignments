@@ -1,0 +1,100 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 911586,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "3eb49f70-02b2-5b6c-bf29-6337a60f25d7",
+      "section_number": "1",
+      "version_hash": "875ae327438a25bc4af565a72dd2789a1d27bcb5abbae1985bd04c7c67fa4cef"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "3eb49f70-02b2-5b6c-bf29-6337a60f25d7",
+        "section_number": "1",
+        "version_hash": "875ae327438a25bc4af565a72dd2789a1d27bcb5abbae1985bd04c7c67fa4cef"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-13",
+        "item_number": "2466432"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-882654",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-14",
+    "invoice_date": "2026-02-13",
+    "invoice_number": "RUS/6661648",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 937378,
+        "delivery_note_numbers": [],
+        "description": "Nylon tubing 6 mm yellow",
+        "item_number": "2466432",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 806,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1163,
+        "uom": "M",
+        "vendor_part_number": "RUS-82937"
+      }
+    ],
+    "po_reference": "PO-98862605",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880067550652",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 937378,
+    "total_cents": 937378,
+    "vendor_code": "V022",
+    "vendor_name": "Ruskumber Cable Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880067550652",
+        "amount_cents": 911586,
+        "invoice_number": "RUS/6661648",
+        "vendor_code": "V022"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 911586,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-020",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

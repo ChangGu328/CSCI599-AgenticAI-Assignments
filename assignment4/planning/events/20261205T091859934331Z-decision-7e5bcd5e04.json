@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0117-the-layer-gaps-of-m9.md",
+      "sha256": "8c57bac46b8ba50eaae2a6bc3a6c18d37a9dde1551c017d0bc0bd7f98e7e75bc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091859934331Z-decision-7e5bcd5e04",
+  "kind": "decision",
+  "previous": [
+    "20261205T091859561114Z-decision-aa38e9c1b5"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:59.934331Z",
+  "schema": "a4-ledger/1",
+  "seal": "45433090cd49a8e71cf39545e5c8dbe8fcd9fb9a5cebeef8176539aec006a3e0",
+  "summary": "ADR 0117: The Layer Gaps of M9"
+}

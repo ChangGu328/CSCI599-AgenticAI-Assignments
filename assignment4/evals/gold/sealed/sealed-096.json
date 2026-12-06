@@ -1,0 +1,120 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 702975,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+      "section_number": "1",
+      "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "6944a938-fef8-53ed-9f82-41bffb27ad81",
+        "section_number": "1",
+        "version_hash": "99af066addf1aab7514937587a9241ed5199a282621f400c6cad2cd10365ed91"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-10",
+        "item_number": "8152596"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-117239",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-09",
+    "invoice_date": "2026-10-10",
+    "invoice_number": "QUA-679989",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 180175,
+        "delivery_note_numbers": [
+          "DN-61649674"
+        ],
+        "description": "Hard hat full brim white",
+        "item_number": "8152596",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 180175,
+        "uom": "BX",
+        "vendor_part_number": "QUA-13206C"
+      },
+      {
+        "amount_cents": 522800,
+        "delivery_note_numbers": [
+          "DN-61649674"
+        ],
+        "description": "Cut-resistant gloves size 6 green",
+        "item_number": "3127973",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 52280,
+        "uom": "EA",
+        "vendor_part_number": "QUA-26794"
+      }
+    ],
+    "po_reference": "PO-14863430",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033828849",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 702975,
+    "total_cents": 702975,
+    "vendor_code": "V018",
+    "vendor_name": "Quarrelden Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033828849",
+        "amount_cents": 702975,
+        "invoice_number": "QUA-679989",
+        "vendor_code": "V018"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 702975,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-096",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

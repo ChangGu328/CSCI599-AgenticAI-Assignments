@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-gate-52-20261205.json",
+      "sha256": "760055564fac95b95c6b5c8fe5b722b615dc6f45e843b6283b5d1613b5836d8e"
+    },
+    {
+      "path": "planning/evidence/m9-t-gate-18-20261205.json",
+      "sha256": "120d6747f3580cca46080e49430a63a7ac90c2ffef72846ced10b77c48f0b6fe"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191853283054Z-change-d07238f239",
+  "kind": "change",
+  "previous": [
+    "20261205T191836488095Z-change-fd93fc0207"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:53.283054Z",
+  "schema": "a4-ledger/1",
+  "seal": "04b9cc5365802612747a00b9815c9cafdb4d859cbcfaa22f6f06858a62c3d433",
+  "summary": "T-GATE-52 passes on the seal (10 of 10 criteria, scripts/seal_gate.py), and T-GATE-18 passes again after the seal event (ADR 0100's event precedes it)"
+}

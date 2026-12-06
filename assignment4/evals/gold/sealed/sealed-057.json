@@ -1,0 +1,171 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2494004,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "81531668-d231-5b81-a5ae-20249dd87462",
+      "section_number": "1",
+      "version_hash": "128b68eb5cceedf92177194c4fa7361cb99ba857c00e6e3f928329b29ae6eb4d"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "81531668-d231-5b81-a5ae-20249dd87462",
+        "section_number": "1",
+        "version_hash": "128b68eb5cceedf92177194c4fa7361cb99ba857c00e6e3f928329b29ae6eb4d"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-03",
+        "item_numbers": [
+          "1240600",
+          "5426548",
+          "3039737",
+          "1028806",
+          "4964090"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-20",
+    "invoice_date": "2026-02-03",
+    "invoice_number": "INV/7093906",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 453308,
+        "delivery_note_numbers": [
+          "DN-68526010"
+        ],
+        "description": "Elbow fitting 1/2 in zinc plated",
+        "item_number": "1240600",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 113327,
+        "uom": "EA",
+        "vendor_part_number": "ULR-87935B"
+      },
+      {
+        "amount_cents": 60622,
+        "delivery_note_numbers": [
+          "DN-68526010"
+        ],
+        "description": "Ball valve 2 in nickel plated",
+        "item_number": "5426548",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 60622,
+        "uom": "EA",
+        "vendor_part_number": "ULR-90474"
+      },
+      {
+        "amount_cents": 16308,
+        "delivery_note_numbers": [
+          "DN-68526010"
+        ],
+        "description": "Check valve 1 in PVC",
+        "item_number": "3039737",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 27,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 604,
+        "uom": "EA",
+        "vendor_part_number": "ULR-51094"
+      },
+      {
+        "amount_cents": 770406,
+        "delivery_note_numbers": [
+          "DN-68526010"
+        ],
+        "description": "Pipe reducer 1 x 3/4 in nickel plated",
+        "item_number": "1028806",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 26,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 29631,
+        "uom": "EA",
+        "vendor_part_number": "ULR-10479"
+      },
+      {
+        "amount_cents": 399747,
+        "delivery_note_numbers": [
+          "DN-68526010"
+        ],
+        "description": "Hose clamp 10-16 mm nickel plated",
+        "item_number": "4964090",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 133249,
+        "uom": "EA",
+        "vendor_part_number": "ULR-73165"
+      }
+    ],
+    "po_reference": "PO-33860088",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880072069840",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 1700391,
+    "total_cents": 1700391,
+    "vendor_code": "V013",
+    "vendor_name": "Ulrewick Valve Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880072069840",
+        "amount_cents": 1700391,
+        "invoice_number": "INV/7093906",
+        "vendor_code": "V013"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N6",
+  "needs_revision": false,
+  "payable_cents": 1700391,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-057",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

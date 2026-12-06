@@ -1,0 +1,164 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1368131,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "920ea0cd-d3be-5521-ab9d-2b06650f0e36",
+      "section_number": "7",
+      "version_hash": "67ddc62571e599534269446062f2c45b74763cb0900f39930a2ffd1cbbc01eda"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 5,
+      "clause": {
+        "document_id": "920ea0cd-d3be-5521-ab9d-2b06650f0e36",
+        "section_number": "7",
+        "version_hash": "67ddc62571e599534269446062f2c45b74763cb0900f39930a2ffd1cbbc01eda"
+      },
+      "kind": "tax_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-08-08"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-454330",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-22",
+    "invoice_date": "2026-08-08",
+    "invoice_number": "GAL198703",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 584797,
+        "delivery_note_numbers": [
+          "DN-24360152"
+        ],
+        "description": "Terminal block 6 mm2 blue",
+        "item_number": "4987233",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 379,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1543,
+        "uom": "EA",
+        "vendor_part_number": "GAL-27596C"
+      },
+      {
+        "amount_cents": 747118,
+        "delivery_note_numbers": [
+          "DN-24360152"
+        ],
+        "description": "Cable tie 300 mm blue",
+        "item_number": "2577744",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 19,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 39322,
+        "uom": "EA",
+        "vendor_part_number": "GAL-52410C"
+      },
+      {
+        "amount_cents": 35980,
+        "delivery_note_numbers": [
+          "DN-24360152"
+        ],
+        "description": "Cable gland M32 black",
+        "item_number": "8063804",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35980,
+        "uom": "EA",
+        "vendor_part_number": "GAL-17518"
+      },
+      {
+        "amount_cents": 236,
+        "delivery_note_numbers": [
+          "DN-24360152"
+        ],
+        "description": "Ceramic fuse 16 A black",
+        "item_number": "6980441",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 118,
+        "uom": "EA",
+        "vendor_part_number": "GAL-63968"
+      },
+      {
+        "amount_cents": 47748,
+        "delivery_note_numbers": [],
+        "description": "State sales tax 3.49%",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 5,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-81698264",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880010615625",
+      "bank_name": "Maldeford Trust Bank",
+      "routing_number": "994978704"
+    },
+    "subtotal_cents": 1415879,
+    "total_cents": 1415879,
+    "vendor_code": "V015",
+    "vendor_name": "Galdanor Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880010615625",
+        "amount_cents": 1368131,
+        "invoice_number": "GAL198703",
+        "vendor_code": "V015"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1368131,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-087",
+  "variant": "C12-c",
+  "vendor_evidence": []
+}

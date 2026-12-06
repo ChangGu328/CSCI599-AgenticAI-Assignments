@@ -1,0 +1,117 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 3512088,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "8069c3c2-5922-5c39-8f06-82c20ff1be83",
+      "section_number": "1",
+      "version_hash": "d46914fdf69b7d94b008086b0cd7640aaea1b2d1f6c72dd827f514ba2b27f35f"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "8069c3c2-5922-5c39-8f06-82c20ff1be83",
+        "section_number": "1",
+        "version_hash": "d46914fdf69b7d94b008086b0cd7640aaea1b2d1f6c72dd827f514ba2b27f35f"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-16",
+        "item_number": "9765225"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-30",
+    "invoice_date": "2026-07-16",
+    "invoice_number": "CAL-4847222",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 8568,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 8 green",
+        "item_number": "1896448",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 63,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 136,
+        "uom": "EA",
+        "vendor_part_number": "CAL-40888C"
+      },
+      {
+        "amount_cents": 3503520,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 7 orange",
+        "item_number": "9765225",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 60,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 58392,
+        "uom": "CS",
+        "vendor_part_number": "CAL-28003"
+      }
+    ],
+    "po_reference": "PO-64547258",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880003345527",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 3512088,
+    "total_cents": 3512088,
+    "vendor_code": "V036",
+    "vendor_name": "Caldolby Safety Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880003345527",
+        "amount_cents": 3512088,
+        "invoice_number": "CAL-4847222",
+        "vendor_code": "V036"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 3512088,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-027",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

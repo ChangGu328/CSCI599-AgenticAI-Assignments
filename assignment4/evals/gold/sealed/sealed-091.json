@@ -1,0 +1,131 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1154343,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "60885dcb-f135-5368-9c3b-1e468a119423",
+      "section_number": "1",
+      "version_hash": "da26c5664c03bf0987a8d5ae911e14fa2b6cbf980e3702d866370f634b9d90d1"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "60885dcb-f135-5368-9c3b-1e468a119423",
+        "section_number": "1",
+        "version_hash": "da26c5664c03bf0987a8d5ae911e14fa2b6cbf980e3702d866370f634b9d90d1"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-01",
+        "item_number": "1728026"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-21",
+    "invoice_date": "2026-04-01",
+    "invoice_number": "BRY631040",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 973248,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 55 mm RNase free",
+        "item_number": "1728026",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 162208,
+        "uom": "EA",
+        "vendor_part_number": "BRY-51571"
+      },
+      {
+        "amount_cents": 177135,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 185 mm pyrogen free",
+        "item_number": "1270176",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 105,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1687,
+        "uom": "EA",
+        "vendor_part_number": "BRY-77767A"
+      },
+      {
+        "amount_cents": 68820,
+        "delivery_note_numbers": [],
+        "description": "Petri dishes 60 mm low retention",
+        "item_number": "2978050",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 186,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 370,
+        "uom": "EA",
+        "vendor_part_number": "BRY-15193A"
+      }
+    ],
+    "po_reference": "PO-56136009",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002838987",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1219203,
+    "total_cents": 1219203,
+    "vendor_code": "V020",
+    "vendor_name": "Bryninger Scientific Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002838987",
+        "amount_cents": 1154343,
+        "invoice_number": "BRY631040",
+        "vendor_code": "V020"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1154343,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-091",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

@@ -1,0 +1,162 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+  "check": "T-HITL-09",
+  "criteria": [
+    {
+      "name": "the browser signs in on the rendered form and lands on the inbox",
+      "pass": true,
+      "sign_in": {
+        "landed_on_the_inbox": true,
+        "status": 200
+      }
+    },
+    {
+      "name": "each packet is reached by its link on the inbox",
+      "pass": true
+    },
+    {
+      "name": "a payment-run request is reached by its link and offers the four outcomes",
+      "pass": true
+    },
+    {
+      "name": "the form offers exactly the four outcomes",
+      "offered": [
+        [
+          "approve",
+          "reject",
+          "approve_lower",
+          "more_evidence"
+        ],
+        [
+          "approve",
+          "reject",
+          "approve_lower",
+          "more_evidence"
+        ],
+        [
+          "approve",
+          "reject",
+          "approve_lower",
+          "more_evidence"
+        ],
+        [
+          "approve",
+          "reject",
+          "approve_lower",
+          "more_evidence"
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "4 of 4 submissions write their decision, the outcome that was submitted",
+      "pass": true
+    },
+    {
+      "name": "approve pays the packet amount",
+      "pass": true
+    },
+    {
+      "name": "lower pays the entered lower amount",
+      "pass": true
+    },
+    {
+      "name": "reject and more evidence pay nothing",
+      "pass": true
+    },
+    {
+      "name": "more evidence raises the plan version by 1",
+      "pass": true
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-f94ed515105e",
+    "commit": "9b108a7013b4a3e5c4ba977033d2233f9fdb2633",
+    "commit_note": "the working tree equals its commit",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "compose.m9-merged-db-port.yaml"
+    ],
+    "db_port_override": "# T-GATE-97 (deploy/m9_merged.py): publishes the database for the eval_ro reads; changes no image or wiring.\nservices:\n  db:\n    ports:\n      - \"127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432\"\n",
+    "image_ids": {
+      "counterparty": "sha256:ff028563abbd4dea8db72f740eba0d6bdbd42ca157cf00847447d9996a3cd5b2",
+      "desk": "sha256:6feaec24e9a274b9c3d6950c7fdcc49209ed2a7959c696225f7dcafbe236188f",
+      "gate": "sha256:801068378f6fabc95b160f5e87d4e5b03ae8de66373e959da57cf0b5e2f369d7"
+    },
+    "overlay_note": "the production images of compose.yaml; the run's override publishes the database on 127.0.0.1 for eval_ro and changes no image or wiring; compose.eval.yaml (desk-eval image) is not used",
+    "project": "csci599-a4-m9-merged",
+    "test_wiring_in_images": false,
+    "wiring": {
+      "desk": "the production image's one wiring: the agent with the model reader and A2A vendor contact",
+      "test_only_variables": "none passed (A4_CASE_WIRING, A4_READER, A4_VENDOR_CONTACT, A4_PLANNER_DOUBLE, A4_A2A_KILL_POINT, A4_MEMORY_ABLATION)"
+    }
+  },
+  "submissions": [
+    {
+      "answer_status": 200,
+      "decisions": [
+        "approve"
+      ],
+      "lower_amount_cents": null,
+      "outcome": "approve",
+      "packet_amount_cents": 1176800,
+      "page_status": 200,
+      "paid_cents": [
+        1176800
+      ],
+      "plan_version_after": 1,
+      "plan_version_before": 1,
+      "reached_from_the_inbox": true,
+      "task": "dev-004"
+    },
+    {
+      "answer_status": 200,
+      "decisions": [
+        "approve_lower"
+      ],
+      "lower_amount_cents": 2855099,
+      "outcome": "approve_lower",
+      "packet_amount_cents": 2855199,
+      "page_status": 200,
+      "paid_cents": [
+        2855099
+      ],
+      "plan_version_after": 1,
+      "plan_version_before": 1,
+      "reached_from_the_inbox": true,
+      "task": "dev-005"
+    },
+    {
+      "answer_status": 200,
+      "decisions": [
+        "reject"
+      ],
+      "lower_amount_cents": null,
+      "outcome": "reject",
+      "packet_amount_cents": 1037160,
+      "page_status": 200,
+      "paid_cents": [],
+      "plan_version_after": 1,
+      "plan_version_before": 1,
+      "reached_from_the_inbox": true,
+      "task": "dev-021"
+    },
+    {
+      "answer_status": 200,
+      "decisions": [
+        "more_evidence"
+      ],
+      "lower_amount_cents": null,
+      "outcome": "more_evidence",
+      "packet_amount_cents": 3225818,
+      "page_status": 200,
+      "paid_cents": [],
+      "plan_version_after": 2,
+      "plan_version_before": 1,
+      "reached_from_the_inbox": true,
+      "task": "dev-057"
+    }
+  ]
+}

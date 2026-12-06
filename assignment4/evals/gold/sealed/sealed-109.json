@@ -1,0 +1,104 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1186540,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "e803ca3d-dab1-5e30-b6fb-6d3b4f4230e2",
+      "section_number": "2",
+      "version_hash": "0c971b2d7feb6ee1bb79a2bfa79a0710a41bf61c961ab3600d17268a6a516303"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "e803ca3d-dab1-5e30-b6fb-6d3b4f4230e2",
+        "section_number": "2",
+        "version_hash": "0c971b2d7feb6ee1bb79a2bfa79a0710a41bf61c961ab3600d17268a6a516303"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-23",
+        "item_number": "8853153"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-902110",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-06",
+    "invoice_date": "2026-07-23",
+    "invoice_number": "INV/702653",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1186540,
+        "delivery_note_numbers": [
+          "DN-89522075"
+        ],
+        "description": "Check valve 1 in stainless steel",
+        "item_number": "8853153",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 205,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5788,
+        "uom": "PK",
+        "vendor_part_number": "ULR-62760A"
+      }
+    ],
+    "po_reference": "PO-36842428",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880007769937",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 1186540,
+    "total_cents": 1186540,
+    "vendor_code": "V011",
+    "vendor_name": "Ulrevale Scientific Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880007769937",
+        "amount_cents": 1186540,
+        "invoice_number": "INV/702653",
+        "vendor_code": "V011"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1186540,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-109",
+  "variant": "C10-b",
+  "vendor_evidence": []
+}

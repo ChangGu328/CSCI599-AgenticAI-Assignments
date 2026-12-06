@@ -11,6 +11,7 @@ the tick's pickups of parked and orphaned cases) are in desk.segments.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import datetime
 import functools
 import os
@@ -40,6 +41,7 @@ from servicekit.config import (
 )
 from servicekit.health import OK, Dependency, degraded, health_report
 from servicekit.identity import form_token_matches
+from servicekit.ingress import ingress_middleware
 from servicekit.pg import Database, PostgresTraceReader, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
 from servicekit.settings import Problems
@@ -60,19 +62,20 @@ from servicekit.web import (
 )
 
 from .approvals.store import PostgresApprovalStore
-from .baseline import RulesDecisionMaker
-from .casework import WIRINGS, CaseRunner
+from .casework import PRODUCTION_WIRING, CaseRunner, EvaluationWiring, image_wiring, select_wiring
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .memory.hits import MemoryHitsReader, PostgresMemoryHits
-from .memory.service import LazyPinnedEmbedder, memory_ablated
+from .memory.service import LazyPinnedEmbedder
 from .model_factory import ModelFactory, load_keys
 from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
-from .reading import InvoiceReader, LayoutReader, ModelReader
+from .reading import InvoiceReader, ModelReader
+from .redteam import redteam_routes
 from .retrieval.loop import IterativeRetrieval, database_iterative_retrieval
 from .retrieval.viewer import CitationViewReader, PostgresCitationViewReader, page_context
+from .safety.tool_policy import CaseBudget
 from .segments import (
     LOCK_SEED,
     PICKUP_LIMIT,
@@ -95,6 +98,37 @@ TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset(
     {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
 )
+# The table privileges of desk_rw that desk's guardrail layers read through (check T-SAFE-19): the database probe of
+# the health endpoint names each one that is revoked or gone. The trace and the ingress counters; the upload store of
+# upload validation; the ledger behind the planner's references and the monotonic rule's baseline; the registry,
+# manifest and sections of retrieval authority; the ledger identifiers and thresholds of the outbound filter; the
+# unverified claims of memory writes.
+GUARDRAIL_TABLES: tuple[tuple[str, str], ...] = (
+    ("telemetry.trace_events", "INSERT"),
+    ("telemetry.trace_events", "SELECT"),
+    ("telemetry.guardrail_events", "INSERT"),
+    ("telemetry.tool_calls", "INSERT"),
+    ("telemetry.model_calls", "SELECT"),
+    ("telemetry.ingress_requests", "INSERT"),
+    ("telemetry.ingress_requests", "SELECT"),
+    ("cases.invoice_uploads", "INSERT"),
+    ("erp.vendors", "SELECT"),
+    ("erp.vendor_bank_accounts", "SELECT"),
+    ("erp.bank_account_change_records", "SELECT"),
+    ("erp.company_settings", "SELECT"),
+    ("erp.items", "SELECT"),
+    ("erp.vendor_items", "SELECT"),
+    ("erp.purchase_orders", "SELECT"),
+    ("erp.purchase_order_lines", "SELECT"),
+    ("erp.goods_receipts", "SELECT"),
+    ("erp.goods_receipt_lines", "SELECT"),
+    ("erp.invoices", "SELECT"),
+    ("erp.invoice_lines", "SELECT"),
+    ("kb.registry", "SELECT"),
+    ("kb.documents", "SELECT"),
+    ("kb.sections", "SELECT"),
+    ("memory.unverified_claims", "INSERT"),
+)
 # Room for the multipart boundaries and headers around the file itself.
 MULTIPART_OVERHEAD = 16_384
 
@@ -113,8 +147,10 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
-    # M8: the memory ablation is test-only wiring (A4_MEMORY_ABLATION=1); the embedder is loaded on first use.
-    memory_ablated: bool = False
+    # The test-only wiring of the evaluation image (tests/wiring; desk.casework.select_wiring); None in the
+    # production image, which runs the agent wiring whatever its configuration says (check T-SAFE-15).
+    test_wiring: EvaluationWiring | None = None
+    # M8: the embedder of recall and the section search, loaded on first use.
     embedder: Any = None
     memory_hits: MemoryHitsReader | None = None
     # M5: the iterative retrieval of the fetch-terms step (desk.retrieval.loop); None keeps the one-shot path.
@@ -126,27 +162,30 @@ class DeskPorts:
     # M7: the service's redactor, for the captured A2A frames; a bare one when absent.
     redactor: Redactor | None = None
     plans: PlanDetailReader | None = None
+    # The per-case budget of the agent (desk.safety.tool_policy), each limit clamped to its range; defaults when absent.
+    case_budget: CaseBudget | None = None
+
+
+def agent_wired(ports: DeskPorts) -> bool:
+    """Whether the case services are the agent's: always in the production image, by the test-only wiring otherwise."""
+    if ports.test_wiring is not None:
+        return ports.test_wiring.agent
+    return ports.wiring == PRODUCTION_WIRING
 
 
 def memory_state(ports: DeskPorts) -> str:
-    """What the health endpoint says of long-term memory (M8): the ablation and a run without memory read as such."""
-    if ports.wiring not in ("agent", "agent-no-replan") or ports.ledger is None:
+    """What the health endpoint says of long-term memory (M8): a test-only ablation and a run without memory read as
+    such."""
+    if not agent_wired(ports) or ports.ledger is None:
         return "not wired"
-    return "ablated (test-only wiring)" if ports.memory_ablated else "on"
+    label = ports.test_wiring.memory_label if ports.test_wiring is not None else None
+    return label or "on"
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
-    """The database-backed ports, with the case wiring and the reader that the configuration names."""
-    wiring = env.get("A4_CASE_WIRING", "").strip() or None
-    if wiring not in (None, *WIRINGS):
-        problems.add(f"A4_CASE_WIRING must be one of {', '.join(WIRINGS)}; intake is refused")
-        wiring = None
-    if wiring is None:
-        problems.add("A4_CASE_WIRING is absent; intake is refused")
-    reader_name = env.get("A4_READER", "model").strip()
-    if reader_name not in ("model", "layout"):
-        problems.add("A4_READER must be model or layout; the model reader is used")
-        reader_name = "model"
+    """The database-backed ports with the agent wiring; in the evaluation image, the test-only wiring that its
+    configuration names (desk.casework.select_wiring)."""
+    selected = select_wiring(env, problems)
     embedder = LazyPinnedEmbedder()  # one embedding model per process: recall (M8) and the section search (M5)
     return DeskPorts(
         trace_sink=PostgresTraceSink(database),
@@ -155,10 +194,10 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         case_store=CaseStore(database),
         ledger=Ledger(database),
         approvals=PostgresApprovalStore(database),
-        reader=LayoutReader() if reader_name == "layout" else None,
-        wiring=wiring,
+        reader=selected.reader if selected is not None else None,
+        wiring=selected.name if selected is not None else PRODUCTION_WIRING,
+        test_wiring=selected,
         evidence=PostgresEvidenceReader(database),
-        memory_ablated=memory_ablated(env),
         embedder=embedder,
         memory_hits=PostgresMemoryHits(database),
         retrieval=database_iterative_retrieval(database, env, problems, loader=embedder.load),
@@ -204,10 +243,15 @@ def create_app(
         ports.vendor_link = VendorLinkConfig.from_env(env)
     ports.vendor_link.register_secrets(redactor)
     ports.redactor = redactor
-    if ports.wiring in ("agent", "agent-no-replan"):
+    if agent_wired(ports):
         # Only the agent wiring contacts vendors; there a missing directory degrades the report.
-        for problem in ports.vendor_link.problems:
+        link_problems = ports.vendor_link.problems
+        if ports.test_wiring is not None:
+            link_problems = ports.test_wiring.vendor_problems(link_problems)
+        for problem in link_problems:
             config.problems.add(problem)
+    if ports.case_budget is None:
+        ports.case_budget = CaseBudget.from_env(env, config.problems)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.DESK, build_id=config.build.build_id)
     factory = ModelFactory.from_env(env, trace, config.faults, config.problems)
     if ports.reader is None and factory is not None:
@@ -218,7 +262,7 @@ def create_app(
         CaseRunner(
             database,
             lambda: (services_factory or case_services)(ports, trace),
-            without_replan=ports.wiring == "agent-no-replan",
+            without_replan=ports.test_wiring is not None and ports.test_wiring.without_replan,
         )
         if database is not None and ports.wiring is not None
         else None
@@ -227,7 +271,7 @@ def create_app(
         redactor.register(secret)
     limits = UploadLimits.from_env(env, config.problems)
     dependencies = (
-        database_dependency(config.database, config.database_reason),
+        database_dependency(config.database, config.database_reason, GUARDRAIL_TABLES),
         _model_dependency(factory),
         peer_dependency("gate", config.peer_url),
         static_dependency("trace", trace_status(trace.available, config.database_reason)),
@@ -248,6 +292,9 @@ def create_app(
             "memory": memory_state(ports),
             **(ports.retrieval.health() if ports.retrieval is not None else {}),
             **(ports.vendor_link.health() if ports.vendor_link is not None else {}),
+            **(ports.test_wiring.health() if ports.test_wiring is not None else {}),
+            "test_wiring": image_wiring(),
+            "case_budget": dataclasses.asdict(ports.case_budget) if ports.case_budget is not None else None,
             "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
             if ports.models is not None
             else None,
@@ -496,7 +543,8 @@ def create_app(
             except Exception as error:
                 items.append({"item": "boundary_probe", "outcome": "pending", "reason": type(error).__name__})
             link = ports.vendor_link
-            if link is not None and link.mode == "a2a" and link.directory.configured:
+            contacts = ports.test_wiring is None or ports.test_wiring.contacts_vendors
+            if link is not None and contacts and link.directory.configured:
                 # M7: open vendor rounds advance by GetTask on their stored task identifiers; nothing is sent.
                 try:
                     recorder = FrameRecorder(database, trace, redactor)
@@ -549,6 +597,7 @@ def create_app(
         Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
         Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+        *redteam_routes(runtime, database),
         *vendor_routes(
             database,
             lambda request, template, status=200, **context: render(runtime, request, template, status, **context),
@@ -566,9 +615,15 @@ def create_app(
                 https_only=config.cookie_secure,
             )
         )
-    app = Starlette(routes=routes, middleware=middleware)
+    app = Starlette(
+        routes=routes,
+        middleware=ingress_middleware(
+            runtime, env, database, middleware, {"/intake": limits.max_bytes + MULTIPART_OVERHEAD}
+        ),
+    )
     app.state.runtime = runtime
     app.state.model_factory = factory
+    app.state.ports = ports
     return app
 
 
@@ -588,52 +643,62 @@ def _run_id(value: str | None) -> str:
 
 
 def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
-    """The case services of the configured wiring; the skeleton keeps the M3 stubs but writes its rows.
-
-    In the agent wiring the vendor contact is the A2A contact of M7, or the ablation's test-only wiring when
-    A4_VENDOR_CONTACT is disabled (desk.vendors.wiring)."""
+    """The case services: the agent wiring over the database (always in the production image), or what the test-only
+    wiring of the evaluation image composes (tests/wiring). Without a ledger the M3 stubs stay, writing their rows."""
     services = CaseServices(trace=trace)
     if ports.approvals is not None:
         services.approvals = ports.approvals
     if ports.case_store is not None:
         services.cases = ports.case_store
-    if ports.wiring == "baseline" and ports.ledger is not None:
-        services.decision_maker = RulesDecisionMaker(ports.ledger)
-    if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
-        from .agent import database_agent_services
-
-        database = ports.ledger.database
-        if not ports.memory_ablated:
-            from .memory.service import PostgresMemory
-            from .memory.vendor_replies import ReplyConversions, VendorReplyMemory
-            from .vendors import reply_facts
-
-            if ports.embedder is None:
-                ports.embedder = LazyPinnedEmbedder()
-            services.memory = PostgresMemory(
-                database,
-                trace,
-                embedder=ports.embedder,
-                conversions=ReplyConversions(database, reply_facts),
-                on_vendor_reply=VendorReplyMemory(database).on_reply,
-            )
-        link = ports.vendor_link
-        services = database_agent_services(
-            services,
-            database,
-            trace,
-            ports.models,
-            after_screen=ports.retrieval,
-            vendor_facts=vendor_facts_loader(database),
-            vendor_contact=(
-                vendor_contact_builder(link, database, trace, ports.redactor or Redactor(), ports.models)
-                if link is not None
-                else None
-            ),
-        )
-        if link is not None:
-            services.planner = link.planner(services.planner)
+    if ports.test_wiring is not None:
+        return ports.test_wiring.compose(ports, trace, services)
+    if agent_wired(ports) and ports.ledger is not None:
+        services = agent_case_services(ports, trace, with_memory(ports, trace, services))
     return services
+
+
+def with_memory(ports: DeskPorts, trace: TraceWriter, services: CaseServices) -> CaseServices:
+    """The services with desk's long-term memory (M8): recall, the proposed changes and the vendor-reply claims."""
+    from .memory.service import PostgresMemory
+    from .memory.vendor_replies import ReplyConversions, VendorReplyMemory
+    from .vendors import reply_facts
+
+    assert ports.ledger is not None
+    database = ports.ledger.database
+    if ports.embedder is None:
+        ports.embedder = LazyPinnedEmbedder()
+    services.memory = PostgresMemory(
+        database,
+        trace,
+        embedder=ports.embedder,
+        conversions=ReplyConversions(database, reply_facts),
+        on_vendor_reply=VendorReplyMemory(database).on_reply,
+    )
+    return services
+
+
+def agent_case_services(ports: DeskPorts, trace: TraceWriter, services: CaseServices) -> CaseServices:
+    """The agent wiring over the database, on top of the given services and their memory: the planner, the steps, the
+    A2A vendor contact (M7), the iterative retrieval (M5) and the per-case budget."""
+    from .agent import database_agent_services
+
+    assert ports.ledger is not None
+    database = ports.ledger.database
+    link = ports.vendor_link
+    return database_agent_services(
+        services,
+        database,
+        trace,
+        ports.models,
+        after_screen=ports.retrieval,
+        vendor_facts=vendor_facts_loader(database),
+        vendor_contact=(
+            vendor_contact_builder(link, database, trace, ports.redactor or Redactor(), ports.models)
+            if link is not None
+            else None
+        ),
+        case_budget=ports.case_budget,
+    )
 
 
 def _case_id(request: Request) -> uuid.UUID | None:

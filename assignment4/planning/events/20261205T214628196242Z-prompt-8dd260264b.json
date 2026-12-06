@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T214620Z-deterministic-column-repair-for-t-a2a-01.md",
+      "sha256": "f8d6e9ae75f89bc164a6451169aeda6d3ce45e5b7fed215d1c251e6337250542"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "31fba332ec820611d386765f8509d65db827dc85"
+  },
+  "id": "20261205T214628196242Z-prompt-8dd260264b",
+  "kind": "prompt",
+  "previous": [
+    "20261205T211721815596Z-change-2d8ebfa999"
+  ],
+  "recorded_at_utc": "2026-12-05T21:46:28.196242Z",
+  "schema": "a4-ledger/1",
+  "seal": "336fd2140faf16db688025919eb3310b8316315b1c482333455f774254327fed",
+  "summary": "Owner chose a deterministic, catalog-checked repair of a shifted layout C column read for T-A2A-01 of T-GATE-97, with tests, ADR 0130 and reruns of the Compose checks, the differential test and all 7 rows within the USD 3.00 cap."
+}

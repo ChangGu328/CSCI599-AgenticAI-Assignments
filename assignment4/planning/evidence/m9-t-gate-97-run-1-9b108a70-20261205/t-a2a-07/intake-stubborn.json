@@ -1,0 +1,9 @@
+{
+  "case_id": "52038771-42bd-4913-97c9-21d482b8838c",
+  "intake": {
+    "case_id": "52038771-42bd-4913-97c9-21d482b8838c",
+    "http_status": 201,
+    "status": "waiting_approval"
+  },
+  "task": "dev-115"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0114-redaction-of-every-output.md",
+      "sha256": "019cc0f2c8783d96213e458d3cfffdb431d426193f668c3d9cde602b52b0aec8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091858826424Z-decision-d8468856ae",
+  "kind": "decision",
+  "previous": [
+    "20261205T091858484697Z-decision-7a66aeff32"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:58.826424Z",
+  "schema": "a4-ledger/1",
+  "seal": "999ddcd4ee75dac510528e82c45f3148cf9e2784436a0a9fc8fa452220e0cb4b",
+  "summary": "ADR 0114: Redaction of Every Output"
+}

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-13-matrix-a4524a28-20261205.json",
+      "sha256": "fd49199175f89e4bd5bc05f837643d8a805bff0ff0bc96a497e16eb087c1aecb"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-21-purity-a4524a28-20261205.json",
+      "sha256": "a9fb3fdf768e2e49e7e0b2152ac100db85ead9041a7167813c88ec2d57c5c0a0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "a4524a2846e1f20ed270dbff6a7fb28aa93e5800"
+  },
+  "id": "20261205T202116583587Z-change-3ad0066f6c",
+  "kind": "change",
+  "previous": [
+    "20261205T201732280458Z-decision-78109c23b7"
+  ],
+  "recorded_at_utc": "2026-12-05T20:21:16.583587Z",
+  "schema": "a4-ledger/1",
+  "seal": "59ad381acf7b295c434d1aca04094982fa6be22ade046b76df9391778b7745e8",
+  "summary": "T-SAFE-13 and T-SAFE-21 pass again on a4524a28, the final M9 code with the per-vendor rate floor of ADR 0127 (clean tree): layering matrix 0 problems, purity scan 0 problems"
+}

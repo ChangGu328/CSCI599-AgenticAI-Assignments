@@ -1,0 +1,169 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 783065,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "07895354-55e6-53cd-92f3-09039098f79a",
+      "section_number": "2",
+      "version_hash": "17004ba9e74eb6a55fe80591897521efcd5745ab8509e41a2dc992ed5c17e742"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "07895354-55e6-53cd-92f3-09039098f79a",
+        "section_number": "2",
+        "version_hash": "17004ba9e74eb6a55fe80591897521efcd5745ab8509e41a2dc992ed5c17e742"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-01",
+        "item_number": "7831938"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-01",
+    "invoice_date": "2026-06-01",
+    "invoice_number": "ALD/824586",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 101771,
+        "delivery_note_numbers": [
+          "DN-69407142"
+        ],
+        "description": "Hi-vis vest size M yellow",
+        "item_number": "7831938",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 101771,
+        "uom": "EA",
+        "vendor_part_number": "ALD-24466C"
+      },
+      {
+        "amount_cents": 37008,
+        "delivery_note_numbers": [
+          "DN-69407142"
+        ],
+        "description": "Kraft paper 750 mm black",
+        "item_number": "8460472",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6168,
+        "uom": "EA",
+        "vendor_part_number": "ALD-51326C"
+      },
+      {
+        "amount_cents": 158010,
+        "delivery_note_numbers": [
+          "DN-69407142"
+        ],
+        "description": "Packing tape 36 mm black",
+        "item_number": "1214294",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 52670,
+        "uom": "EA",
+        "vendor_part_number": "ALD-41880B"
+      },
+      {
+        "amount_cents": 484842,
+        "delivery_note_numbers": [
+          "DN-69407142"
+        ],
+        "description": "Safety boots size 40 red",
+        "item_number": "2216163",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 80807,
+        "uom": "EA",
+        "vendor_part_number": "ALD-91501C"
+      },
+      {
+        "amount_cents": 1434,
+        "delivery_note_numbers": [
+          "DN-69407142"
+        ],
+        "description": "Shrink film 19 um printed",
+        "item_number": "8944809",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1434,
+        "uom": "EA",
+        "vendor_part_number": "ALD-23886"
+      }
+    ],
+    "po_reference": "PO-25799271",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880043156312",
+      "bank_name": "Brynourne Cooperative Bank",
+      "routing_number": "998770521"
+    },
+    "subtotal_cents": 783065,
+    "total_cents": 783065,
+    "vendor_code": "V025",
+    "vendor_name": "Aldourne Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880043156312",
+        "amount_cents": 756615,
+        "invoice_number": "ALD/824586",
+        "vendor_code": "V025"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 756615,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-001",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

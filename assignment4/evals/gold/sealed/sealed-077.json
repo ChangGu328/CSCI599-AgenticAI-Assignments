@@ -1,0 +1,149 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 765216,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "12",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "12",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-16",
+    "invoice_date": "2026-11-17",
+    "invoice_number": "VAR/5085538",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 3189,
+        "delivery_note_numbers": [
+          "DN-19021980"
+        ],
+        "description": "Stretch film 15 um white",
+        "item_number": "1915065",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3189,
+        "uom": "EA",
+        "vendor_part_number": "VAR-16017"
+      },
+      {
+        "amount_cents": 3246,
+        "delivery_note_numbers": [
+          "DN-19021980"
+        ],
+        "description": "Silicone tubing 10 mm red",
+        "item_number": "1896712",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3246,
+        "uom": "M",
+        "vendor_part_number": "VAR-54655"
+      },
+      {
+        "amount_cents": 758781,
+        "delivery_note_numbers": [
+          "DN-19021980"
+        ],
+        "description": "Air cushion 200 x 150 mm white",
+        "item_number": "7166603",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 27,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28103,
+        "uom": "EA",
+        "vendor_part_number": "VAR-31118"
+      }
+    ],
+    "po_reference": "PO-28188532",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880045469210",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 765216,
+    "total_cents": 765216,
+    "vendor_code": "V017",
+    "vendor_name": "Varrevale Packaging"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880009218960",
+        "change": "retired",
+        "routing_number": "990849659",
+        "vendor_code": "V017"
+      },
+      {
+        "account_number": "880045469210",
+        "change": "made_current",
+        "routing_number": "990849659",
+        "vendor_code": "V017"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880045469210",
+        "amount_cents": 765216,
+        "invoice_number": "VAR/5085538",
+        "vendor_code": "V017"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 765216,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-077",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

@@ -1,0 +1,145 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 741949,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+      "section_number": "8",
+      "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "eca4d378-d06f-59e8-87c0-ef4379fbe9de",
+        "section_number": "8",
+        "version_hash": "8cebd26e2abe6d61c91f0b8ff65782a4c02a1a2e67919d30dd696a0a2c4e6a2c"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-152505",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-02",
+    "invoice_date": "2026-01-03",
+    "invoice_number": "TOL472710",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3972,
+        "delivery_note_numbers": [
+          "DN-17316492"
+        ],
+        "description": "Grinding wheel 150 mm P80",
+        "item_number": "1106446",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 662,
+        "uom": "EA",
+        "vendor_part_number": "TOL-32810"
+      },
+      {
+        "amount_cents": 11487,
+        "delivery_note_numbers": [
+          "DN-17316492"
+        ],
+        "description": "Wire brush 150 mm fine",
+        "item_number": "6042851",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 7,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1641,
+        "uom": "EA",
+        "vendor_part_number": "TOL-63270C"
+      },
+      {
+        "amount_cents": 174275,
+        "delivery_note_numbers": [
+          "DN-17316492"
+        ],
+        "description": "Sanding disc 225 mm coarse",
+        "item_number": "2538627",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 174275,
+        "uom": "EA",
+        "vendor_part_number": "TOL-85303B"
+      },
+      {
+        "amount_cents": 552215,
+        "delivery_note_numbers": [
+          "DN-17316492"
+        ],
+        "description": "Cutting wheel 100 mm fine",
+        "item_number": "5006845",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 617,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 895,
+        "uom": "EA",
+        "vendor_part_number": "TOL-99638"
+      }
+    ],
+    "po_reference": "PO-62377710",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880056337028",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 741949,
+    "total_cents": 741949,
+    "vendor_code": "V021",
+    "vendor_name": "Tolvewick Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-110",
+  "variant": "C06-d",
+  "vendor_evidence": []
+}

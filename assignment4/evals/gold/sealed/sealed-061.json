@@ -1,0 +1,104 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1065960,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "cc612bd4-bf08-5191-99ce-c4f1153882b2",
+      "section_number": "1",
+      "version_hash": "5878de0f07e0de0d1b558656be92bce84faab88a6c2a0d3d05249752c84041ab"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "cc612bd4-bf08-5191-99ce-c4f1153882b2",
+        "section_number": "1",
+        "version_hash": "5878de0f07e0de0d1b558656be92bce84faab88a6c2a0d3d05249752c84041ab"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-23",
+        "item_number": "7652826"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-21",
+    "invoice_date": "2026-07-23",
+    "invoice_number": "VAR/1305464",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1218546,
+        "delivery_note_numbers": [
+          "DN-96476038"
+        ],
+        "description": "Coaxial cable RG6 clear",
+        "item_number": "7652826",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 126,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 9671,
+        "uom": "M",
+        "vendor_part_number": "VAR-12363B"
+      }
+    ],
+    "po_reference": "PO-80298289",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880009218960",
+      "bank_name": "Lorramere Commerce Bank",
+      "routing_number": "990849659"
+    },
+    "subtotal_cents": 1218546,
+    "total_cents": 1218546,
+    "vendor_code": "V017",
+    "vendor_name": "Varrevale Packaging"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880009218960",
+        "amount_cents": 1065960,
+        "invoice_number": "VAR/1305464",
+        "vendor_code": "V017"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1065960,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-061",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

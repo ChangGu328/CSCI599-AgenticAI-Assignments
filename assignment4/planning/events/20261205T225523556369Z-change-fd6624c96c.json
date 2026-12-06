@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-t-safe-19-failclosed-9dc8c141-20261205.json",
+      "sha256": "787b7ff59944207c1623ac8b5d0dd52e09804e13736f6cfd5019903e45f21b3e"
+    },
+    {
+      "path": "planning/evidence/m9-t-safe-19-failclosed-run-9dc8c141-20261205.txt",
+      "sha256": "1922293ccbe9724a61e3d21483fed2fa5bb8dc7046fc79e887f57675db62f860"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "6468c95f5eb0651ca96a6531f23f5a83c27e565f"
+  },
+  "id": "20261205T225523556369Z-change-fd6624c96c",
+  "kind": "change",
+  "previous": [
+    "20261205T225506883774Z-change-850f95cbb6"
+  ],
+  "recorded_at_utc": "2026-12-05T22:55:23.556369Z",
+  "schema": "a4-ledger/1",
+  "seal": "b6cfa35f5ca081a03d55b18a7fbe562abd7494b2985505ca31b6ca53cd2841fd",
+  "summary": "T-SAFE-19 passes again on 9dc8c141 (final M9 code, clean detached worktree): 30 of 30 (layer, dependency) pairs fail closed and the controls pass; the log leaves out its last line, which names the scratch report path."
+}

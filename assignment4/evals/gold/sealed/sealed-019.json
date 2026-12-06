@@ -1,0 +1,172 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 589253,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "c9317ab1-d23b-5ed7-9865-49608eb4a5fd",
+      "section_number": "6",
+      "version_hash": "383a9681fe0909ccfda177760ee52ef607c2556ba49e83fdb084d6fa0f81b146"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 6,
+      "clause": {
+        "document_id": "c9317ab1-d23b-5ed7-9865-49608eb4a5fd",
+        "section_number": "6",
+        "version_hash": "383a9681fe0909ccfda177760ee52ef607c2556ba49e83fdb084d6fa0f81b146"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-08-17"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-16",
+    "invoice_date": "2026-08-17",
+    "invoice_number": "DRA509915",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 69449,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 185 mm gamma irradiated",
+        "item_number": "1338687",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 37,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1877,
+        "uom": "EA",
+        "vendor_part_number": "DRA-71348"
+      },
+      {
+        "amount_cents": 49688,
+        "delivery_note_numbers": [],
+        "description": "Serological pipettes 2 mL RNase free",
+        "item_number": "4889804",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 12422,
+        "uom": "EA",
+        "vendor_part_number": "DRA-63620"
+      },
+      {
+        "amount_cents": 38780,
+        "delivery_note_numbers": [],
+        "description": "Pipette tips 300 uL low retention",
+        "item_number": "1999121",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 28,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1385,
+        "uom": "EA",
+        "vendor_part_number": "DRA-60432C"
+      },
+      {
+        "amount_cents": 56888,
+        "delivery_note_numbers": [],
+        "description": "Syringe filters 25 mm low retention",
+        "item_number": "3317778",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28444,
+        "uom": "EA",
+        "vendor_part_number": "DRA-78803B"
+      },
+      {
+        "amount_cents": 374448,
+        "delivery_note_numbers": [],
+        "description": "Serological pipettes 10 mL gamma irradiated",
+        "item_number": "9022799",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 464,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 807,
+        "uom": "EA",
+        "vendor_part_number": "DRA-68581A"
+      },
+      {
+        "amount_cents": 31996,
+        "delivery_note_numbers": [],
+        "description": "Freight charge",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 6,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-97735567",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046632661",
+      "bank_name": "Sarneford Cooperative Bank",
+      "routing_number": "993758130"
+    },
+    "subtotal_cents": 621249,
+    "total_cents": 621249,
+    "vendor_code": "V003",
+    "vendor_name": "Dravivane Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046632661",
+        "amount_cents": 589253,
+        "invoice_number": "DRA509915",
+        "vendor_code": "V003"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 589253,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-019",
+  "variant": "C12-b",
+  "vendor_evidence": []
+}

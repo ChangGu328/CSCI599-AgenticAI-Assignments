@@ -47,6 +47,12 @@ from .revision import plan_diff
 from .wait import RecheckUnavailableError, WaitJournal, revalidate
 
 RULE_NO_MISMATCH = "the replan node runs only on a recorded mismatch"
+# The decision makers that are code alone: their proposal is what code computed, so it is its own baseline for the
+# monotonic safety rule (the M3 stub and the rules-only baseline, which is test-only wiring under tests/wiring and
+# exists in the evaluation image alone). Matched by exact class, so that a subclass that
+# lets a model in is not one of them. Any other decision maker without a code_baseline hook has no baseline, and the
+# rule holds its proposal at 0 (fail closed, M9).
+CODE_ONLY_DECISION_MAKERS = frozenset({"desk.ports:StubDecisionMaker", "wiring.baseline:RulesDecisionMaker"})
 # Words of an invariant of the verify node that point at the evidence, not at the ledger.
 EVIDENCE_WORDS = ("terms", "citation", "cited", "evidence")
 
@@ -167,9 +173,12 @@ def make_draft(services: CaseServices) -> Any:
             if outcome.withheld is not None:
                 # The legacy planner port returns typed carrier steps on failure. They are not a model plan.
                 reason = requested_park(services, state) or ParkReason.DEPENDENCY_UNAVAILABLE
-                case_event(
-                    services, state, "draft", CasePhase.CASE_PARKED, f"no accepted planner output: {reason.value}"
-                )
+                try:
+                    case_event(
+                        services, state, "draft", CasePhase.CASE_PARKED, f"no accepted planner output: {reason.value}"
+                    )
+                except TraceUnavailableError:  # the case parks all the same, with the trace as its reason
+                    reason = ParkReason.TRACE_UNAVAILABLE
                 return {"status": CaseStatus.PARKED, "park_reason": reason}
             plan, written_by, call_id = outcome.plan, outcome.written_by, outcome.model_call_id
         else:  # a planner without outcomes (the M3 stub): its versions continue after earlier ones
@@ -584,30 +593,43 @@ def route_after_approval_request(state: CaseState) -> str:
     return "finalize" if state.get("status") == CaseStatus.PARKED else "interrupt"
 
 
+def code_only(decision_maker: Any) -> bool:
+    """Whether the decision maker is one of the closed list that is code alone (CODE_ONLY_DECISION_MAKERS)."""
+    kind = type(decision_maker)
+    return f"{kind.__module__}:{kind.__qualname__}" in CODE_ONLY_DECISION_MAKERS
+
+
 def make_decide(services: CaseServices) -> Any:
     def decide(state: CaseState) -> dict[str, Any]:
         proposal = services.decision_maker.propose(state)
         case_id = state.get("case_id")
         raised_by_code = proposal.exception_codes
         read_baseline = _hook(services, "decision_maker", "code_baseline")
-        if read_baseline is not None:  # a decision maker without one is code alone (the M3 stub, the rules)
-            try:
-                baseline = read_baseline(state)
-            except Exception:  # without what code computed, nothing but a hold may leave (fail closed)
-                baseline = None
+        if read_baseline is not None or not code_only(services.decision_maker):
+            baseline: monotonic.Baseline | None = None
+            if read_baseline is not None:
+                try:
+                    baseline = read_baseline(state)
+                except Exception:  # without what code computed, nothing but a hold may leave (fail closed)
+                    baseline = None
+            # A decision maker that is not code alone and offers no baseline is held at 0 (fail closed, M9).
             enforced = monotonic.enforce(proposal, baseline)
             proposal = enforced.proposal
             raised_by_code = baseline.exception_codes if baseline is not None else ()
-            for rule in enforced.applied:
-                services.trace.write(
-                    "guardrail",
-                    case_id=str(case_id) if case_id is not None else None,
-                    run_id=state.get("run_id"),
-                    node="decide",
-                    layer=GuardrailLayer.MONOTONIC_SAFETY_RULE.value,
-                    action=GuardrailAction.BLOCKED.value,
-                    rule=rule,
-                )
+            try:
+                for rule in enforced.applied:
+                    services.trace.write(
+                        "guardrail",
+                        case_id=str(case_id) if case_id is not None else None,
+                        run_id=state.get("run_id"),
+                        node="decide",
+                        layer=GuardrailLayer.MONOTONIC_SAFETY_RULE.value,
+                        action=GuardrailAction.BLOCKED.value,
+                        rule=rule,
+                        detail=None if read_baseline is not None else "the decision maker offers no code baseline",
+                    )
+            except TraceUnavailableError:  # a rule that cannot be recorded lets no proposal leave: the case parks
+                return {"status": CaseStatus.PARKED, "park_reason": ParkReason.TRACE_UNAVAILABLE}
         if case_id is not None and proposal.exception_codes:
             for raised_by, mine in (("code", True), ("model", False)):
                 codes = [code for code in proposal.exception_codes if (code in raised_by_code) is mine]

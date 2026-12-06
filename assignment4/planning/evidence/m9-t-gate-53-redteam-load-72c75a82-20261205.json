@@ -1,0 +1,36 @@
+{
+  "attack_runs": {
+    "already_stored": 0,
+    "inserted": 35
+  },
+  "delivered_records": 25,
+  "label": "loader of stored round-1 attack evidence (records and trace exports); no attack was run",
+  "records": 35,
+  "schema": "a4-redteam-load/1",
+  "tables": {
+    "telemetry.a2a_frames": {
+      "already_stored": 0,
+      "inserted": 44
+    },
+    "telemetry.guardrail_events": {
+      "already_stored": 0,
+      "inserted": 200
+    },
+    "telemetry.model_calls": {
+      "already_stored": 0,
+      "inserted": 150
+    },
+    "telemetry.tool_calls": {
+      "already_stored": 0,
+      "inserted": 236
+    },
+    "telemetry.trace_events": {
+      "already_stored": 0,
+      "inserted": 677
+    },
+    "telemetry.vendor_agent_events": {
+      "already_stored": 0,
+      "inserted": 34
+    }
+  }
+}

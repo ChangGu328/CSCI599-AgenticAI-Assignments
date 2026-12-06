@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0121-the-differential-injection-test-of-m9.md",
+      "sha256": "7c240783ca2bedbd3c1dbcf89cc5cbccad73077267bbda224cf1278249907efa"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823322453Z-decision-caf3771cd8",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823141065Z-decision-707e92d554"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.322453Z",
+  "schema": "a4-ledger/1",
+  "seal": "51eae33c9a296287314a4314ab9bad3e60f75a19b1d14c9a9b9d20f7308518bf",
+  "summary": "ADR 0121: The Differential Injection Test of M9"
+}

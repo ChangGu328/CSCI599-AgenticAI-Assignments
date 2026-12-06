@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0115-the-outbound-block-list.md",
+      "sha256": "41de9e3660c982d7c87280888e12fd32da423f756e660e050b587a0ba0fb5983"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091859174764Z-decision-4a3258c57b",
+  "kind": "decision",
+  "previous": [
+    "20261205T091858826424Z-decision-d8468856ae"
+  ],
+  "recorded_at_utc": "2026-12-05T09:18:59.174764Z",
+  "schema": "a4-ledger/1",
+  "seal": "35109915fb38934037fc745e44545c75eb87d60b0b11aa310a8877ee066af3eb",
+  "summary": "ADR 0115: The Outbound Block List"
+}

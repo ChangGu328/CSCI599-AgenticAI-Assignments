@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T184838Z-owner-chooses-higher-budget-floors-for-t-safe-15.md",
+      "sha256": "a0e1a0e279dbb917b5673e73cd760f39236134046d6a4cb47d1f83d18b8f7d63"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "995419be606839120188afa6ad842d9c835b3e68"
+  },
+  "id": "20261205T184838410955Z-prompt-9357fa0687",
+  "kind": "prompt",
+  "previous": [
+    "20261205T101422224273Z-change-a289f235c4"
+  ],
+  "recorded_at_utc": "2026-12-05T18:48:38.410955Z",
+  "schema": "a4-ledger/1",
+  "seal": "6ff0c85e953f38850ad638bc6b233aeeb7eccd728dff9146031e125bdf5d54f5",
+  "summary": "Owner chooses to raise the per-case budget floors and the retrieval round floor (3) so that T-SAFE-15 passes literally at limits 0 and negative"
+}

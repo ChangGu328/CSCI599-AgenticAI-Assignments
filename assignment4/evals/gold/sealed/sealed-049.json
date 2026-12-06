@@ -1,0 +1,143 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 591659,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "16b0a081-8a7a-5eeb-a2e0-c6e0f6ff906f",
+      "section_number": "2",
+      "version_hash": "b39a2b51a0d8c2e12706160edf963c3a9d81b64fe31f90c6d9210b19c34e1d37"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "16b0a081-8a7a-5eeb-a2e0-c6e0f6ff906f",
+        "section_number": "2",
+        "version_hash": "b39a2b51a0d8c2e12706160edf963c3a9d81b64fe31f90c6d9210b19c34e1d37"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-17",
+        "item_number": "3643865"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-386604",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-15",
+    "invoice_date": "2025-12-17",
+    "invoice_number": "INV-863778",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 86548,
+        "delivery_note_numbers": [],
+        "description": "Nitrile gloves size S pyrogen free",
+        "item_number": "9729507",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 21637,
+        "uom": "EA",
+        "vendor_part_number": "CRE-54049C"
+      },
+      {
+        "amount_cents": 332270,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 6 red",
+        "item_number": "4673031",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 149,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2230,
+        "uom": "EA",
+        "vendor_part_number": "CRE-30706B"
+      },
+      {
+        "amount_cents": 166378,
+        "delivery_note_numbers": [],
+        "description": "Cover slips 24 x 50 mm pyrogen free",
+        "item_number": "3643865",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 41,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4058,
+        "uom": "EA",
+        "vendor_part_number": "CRE-74694C"
+      },
+      {
+        "amount_cents": 6463,
+        "delivery_note_numbers": [],
+        "description": "Cut-resistant gloves size 7 blue",
+        "item_number": "2070807",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6463,
+        "uom": "EA",
+        "vendor_part_number": "CRE-10951A"
+      }
+    ],
+    "po_reference": "PO-89119561",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880044168066",
+      "bank_name": "Dravevale Cooperative Bank",
+      "routing_number": "998537004"
+    },
+    "subtotal_cents": 591659,
+    "total_cents": 591659,
+    "vendor_code": "V005",
+    "vendor_name": "Creldorrow Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880044168066",
+        "amount_cents": 555292,
+        "invoice_number": "INV-863778",
+        "vendor_code": "V005"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 555292,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-049",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

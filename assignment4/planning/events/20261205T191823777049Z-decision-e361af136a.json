@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0124-the-compose-and-fail-closed-checks-of-m9.md",
+      "sha256": "d6a58c9539c4a3d6ae479ce08d13545e04abef26f6e317269d2e019437385264"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191823777049Z-decision-e361af136a",
+  "kind": "decision",
+  "previous": [
+    "20261205T191823630411Z-decision-29c7f63d9e"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:23.777049Z",
+  "schema": "a4-ledger/1",
+  "seal": "77e83198ac5b3c116587fb8e969bc8f2f4adf7ef20fc167df87e91d230b9d8bd",
+  "summary": "ADR 0124: The Compose and Fail-Closed Checks of M9"
+}

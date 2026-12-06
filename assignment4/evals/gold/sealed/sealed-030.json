@@ -1,0 +1,134 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 2804594,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "886b4dea-a793-5166-94cc-6c61c635515c",
+      "section_number": "7",
+      "version_hash": "18e8f07481a49d93bb3e6657d155661a85c1ba0a0754646b04308124f7a7d846"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "886b4dea-a793-5166-94cc-6c61c635515c",
+        "section_number": "7",
+        "version_hash": "18e8f07481a49d93bb3e6657d155661a85c1ba0a0754646b04308124f7a7d846"
+      },
+      "kind": "tax_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-04-12"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-213378",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-11",
+    "invoice_date": "2026-04-12",
+    "invoice_number": "INV9658178",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 9408,
+        "delivery_note_numbers": [
+          "DN-83215250"
+        ],
+        "description": "Flap disc 150 mm P320",
+        "item_number": "4019845",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 24,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 392,
+        "uom": "EA",
+        "vendor_part_number": "ORV-99196B"
+      },
+      {
+        "amount_cents": 2795186,
+        "delivery_note_numbers": [
+          "DN-83215250"
+        ],
+        "description": "Wire brush 50 mm P180",
+        "item_number": "5553644",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1627,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1718,
+        "uom": "EA",
+        "vendor_part_number": "ORV-35732B"
+      },
+      {
+        "amount_cents": 146400,
+        "delivery_note_numbers": [],
+        "description": "State sales tax 5.22%",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-40099031",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880011066221",
+      "bank_name": "Wendesby Trust Bank",
+      "routing_number": "998019017"
+    },
+    "subtotal_cents": 2950994,
+    "total_cents": 2950994,
+    "vendor_code": "V040",
+    "vendor_name": "Orvinger Abrasives"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880011066221",
+        "amount_cents": 2804594,
+        "invoice_number": "INV9658178",
+        "vendor_code": "V040"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2804594,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-030",
+  "variant": "C12-c",
+  "vendor_evidence": []
+}

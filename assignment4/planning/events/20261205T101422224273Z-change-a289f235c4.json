@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-seal-rehearsal-run-20261205T060223Z.json",
+      "sha256": "f27f2ef9894104652dd07b615affea20113037db91e696e0b96f8c67968c9eda"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "19e68c5904611a64a454c0bba48f5b8bb844db24"
+  },
+  "id": "20261205T101422224273Z-change-a289f235c4",
+  "kind": "change",
+  "previous": [
+    "20261205T091900630526Z-decision-98fe0c9b8d"
+  ],
+  "recorded_at_utc": "2026-12-05T10:14:22.224273Z",
+  "schema": "a4-ledger/1",
+  "seal": "df6da62cb8355a76c339c96bd1a1019f582ff55572095e2efc0272cb0f64779e",
+  "summary": "M9 seal rehearsal: the sealing tool at 2863f85b drew a seed and generated, checked and placed a sealed set in a scratch directory outside the repository (nothing committed); its seal-run record is registered so that the seal seed is compared with this seed (SPEC 8 S3, C-19)"
+}

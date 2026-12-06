@@ -40,6 +40,7 @@ import httpx
 
 from .controller import RULE, AutoApproveController, ScriptedController
 from .dataset import world_identity
+from .results import write_result
 from .spend import SpendGuard, meter
 from .web import form_token, signed_in, upload
 
@@ -199,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     unscored = arguments.out.with_name(arguments.out.name + ".unscored")
 
     def keep(value: dict[str, Any]) -> None:
-        unscored.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        write_result(unscored, value)
 
     result = run(
         arguments.set,
@@ -215,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         guard=guard,
         keep=keep,
     )
-    arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_result(arguments.out, result)
     unscored.unlink(missing_ok=True)
     return 3 if guard is not None and guard.stopped is not None else 0
 

@@ -32,7 +32,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"preparation failed: {error}", file=sys.stderr)
         return 1
     for image in staged.images:
-        print(f"staged {image.service}: {image.directory.as_posix()} ({len(image.files)} files)")
+        print(f"staged {image.name}: {image.directory.as_posix()} ({len(image.files)} files)")
     for name, outcome in outcomes:
         print(f"{outcome}: deploy/compose/local-secrets/{name}")
     print("Build and start the stack with:")

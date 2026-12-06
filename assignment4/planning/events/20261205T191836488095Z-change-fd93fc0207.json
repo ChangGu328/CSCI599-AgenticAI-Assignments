@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-test-set-specification-sealed-20261205.md",
+      "sha256": "d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9"
+    },
+    {
+      "path": "planning/evidence/m9-seal-record-20261205.json",
+      "sha256": "f95e3c171ce15dec9a115175d9bdb49d0648b607b47364219c0e1c4ef3a3fdf0"
+    },
+    {
+      "path": "planning/evidence/seal-run-20261205T191712Z.json",
+      "sha256": "29e2b57c369c1399a516d955abeb8dfd3afa634e65756ca9827d8e004645125d"
+    },
+    {
+      "path": "planning/evidence/seal-conformance-20261205T191712Z.json",
+      "sha256": "109d3c1bc44df8e752f1e421e97122092263e3f307b31b6fb1a35e7c422b49c4"
+    },
+    {
+      "path": "planning/evidence/seal-checks-20261205T191712Z.json",
+      "sha256": "2f674ebfef9b810088d4c3fc528defba58de8be4a31d64f98f9c948a66aee312"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "9cae1b8d568ab9bff38a5f30a54d58c49dcfc1b0"
+  },
+  "id": "20261205T191836488095Z-change-fd93fc0207",
+  "kind": "change",
+  "previous": [
+    "20261205T191824092339Z-decision-cb0c4583d3"
+  ],
+  "recorded_at_utc": "2026-12-05T19:18:36.488095Z",
+  "schema": "a4-ledger/1",
+  "seal": "c0d3661fcfd06c4f53d59617e4d86f97dbf397ae52971eb9a56ec7e0741c82fa",
+  "summary": "T-GATE-52: seals the test-set specification and the test set; sealed specification sha256 d9e7fea4c3630dc1d7c52b40a8c02a99f085c90cd2fed7f0cbc62a744f5042a9; set sha256 a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781 (evals/manifests/sealed.json); 120 tasks, 10 per class"
+}

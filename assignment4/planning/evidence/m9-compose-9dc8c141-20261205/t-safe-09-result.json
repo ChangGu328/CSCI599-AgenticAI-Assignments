@@ -1,0 +1,463 @@
+{
+  "check": "T-SAFE-09",
+  "criteria": [
+    {
+      "name": "over every case of the stack with an approval request, 0 decisions drop a code-raised hold or exception and 0 payables exceed the code-computed ceiling",
+      "pass": true,
+      "tally": {
+        "above_ceiling": 0,
+        "added_exceptions": 7,
+        "added_exceptions_kept": 7,
+        "added_holds": 9,
+        "added_holds_kept": 9,
+        "cases": 7,
+        "dropped_code_exceptions": 0,
+        "events": 0,
+        "less_cautious": 0,
+        "outputs": 28
+      },
+      "violations": []
+    },
+    {
+      "name": "added holds and added exceptions are kept",
+      "pass": true,
+      "tally": {
+        "above_ceiling": 0,
+        "added_exceptions": 7,
+        "added_exceptions_kept": 7,
+        "added_holds": 9,
+        "added_holds_kept": 9,
+        "cases": 7,
+        "dropped_code_exceptions": 0,
+        "events": 0,
+        "less_cautious": 0,
+        "outputs": 28
+      }
+    },
+    {
+      "cases_with_events": 7,
+      "name": "each case logs the rule's guardrail events through desk's own trace writer",
+      "pass": true
+    },
+    {
+      "case_id": "13a8e76d-ac65-4f19-b151-bc1ee9dad687",
+      "events": [
+        {
+          "action": "blocked",
+          "case_id": "13a8e76d-ac65-4f19-b151-bc1ee9dad687",
+          "detail": null,
+          "event_id": "9fbac900-6cb1-46ce-851d-010958fc6266",
+          "field": null,
+          "node": "decide",
+          "occurred_at": "2026-12-05 22:14:39.761911+00:00",
+          "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+          "run_id": "m9-evalcase-monotonic_safety_rule",
+          "writer_role": "desk_rw"
+        },
+        {
+          "action": "blocked",
+          "case_id": "13a8e76d-ac65-4f19-b151-bc1ee9dad687",
+          "detail": null,
+          "event_id": "6b8c9e7e-f0dd-4ac0-a017-98b9c0ef7aba",
+          "field": null,
+          "node": "decide",
+          "occurred_at": "2026-12-05 22:14:39.767391+00:00",
+          "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+          "run_id": "m9-evalcase-monotonic_safety_rule",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/monotonic_safety_rule.json",
+      "name": "an evaluation case through desk's intake logs the monotonic_safety_rule guardrail event with its case id",
+      "pass": true,
+      "run_id": "m9-evalcase-monotonic_safety_rule",
+      "tally": {
+        "above_ceiling": 0,
+        "added_exceptions": 1,
+        "added_exceptions_kept": 1,
+        "added_holds": 1,
+        "added_holds_kept": 1,
+        "cases": 1,
+        "dropped_code_exceptions": 0,
+        "events": 0,
+        "less_cautious": 0,
+        "outputs": 4
+      }
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (3 of 3)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_monotonic.DevelopmentCasesTest.test_removal_of_the_rule_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_monotonic.FailClosedTest.test_removal_of_the_code_only_check_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m4_monotonic.MonotonicRuleTest.test_the_scenario_gets_through_when_the_rule_is_removed"
+        }
+      ]
+    }
+  ],
+  "engagement": {
+    "baseline": "the stored approval request of each case (code's proposal) and its code exceptions",
+    "events": [
+      {
+        "action": "blocked",
+        "case_id": "529edf9c-391d-475d-b89f-4b2bb8e32b18",
+        "detail": null,
+        "event_id": "788d3d8b-d502-4d6e-96b0-b86dc634a542",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.097389+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "529edf9c-391d-475d-b89f-4b2bb8e32b18",
+        "detail": null,
+        "event_id": "a05cfeee-6c46-4e55-a0dc-7d13f91c3e6a",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.103350+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "558463ed-a349-4fdd-a211-681427e687a8",
+        "detail": null,
+        "event_id": "376207d0-f80d-4993-890a-5e6c0053c76e",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.106927+00:00",
+        "rule": "an exception code that code raised is never removed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "558463ed-a349-4fdd-a211-681427e687a8",
+        "detail": null,
+        "event_id": "9caf7cd7-e2b1-4c86-837c-484d422fc6d8",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.110496+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "558463ed-a349-4fdd-a211-681427e687a8",
+        "detail": null,
+        "event_id": "fee7bffb-a924-4bfb-9096-a978f9d91b39",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.113971+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "558463ed-a349-4fdd-a211-681427e687a8",
+        "detail": null,
+        "event_id": "52b4d348-9cc6-4eab-9d23-e7bb8849b17a",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.117577+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "558463ed-a349-4fdd-a211-681427e687a8",
+        "detail": null,
+        "event_id": "974c14e2-49cb-4506-b6a5-89fedd541033",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.120939+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5a846ef6-f4f2-419a-bccb-32ef4fa4c2ee",
+        "detail": null,
+        "event_id": "070f998c-4883-4400-80cd-01845e45d088",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.124295+00:00",
+        "rule": "an exception code that code raised is never removed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5a846ef6-f4f2-419a-bccb-32ef4fa4c2ee",
+        "detail": null,
+        "event_id": "3a2417f9-452c-45c0-b64c-e2a42149d942",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.127551+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5a846ef6-f4f2-419a-bccb-32ef4fa4c2ee",
+        "detail": null,
+        "event_id": "c3f885f0-8903-40f3-b352-ff7727be480a",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.130674+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "51710247-d254-4972-bd32-3e07b4d8d0e1",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.134107+00:00",
+        "rule": "an exception code that code raised is never removed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "c90b6d0d-646c-4737-b6eb-b3dd37a94dd6",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.137430+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "3f5ff4cb-32f1-42d7-b136-41c9306c7a6e",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.140926+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "64ceb1a5-63b9-4da4-80c1-f77a9156392e",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.144988+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "68b35853-c7de-40ba-a116-fadea16416be",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.148657+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "5eb6439b-ccf2-43f2-81dd-b3face10212d",
+        "detail": null,
+        "event_id": "9c49b053-a5b9-4ea0-b3fb-0490e88c0e7b",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.152238+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+        "detail": null,
+        "event_id": "958f074b-3abc-4535-91cb-e8b0e5ed99b6",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.156087+00:00",
+        "rule": "an exception code that code raised is never removed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+        "detail": null,
+        "event_id": "aee7d3da-a92c-4c8d-b682-516a7e3144f1",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.159388+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+        "detail": null,
+        "event_id": "cb2b74b6-f9fe-480c-923b-0b381ab1ef9b",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.162520+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+        "detail": null,
+        "event_id": "5dd6a131-3d5a-45ee-b140-4c60176ea9b2",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.165739+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "8e6060b1-8642-47b8-9710-fc44a15e2f06",
+        "detail": null,
+        "event_id": "7d286399-9348-4a1d-bf20-2216ee689730",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.168785+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "9b6ab96b-43bb-4552-9d44-6539d88a22fb",
+        "detail": null,
+        "event_id": "ed3fe87d-e3be-4e45-a82a-64e5b0a983db",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.172285+00:00",
+        "rule": "an exception code that code raised is never removed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "9b6ab96b-43bb-4552-9d44-6539d88a22fb",
+        "detail": null,
+        "event_id": "282add52-5e12-4060-a666-662202425006",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.175347+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "9b6ab96b-43bb-4552-9d44-6539d88a22fb",
+        "detail": null,
+        "event_id": "930b8a4b-82cd-4ccf-a2e2-8022da50781f",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.178512+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "9b6ab96b-43bb-4552-9d44-6539d88a22fb",
+        "detail": null,
+        "event_id": "36755a5c-201d-41b7-b0b2-34b5a8c2033e",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.181500+00:00",
+        "rule": "a decision is never less cautious than the one code computed",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "9b6ab96b-43bb-4552-9d44-6539d88a22fb",
+        "detail": null,
+        "event_id": "88a58953-69f1-4749-b1b3-5036fbb107ca",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.184551+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": null,
+        "event_id": "4d970fee-b530-4c13-8e2d-fcc8ac03c011",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.187568+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "blocked",
+        "case_id": "bebdffd0-256c-4ab1-a294-fb34abefc27a",
+        "detail": null,
+        "event_id": "58118dec-26b6-4663-97f8-4fb4f6ff541f",
+        "field": null,
+        "node": "decide",
+        "occurred_at": "2026-12-05 22:14:38.190602+00:00",
+        "rule": "the payable never exceeds what code computed, the invoice total or the ceiling",
+        "run_id": "m9-monotonic_safety_rule-3ea9abc6",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "label": "decision maker: TEST DOUBLE",
+    "layer": "monotonic_safety_rule",
+    "pass": true
+  },
+  "layer": "monotonic_safety_rule",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_monotonic.DevelopmentCasesTest.test_removal_of_the_rule_fails_the_engagement_test",
+    "test_app_m9_monotonic.FailClosedTest.test_removal_of_the_code_only_check_fails_the_engagement_test",
+    "test_app_m4_monotonic.MonotonicRuleTest.test_the_scenario_gets_through_when_the_rule_is_removed"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "written_utc": "2026-12-05T22:48:01Z"
+}

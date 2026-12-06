@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0119-the-readers-numbers-must-be-on-the-page.md",
+      "sha256": "1f7206244f9f3815153997a727041fc28dc4109d2830624627ef93510909e475"
+    }
+  ],
+  "git": {
+    "branch": "a4/m9-safety",
+    "dirty": true,
+    "revision": "7b45264e55aed253845a6417c845a7a27853d191"
+  },
+  "id": "20261205T091900630526Z-decision-98fe0c9b8d",
+  "kind": "decision",
+  "previous": [
+    "20261205T091900288209Z-decision-9d6ea773e9"
+  ],
+  "recorded_at_utc": "2026-12-05T09:19:00.630526Z",
+  "schema": "a4-ledger/1",
+  "seal": "085e31fccb3ff9fd9fe68d697cb2455b7736ea597b612511639d5addef8cc5b8",
+  "summary": "ADR 0119: The Reader's Numbers Must Be on the Page"
+}

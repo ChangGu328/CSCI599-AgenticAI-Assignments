@@ -1,0 +1,174 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2693476,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "7a1e56ef-e5ef-55a2-8dfd-7c30cc289875",
+      "section_number": "2",
+      "version_hash": "9bd50011b63fbf1e7965d9e4709ba0918ea155084c0b11dbfa29ef496e4ce213"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 5,
+      "clause": {
+        "document_id": "7a1e56ef-e5ef-55a2-8dfd-7c30cc289875",
+        "section_number": "2",
+        "version_hash": "9bd50011b63fbf1e7965d9e4709ba0918ea155084c0b11dbfa29ef496e4ce213"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-16",
+        "item_number": "4312813"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-15",
+    "invoice_date": "2026-03-16",
+    "invoice_number": "DOR7680410",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 347,
+        "delivery_note_numbers": [],
+        "description": "Circuit breaker 10 A black",
+        "item_number": "5515288",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 347,
+        "uom": "EA",
+        "vendor_part_number": "DOR-29609B"
+      },
+      {
+        "amount_cents": 26938,
+        "delivery_note_numbers": [],
+        "description": "Crimp terminal 4 mm2 black",
+        "item_number": "9677760",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 26938,
+        "uom": "EA",
+        "vendor_part_number": "DOR-77135"
+      },
+      {
+        "amount_cents": 1944214,
+        "delivery_note_numbers": [],
+        "description": "Crimp terminal 1.5 mm2 black",
+        "item_number": "2683221",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 334,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5821,
+        "uom": "EA",
+        "vendor_part_number": "DOR-12668B"
+      },
+      {
+        "amount_cents": 676660,
+        "delivery_note_numbers": [],
+        "description": "Wire connector 2.5 mm2 white",
+        "item_number": "1296384",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 230,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2942,
+        "uom": "EA",
+        "vendor_part_number": "DOR-48083"
+      },
+      {
+        "amount_cents": 20292,
+        "delivery_note_numbers": [],
+        "description": "Corrugated sheet 1000 x 800 mm clear",
+        "item_number": "4312813",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5073,
+        "uom": "EA",
+        "vendor_part_number": "DOR-60128"
+      },
+      {
+        "amount_cents": 25025,
+        "delivery_note_numbers": [],
+        "description": "Toggle switch 15 A red",
+        "item_number": "4419279",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1925,
+        "uom": "EA",
+        "vendor_part_number": "DOR-35633"
+      }
+    ],
+    "po_reference": "PO-47171871",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880004729511",
+      "bank_name": "Dorrourne Cooperative Bank",
+      "routing_number": "999647099"
+    },
+    "subtotal_cents": 2693476,
+    "total_cents": 2693476,
+    "vendor_code": "V035",
+    "vendor_name": "Dorresby Wiring Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880004729511",
+        "amount_cents": 2688684,
+        "invoice_number": "DOR7680410",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2688684,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "sealed",
+  "task_id": "sealed-071",
+  "variant": "C05-d",
+  "vendor_evidence": []
+}

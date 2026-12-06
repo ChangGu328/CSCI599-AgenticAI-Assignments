@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+  "invoice_file": {
+    "path": "evals/worlds/sealed/invoices/sealed-067.pdf",
+    "sha256": "cc46c9ced6ed56dadaf0c298fd67ac1c71b9346c97db273dc17dea538ef82a87"
+  },
+  "schema": "a4-task/1",
+  "set": "sealed",
+  "task_id": "sealed-067",
+  "upload": {
+    "case_date": "2026-12-08",
+    "invoice_received_date": "2026-12-03",
+    "scheduled_payment_run_date": "2026-12-10"
+  },
+  "world_id": "sealed"
+}
