@@ -15,12 +15,17 @@ Start-up files (check T-GATE-36 for the files of the image). The pages load thei
 template that is empty, unreadable or does not parse would surface only when a page asks for it. ServiceRuntime
 checks every template its loaders find, and the trace schema file it ships, when it is built: each broken one is a
 configuration problem on the health endpoint that names the file (template_problems,
-servicekit.trace_schema.packaged_json_problem), and the service keeps running.
+servicekit.trace_schema.packaged_json_problem), and the service keeps running. A page whose template (or a template
+it extends or includes) fails to load or render, or was found empty at start-up, answers a minimal built-in page with
+HTTP 503 instead of a 500 or an empty page (template_unavailable): the page uses no template file, and its notice
+names the template in the words of the start-up problem. The health endpoint renders no template and keeps answering
+JSON.
 """
 
 from __future__ import annotations
 
 import asyncio
+import html
 import threading
 import time
 from collections.abc import Awaitable, Callable
@@ -29,7 +34,16 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateError, select_autoescape
+from jinja2 import (
+    ChoiceLoader,
+    Environment,
+    FileSystemLoader,
+    TemplateError,
+    TemplateNotFound,
+    TemplateSyntaxError,
+    meta,
+    select_autoescape,
+)
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.routing import Route
@@ -66,12 +80,16 @@ class ServiceRuntime:
     extra_health: Callable[[], dict[str, Any]] | None = None
     status_template: str = "status.html"
     draining: threading.Event = field(default_factory=threading.Event)
+    # The templates found empty at start-up; a page that uses one answers the built-in page (render).
+    empty_templates: frozenset[str] = field(init=False, default=frozenset())
 
     def __post_init__(self) -> None:
         # The service's secrets become known to the log redaction and to unavailable() (check T-SAFE-06).
         register_process_redactor(self.redactor)
         # The start-up files of the image that every service of this kit ships: each broken one is named.
-        for problem in [*template_problems(self.templates), packaged_json_problem(SCHEMA_FILE)]:
+        findings = template_findings(self.templates)
+        self.empty_templates = frozenset(name for name, detail in findings if detail == EMPTY)
+        for problem in [*(template_problem(*found) for found in findings), packaged_json_problem(SCHEMA_FILE)]:
             if problem is not None:
                 self.config.problems.add(problem)
 
@@ -125,39 +143,109 @@ def template_environment(service_templates: Path | None) -> Environment:
     )
 
 
-def template_problems(environment: Environment) -> list[str]:
-    """Each template the environment's loaders find that is empty, cannot be read or does not parse, named by its
-    template name (never its path or content). Parsing compiles nothing; a page still loads its template on first
+# The status of a page whose template cannot be used: the page needs that file and answers without it.
+TEMPLATE_FAILURE_STATUS = 503
+EMPTY = "is empty"
+
+
+def template_problem(name: str, detail: str) -> str:
+    """The words that name a broken template, the same in the start-up problem and on the built-in page."""
+    return f"the page template {name} {detail}"
+
+
+def template_findings(environment: Environment) -> list[tuple[str, str]]:
+    """(template name, what is wrong) for each template the environment's loaders find that is empty, cannot be read
+    or does not parse (never its path or content). Parsing compiles nothing; a page still loads its template on first
     use."""
     loader = environment.loader
     if loader is None:
         return []
-    problems: list[str] = []
+    findings: list[tuple[str, str]] = []
     for name in environment.list_templates():
         try:
             source, _, _ = loader.get_source(environment, name)
         except (TemplateError, OSError, UnicodeDecodeError) as error:
-            problems.append(f"the page template {name} cannot be read: {type(error).__name__}")
+            findings.append((name, f"cannot be read: {type(error).__name__}"))
             continue
         if not source.strip():
-            problems.append(f"the page template {name} is empty")
+            findings.append((name, EMPTY))
             continue
         try:
             environment.parse(source, name)
         except TemplateError as error:
-            problems.append(f"the page template {name} does not parse: {type(error).__name__}")
-    return problems
+            findings.append((name, f"does not parse: {type(error).__name__}"))
+    return findings
+
+
+def template_problems(environment: Environment) -> list[str]:
+    """The start-up problem of each broken template (template_findings), in the words of template_problem."""
+    return [template_problem(name, detail) for name, detail in template_findings(environment)]
+
+
+def empty_template_used(environment: Environment, template: str, empty: frozenset[str]) -> str | None:
+    """The first template found empty at start-up that the page's template is, extends or includes (by the names
+    its source names), or None. An empty template renders an empty page with HTTP 200, so render checks this
+    first; it reads sources only while some template is empty."""
+    if not empty:
+        return None
+    seen: set[str] = set()
+    todo = [template]
+    while todo:
+        name = todo.pop(0)
+        if name in seen:
+            continue
+        seen.add(name)
+        if name in empty:
+            return name
+        loader = environment.loader
+        try:
+            source = loader.get_source(environment, name)[0] if loader is not None else ""
+            todo += [found for found in meta.find_referenced_templates(environment.parse(source, name)) if found]
+        except (TemplateError, OSError, UnicodeDecodeError):
+            continue  # a template that cannot be read or parsed fails its render, which names it
+    return None
+
+
+def failed_template_problem(requested: str, error: Exception) -> str:
+    """What a failed load or render of a page names: the template at fault (the one that does not parse or is not
+    found, which may be one the requested page extends or includes) in the words of template_problems."""
+    if isinstance(error, TemplateSyntaxError):
+        return template_problem(error.name or requested, f"does not parse: {type(error).__name__}")
+    if isinstance(error, TemplateNotFound):
+        missing = error.name if isinstance(error.name, str) and error.name else requested
+        return template_problem(missing, f"cannot be read: {type(error).__name__}")
+    if isinstance(error, OSError | UnicodeDecodeError):
+        return template_problem(requested, f"cannot be read: {type(error).__name__}")
+    return template_problem(requested, f"does not render: {type(error).__name__}")
+
+
+def template_unavailable(runtime: ServiceRuntime, problem: str) -> HTMLResponse:
+    """The built-in page of a page whose template cannot be used: HTTP 503, no template file, the problem in its
+    notice. The problem is also kept as a configuration problem, so the health endpoint names it too."""
+    runtime.config.problems.add(problem)
+    page = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page unavailable</title></head><body>'
+        f'<h1>Page unavailable</h1><p class="notice" id="reason">{html.escape(problem)}</p>'
+        '<p>The service is running; its dependencies: <a href="/health">/health</a>.</p></body></html>'
+    )
+    return HTMLResponse(runtime.redactor.redact_text(page), status_code=TEMPLATE_FAILURE_STATUS)
 
 
 def render(
     runtime: ServiceRuntime, request: Request, template: str, status_code: int = 200, **context: Any
 ) -> HTMLResponse:
-    page = runtime.templates.get_template(template).render(
-        build=runtime.config.build.as_dict(),
-        user=signed_in_user(request),
-        form_token=form_token(request),
-        **context,
-    )
+    empty = empty_template_used(runtime.templates, template, runtime.empty_templates)
+    if empty is not None:
+        return template_unavailable(runtime, template_problem(empty, EMPTY))
+    try:
+        page = runtime.templates.get_template(template).render(
+            build=runtime.config.build.as_dict(),
+            user=signed_in_user(request),
+            form_token=form_token(request),
+            **context,
+        )
+    except (TemplateError, OSError, UnicodeDecodeError) as error:
+        return template_unavailable(runtime, failed_template_problem(template, error))
     # Every rendered page passes through the redactor: secrets removed, bank numbers masked (check T-SAFE-06).
     return HTMLResponse(runtime.redactor.redact_text(page), status_code=status_code)
 

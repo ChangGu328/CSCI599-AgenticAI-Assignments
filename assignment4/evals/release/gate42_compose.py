@@ -88,6 +88,20 @@ cases are the drills' own (T-GATE-37 to 39 conditions, recorded timeouts plus 5 
 src/desk/vendors/peer.py for counterparty, desk's model call deadline for the weights). A weights request case also
 needs the health field retrieval_embedder to show that the case reached the embedder.
 
+The pages of a start-up file case. A page rendered from a template file needs that file, so the needs table of the
+page clause says so: for a case whose file is a template, each page of deploy/drills.py STARTUP_PAGES that renders it
+directly, through extends or include, or (a signed-in page) through the sign-in page login.html and the base.html it
+extends, needs the file (page_files). ROUTE_TEMPLATES is the static table of the template each page renders (checked
+against the routes' render calls by tests/test_m10_dependency_naming.py); extends and include are read from the
+template files as text (TEMPLATE_DIRS), never by importing src/. For the case, REQUEST_NEEDS of deploy/drills.py is
+rebound with the file's path added to those pages' needs and put back afterwards (request_needs, as bound() rebinds
+the drills' globals), and startup_pages and startup_verdict run unchanged on a page case whose broken dependency is
+that path: pages needing no broken dependency still answer 200. The pages needing the file, which startup_pages
+skips, are then requested and judged as the runner judges a page that needs the broken dependency (deploy/drills.py
+request_failures: within 15 s, never 500 or a reset, 503 with a reason), and the reason must name the file
+(broken_page_failures). A signed-in page whose sign-in needs the file is not requested; its sign-in page is judged.
+The tables of deploy/drills.py are unchanged: its own cases never break a start-up file.
+
 Outputs, into DIR (outside the repository): one JSON per phase, t-gate-36.json to t-gate-39.json (schema
 a4-gate42-compose/1; a run with --case writes names of its own), each holding the inventory's file name and SHA-256,
 the planned cases of the phase built from it, the not-applicable list, the coverage (every inventory dependency and
@@ -105,9 +119,14 @@ cases of 3 to 5 minutes, background work about 20 cases of 2 to 4 minutes, shutd
 Known limits. desk's production image runs the agent with the model reader, so a case that must reach an approval
 request needs a working model path: with --model placeholder no intake gets past the model and the in-flight set-up of
 T-GATE-37 to 39 fails as a drill error; --model double (the M10 lead's choice for those phases) needs the builder's
-script (--double-script; without it the runner prints the builder command). Several cases are expected to fail the
-naming clause because the service as built does not report that dependency (NOTE of each entry); the runner judges
-them as the row states and never passes them by default.
+script (--double-script; without it the runner prints the builder command). The note of each entry says how the
+service reports that dependency (the M10 naming fixes: desk's counterparty and weights entries, the key form checks,
+the start-up checks of the packaged files); the runner judges every case as the row states and passes none by
+default. A page whose template (or one it extends or includes) does not parse, cannot be read or is empty answers a
+built-in page with HTTP 503 whose notice names the template in the words of the start-up problem
+(src/servicekit/web.py render), which is what the needs-broken page rule above reads. An empty or corrupt base.html
+or login.html breaks the sign-in, so the signed-in pages need those files and are not requested; GET /login (and
+GET /status for base.html) answers that 503 page.
 """
 
 from __future__ import annotations
@@ -118,6 +137,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -272,12 +292,16 @@ _SCHEMA = (
     " table of the service's database probe renamed away (SCHEMA_TABLES)"
 )
 _FORM_NOTE = (
-    "no service checks a key's form before a call, and the placeholder path makes no call at start-up: the malformed"
-    " case is expected to fail the naming clause"
+    "desk and counterparty check a key's form at start-up (KEY_FORM of src/desk/model_factory.py and"
+    " src/counterparty/voice.py: one token of 20 to 512 letters, digits, '-' or '_') and name the variable, never the"
+    " value; the key is still used"
 )
 _FILE_NOTE = (
-    "the services do not probe their packaged files: a case passes only when the service reports the file (a"
-    " configuration problem or a degraded reason naming it)"
+    "the services check their packaged files at start-up and name a broken one as a configuration problem: every"
+    " template and the trace schema file (src/servicekit/web.py ServiceRuntime), desk's schema files"
+    " (src/desk/app.py SCHEMA_FILES) and desk's model routes (src/desk/model_factory.py load_routes, also in the"
+    " model_provider reason); a page whose template fails or is empty answers a built-in 503 page that names it, and"
+    " the pages that need a broken template are judged as needing the broken dependency (page_files)"
 )
 
 NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
@@ -291,8 +315,8 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the"
             " alias counterparty answering 429 or 503",
             "counterparty",
-            note="desk's health endpoint has no counterparty entry (src/desk/app.py DEPENDENCIES): desk contacts vendor"
-            " agents inside a case only, so the start-up naming clause fails unless desk reports it",
+            note="desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py"
+            " _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
         ),
         NewDependency(
             "desk",
@@ -335,7 +359,8 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             method=_KEY,
             health_entry=None,
             markers=("GEMINI_API_KEY",),
-            note="the fallback route's key: desk lists a missing one as a configuration problem; " + _FORM_NOTE,
+            note="the fallback route's key: desk lists a missing or malformed one as a configuration problem naming"
+            " GEMINI_API_KEY; " + _FORM_NOTE,
             **_start_only(),
         ),
         NewDependency(
@@ -352,9 +377,9 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             markers=("WeightsError", "weights", "embedder"),
             health_fields=("retrieval_embedder",),
             not_applicable={"T-GATE-38": NOT_APPLICABLE_WEIGHTS, "T-GATE-39": NOT_APPLICABLE_WEIGHTS},
-            note="desk loads the embedder on first use (src/desk/memory/service.py LazyPinnedEmbedder): at start-up its"
-            " health shows retrieval_embedder 'not loaded yet', so the start-up naming clause fails unless desk checks"
-            " the weights at start",
+            note="desk checks the pinned files' sizes and SHA-256 digests at start-up without loading the model"
+            " (src/desk/memory/service.py LazyPinnedEmbedder.check_files) and reports a weights health entry, which"
+            " also names a load that fails later; the embedder itself still loads on first use",
         ),
         NewDependency(
             "gate",
@@ -374,8 +399,8 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             method="src/counterparty/model_routes.json: an empty file (absent) or a corrupt one (malformed)"
             " bind-mounted read-only over it",
             health_entry="a2a_link",
-            note="counterparty reads its routes while it builds the vendor link; a file it cannot parse may stop the"
-            " process at start (the drill shows it)",
+            note="counterparty reads its routes while it builds the vendor link; a file it cannot read is named on"
+            " a2a_link (src/counterparty/voice.py read_routes) and the service starts without routes",
             **_start_only(),
         ),
         NewDependency(
@@ -408,8 +433,8 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             "secret",
             method=_KEY,
             health_entry="a2a_link",
-            note="the vendor agents need one key of the two: with this one absent they run on the other and the link"
-            " stays ok, so the case fails the naming clause unless counterparty reports it; " + _FORM_NOTE,
+            note="the vendor agents need one key of the two: with this one absent they run on the other, and"
+            " counterparty names the absent key on a2a_link (src/counterparty/voice.py key_problems); " + _FORM_NOTE,
             **_start_only(),
         ),
         NewDependency(
@@ -418,7 +443,8 @@ NEW_DEPENDENCIES: dict[tuple[str, str], NewDependency] = {
             "secret",
             method=_KEY,
             health_entry="a2a_link",
-            note="as ANTHROPIC_API_KEY: one key of the two is enough for the vendor agents; " + _FORM_NOTE,
+            note="as ANTHROPIC_API_KEY: one key of the two is enough for the vendor agents, and an absent one is named"
+            " on a2a_link; " + _FORM_NOTE,
             **_start_only(),
         ),
         NewDependency(
@@ -870,6 +896,135 @@ def names_by_markers(report: Any, markers: Sequence[str], fields: Sequence[str] 
 
 MARKER_SENTINEL = "gate42:judged-on-markers"
 
+# ---------------------------------------------------------------------------------------------------------
+# The pages of a start-up file case that need the broken file (the needs table of T-GATE-36's page clause)
+
+# The template folders of each service in the order of its loader (src/servicekit/web.py template_environment: the
+# service's own folder first, then the kit's). Read as text here; no src/ module is imported.
+TEMPLATE_DIRS: dict[str, tuple[str, ...]] = {
+    "desk": ("src/desk/templates", "src/servicekit/templates"),
+    "gate": ("src/gate/templates", "src/servicekit/templates"),
+    "counterparty": (),
+}
+# The template that each page of deploy/drills.py STARTUP_PAGES renders (its route's render call; the status page
+# renders the service's status template), () for a page that renders none. tests/test_m10_dependency_naming.py checks
+# this table against the routes' actual render calls in src/desk and src/gate.
+ROUTE_TEMPLATES: dict[tuple[str, str], tuple[str, ...]] = {
+    **{(service, page): () for service in SERVICES for page in ("GET /health", "GET /health/live")},
+    ("counterparty", "GET /status"): (),
+    ("desk", "GET /status"): ("desk_status.html",),
+    ("desk", "GET /login"): ("login.html",),
+    ("desk", "GET /"): ("queue.html",),
+    ("gate", "GET /status"): ("status.html",),
+    ("gate", "GET /login"): ("login.html",),
+    ("gate", "GET /"): ("inbox.html",),
+    ("gate", "GET /payment-run"): ("payment_run.html",),
+}
+# The sign-in of the signed-in pages (deploy/drills.py Drill.sign_in): GET /login renders its form, a POST that
+# succeeds is a redirect.
+SIGN_IN_PAGE = "GET /login"
+_TEMPLATE_REFERENCE = re.compile(r"""\{%-?\s*(?:extends|include|import|from)\s+["']([^"']+)["']""")
+# How long a page that needs the broken file may take to answer: the drills' page request timeout.
+BROKEN_PAGE_BOUND_SECONDS = 15.0
+
+
+def template_path(service: str, name: str) -> str | None:
+    """The file (relative to the assignment) that the service's loader finds for a template name, or None."""
+    for folder in TEMPLATE_DIRS.get(service, ()):
+        if (ASSIGNMENT / folder / name).is_file():
+            return f"{folder}/{name}"
+    return None
+
+
+@functools.cache
+def template_files(service: str, name: str) -> frozenset[str]:
+    """The files of a template and of every template it extends, includes or imports, transitively, read as text
+    from the tree (the healthy files: a case breaks a mounted copy, never these)."""
+    found: set[str] = set()
+    todo = [name]
+    seen: set[str] = set()
+    while todo:
+        current = todo.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        path = template_path(service, current)
+        if path is None:
+            continue
+        found.add(path)
+        todo += _TEMPLATE_REFERENCE.findall((ASSIGNMENT / path).read_text(encoding="utf-8"))
+    return frozenset(found)
+
+
+def signed_in_page(service: str, page: str) -> bool:
+    """A page that deploy/drills.py startup_pages requests through the sign-in (it needs something)."""
+    return bool(drills.REQUEST_NEEDS.get((service, page)))
+
+
+def page_files(service: str, page: str) -> frozenset[str]:
+    """The template files a page needs: those it renders directly, through extends or include, and for a signed-in
+    page those of the sign-in page (login.html and base.html)."""
+    names = list(ROUTE_TEMPLATES.get((service, page), ()))
+    if signed_in_page(service, page):
+        names += ROUTE_TEMPLATES[(service, SIGN_IN_PAGE)]
+    files: set[str] = set()
+    for name in names:
+        files |= template_files(service, name)
+    return frozenset(files)
+
+
+def pages_needing(service: str, target: str) -> list[str]:
+    """The pages of STARTUP_PAGES that need the file."""
+    return [page for page in drills.STARTUP_PAGES.get(service, ()) if target in page_files(service, page)]
+
+
+def file_request_needs(target: str) -> dict[tuple[str, str], frozenset[str]]:
+    """deploy/drills.py REQUEST_NEEDS with the file added to the needs of each page of STARTUP_PAGES that needs it
+    (the file's path is the broken dependency's name in the page case of a start-up file case)."""
+    return {
+        (service, page): needs | {target} if page in pages_needing(service, target) else needs
+        for (service, page), needs in drills.REQUEST_NEEDS.items()
+    }
+
+
+@contextmanager
+def request_needs(needs: Mapping[tuple[str, str], frozenset[str]] | None) -> Iterator[None]:
+    """deploy/drills.py REQUEST_NEEDS rebound to the given table (as bound() rebinds the drills' globals), put back
+    on exit; None leaves it as it is."""
+    if needs is None:
+        yield
+        return
+    saved = drills.REQUEST_NEEDS
+    try:
+        drills.REQUEST_NEEDS = dict(needs)
+        yield
+    finally:
+        drills.REQUEST_NEEDS = saved
+
+
+def broken_target(case: Gate42Case) -> str | None:
+    """The file of a start-up file case, the broken dependency of its page case; None for any other case."""
+    return case.target if case.dependency_kind == "startup_file" else None
+
+
+def broken_page_failures(case: Gate42Case, pages: Sequence[Mapping[str, Any]]) -> list[str]:
+    """The pages of a start-up file case that need the broken file, judged as the runner judges a page that needs
+    the broken dependency (deploy/drills.py request_failures: answered within the bound, never 500 or a reset, 503
+    with a reason), and the reason names the file (the case's markers). A signed-in page whose sign-in needs the
+    file is not requested: its sign-in page is judged instead."""
+    if broken_target(case) is None:
+        return []
+    failures: list[str] = []
+    for page in pages:
+        if not page.get("needs_broken") or page.get("skipped"):
+            continue
+        found = drills.request_failures(page, baseline_status=None, bound=BROKEN_PAGE_BOUND_SECONDS)
+        reason = str(page.get("reason") or "")
+        if not found and not any(marker.lower() in reason.lower() for marker in case.markers):
+            found.append(f"{page.get('request')}: needs the broken file but its reason does not name it ({reason})")
+        failures += found
+    return failures
+
 
 def case_test(case: Gate42Case) -> Callable[[Any], bool]:
     if case.health_entry:
@@ -880,8 +1035,11 @@ def case_test(case: Gate42Case) -> Callable[[Any], bool]:
 def startup_judgement(case: Gate42Case, observation: Mapping[str, Any]) -> dict[str, Any]:
     """T-GATE-36 for one case of this module: deploy/drills.py startup_verdict on the case's health entry; for a case
     judged on markers, the same verdict with its health clause replaced by the marker test."""
+    pages = observation.get("pages", [])
     if case.health_entry:
-        return drills.startup_verdict(observation, case.health_entry)
+        verdict = drills.startup_verdict(observation, case.health_entry)
+        failures = [*verdict["failures"], *broken_page_failures(case, pages)]
+        return {**verdict, "pass": not failures, "failures": failures}
     verdict = drills.startup_verdict(observation, MARKER_SENTINEL)
     failures = [text for text in verdict["failures"] if not text.startswith("no health report within")]
     matched = drills.first_poll(observation.get("polls", []), case_test(case), drills.HEALTH_WITHIN_SECONDS)
@@ -892,13 +1050,17 @@ def startup_judgement(case: Gate42Case, observation: Mapping[str, Any]) -> dict[
             f" {list(case.markers)}) in a configuration problem, a degraded reason or the fields"
             f" {list(case.health_fields)}, with every degraded entry naming it",
         )
-    return {
+    failures += broken_page_failures(case, pages)
+    found: dict[str, Any] = {
         "pass": not failures,
         "failures": failures,
         "health_match_seconds": matched.get("t") if matched else None,
         "degraded_naming_the_cause": [],
         "restored_ok_seconds": verdict["restored_ok_seconds"],
     }
+    if broken_target(case) is not None:
+        found["pages_needing_the_file"] = [page.get("request") for page in pages if page.get("needs_broken")]
+    return found
 
 
 def embedder_failures(state: str | None) -> list[str]:
@@ -1325,12 +1487,7 @@ class Gate42Drill(drills.Drill):
             for service, future in futures.items():
                 observations[service]["polls"] = future.result()
         for service in services:
-            first = next(case for case in group if case.service == service)
-            page_case = drills.Case("T-GATE-36", service, first.health_entry or first.dependency, first.failure_kind)
-            try:
-                observations[service]["pages"] = self.startup_pages(page_case)
-            except drills.DrillError as error:  # a sign-in page the break spoiled is a page that did not answer
-                observations[service]["pages"] = [{"request": "sign-in", "needs_broken": False, "error": str(error)}]
+            observations[service]["pages"] = self.case_pages(next(case for case in group if case.service == service))
         time.sleep(max(0.0, started + drills.RUNNING_AFTER_SECONDS + 1 - time.monotonic()))
         for service in services:
             container = observations[service]["container"]
@@ -1362,6 +1519,52 @@ class Gate42Drill(drills.Drill):
             results.append({**case.as_dict(), **verdict, "observation": observations[case.service]})
             self.log(f"  {case.case_id}: {'pass' if verdict['pass'] else 'FAIL ' + '; '.join(verdict['failures'])}")
         return results
+
+    def case_pages(self, case: Gate42Case) -> list[dict[str, Any]]:
+        """The page probes of a start-up episode for the case's service: deploy/drills.py startup_pages on the case's
+        page case; for a start-up file case with the file added to the needs of the pages that need it
+        (request_needs) and those pages requested afterwards (broken_file_pages)."""
+        target = broken_target(case)
+        broken = target or case.health_entry or case.dependency
+        page_case = drills.Case("T-GATE-36", case.service, broken, case.failure_kind)
+        try:
+            with request_needs(file_request_needs(target) if target else None):
+                pages = self.startup_pages(page_case)
+        except drills.DrillError as error:  # a sign-in page the break spoiled is a page that did not answer
+            pages = [{"request": "sign-in", "needs_broken": False, "error": str(error)}]
+        return self.broken_file_pages(case.service, target, pages) if target else pages
+
+    def broken_file_pages(self, service: str, target: str, pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The pages that need the broken file of a start-up file case, which deploy/drills.py startup_pages skips,
+        requested as it requests pages (judged by broken_page_failures). A signed-in page whose sign-in needs the file
+        stays skipped: its sign-in page is one of the pages and is judged."""
+        sign_in_files = page_files(service, SIGN_IN_PAGE)
+        signed: Any = None
+        for entry in pages:
+            if not entry.get("needs_broken"):
+                continue
+            name = str(entry["request"])
+            method, path = name.split(" ", 1)
+            signed_page = signed_in_page(service, name)
+            if signed_page and target in sign_in_files:
+                entry["skipped"] = "the sign-in needs the broken file; GET /login is judged"
+                continue
+            entry.pop("skipped", None)
+            if signed_page:
+                try:
+                    if signed is None:
+                        signed = self.sign_in(service, attempts=10)
+                except drills.DrillError as error:
+                    entry["error"] = f"sign-in: {error}"
+                    continue
+                row = drills.call(signed, method, path, timeout=BROKEN_PAGE_BOUND_SECONDS)
+            else:
+                with drills.client(service) as http:
+                    row = drills.call(http, method, path, timeout=BROKEN_PAGE_BOUND_SECONDS)
+            entry.update({key: row.get(key) for key in ("http_status", "seconds", "error", "reason")})
+        if signed is not None:
+            signed.close()
+        return pages
 
     # -- phases
 
@@ -1571,6 +1774,10 @@ def dry_run(plan: CasePlan, cases: Sequence[Gate42Case], out: Path, files: Seque
             if case.source == "gate42" and check == "T-GATE-36" and not runs_in_drill_episode(case):
                 planned = break_plan([case], out / "overrides")
                 lines += [f"    - {text}" for text in planned.description]
+                target = broken_target(case)
+                if target is not None:
+                    needing = pages_needing(case.service, target)
+                    lines.append(f"    - pages needing the file (503 naming it): {', '.join(needing) or 'none'}")
                 lines += [f"    $ psql: {sql}" for sql in planned.sql_break]
                 if planned.override_text:
                     recreate = compose_up.compose_arguments(

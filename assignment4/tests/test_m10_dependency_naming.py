@@ -20,9 +20,10 @@ import shutil
 import sys
 import tempfile
 import unittest
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest import mock
 
@@ -36,8 +37,8 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from app_clients import desk_client, gate_client, healthy_network
-from app_doubles import FakeUsers, MemorySink, service_env
+from app_clients import desk_client, gate_client, healthy_network, sign_in
+from app_doubles import FIXTURE_PASSWORD, FakeUsers, MemorySink, service_env
 from counterparty import app as counterparty_app
 from counterparty import link as counterparty_link
 from counterparty import voice as counterparty_voice
@@ -53,6 +54,7 @@ from servicekit import trace_schema, web
 from servicekit.config import peer_dependency
 from servicekit.faults import FaultPlan
 from servicekit.health import OK, Dependency, degraded, run_probe
+from servicekit.redaction import Redactor
 from servicekit.settings import Problems
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
@@ -427,6 +429,447 @@ class StartupFilesTest(unittest.TestCase):
                 self.assertNotIn(str(self.folder), json.dumps(desk_report))
         missing = trace_schema.packaged_json_problem(self.folder / "gone.json")
         self.assertEqual(missing, "the packaged file gone.json is missing")
+
+
+def fake_runtime(templates: Path) -> Any:
+    """TEST DOUBLE of a ServiceRuntime with what render reads: the templates and those found empty, the build, the
+    problems, the redactor."""
+    config = SimpleNamespace(build=SimpleNamespace(as_dict=dict), problems=Problems())
+    environment = web.template_environment(templates)
+    empty = frozenset(name for name, detail in web.template_findings(environment) if detail == web.EMPTY)
+    return SimpleNamespace(templates=environment, empty_templates=empty, config=config, redactor=Redactor())
+
+
+def bare_request() -> Request:
+    return Request({"type": "http", "method": "GET", "path": "/", "headers": []})
+
+
+class TemplateFallbackTest(unittest.TestCase):
+    """A page whose template fails to load or render answers a built-in page with HTTP 503 that names the template in
+    the words of the start-up problem, never a 500; the health endpoint keeps answering JSON.
+
+    Checks: T-GATE-36, T-GATE-37, T-GATE-42
+    Targets: servicekit.web:render, servicekit.web:template_unavailable, servicekit.web:failed_template_problem
+    """
+
+    def setUp(self) -> None:
+        self.folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder, ignore_errors=True)
+
+    def broken_copy(self, source: Path, name: str, content: bytes) -> Path:
+        target = self.folder / f"{source.parent.name}-{source.name}-{name.replace('/', '-')}"
+        shutil.copytree(source, target)
+        (target / name).write_bytes(content)
+        return target
+
+    def assert_degraded_page(self, client: TestClient, path: str, name: str) -> None:
+        answer = client.get(path)
+        self.assertEqual(answer.status_code, web.TEMPLATE_FAILURE_STATUS, path)
+        self.assertTrue(answer.headers["content-type"].startswith("text/html"))
+        reason = drills.reason_of(answer.headers["content-type"], answer.text, None)
+        self.assertEqual(reason, f"the page template {name} does not parse: TemplateSyntaxError")
+        health = client.get("/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertTrue(health.headers["content-type"].startswith("application/json"))
+        self.assertIn(reason, health.json()["configuration_problems"])
+        self.assertNotIn(str(self.folder), answer.text)
+
+    def test_kit_templates_degrade_the_pages_of_desk_and_gate(self) -> None:
+        kit = Path(web.__file__).resolve().parent / "templates"
+        cases = [("base.html", ("/login", "/status")), ("login.html", ("/login",)), ("status.html", ("/status",))]
+        with healthy_network():
+            for name, paths in cases:
+                broken = self.broken_copy(kit, name, gate42_compose.corrupt_content(name))
+                with mock.patch.object(web, "TEMPLATES", broken):
+                    for client in (desk_client(), gate_client()):
+                        for path in paths:
+                            with self.subTest(name=name, path=path):
+                                self.assert_degraded_page(client, path, name)
+
+    def test_desk_status_template_degrades_the_status_page(self) -> None:
+        broken = self.broken_copy(desk_app.TEMPLATES, "desk_status.html", gate42_compose.corrupt_content("x.html"))
+        with healthy_network(), mock.patch.object(desk_app, "TEMPLATES", broken):
+            client = desk_client()
+            self.assert_degraded_page(client, "/status", "desk_status.html")
+            self.assertEqual(client.get("/login").status_code, 200)
+
+    def test_the_template_at_fault_is_named_when_extended_or_included(self) -> None:
+        corrupt = gate42_compose.corrupt_content("x.html")
+        cases = [
+            (desk_app.TEMPLATES, "queue.html", "queue.html", "queue.html"),
+            (gate_app.TEMPLATES, "partials/approvals.css.html", "inbox.html", "partials/approvals.css.html"),
+            (gate_app.TEMPLATES, "payment_run.html", "payment_run.html", "payment_run.html"),
+        ]
+        for templates, broken_name, page, named in cases:
+            with self.subTest(page=page):
+                runtime = fake_runtime(self.broken_copy(templates, broken_name, corrupt))
+                answer = web.render(runtime, bare_request(), page)
+                self.assertEqual(answer.status_code, web.TEMPLATE_FAILURE_STATUS)
+                problem = f"the page template {named} does not parse: TemplateSyntaxError"
+                self.assertIn(problem, bytes(answer.body).decode())
+                self.assertIn(problem, runtime.config.problems.items)
+        kit = Path(web.__file__).resolve().parent / "templates"
+        broken = self.broken_copy(kit, "base.html", corrupt)
+        with mock.patch.object(web, "TEMPLATES", broken):
+            runtime = fake_runtime(desk_app.TEMPLATES)
+        answer = web.render(runtime, bare_request(), "queue.html")
+        self.assertIn("the page template base.html does not parse", bytes(answer.body).decode())
+
+    def test_a_render_error_and_a_missing_template_are_named(self) -> None:
+        (self.folder / "broken.html").write_text("{{ missing.attribute }}", encoding="ascii")
+        runtime = fake_runtime(self.folder)
+        answer = web.render(runtime, bare_request(), "broken.html")
+        self.assertEqual(answer.status_code, web.TEMPLATE_FAILURE_STATUS)
+        self.assertEqual(
+            runtime.config.problems.items, ["the page template broken.html does not render: UndefinedError"]
+        )
+        missing = web.render(runtime, bare_request(), "gone.html")
+        self.assertEqual(missing.status_code, web.TEMPLATE_FAILURE_STATUS)
+        self.assertIn("the page template gone.html cannot be read: TemplateNotFound", runtime.config.problems.items)
+
+    def test_an_empty_template_is_named_not_rendered_empty(self) -> None:
+        kit = Path(web.__file__).resolve().parent / "templates"
+        cases = [("base.html", ("/login", "/status")), ("login.html", ("/login",)), ("status.html", ("/status",))]
+        with healthy_network():
+            for name, paths in cases:
+                broken = self.broken_copy(kit, name, b"")
+                with mock.patch.object(web, "TEMPLATES", broken):
+                    for client in (desk_client(), gate_client()):
+                        for path in paths:
+                            with self.subTest(name=name, path=path):
+                                answer = client.get(path)
+                                self.assertEqual(answer.status_code, web.TEMPLATE_FAILURE_STATUS)
+                                reason = drills.reason_of(answer.headers["content-type"], answer.text, None)
+                                self.assertEqual(reason, f"the page template {name} is empty")
+                                self.assertIn(reason, report_of(client)["configuration_problems"])
+        empty_partial = self.broken_copy(gate_app.TEMPLATES, "partials/approvals.css.html", b"  \n")
+        runtime = fake_runtime(empty_partial)
+        rendered = web.render(runtime, bare_request(), "payment_run.html", requests=[], reason=None)
+        self.assertIn("the page template partials/approvals.css.html is empty", bytes(rendered.body).decode())
+        (empty_partial / "plain.html").write_text('{% extends "base.html" %}', encoding="ascii")
+        self.assertEqual(web.render(fake_runtime(empty_partial), bare_request(), "plain.html").status_code, 200)
+        self.assertIsNone(web.empty_template_used(runtime.templates, "inbox.html", frozenset()))
+
+    def test_the_built_in_page_uses_no_template_file(self) -> None:
+        runtime = fake_runtime(self.folder / "no-such-folder")
+        answer = web.template_unavailable(runtime, "the page template <x>.html is empty")
+        self.assertEqual(answer.status_code, web.TEMPLATE_FAILURE_STATUS)
+        body = bytes(answer.body).decode()
+        self.assertIn('<p class="notice" id="reason">the page template &lt;x&gt;.html is empty</p>', body)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# gate42_compose's needs table of the start-up file cases, checked against src/desk and src/gate
+
+
+class EmptyCases:
+    """TEST DOUBLE of desk's case store: no case, so the queue page renders with HTTP 200."""
+
+    def cases(self) -> list[Any]:
+        return []
+
+
+class EmptyApprovals:
+    """TEST DOUBLE of gate's approval store: nothing pending, so the inbox and the payment run render with 200."""
+
+    def pending(self, kind: str) -> list[Any]:
+        del kind
+        return []
+
+
+def page_app(service: str) -> Starlette:
+    """desk or gate in process with stores that answer, so every page of STARTUP_PAGES answers 200 when healthy."""
+    if service == "desk":
+        ports = desk_app.DeskPorts(trace_sink=MemorySink(), users=FakeUsers(), case_store=EmptyCases())  # type: ignore[arg-type]
+        return desk_app.create_app(service_env(), ports)
+    gate_ports = gate_app.GatePorts(
+        trace_sink=MemorySink(),
+        users=FakeUsers("controller.fixture"),
+        store=EmptyApprovals(),  # type: ignore[arg-type]
+    )
+    return gate_app.create_app(service_env(A4_DB_USER="gate_rw"), gate_ports)
+
+
+USERS = {"desk": "clerk.fixture", "gate": "controller.fixture"}
+
+
+class PageClient(TestClient):
+    """An in-process client that takes the runner's per-request timeout and drops it (the app answers in process)."""
+
+    def request(self, method: str, url: Any, **kwargs: Any) -> Any:
+        kwargs.pop("timeout", None)
+        return super().request(method, url, **kwargs)
+
+
+class InProcessDrill:
+    """TEST DOUBLE of gate42_compose.Gate42Drill for the page probes only: the drills' startup_pages and this
+    module's case_pages and broken_file_pages, unchanged, with requests going to an in-process app."""
+
+    def __init__(self, app: Starlette) -> None:
+        self.app = app
+
+    def sign_in(self, service: str, attempts: int = 20) -> TestClient:
+        del attempts
+        signed = PageClient(self.app)
+        try:
+            answer = sign_in(signed, USERS[service], FIXTURE_PASSWORD)
+        except AssertionError as error:  # no sign-in form on the page
+            raise drills.DrillError(f"sign-in to {service} failed: no form") from error
+        if answer.status_code != 303:
+            raise drills.DrillError(f"sign-in to {service} failed: HTTP {answer.status_code}")
+        return signed
+
+    def startup_pages(self, case: drills.Case) -> list[dict[str, Any]]:
+        return drills.Drill.startup_pages(self, case)  # type: ignore[arg-type]
+
+    def case_pages(self, case: gate42_compose.Gate42Case) -> list[dict[str, Any]]:
+        return gate42_compose.Gate42Drill.case_pages(self, case)  # type: ignore[arg-type]
+
+    def broken_file_pages(self, service: str, target: str, pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return gate42_compose.Gate42Drill.broken_file_pages(self, service, target, pages)  # type: ignore[arg-type]
+
+    @contextmanager
+    def client(self, service: str) -> Iterator[TestClient]:
+        del service
+        yield PageClient(self.app)
+
+
+def recorded_templates(service: str) -> dict[str, list[str]]:
+    """The templates each page of STARTUP_PAGES renders, recorded from the render calls of the routes."""
+    seen: dict[str, list[str]] = {}
+    original = web.render
+
+    def recording(runtime: Any, request: Request, template: str, *args: Any, **kwargs: Any) -> Any:
+        seen.setdefault(f"{request.method} {request.url.path}", []).append(template)
+        return original(runtime, request, template, *args, **kwargs)
+
+    module = desk_app if service == "desk" else gate_app
+    with (
+        healthy_network(),
+        mock.patch.object(web, "render", recording),
+        mock.patch.object(module, "render", recording),
+    ):
+        drill = InProcessDrill(page_app(service))
+        signed = drill.sign_in(service)
+        plain = TestClient(drill.app)
+        seen.clear()  # the sign-in's own renders
+        for page in drills.STARTUP_PAGES[service]:
+            method, path = page.split(" ", 1)
+            http = signed if gate42_compose.signed_in_page(service, page) else plain
+            answer = http.request(method, path)
+            assert answer.status_code == 200, (service, page, answer.status_code)
+    return seen
+
+
+def route_template_mismatches(table: Mapping[tuple[str, str], tuple[str, ...]]) -> list[str]:
+    """Each page of desk and gate whose rendered templates differ from the table's (empty when they agree)."""
+    found: list[str] = []
+    for service in ("desk", "gate"):
+        seen = recorded_templates(service)
+        for page in drills.STARTUP_PAGES[service]:
+            rendered = sorted(set(seen.get(page, [])))
+            listed = sorted(table.get((service, page), ()))
+            if rendered != listed:
+                found.append(f"{service} {page}: renders {rendered}, the table names {listed}")
+    return found
+
+
+class RouteTemplatesTest(unittest.TestCase):
+    """gate42_compose.ROUTE_TEMPLATES names the template each page of STARTUP_PAGES renders, as the routes' render
+    calls in src/desk and src/gate do; a page rendering a template the table does not name fails.
+
+    Checks: T-GATE-36, T-GATE-42
+    Targets: evals.release.gate42_compose:ROUTE_TEMPLATES, evals.release.gate42_compose:page_files
+    """
+
+    def test_the_table_covers_every_startup_page(self) -> None:
+        pages = {(service, page) for service in SERVICES_ALL for page in drills.STARTUP_PAGES[service]}
+        self.assertEqual(set(gate42_compose.ROUTE_TEMPLATES), pages)
+
+    def test_the_table_matches_the_render_calls(self) -> None:
+        self.assertEqual(route_template_mismatches(gate42_compose.ROUTE_TEMPLATES), [])
+
+    def test_a_page_rendering_an_unlisted_template_fails(self) -> None:
+        table = {**gate42_compose.ROUTE_TEMPLATES, ("gate", "GET /payment-run"): ()}
+        self.assertEqual(
+            route_template_mismatches(table),
+            ["gate GET /payment-run: renders ['payment_run.html'], the table names []"],
+        )
+
+    def test_the_template_folders_are_the_loaders(self) -> None:
+        kit = Path(web.__file__).resolve().parent / "templates"
+        for service, module in (("desk", desk_app), ("gate", gate_app)):
+            folders = [ASSIGNMENT_ROOT / folder for folder in gate42_compose.TEMPLATE_DIRS[service]]
+            self.assertEqual(folders, [module.TEMPLATES, kit])
+
+    def test_the_files_each_page_needs(self) -> None:
+        kit, desk, gate = "src/servicekit/templates/", "src/desk/templates/", "src/gate/templates/"
+        expected = {
+            ("desk", "GET /status"): {desk + "desk_status.html", kit + "status.html", kit + "base.html"},
+            ("desk", "GET /login"): {kit + "login.html", kit + "base.html"},
+            ("desk", "GET /"): {desk + "queue.html", kit + "login.html", kit + "base.html"},
+            ("gate", "GET /status"): {kit + "status.html", kit + "base.html"},
+            ("gate", "GET /login"): {kit + "login.html", kit + "base.html"},
+            ("gate", "GET /"): {gate + "inbox.html", gate + "partials/approvals.css.html"}
+            | {kit + "login.html", kit + "base.html"},
+            ("gate", "GET /payment-run"): {gate + "payment_run.html", gate + "partials/approvals.css.html"}
+            | {kit + "login.html", kit + "base.html"},
+        }
+        for service in SERVICES_ALL:
+            for page in drills.STARTUP_PAGES[service]:
+                with self.subTest(service=service, page=page):
+                    self.assertEqual(gate42_compose.page_files(service, page), expected.get((service, page), set()))
+
+    def test_request_needs_is_put_back(self) -> None:
+        saved = drills.REQUEST_NEEDS
+        target = "src/servicekit/templates/login.html"
+        needs = gate42_compose.file_request_needs(target)
+        self.assertEqual(
+            sorted(key for key, value in needs.items() if target in value),
+            [
+                ("desk", "GET /"),
+                ("desk", "GET /login"),
+                ("gate", "GET /"),
+                ("gate", "GET /login"),
+                ("gate", "GET /payment-run"),
+            ],
+        )
+        with self.assertRaises(RuntimeError), gate42_compose.request_needs(needs):
+            self.assertIn(target, drills.REQUEST_NEEDS[("desk", "GET /login")])
+            raise RuntimeError("inside")
+        self.assertIs(drills.REQUEST_NEEDS, saved)
+        self.assertTrue(all(target not in value for value in drills.REQUEST_NEEDS.values()))
+
+
+SERVICES_ALL = ("desk", "gate", "counterparty")
+
+
+def template_targets(service: str) -> list[str]:
+    """Every template file of the service, as the inventory lists the start-up files."""
+    found = []
+    for folder in gate42_compose.TEMPLATE_DIRS[service]:
+        root = ASSIGNMENT_ROOT / folder
+        found += sorted(f"{folder}/{path.relative_to(root).as_posix()}" for path in root.rglob("*.html"))
+    return found
+
+
+def file_cases(service: str) -> list[gate42_compose.Gate42Case]:
+    entry = {"detail": {"files": [{"path": path} for path in template_targets(service)]}}
+    made, _ = gate42_compose.new_cases(gate42_compose.NEW_DEPENDENCIES[(service, "startup_files")], entry)
+    return [case for case in made if case.check == "T-GATE-36"]
+
+
+def observed(drill: InProcessDrill, pages: list[dict[str, Any]], healthy: dict[str, Any]) -> dict[str, Any]:
+    """An observation of the runner's shape: the pages, a health poll after them, a container that ran 60 s without
+    a restart and the report of a healthy process after the restore."""
+    report = report_of(TestClient(drill.app))
+    container = {"started_at": "start", "running": True, "restart_count": 0, "status": "running"}
+    return {
+        "polls": [{"t": 1.0, "http_status": 200, "report": report}],
+        "pages": pages,
+        "container": {"first": container, "after_60s": container, "after_60s_seconds": 61.0},
+        "restore": {"mode": gate42_compose.RESTART, "polls": [{"t": 1.0, "http_status": 200, "report": healthy}]},
+    }
+
+
+def judge_file_case(
+    case: gate42_compose.Gate42Case, folder: Path
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """The start-up verdict of a template case, with the drills' needs as recorded (before) and with the needs table
+    of the file (after), on desk or gate in process with the broken template; and the pages observed after."""
+    assert case.target is not None
+    kit = Path(web.__file__).resolve().parent / "templates"
+    module = desk_app if case.service == "desk" else gate_app
+    own = folder / "own"
+    shutil.copytree(module.TEMPLATES, own)
+    shared = folder / "kit"
+    shutil.copytree(kit, shared)
+    with healthy_network():
+        healthy = report_of(TestClient(page_app(case.service)))
+        root = shared if case.target.startswith("src/servicekit/") else own
+        name = case.target.split("/templates/", 1)[1]
+        content = b"" if case.failure_kind == gate42_compose.ABSENT else gate42_compose.corrupt_content(case.target)
+        (root / name).write_bytes(content)
+        with mock.patch.object(web, "TEMPLATES", shared), mock.patch.object(module, "TEMPLATES", own):
+            drill = InProcessDrill(page_app(case.service))
+        with mock.patch.object(drills, "client", drill.client):
+            try:
+                before_pages = drill.startup_pages(
+                    drills.Case("T-GATE-36", case.service, case.dependency, case.failure_kind)
+                )
+            except drills.DrillError as error:
+                before_pages = [{"request": "sign-in", "needs_broken": False, "error": str(error)}]
+            before = gate42_compose.startup_judgement(case, observed(drill, before_pages, healthy))
+            after_pages = drill.case_pages(case)
+            after = gate42_compose.startup_judgement(case, observed(drill, after_pages, healthy))
+    return before, after, after_pages
+
+
+class StartupFilePagesTest(unittest.TestCase):
+    """Each start-up file case of a template, empty (absent) and corrupt (malformed), in desk and gate: with the needs
+    table of the file the pages that need it answer the built-in 503 page naming it and pass as needs-broken pages,
+    every other page answers 200, and the case passes T-GATE-36's verdict; with the drills' needs as recorded the
+    cases of a template that a page needs fail the page clause.
+
+    Checks: T-GATE-36, T-GATE-42
+    Targets: evals.release.gate42_compose:Gate42Drill.case_pages, evals.release.gate42_compose:broken_page_failures
+    Targets: evals.release.gate42_compose:startup_judgement, servicekit.web:render
+    """
+
+    def test_every_template_case_passes_for_the_right_reason(self) -> None:
+        for service in ("desk", "gate"):
+            for case in file_cases(service):
+                assert case.target is not None
+                with self.subTest(case=case.case_id):
+                    folder = Path(tempfile.mkdtemp())
+                    self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+                    before, after, _ = judge_file_case(case, folder)
+                    needing = gate42_compose.pages_needing(service, case.target)
+                    self.assertEqual(after["failures"], [])
+                    self.assertEqual(after["pages_needing_the_file"], needing)
+                    self.assertEqual(before["pass"], not needing, before["failures"])
+
+    def test_empty_sign_in_templates_name_the_file_on_the_sign_in_page(self) -> None:
+        for name in ("login.html", "base.html"):
+            target = f"src/servicekit/templates/{name}"
+            case = next(
+                case
+                for case in file_cases("gate")
+                if case.target == target and case.failure_kind == gate42_compose.ABSENT
+            )
+            folder = Path(tempfile.mkdtemp())
+            self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+            with self.subTest(name=name):
+                _, after, observed_pages = judge_file_case(case, folder)
+                self.assertTrue(after["pass"], after["failures"])
+                pages = {page["request"]: page for page in observed_pages}
+                self.assertEqual(pages["GET /login"]["http_status"], 503)
+                self.assertEqual(pages["GET /login"]["reason"], f"the page template {name} is empty")
+                for signed in ("GET /", "GET /payment-run"):
+                    self.assertTrue(pages[signed]["needs_broken"])
+                    self.assertIn("sign-in needs the broken file", pages[signed]["skipped"])
+                self.assertEqual(pages["GET /status"]["http_status"], 503 if name == "base.html" else 200)
+
+    def test_a_needs_broken_page_is_judged_as_the_runner_judges_it(self) -> None:
+        case = next(case for case in file_cases("gate") if case.target and case.target.endswith("/payment_run.html"))
+        page: dict[str, Any] = {"request": "GET /payment-run", "needs_broken": True, "seconds": 0.1}
+        cases: list[tuple[dict[str, Any], list[str]]] = [
+            ({"http_status": 503, "reason": "the page template payment_run.html is empty"}, []),
+            ({"http_status": 200, "reason": None}, ["GET /payment-run: needs the broken dependency but answered 200"]),
+            ({"http_status": 500, "reason": "x"}, ["GET /payment-run: HTTP 500", "but answered 500"]),
+            ({"http_status": 503, "reason": "the case store is unavailable"}, ["its reason does not name it"]),
+            ({"http_status": None, "error": "ReadTimeout"}, ["no answer (ReadTimeout)"]),
+        ]
+        for answer, expected in cases:
+            with self.subTest(answer=answer):
+                failures = gate42_compose.broken_page_failures(case, [{**page, **answer}])
+                self.assertEqual(len(failures), len(expected), failures)
+                for failure, text in zip(failures, expected, strict=True):
+                    self.assertIn(text, failure)
+        skipped = {**page, "skipped": "the sign-in needs the broken file; GET /login is judged"}
+        self.assertEqual(gate42_compose.broken_page_failures(case, [skipped]), [])
+        other = gate42_compose.Gate42Case("T-GATE-36", "gate", "database", "database", "refused", "drills", "m")
+        self.assertEqual(gate42_compose.broken_page_failures(other, [{**page, "http_status": 200}]), [])
 
 
 COUNTERPARTY_ENV = {
