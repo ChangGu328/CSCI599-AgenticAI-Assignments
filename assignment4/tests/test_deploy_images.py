@@ -102,7 +102,15 @@ class FakeTree:
         self.root = Path(self._directory.name) / "assignment"
         deploy = self.root / "deploy"
         deploy.mkdir(parents=True)
-        for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py", "db_report.py"):
+        for name in (
+            "Dockerfile",
+            "launch.sh",
+            "migrate.py",
+            "seed_users.py",
+            "tick.py",
+            "db_report.py",
+            "attack_plant.py",
+        ):
             shutil.copy2(ASSIGNMENT_ROOT / "deploy" / name, deploy / name)
         for name in ("__init__.py", "apply.py", "grants.py", "catalog.py", "embed.py"):
             self.write(f"db/{name}", f'"""Synthetic {name}."""\n')
@@ -212,6 +220,7 @@ class StagingTests(unittest.TestCase):
                 "src/db/grants.py",
                 "src/db/grants.sql",
                 "src/deploy/__init__.py",
+                "src/deploy/attack_plant.py",
                 "src/deploy/db_report.py",
                 "src/deploy/migrate.py",
                 "src/deploy/seed_users.py",

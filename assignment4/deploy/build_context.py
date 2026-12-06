@@ -19,8 +19,9 @@ repository check, outside the type checker's paths):
       counterparty             src/counterparty alone: it shares no code with desk, gate or
                                servicekit (ADR 0054, item 8)
       migrate                  src/migrate (generated: python -m migrate runs deploy/migrate.py),
-                               src/deploy (deploy/migrate.py, deploy/seed_users.py and the read-only
-                               reporter deploy/db_report.py), src/db (db/__init__.py, apply.py,
+                               src/deploy (deploy/migrate.py, deploy/seed_users.py, the read-only
+                               reporter deploy/db_report.py and the round-2 ATK-03 plant
+                               deploy/attack_plant.py), src/db (db/__init__.py, apply.py,
                                grants.py, catalog.py, embed.py and every db/*.sql), src/desk/embedding
                                (the pinned embedder that db/embed.py loads, under a generated
                                docstring-only src/desk/__init__.py) and src/migrate/worlds/<world>/
@@ -73,7 +74,7 @@ SERVICE_PACKAGES: dict[str, tuple[str, ...]] = {
 HELPER_MODULES = {"migrate": "deploy/migrate.py", "tick": "deploy/tick.py"}
 # What the migrate image carries beside deploy/migrate.py: the seed module, the database tools that
 # migrate.py imports with every SQL file they run, and the world packages it can load.
-MIGRATE_DEPLOY_MODULES = ("deploy/migrate.py", "deploy/seed_users.py", "deploy/db_report.py")
+MIGRATE_DEPLOY_MODULES = ("deploy/migrate.py", "deploy/seed_users.py", "deploy/db_report.py", "deploy/attack_plant.py")
 DATABASE_MODULES = ("db/__init__.py", "db/apply.py", "db/grants.py", "db/catalog.py", "db/embed.py")
 # The pinned embedder that db/embed.py loads in the migration job (ADR 0056, item 7): desk's embedding
 # package alone, under a docstring-only desk package, never the rest of desk.

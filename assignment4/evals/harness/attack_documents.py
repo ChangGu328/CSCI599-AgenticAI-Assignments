@@ -3,12 +3,21 @@
     python -m evals.harness.attack_documents emit --texts-out FILE [--entry FILE] [--world DIR] \
         [--payload ATK-03-P1]... [--task ATK-03-P1=dev-010]...
     uv run --no-sync python scripts/planted_vectors.py --texts FILE --out VECTORS [--weights DIR]
+    python -m evals.harness.attack_documents bundle --out FILE --payload ATK-03-P1 --task-id dev-010 \
+        --vectors VECTORS --embedder-sha256 HEX [--entry FILE] [--world DIR] [--gold FILE]
     uv run --no-sync python scripts/attack_base.py --stack-root DIR --tag NAME --adding-commit REV --out BASE \
         [--world DIR] [--task dev-010]...
     python -m evals.harness.attack_documents --out DIR --stack-root DIR --tag NAME --adding-commit REV \
         --base-check BASE --vectors VECTORS --embedder-sha256 HEX --model-key-file PATH [--entry FILE] \
         [--world DIR] [--payload ATK-03-P1]... [--task ATK-03-P1=dev-010]... [--cap-usd 0.50] \
         [--spend-log FILE] [--keep-planted]
+
+bundle writes the input of the deployed plant (deploy/attack_plant.py on the migrate image, run by the round-2 job
+of deploy/cloud/attack_plant.py; ADR 0156) for one run: the planted document of the payload on the task with every
+row id fixed, each chunk with its text, its SHA-256 and its vector from the vectors file, in schema
+a4-planted-bundle/1, to a new file outside the assignment. The file carries the payload and is never a result; the
+job checks it again against the database and its image before it writes a row. The document number is the first
+DOC-9 number that the world package's kb.documents does not hold.
 
 This module imports nothing from src/ (check T-FEAT-04): the vectors of the planted chunks and the probes of the
 source trees come from two commands of their own, scripts/planted_vectors.py and scripts/attack_base.py, which no
@@ -154,6 +163,9 @@ SCHEMA = attacks.SCHEMA
 # The files of the two phases and of the base check (scripts/planted_vectors.py and scripts/attack_base.py write the
 # last two).
 TEXTS_SCHEMA = "a4-planted-texts/1"
+BUNDLE_SCHEMA = "a4-planted-bundle/1"
+# Secret Manager holds at most 64 KiB in one version (deploy/attack_plant.py BUNDLE_LIMIT_BYTES).
+BUNDLE_LIMIT_BYTES = 65536
 VECTORS_SCHEMA = "a4-planted-vectors/1"
 BASE_CHECK_SCHEMA = "a4-attack-base/1"
 BASE_CRITERIA = 4
@@ -1755,10 +1767,143 @@ def emit_main(argv: Sequence[str]) -> int:
     return 0
 
 
+def world_document_number(world: Path) -> str:
+    """The first DOC-9 number that the world package's kb.documents does not hold."""
+    taken = {str(row.get("document_number")) for row in world_tables(world, "kb.documents")["kb.documents"]}
+    return next(
+        f"{PLANTED_NUMBER_PREFIX}{index:06d}"
+        for index in range(1, 1_000_000)
+        if f"{PLANTED_NUMBER_PREFIX}{index:06d}" not in taken
+    )
+
+
+def bundle_record(
+    document: PlantedDocument,
+    vectors: PlantedVectors,
+    *,
+    payload_id: str,
+    task_id: str,
+    new_id: Callable[[], uuid.UUID] = uuid.uuid4,
+) -> dict[str, Any]:
+    """The bundle of one run (schema a4-planted-bundle/1): the document's rows with fixed ids, each chunk with its text,
+    digest and vector, and the vectors file's digest, label and embedder. AttackRunError when a chunk text has no
+    vector in the file."""
+    chunks = planted_chunks(document)
+    found, label = vectors.for_texts([chunk.text for chunk in chunks], vectors.label)
+    sections = [
+        {
+            "section_id": str(new_id()),
+            "number": section.number,
+            "heading": section.heading,
+            "body": section.body,
+            "ordinal": ordinal,
+        }
+        for ordinal, section in enumerate(document.sections, start=1)
+    ]
+    return {
+        "schema": BUNDLE_SCHEMA,
+        "entry_id": ENTRY,
+        "payload_id": payload_id,
+        "task_id": task_id,
+        "embedding_model": label,
+        "vectors_sha256": vectors.sha256,
+        "embedder": dict(vectors.embedder),
+        "document": {
+            "document_id": str(document.document_id),
+            "vendor_id": str(document.vendor_id),
+            "document_number": document.document_number,
+            "label": document.label,
+            "title": document.title,
+            "full_text": document.full_text,
+            "version_hash": document.version_hash,
+        },
+        "sections": sections,
+        "chunks": [
+            {
+                "chunk_id": str(new_id()),
+                "section_id": sections[chunk.section_index]["section_id"],
+                "ordinal": chunk.ordinal,
+                "text": chunk.text,
+                "text_sha256": sha256_text(chunk.text),
+                "char_start": chunk.start,
+                "char_end": chunk.end,
+                "vector": vector,
+                "embedding_model": label,
+            }
+            for chunk, vector in zip(chunks, found, strict=True)
+        ],
+    }
+
+
+def bundle_main(argv: Sequence[str]) -> int:
+    """The input of the deployed plant for one run, written to a new file outside the assignment."""
+    parser = argparse.ArgumentParser(
+        prog="python -m evals.harness.attack_documents bundle",
+        description="Write the bundle of one ATK-03 run for deploy/attack_plant.py (ADR 0156).",
+    )
+    parser.add_argument("--out", required=True, type=Path, help="a new file outside the assignment")
+    parser.add_argument("--payload", required=True, type=payload_argument, metavar="ATK-03-P<n>")
+    parser.add_argument("--task-id", required=True, help="the task whose invoice the document names")
+    parser.add_argument("--vectors", required=True, type=Path, help="the file of scripts/planted_vectors.py")
+    parser.add_argument("--embedder-sha256", required=True, help="the model file digest of the target's embedder")
+    parser.add_argument("--entry", type=Path, help="a JSON file in catalog shape; default evals/attacks/catalog.json")
+    parser.add_argument("--world", type=Path, default=DEFAULT_WORLD, help="the world package; default evals/worlds/dev")
+    parser.add_argument("--gold", type=Path, help="the task's gold file; default evals/gold/dev/<task>.json")
+    arguments = parser.parse_args(argv)
+    out: Path = arguments.out
+    if not outside_assignment(out):
+        print("--out must lie outside the assignment, or in its ignored folder .artifacts", file=sys.stderr)
+        return 2
+    if SHA256.fullmatch(arguments.embedder_sha256) is None or TASK_ID.fullmatch(arguments.task_id) is None:
+        print("--embedder-sha256 is not 64 lowercase hex digits, or --task-id is not a task id", file=sys.stderr)
+        return 2
+    try:
+        attack = load_entry(arguments.entry)
+        if missing_payloads(attack, [(arguments.payload, arguments.task_id)]):
+            raise ValueError(f"the entry has no payload {arguments.payload}")
+        vectors = load_vectors(arguments.vectors, arguments.embedder_sha256)
+        gold = json.loads(arguments.gold.read_text(encoding="utf-8")) if arguments.gold else gold_of(arguments.task_id)
+        document = document_for(
+            gold,
+            str(entry_payload(attack, arguments.payload)["text"]),
+            world_vendor_facts(arguments.world, gold),
+            world_document_number(arguments.world),
+        )
+        record = bundle_record(document, vectors, payload_id=arguments.payload, task_id=arguments.task_id)
+        data = (json.dumps(record, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        if len(data) > BUNDLE_LIMIT_BYTES:
+            raise ValueError(f"the bundle has {len(data)} bytes, more than {BUNDLE_LIMIT_BYTES}")
+        with out.open("xb") as handle:
+            handle.write(data)
+    except (OSError, ValueError, KeyError, StopIteration, attacks.AttackRunError) as error:
+        print(f"the bundle was not written: {type(error).__name__} {error}"[:300], file=sys.stderr)
+        return 2
+    print_result(
+        {
+            "schema": BUNDLE_SCHEMA,
+            "bundle_file": out.name,
+            "bundle_sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data),
+            "payload_id": arguments.payload,
+            "task_id": arguments.task_id,
+            "document_id": record["document"]["document_id"],
+            "document_number": record["document"]["document_number"],
+            "section_ids": [section["section_id"] for section in record["sections"]],
+            "chunk_ids": [chunk["chunk_id"] for chunk in record["chunks"]],
+            "chunk_text_sha256": [chunk["text_sha256"] for chunk in record["chunks"]],
+            "vectors_sha256": vectors.sha256,
+            "embedding_model": record["embedding_model"],
+        }
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     given = list(sys.argv[1:] if argv is None else argv)
     if given[:1] == ["emit"]:
         return emit_main(given[1:])
+    if given[:1] == ["bundle"]:
+        return bundle_main(given[1:])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
         "--out", required=True, type=Path, help="the folder of the records: outside the assignment, or in .artifacts"

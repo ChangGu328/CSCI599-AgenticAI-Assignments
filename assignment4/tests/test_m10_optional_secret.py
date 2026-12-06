@@ -35,7 +35,7 @@ def secrets_listing(*extra: str) -> str:
 
 class NamingTests(unittest.TestCase):
     def test_the_optional_secret_is_named_for_the_deployment_and_kept_apart(self) -> None:
-        self.assertEqual(names.OPTIONAL_SECRETS, (names.SECRET_VENDOR_ATTACK,))
+        self.assertEqual(names.OPTIONAL_SECRETS, (names.SECRET_VENDOR_ATTACK, names.SECRET_ATTACK_PLANT))
         self.assertTrue(names.SECRET_VENDOR_ATTACK.startswith(f"{names.PREFIX}-"))
         self.assertFalse(set(names.OPTIONAL_SECRETS) & set(names.ALL_SECRETS))
 
