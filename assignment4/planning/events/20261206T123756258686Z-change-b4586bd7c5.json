@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-54-rehearsal-2-tables-20261206.json",
+      "sha256": "08801e66c5391acc2223ddfa6abc54f69b4f7d6ca29076245904a0c2bdceebe7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "6420c2355e15f75432f7db707bcce77e93fd8553"
+  },
+  "id": "20261206T123756258686Z-change-b4586bd7c5",
+  "kind": "change",
+  "previous": [
+    "20261206T115440546092Z-change-7b7d8c5b48"
+  ],
+  "recorded_at_utc": "2026-12-06T12:37:56.258686Z",
+  "schema": "a4-ledger/1",
+  "seal": "b84290d326d83dd7ea85be854daa3bc92b3048fe1a2f6445be370379a4214816",
+  "summary": "T-GATE-54 passes: the owner's dress rehearsal m10-rehearsal-2 on the rc-2 deploy gives 120 of 120 result rows with build, model and run ids, 0 harness errors, 111 of 120 strict successes, 0.46 USD; the report tables regenerate (the result's source name is rehearsal-2.json, same sha256)"
+}
