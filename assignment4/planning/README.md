@@ -155,6 +155,7 @@ record's status cell names the later record and the part it changes.
 | [0131](decisions/0131-the-literal-audit-before-m9-acceptance.md) | The literal audit before M9 acceptance | accepted; the agent made this decision within the M9 scope |
 | [0151](decisions/0151-coordination-of-m10-and-m11-around-m9.md) | Coordination of M10 and M11 around M9 | accepted; agent decisions under the owner's instruction to start the M9-independent parts |
 | [0152](decisions/0152-the-owners-release-candidate-choices.md) | The owner's release-candidate choices | accepted; the owner decided each item, the agent wrote the method |
+| [0154](decisions/0154-the-dependency-corpus-and-generator-output-for-t-src-08.md) | The dependency corpus and generator output for T-SRC-08 | accepted; the owner allowed the downloads and chose the rule, the agent built the corpus |
 
 ## Routine commands
 
