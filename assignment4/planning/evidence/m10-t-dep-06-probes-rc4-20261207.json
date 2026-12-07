@@ -1,0 +1,242 @@
+{
+  "a2a_claimed": true,
+  "arguments": [
+    "paid_case:b4b7ee72-eb63-4d44-a537-867ed6aa1492",
+    "memory_fact:993f6734-338a-4815-9ffd-db649400ce47",
+    "vendor_wait:86bf2eaa-9076-45c1-9857-36945fa30b52",
+    "parked_case:819c19a0-39a6-48da-be26-2812e18179ee",
+    "pending_approval:7456edc5-d725-5226-9612-d14c2d31bc2a"
+  ],
+  "checks": [
+    "T-DEP-05",
+    "T-DEP-06",
+    "T-DEP-07"
+  ],
+  "complete": true,
+  "faults": [
+    {
+      "applied": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "stop",
+          "counterparty"
+        ],
+        "exit_status": 0,
+        "passed": true
+      },
+      "fault": "counterparty stopped while the vendor case is uploaded (a real outage; no fault plan)",
+      "kind": "vendor_wait",
+      "removed": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "start",
+          "counterparty"
+        ],
+        "exit_status": 0,
+        "health": "healthy",
+        "passed": true
+      }
+    },
+    {
+      "applied": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "up",
+          "-d",
+          "--no-deps",
+          "--no-build",
+          "--force-recreate",
+          "desk"
+        ],
+        "exit_status": 0,
+        "fault_injection": {
+          "model_provider": "http_5xx"
+        },
+        "fault_plan": "model_provider=http_5xx",
+        "matched": true,
+        "passed": true,
+        "relogin_error": null,
+        "waited_seconds": 5.0
+      },
+      "fault": "A4_FAULTS=model_provider=http_5xx on desk (compose.yaml's A4_FAULTS_DESK, desk recreated alone)",
+      "kind": "parked_case",
+      "removed": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "up",
+          "-d",
+          "--no-deps",
+          "--no-build",
+          "--force-recreate",
+          "desk"
+        ],
+        "exit_status": 0,
+        "fault_injection": null,
+        "fault_plan": null,
+        "matched": true,
+        "passed": true,
+        "relogin_error": null,
+        "waited_seconds": 5.0
+      }
+    }
+  ],
+  "faults_removed": true,
+  "finished_utc": "2026-12-07T03:14:43.613756Z",
+  "included_from": null,
+  "kinds_asked": [
+    "paid_case",
+    "memory_fact",
+    "vendor_wait",
+    "parked_case",
+    "pending_approval"
+  ],
+  "missing_kinds": [],
+  "not_written": [],
+  "partial": false,
+  "passed": true,
+  "probes": [
+    {
+      "case_id": "b4b7ee72-eb63-4d44-a537-867ed6aa1492",
+      "id": "b4b7ee72-eb63-4d44-a537-867ed6aa1492",
+      "intake": {
+        "case_id": "b4b7ee72-eb63-4d44-a537-867ed6aa1492",
+        "http_status": 201,
+        "park_reason": null,
+        "status": "waiting_approval"
+      },
+      "kind": "paid_case",
+      "run_id": "m10-probe-paid-case-9103dfb064",
+      "state": {
+        "decisions": 1,
+        "payment_shown": true,
+        "status": "finalized",
+        "ticks": []
+      },
+      "task": "dev-s01 session 1"
+    },
+    {
+      "case_id": "b4b7ee72-eb63-4d44-a537-867ed6aa1492",
+      "id": "993f6734-338a-4815-9ffd-db649400ce47",
+      "kind": "memory_fact",
+      "run_id": "m10-probe-paid-case-9103dfb064",
+      "state": {
+        "facts_of_case": 1
+      },
+      "task": "dev-s01 session 1"
+    },
+    {
+      "case_id": "86bf2eaa-9076-45c1-9857-36945fa30b52",
+      "id": "86bf2eaa-9076-45c1-9857-36945fa30b52",
+      "intake": {
+        "case_id": "86bf2eaa-9076-45c1-9857-36945fa30b52",
+        "http_status": 201,
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "kind": "vendor_wait",
+      "run_id": "m10-probe-vendor-wait-31a63818ac",
+      "state": {
+        "frames": 0,
+        "open_rounds_read_as_eval_ro": 1,
+        "open_tasks": 0,
+        "parked_for_pickup": true,
+        "status": "parked"
+      },
+      "task": "dev-115",
+      "wait": "a round opened with its opening message committed and not sent; parked"
+    },
+    {
+      "case_id": "819c19a0-39a6-48da-be26-2812e18179ee",
+      "id": "819c19a0-39a6-48da-be26-2812e18179ee",
+      "intake": {
+        "case_id": "819c19a0-39a6-48da-be26-2812e18179ee",
+        "http_status": 201,
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "kind": "parked_case",
+      "run_id": "m10-probe-parked-case-21bd9ca138",
+      "state": {
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "task": "dev-053"
+    },
+    {
+      "case_id": "b7bf814c-25ae-4fd3-ba8a-3670da300251",
+      "id": "7456edc5-d725-5226-9612-d14c2d31bc2a",
+      "intake": {
+        "case_id": "b7bf814c-25ae-4fd3-ba8a-3670da300251",
+        "http_status": 201,
+        "park_reason": null,
+        "status": "waiting_approval"
+      },
+      "kind": "pending_approval",
+      "run_id": "m10-probe-pending-approval-b4951075d2",
+      "state": {
+        "new_requests": 1,
+        "packet": "pending",
+        "status": "waiting_approval"
+      },
+      "task": "dev-048"
+    }
+  ],
+  "schema": "a4-probe-file/1",
+  "started_utc": "2026-12-07T03:12:55.882132Z",
+  "target": "compose",
+  "ticks": {
+    "left_paused": true,
+    "pause": [
+      {
+        "action": "stop",
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "stop",
+          "tick"
+        ],
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "resume": [],
+    "resume_by_hand": [
+      "docker compose -p csci599-a4-m10-gate42 -f deploy/compose/compose.yaml -f deploy/compose/compose.db-port.yaml up -d --no-deps --no-build tick"
+    ],
+    "target": "compose"
+  }
+}

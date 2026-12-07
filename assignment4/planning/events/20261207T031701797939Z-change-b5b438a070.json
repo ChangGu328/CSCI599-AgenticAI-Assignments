@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-06-restart-drill-rc4-20261207.json",
+      "sha256": "a91dfa7a4db20ac64f315002cb1cdc845d3ed94a96dda6d60372573046c38f1a"
+    },
+    {
+      "path": "planning/evidence/m10-t-dep-06-probes-rc4-20261207.json",
+      "sha256": "fbd15f8d51703a258c60a51d282c7961dcc3d3ef8a6e0517a1a04f53cb8afcf2"
+    },
+    {
+      "path": "planning/evidence/m10-t-dep-06-probes-attempt-1-rc4-20261207.json",
+      "sha256": "18fbb72f02f944d734678813241093b3ef8b28805e2212631b83e0ffec10a7db"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "a9b4f392588e1db460bbc94ae76c02c6860c13ce"
+  },
+  "id": "20261207T031701797939Z-change-b5b438a070",
+  "kind": "change",
+  "previous": [
+    "20261207T023547208843Z-change-8cadf43831"
+  ],
+  "recorded_at_utc": "2026-12-07T03:17:01.797939Z",
+  "schema": "a4-ledger/1",
+  "seal": "b7583084f0c7abbb56a911e50a7567336e4ec4fa1adb82432f9aa7266ca205fd",
+  "summary": "T-DEP-06 restart drill passes on the rc-4 images under Compose: 5 probe kinds, 5 of 5 equal hashes after each of 5 steps, volume kept, 2 waiting cases complete with 0 resends; attempt 1 stopped as the eval_ro read lacked PGPASSWORD"
+}

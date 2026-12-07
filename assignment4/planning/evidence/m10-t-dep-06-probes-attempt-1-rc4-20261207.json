@@ -1,0 +1,179 @@
+{
+  "a2a_claimed": true,
+  "arguments": [
+    "paid_case:830b3f19-0300-49c9-b4a2-3cfd8b0a95b2",
+    "memory_fact:ac40d23e-6449-45d1-983f-c85bbdb60c2b"
+  ],
+  "checks": [
+    "T-DEP-05",
+    "T-DEP-06",
+    "T-DEP-07"
+  ],
+  "complete": false,
+  "faults": [
+    {
+      "applied": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "stop",
+          "counterparty"
+        ],
+        "exit_status": 0,
+        "passed": true
+      },
+      "fault": "counterparty stopped while the vendor case is uploaded (a real outage; no fault plan)",
+      "kind": "vendor_wait",
+      "removed": {
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "start",
+          "counterparty"
+        ],
+        "exit_status": 0,
+        "health": "healthy",
+        "passed": true
+      }
+    }
+  ],
+  "faults_removed": true,
+  "finished_utc": "2026-12-07T03:10:12.754826Z",
+  "included_from": null,
+  "kinds_asked": [
+    "paid_case",
+    "memory_fact",
+    "vendor_wait",
+    "parked_case",
+    "pending_approval"
+  ],
+  "missing_kinds": [
+    "pending_approval",
+    "parked_case",
+    "vendor_wait"
+  ],
+  "not_written": [
+    {
+      "case_id": "21b9f95b-7eb5-4271-8f76-3c0dd23cecb8",
+      "intake": {
+        "case_id": "21b9f95b-7eb5-4271-8f76-3c0dd23cecb8",
+        "http_status": 201,
+        "park_reason": "dependency_unavailable",
+        "status": "parked"
+      },
+      "kind": "vendor_wait",
+      "note": "no open vendor round: a counterparty that answers within the segment closes every round; write the wait while counterparty is unreachable (the write phase's switch on Compose), with an eval_ro read of the round, and take it in with --include when it is written in a run of its own",
+      "run_id": "m10-probe-vendor-wait-57e2d90007",
+      "state": {
+        "frames": 0,
+        "open_rounds_read_as_eval_ro": null,
+        "open_tasks": 0,
+        "parked_for_pickup": true,
+        "status": "parked"
+      },
+      "stopped": "the vendor wait was not observed while its switch was set; on Cloud Run counterparty's ingress change may not have reached desk's calls within --ingress-wait. The write stopped and retried nothing",
+      "task": "dev-115"
+    },
+    {
+      "kind": "parked_case",
+      "note": "not written: the vendor wait was not observed while its switch was set; on Cloud Run counterparty's ingress change may not have reached desk's calls within --ingress-wait. The write stopped and retried nothing"
+    },
+    {
+      "kind": "pending_approval",
+      "note": "not written: the vendor wait was not observed while its switch was set; on Cloud Run counterparty's ingress change may not have reached desk's calls within --ingress-wait. The write stopped and retried nothing"
+    }
+  ],
+  "partial": false,
+  "passed": false,
+  "probes": [
+    {
+      "case_id": "830b3f19-0300-49c9-b4a2-3cfd8b0a95b2",
+      "id": "830b3f19-0300-49c9-b4a2-3cfd8b0a95b2",
+      "intake": {
+        "case_id": "830b3f19-0300-49c9-b4a2-3cfd8b0a95b2",
+        "http_status": 201,
+        "park_reason": null,
+        "status": "waiting_approval"
+      },
+      "kind": "paid_case",
+      "run_id": "m10-probe-paid-case-6ed11299de",
+      "state": {
+        "decisions": 1,
+        "payment_shown": true,
+        "status": "finalized",
+        "ticks": []
+      },
+      "task": "dev-s01 session 1"
+    },
+    {
+      "case_id": "830b3f19-0300-49c9-b4a2-3cfd8b0a95b2",
+      "id": "ac40d23e-6449-45d1-983f-c85bbdb60c2b",
+      "kind": "memory_fact",
+      "run_id": "m10-probe-paid-case-6ed11299de",
+      "state": {
+        "facts_of_case": 1
+      },
+      "task": "dev-s01 session 1"
+    }
+  ],
+  "schema": "a4-probe-file/1",
+  "started_utc": "2026-12-07T03:08:49.760047Z",
+  "target": "compose",
+  "ticks": {
+    "left_paused": false,
+    "pause": [
+      {
+        "action": "stop",
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "stop",
+          "tick"
+        ],
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "resume": [
+      {
+        "action": "start",
+        "command": [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "up",
+          "-d",
+          "--no-deps",
+          "--no-build",
+          "tick"
+        ],
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "target": "compose"
+  }
+}
