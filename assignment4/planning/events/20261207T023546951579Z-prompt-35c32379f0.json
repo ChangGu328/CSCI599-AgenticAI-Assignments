@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T023800Z-owner-restarts-t-gate-82-on-rc-4.md",
+      "sha256": "13536fbaaf9511a40bf6e1e5d5e9299b5fc4d42811925313273b50152691a83e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "83d79113663c7ab1a43b724b10e243e1810bbf0f"
+  },
+  "id": "20261207T023546951579Z-prompt-35c32379f0",
+  "kind": "prompt",
+  "previous": [
+    "20261207T022011037259Z-change-80b2cb7719"
+  ],
+  "recorded_at_utc": "2026-12-07T02:35:46.951579Z",
+  "schema": "a4-ledger/1",
+  "seal": "27ecc95c23c1f99445d0c6e8a184d05a085bfd369ef33445e87943e4ac30b4b4",
+  "summary": "Owner ran the third T-GATE-82 attempt on rc-4, stopped it after the beat-9 driver defect, and started the fourth attempt from run 1"
+}
