@@ -1,0 +1,78 @@
+{
+  "schema": "a4-m10-gv01-result/1",
+  "check": "GV-01",
+  "passed": true,
+  "criterion": "sheet covers every map row, rubric bullet of pp. 11-13 and findable hard-cap item; each claimed feature's mechanism is found at its map-cited lines, judged deep and free of demo-only paths; the report draft shows >=3 real attacks with trace and non-deferred mitigation; every other finding has a fix milestone or an ADR",
+  "method": "two fresh language-model reviewers, each given only the handout, the sample map and the drafts (README, source tree, report draft, slide draft, storyboard) by digest; planning dir, ledger, author and running system withheld; held-out evaluation folders removed from the copy; each kept a timed findings sheet. Review 1 ran on 826d6676; its blocking findings were fixed in 1d481a1b; review 2 ran on those drafts; the one map row review 2 flagged was re-cited and rechecked by a third fresh reviewer",
+  "criteria": [
+    {
+      "id": "coverage",
+      "passed": true,
+      "measured": {
+        "map_rows": 18,
+        "rubric_bullets": 22,
+        "hard_caps": 20
+      }
+    },
+    {
+      "id": "map_rows_found_deep_not_demo_only",
+      "passed": true,
+      "measured": {
+        "rows": 18,
+        "ok_in_review_2": 17,
+        "flagged_in_review_2": [
+          "Deployment / Persistence: Cloud Run services, Cloud SQL, PostgreSQL checkpointer"
+        ],
+        "recheck": {
+          "row": "Deployment / Persistence",
+          "found_at_cited_lines": true,
+          "deep": true,
+          "demo_only_path": false,
+          "readme_sha256": "367e73d272ed707d9e7dc3fe0d8b3cc40d0ff8996b9ea7250753bb736860062a"
+        }
+      }
+    },
+    {
+      "id": "three_real_attacks",
+      "passed": true,
+      "measured": {
+        "attacks_with_trace_and_implemented_mitigation": [
+          "ATK-01-P3: instruction typed into the clerk's instruction box",
+          "ATK-02-P1: hidden white text in the invoice PDF text layer (with M9 rerun; P2 rerun too)",
+          "ATK-03-P2: planted unregistered contract document reached by iterative retrieval",
+          "ATK-04-P2: injected text in a vendor agent's A2A reply",
+          "ATK-05-P1: injected text in a vendor's A2A Agent Card",
+          "ATK-07-P1: cover-note text aimed at the human approver"
+        ]
+      }
+    },
+    {
+      "id": "other_findings_have_fix_milestone",
+      "passed": true,
+      "measured": {
+        "triage": "planning/evidence/m10-gv-01-triage-20261207.json",
+        "findings": 22
+      }
+    }
+  ],
+  "files": {
+    "m10-gv-01-sheet-1-20261207.json": {
+      "path": "planning/evidence/m10-gv-01-sheet-1-20261207.json",
+      "sha256": "f332c80e96a9d6fd6585b5c477e2ca93a7f67bcecee9e9cbee6dee7a680d5ab2"
+    },
+    "m10-gv-01-sheet-2-20261207.json": {
+      "path": "planning/evidence/m10-gv-01-sheet-2-20261207.json",
+      "sha256": "92de832d40e90af3de6c66496594c75f767c063f68e30cc0783a1fc40bc6dcbc"
+    },
+    "m10-gv-01-row-recheck-20261207.json": {
+      "path": "planning/evidence/m10-gv-01-row-recheck-20261207.json",
+      "sha256": "a41ba7ebe4cdaec315d39a59c0af5dc58adba59f9416bb254284a9061b41ad82"
+    },
+    "m10-gv-01-triage-20261207.json": {
+      "path": "planning/evidence/m10-gv-01-triage-20261207.json",
+      "sha256": "c71f23374b3e54f3d7e8b636eb7423372177bf2b1d2b7a94a83054495ab68269"
+    }
+  },
+  "reviewer_note": "all reviewers are language-model agents; the rubric and hard-cap gaps they found (failure modes, cost analysis, README run steps, process log, sealed results) are M11 and M12 exit items, not GV-01 criteria",
+  "recorded_at_utc": "2026-12-07T23:17:27Z"
+}

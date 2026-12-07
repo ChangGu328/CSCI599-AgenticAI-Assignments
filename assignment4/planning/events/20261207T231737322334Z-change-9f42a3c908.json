@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1d481a1bfad5e43e54cdfbb08fa1955d41c4647a"
+  },
+  "id": "20261207T231737322334Z-change-9f42a3c908",
+  "kind": "change",
+  "previous": [
+    "20261207T230812437559Z-change-b01582b33a"
+  ],
+  "recorded_at_utc": "2026-12-07T23:17:37.322334Z",
+  "schema": "a4-ledger/1",
+  "seal": "fd5237c33e1b9d879becea1e5f9b9b385de73b778a2e1567a173bc4b8789f24d",
+  "summary": "README map: the Deployment / Persistence row cites deploy/cloud/render.py _service and src/desk/casework.py leased_saver and CaseRunner._graph, the checkpointer production uses (GV-01 review 2, F5)."
+}
