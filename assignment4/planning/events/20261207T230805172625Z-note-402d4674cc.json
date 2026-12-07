@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-gv-01-sheet-1-20261207.json",
+      "sha256": "f332c80e96a9d6fd6585b5c477e2ca93a7f67bcecee9e9cbee6dee7a680d5ab2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "826d66764d76ab390d6eccc285ae52fbd1e120cc"
+  },
+  "id": "20261207T230805172625Z-note-402d4674cc",
+  "kind": "note",
+  "previous": [
+    "20261207T224844829326Z-note-d2547114cf"
+  ],
+  "recorded_at_utc": "2026-12-07T23:08:05.172625Z",
+  "schema": "a4-ledger/1",
+  "seal": "ab1b6d31507292040d30c83bbcd208d2e81dda1bfe164138f75b461be75a7d1c",
+  "summary": "GV-01 review 1 (fresh reviewer, drafts by digest, planning withheld): map 17 of 18 at cited lines, 0 attacks with trace and mitigation in the report draft, 18 findings. GV-01 not met yet; the map citations and the report's attack section are fixed for review 2."
+}

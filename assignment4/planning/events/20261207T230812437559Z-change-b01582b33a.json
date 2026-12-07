@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "826d66764d76ab390d6eccc285ae52fbd1e120cc"
+  },
+  "id": "20261207T230812437559Z-change-b01582b33a",
+  "kind": "change",
+  "previous": [
+    "20261207T230805172625Z-note-402d4674cc"
+  ],
+  "recorded_at_utc": "2026-12-07T23:08:12.437559Z",
+  "schema": "a4-ledger/1",
+  "seal": "69714316f840413cb50552712aa7b6baf2e0cccf7ab770bb971d1b11d3632120",
+  "summary": "README map: Advanced Feature 2 cites GateStore.decide to its outbox insert and gate's decision handler; the harness row cites run(). Report draft: a section with six round-1 attacks, each with payload, trace, stopping layer and implemented mitigation (GV-01 review 1, F1, F7, F8)."
+}
