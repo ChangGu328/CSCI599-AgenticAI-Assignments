@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222932063411Z-withdrawal-b6ad74447f",
+  "kind": "withdrawal",
+  "previous": [
+    "20261207T222924491467Z-decision-d105ebd62d"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:32.063411Z",
+  "schema": "a4-ledger/1",
+  "seal": "99e5b9fa49374b3adc0ca8339141c822b6597974047792ca6357a754e5aba028",
+  "summary": "A prompt record claimed a capture time later than its ledger event; the corrected capture time is recorded again.",
+  "withdraws": {
+    "event": "20261207T023546951579Z-prompt-35c32379f0",
+    "path": "planning/prompts/2026-12-07T023800Z-owner-restarts-t-gate-82-on-rc-4.md",
+    "sha256": "13536fbaaf9511a40bf6e1e5d5e9299b5fc4d42811925313273b50152691a83e"
+  }
+}

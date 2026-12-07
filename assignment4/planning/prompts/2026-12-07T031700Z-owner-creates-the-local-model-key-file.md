@@ -1,6 +1,8 @@
 # The Owner Creates the Local Model Key File
 
-- Captured at (UTC): 2026-12-07T03:17:30Z
+- Captured at (UTC): 2026-12-07T03:17:00Z
+- Capture correction: first written as 2026-12-07T03:17:30Z, later than
+  its ledger event; corrected on 2026-12-07; the file was renamed to match.
 - Source: project owner, a short message in Chinese in this M10 session.
 - Capture mode: faithful English translation.
 - Capture note: the message arrived at about 03:05Z; this is the time of

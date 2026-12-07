@@ -1,6 +1,8 @@
 # The Owner Restarts T-GATE-82 After the Mac Slept
 
-- Captured at (UTC): 2026-12-07T08:04:00Z
+- Captured at (UTC): 2026-12-07T08:03:00Z
+- Capture correction: first written as 2026-12-07T08:04:00Z, later than
+  its ledger event; corrected on 2026-12-07; the file was renamed to match.
 - Source: project owner, short messages in English in this M10 session.
 - Capture mode: verbatim.
 - Capture note: the messages arrived at about 08:01Z and 08:03Z; this is the

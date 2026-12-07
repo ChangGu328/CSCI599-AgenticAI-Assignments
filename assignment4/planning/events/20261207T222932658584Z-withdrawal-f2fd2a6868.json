@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222932658584Z-withdrawal-f2fd2a6868",
+  "kind": "withdrawal",
+  "previous": [
+    "20261207T222932394538Z-withdrawal-4b84fa8fce"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:32.658584Z",
+  "schema": "a4-ledger/1",
+  "seal": "bb6f33b30bbb380505ac36d19c729d6aba58053b2bffecdcf380da5a18164fea",
+  "summary": "A prompt record claimed a capture time later than its ledger event; the corrected capture time is recorded again.",
+  "withdraws": {
+    "event": "20261207T080354568616Z-prompt-b1c04cccd1",
+    "path": "planning/prompts/2026-12-07T080400Z-owner-restarts-t-gate-82-after-the-mac-slept.md",
+    "sha256": "7ee291fbde0956eef45e58af09a6293ebf68699de491da30ec54be3fba245b1e"
+  }
+}

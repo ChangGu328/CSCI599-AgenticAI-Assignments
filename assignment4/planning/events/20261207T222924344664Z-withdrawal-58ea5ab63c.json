@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222924344664Z-withdrawal-58ea5ab63c",
+  "kind": "withdrawal",
+  "previous": [
+    "20261207T150247039112Z-note-b17b091a6f"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:24.344664Z",
+  "schema": "a4-ledger/1",
+  "seal": "7fd25fa9db2a02ecfda57f3c933e5e916cfc3ce9d7171708f99c919c7f492f95",
+  "summary": "ADR 0171 claimed a capture time later than its ledger event; the corrected capture time is recorded again.",
+  "withdraws": {
+    "event": "20261207T021735786189Z-decision-7de796491f",
+    "path": "planning/decisions/0171-the-demo-driver-matches-cloud-revision-names-with-their-service-prefix.md",
+    "sha256": "40d914afd6fd7389f195e6476d4661a7983f01b4874326e5b8e1c4d50f9f189c"
+  }
+}

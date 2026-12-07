@@ -1,6 +1,8 @@
 # ADR 0171: The Demo Driver Matches Cloud Revision Names With Their Service Prefix
 
-- Captured at (UTC): 2026-12-07T02:22:00Z
+- Captured at (UTC): 2026-12-07T02:17:00Z
+- Capture correction: first written as 2026-12-07T02:22:00Z, later than
+  its ledger event; corrected on 2026-12-07.
 - Status: accepted; agent decision under the owner's pre-approval of
   2026-12-06 (prompt record 2026-12-06T075639Z).
 - Milestone: M10 (checks T-GATE-82, T-GATE-83; T-GATE-81 shares the driver).

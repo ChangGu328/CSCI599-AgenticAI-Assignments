@@ -1,6 +1,8 @@
 # The Owner Restarts T-GATE-82 on Release Candidate 4
 
-- Captured at (UTC): 2026-12-07T02:38:00Z
+- Captured at (UTC): 2026-12-07T02:35:00Z
+- Capture correction: first written as 2026-12-07T02:38:00Z, later than
+  its ledger event; corrected on 2026-12-07; the file was renamed to match.
 - Source: project owner, short messages in Chinese in this M10 session.
 - Capture mode: faithful English translation.
 - Capture note: the messages arrived between about 01:51Z and 02:26Z; this is

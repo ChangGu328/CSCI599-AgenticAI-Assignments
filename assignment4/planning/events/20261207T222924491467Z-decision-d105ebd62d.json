@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0171-the-demo-driver-matches-cloud-revision-names-with-their-service-prefix.md",
+      "sha256": "b29ea36b33592a332beb4e0c937873db83e640fc575e8161bbc041242ec57838"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222924491467Z-decision-d105ebd62d",
+  "kind": "decision",
+  "previous": [
+    "20261207T222924344664Z-withdrawal-58ea5ab63c"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:24.491467Z",
+  "schema": "a4-ledger/1",
+  "seal": "24343895767ab8e30ff64ea5cf6f98358e2a2dba6b2ec4dd147986af94b64f8f",
+  "summary": "ADR 0171 recorded again with its capture time corrected to 02:17:00Z, before its first ledger event; the decision is unchanged."
+}

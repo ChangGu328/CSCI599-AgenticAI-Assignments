@@ -82,7 +82,10 @@ def wilson_interval(successes: int, n: int, level: float = LEVEL_95) -> Interval
     denominator = 1 + z * z / n
     centre = (rate + z * z / (2 * n)) / denominator
     half = z * math.sqrt(rate * (1 - rate) / n + z * z / (4 * n * n)) / denominator
-    return Interval(max(0.0, centre - half), min(1.0, centre + half), "wilson", level)
+    # At 0 or n successes the bound is exactly 0 or 1; the subtraction can leave a rounding residue (about 1e-17).
+    low = 0.0 if successes == 0 else max(0.0, centre - half)
+    high = 1.0 if successes == n else min(1.0, centre + half)
+    return Interval(low, high, "wilson", level)
 
 
 def proportion(successes: int, n: int, level: float = LEVEL_95) -> Proportion:
