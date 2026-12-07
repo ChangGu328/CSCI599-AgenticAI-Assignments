@@ -1,0 +1,318 @@
+{
+  "attempt": 2,
+  "causes": {
+    "counterparty_first_turn": "run 1 beat 4: the first A2A message of a new counterparty instance ended with JSON-RPC -32603 after 17.9 s; the service log shows two database connects passing their 5 s connect timeout at the same instant (asyncpg TimeoutError in the SDK's task store) while Cloud SQL showed 2 backends and about 10 percent CPU. The same error ended the first message of a new instance in attempt 1 run 3 (14:44:57Z). counterparty imported its model SDK inside the first turn; the import is synchronous and held the event loop (ADR 0170).",
+    "local_network": "the owner's network gave the Mac a global IPv6 address with no IPv6 route to Google (curl -6 timed out after 15 s, curl -4 answered in 1.4 s). Python and gcloud tried IPv6 first: run 1 started its beats 20 minutes late, run 2's redeploy waited 10 minutes for its first gcloud command, and in beat 9 of both runs a status page through the local proxy passed the 60 s command timeout. Chrome falls back by itself. Fixed by turning IPv6 off on the Mac's Wi-Fi for the runs; after that gcloud answered in 1.2 s."
+  },
+  "check": "T-GATE-82",
+  "counterparty_first_message_latency_s": {
+    "attempt-1 run 1": 24.47,
+    "attempt-1 run 2": 21.9,
+    "attempt-1 run 3": "21.86, failed",
+    "attempt-2 run 1": "17.94, failed",
+    "attempt-2 run 2": 21.94,
+    "attempt-2 run 3": 26.64
+  },
+  "release_candidate": "a4-m10-rc-3",
+  "runs": [
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.548,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 110.089,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 0.859,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "status": "parked"
+              },
+              "name": "case 1 reaches waiting_approval"
+            },
+            {
+              "detail": {
+                "methods": [
+                  "card fetch",
+                  "SendMessage"
+                ],
+                "states": [
+                  "",
+                  ""
+                ]
+              },
+              "name": "the frame panel shows the card fetch, input-required and a later completed reply"
+            },
+            {
+              "detail": {
+                "claims": [],
+                "frames": [
+                  "card",
+                  ""
+                ],
+                "tasks": [
+                  null
+                ]
+              },
+              "name": "the vendor round completed and its reply is an unverified claim"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 2.401,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.293,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "payments": 0,
+                "status": "parked"
+              },
+              "name": "case 1 waits for approval with no payment"
+            },
+            {
+              "detail": {
+                "needs": "desk case.html: the interrupt's tool call in the trace panel ([data-node='interrupt'][data-request][data-packet-hash])"
+              },
+              "name": "storyboard element on the page: the interrupt's record with the request id and the packet hash"
+            },
+            {
+              "detail": null,
+              "name": "gate's inbox shows case 1's request at the gold amount"
+            },
+            {
+              "detail": {
+                "interrupts": 0,
+                "payments": 0,
+                "pending_requests": 0
+              },
+              "name": "the request row, then the interrupt with only its id and hash; nothing paid"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 4.523,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.214,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": null,
+              "name": "gate's inbox lists case1"
+            },
+            {
+              "detail": {
+                "status": "parked"
+              },
+              "name": "desk resumes case 1 to finalized"
+            },
+            {
+              "detail": [],
+              "name": "case 1's evidence trail shows the payment at the gold amount"
+            },
+            {
+              "detail": {
+                "facts_in_decision_transaction": [],
+                "outbox_delivered": [],
+                "outcomes": {
+                  "case1": [],
+                  "case2": [
+                    "reject"
+                  ]
+                },
+                "payments": [],
+                "statuses": {
+                  "case1": "open",
+                  "case2": "finalized"
+                }
+              },
+              "name": "approve and pay case 1 with its fact in one transaction; reject case 2"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 5.985,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-9",
+          "error": {
+            "message": "timed out in 60.0s",
+            "type": "TimeoutError"
+          },
+          "failed_assertions": [],
+          "reason": "the beat raised an exception",
+          "seconds": 172.364,
+          "verdict": "error"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        }
+      ],
+      "beats_passed": 5,
+      "beats_total": 11,
+      "commit": "6420c2355e15f75432f7db707bcce77e93fd8553",
+      "finished_at_utc": "2026-12-06T23:36:39.756Z",
+      "run": "m10-g82-01",
+      "started_at_utc": "2026-12-06T23:30:01.638Z",
+      "verdict": "fail"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.059,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 97.018,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.102,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.128,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.592,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 4.885,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.488,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.942,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": {
+            "message": "timed out in 60.0s",
+            "type": "TimeoutError"
+          },
+          "failed_assertions": [],
+          "reason": "the beat raised an exception",
+          "seconds": 748.234,
+          "verdict": "error"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        }
+      ],
+      "beats_passed": 8,
+      "beats_total": 11,
+      "commit": "6420c2355e15f75432f7db707bcce77e93fd8553",
+      "finished_at_utc": "2026-12-07T00:01:17.663Z",
+      "run": "m10-g82-02",
+      "started_at_utc": "2026-12-06T23:39:24.833Z",
+      "verdict": "fail"
+    }
+  ],
+  "schema": "m10-t-gate-82-attempt/v1",
+  "stopped": "by the owner during run 3, after runs 1 and 2 failed; run 3 left no result file",
+  "verdict": "failed"
+}

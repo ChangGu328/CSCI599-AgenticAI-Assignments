@@ -23,6 +23,7 @@ desk verbatim (check T-ADV-05).
 
 from __future__ import annotations
 
+import importlib
 import json
 import re
 import time
@@ -177,10 +178,31 @@ class Provider(Protocol):
     async def write(self, route: Route, system: str, user: str) -> Attempt: ...
 
 
+def preload_sdk(*modules: str) -> tuple[str, ...]:
+    """Import a provider's SDK now, at process start, and name the modules that are not installed.
+
+    An import is synchronous: done inside the first turn it held the event loop for seconds on a cold instance,
+    and database connections waiting on that loop passed their connect timeout, so the first A2A message of a new
+    instance could fail (ADR 0170). A module that is missing is imported again, and fails, in write.
+    """
+    missing = []
+    for module in modules:
+        try:
+            importlib.import_module(module)
+        except ImportError:
+            missing.append(module)
+    return tuple(missing)
+
+
+CLAUDE_SDK = ("anthropic",)
+GEMINI_SDK = ("google.genai", "google.genai.errors", "google.genai.types")
+
+
 class ClaudeProvider:
     def __init__(self, key: str) -> None:
         self._key = key
         self._client: Any = None
+        preload_sdk(*CLAUDE_SDK)
 
     async def write(self, route: Route, system: str, user: str) -> Attempt:
         import anthropic
@@ -215,6 +237,7 @@ class GeminiProvider:
     def __init__(self, key: str) -> None:
         self._key = key
         self._client: Any = None
+        preload_sdk(*GEMINI_SDK)
 
     async def write(self, route: Route, system: str, user: str) -> Attempt:
         from google import genai

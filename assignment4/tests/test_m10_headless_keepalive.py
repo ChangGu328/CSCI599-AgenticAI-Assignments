@@ -5,7 +5,6 @@ minutes for the redeploy of every service, a missed pong closed the socket with 
 socket is local, so the session opens it without pings; each command keeps its own timeout.
 
 Checks: T-GATE-82, T-GATE-81
-Targets: deploy.headless:Session
 """
 
 from __future__ import annotations
@@ -41,6 +40,11 @@ class FakeSocket:
 
 
 class KeepaliveTest(unittest.TestCase):
+    """The session's connect call.
+
+    Targets: deploy.headless:Session.__enter__
+    """
+
     def test_the_session_opens_its_socket_without_pings(self) -> None:
         websockets = __import__("importlib").util.find_spec("websockets")
         if websockets is None:

@@ -1,8 +1,6 @@
 """The local invoker proxy that shows the private counterparty's status page to the demo browser (ADR 0169).
 
 Checks: T-GATE-82, T-GATE-81
-Targets: evals.release.invoker_proxy:target_url, evals.release.invoker_proxy:TokenCache,
-    evals.release.invoker_proxy:make_handler
 """
 
 from __future__ import annotations
@@ -21,6 +19,11 @@ from evals.release import invoker_proxy as ip
 
 
 class TargetUrlTest(unittest.TestCase):
+    """The target URL rule.
+
+    Targets: evals.release.invoker_proxy:target_url
+    """
+
     def test_an_https_origin_and_a_path_make_the_url(self) -> None:
         self.assertEqual(ip.target_url("https://cp.example", "/status?x=1"), "https://cp.example/status?x=1")
         self.assertEqual(ip.target_url("https://cp.example/", "/status"), "https://cp.example/status")
@@ -37,6 +40,11 @@ class TargetUrlTest(unittest.TestCase):
 
 
 class TokenCacheTest(unittest.TestCase):
+    """The token cache.
+
+    Targets: evals.release.invoker_proxy:TokenCache.get
+    """
+
     def test_the_token_is_fetched_again_once_it_is_old(self) -> None:
         now = [0.0]
         fetched: list[int] = []
@@ -54,6 +62,11 @@ class TokenCacheTest(unittest.TestCase):
 
 
 class HandlerTest(unittest.TestCase):
+    """The proxy's handler on a local port.
+
+    Targets: evals.release.invoker_proxy:make_handler
+    """
+
     def setUp(self) -> None:
         handler = ip.make_handler("https://cp.invalid", ip.TokenCache(lambda: None))
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)

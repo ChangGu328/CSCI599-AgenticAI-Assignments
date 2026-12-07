@@ -172,6 +172,7 @@ record's status cell names the later record and the part it changes.
 | [0167](decisions/0167-the-uptime-checks-json-path-content-is-a-json-value.md) | The uptime check's JSON path content is a JSON value | accepted; agent decision under the owner's pre-approval |
 | [0168](decisions/0168-three-service-defects-from-t-gate-42-and-the-third-release-candidate.md) | Three service defects from T-GATE-42, and the third release candidate | accepted; agent decisions under the owner's pre-approval |
 | [0169](decisions/0169-the-demo-browser-keeps-its-session-through-the-redeploy-and-reads-counterparty-through-a-local-proxy.md) | The demo browser keeps its session through the redeploy and reads counterparty through a local proxy | accepted; agent decision under the owner's pre-approval |
+| [0170](decisions/0170-counterparty-loads-its-model-sdks-at-start-and-the-fourth-release-candidate.md) | counterparty loads its model SDKs at start, and the fourth release candidate | accepted; agent decision under the owner's pre-approval |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands
