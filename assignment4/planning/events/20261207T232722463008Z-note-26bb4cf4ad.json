@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-05-scale-in-attempt-3-rc4-20261207.json",
+      "sha256": "39109a59dfc81ed0fc9fd0905c0e471f58ccc8df744ec18d54081f2d4ea17391"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "b2efbb2d865245cb64004ea030b7469b91d36ad2"
+  },
+  "id": "20261207T232722463008Z-note-26bb4cf4ad",
+  "kind": "note",
+  "previous": [
+    "20261207T232722178171Z-decision-8d72b9e577"
+  ],
+  "recorded_at_utc": "2026-12-07T23:27:22.463008Z",
+  "schema": "a4-ledger/1",
+  "seal": "a404e27276f94a7280e8d1e7740d9d556bb8e7497d39aad18052380f4e2806d3",
+  "summary": "T-DEP-05 attempt 3 on rc-4: 4 of 5; complete_no_resends failed (0 resends; the parked case completed; the vendor wait parked after a ledger-read failure and then with trace_unavailable). Waived by ADR 0177."
+}
