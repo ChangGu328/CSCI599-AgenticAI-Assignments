@@ -1,0 +1,518 @@
+{
+  "check": "T-DEP-04",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "an uptime check of the deployment on a /health path whose listed path, period, regions and matcher equal deploy/monitoring/uptime-check.json",
+      "id": "uptime_check_defined",
+      "measured": {
+        "definition": {
+          "matcher": {
+            "content": "\"ok\"",
+            "json_path": "$.status",
+            "json_path_matcher_type": "exact-match",
+            "type": "matches-json-path"
+          },
+          "path": "/health",
+          "period": "900s",
+          "regions": [
+            "usa-iowa",
+            "usa-oregon",
+            "usa-virginia"
+          ]
+        },
+        "listed": [
+          {
+            "check_id": "csci599-a4-gate-health-uURhAE0_jTE",
+            "disabled": false,
+            "display_name": "csci599-a4-gate-health",
+            "equal": true,
+            "matcher": {
+              "content": "\"ok\"",
+              "json_path": "$.status",
+              "json_path_matcher_type": "exact-match",
+              "type": "matches-json-path"
+            },
+            "path": "/health",
+            "period": "900s",
+            "regions": [
+              "usa-iowa",
+              "usa-oregon",
+              "usa-virginia"
+            ]
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "an enabled alert policy of deploy/monitoring/alert-policy.json with at least 1 notification channel whose condition filter names that uptime check",
+      "id": "alert_policy_with_channel",
+      "measured": {
+        "check_ids": [
+          "csci599-a4-gate-health-uURhAE0_jTE"
+        ],
+        "listed": [
+          {
+            "channels": 1,
+            "condition_filters": [
+              "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-uURhAE0_jTE\" AND resource.type=\"uptime_url\""
+            ],
+            "display_name": "csci599-a4-gate-health-failing",
+            "enabled": true,
+            "names_the_check": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "0 email addresses or phone numbers in the git-tracked text files under deploy/",
+      "id": "no_contact_details_in_deploy",
+      "measured": {
+        "email_addresses": 0,
+        "files_scanned": 82,
+        "findings": {
+          "email_addresses": [],
+          "phone_numbers": []
+        },
+        "listing": "git ls-files",
+        "not_text": [],
+        "phone_numbers": 0,
+        "service_identities_not_counted": [
+          {
+            "file": "deploy/cloud/live.py",
+            "line": 28
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "no new revision and no image change for gate across the drill (latest ready and created revision, image)",
+      "id": "gate_unchanged",
+      "measured": {
+        "after": {
+          "error": null,
+          "image_digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "image_path": "us-central1-docker.pkg.dev/<project>/csci599-a4/gate",
+          "latest_created_revision": "csci599-a4-gate-demo-1207-112003",
+          "latest_ready_revision": "csci599-a4-gate-demo-1207-112003",
+          "read": true
+        },
+        "before": {
+          "error": null,
+          "image_digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "image_path": "us-central1-docker.pkg.dev/<project>/csci599-a4/gate",
+          "latest_created_revision": "csci599-a4-gate-demo-1207-112003",
+          "latest_ready_revision": "csci599-a4-gate-demo-1207-112003",
+          "read": true
+        },
+        "unchanged": {
+          "image_digest": true,
+          "image_path": true,
+          "latest_created_revision": true,
+          "latest_ready_revision": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "clause": "gate is public before the drill, not public after the binding is removed and public after it is added back",
+      "id": "public_access_restored",
+      "measured": {
+        "after": true,
+        "before": true,
+        "during": false
+      },
+      "passed": true
+    },
+    {
+      "clause": "an alert of the policy opened at or after gate's public access was removed, and is CLOSED with a close time after it was restored",
+      "id": "incident_opened_and_closed",
+      "measured": {
+        "alert": {
+          "close_time": "2026-12-07T11:45:51Z",
+          "open_time": "2026-12-07T11:38:14Z",
+          "policy": "csci599-a4-gate-health-failing",
+          "state": "CLOSED"
+        },
+        "alerts_listed": 1,
+        "removed_at": "2026-12-07T11:27:20.956316Z",
+        "restored_at": "2026-12-07T11:38:39.390126Z"
+      },
+      "passed": true
+    },
+    {
+      "clause": "for each of desk, gate and counterparty, at least 1 log entry in the drill window whose severity is set and whose jsonPayload.build_id equals the release-candidate build id",
+      "id": "structured_logs",
+      "measured": {
+        "services": {
+          "counterparty": {
+            "build_ids_seen": [
+              "build-<number>aa"
+            ],
+            "earliest_matching": "2026-12-07T11:00:25.084554Z",
+            "entries_read": 61,
+            "error": null,
+            "expected_build_id": "build-<number>aa",
+            "matching": 61,
+            "revisions_seen": [
+              "csci599-a4-counterparty-demo-1207-105239",
+              "csci599-a4-counterparty-demo-1207-110212",
+              "csci599-a4-counterparty-demo-1207-111050",
+              "csci599-a4-counterparty-demo-1207-112003"
+            ],
+            "service_fields_seen": [
+              "counterparty"
+            ],
+            "severities_seen": [
+              "INFO"
+            ]
+          },
+          "desk": {
+            "build_ids_seen": [
+              "build-<number>aa"
+            ],
+            "earliest_matching": "2026-12-07T11:14:00.348267Z",
+            "entries_read": 200,
+            "error": null,
+            "expected_build_id": "build-<number>aa",
+            "matching": 200,
+            "revisions_seen": [
+              "csci599-a4-desk-demo-1207-111050",
+              "csci599-a4-desk-demo-1207-112003"
+            ],
+            "service_fields_seen": [
+              "desk"
+            ],
+            "severities_seen": [
+              "INFO",
+              "WARNING"
+            ]
+          },
+          "gate": {
+            "build_ids_seen": [
+              "build-<number>aa"
+            ],
+            "earliest_matching": "2026-12-07T11:00:00.928002Z",
+            "entries_read": 139,
+            "error": null,
+            "expected_build_id": "build-<number>aa",
+            "matching": 139,
+            "revisions_seen": [
+              "csci599-a4-gate-demo-1207-105239",
+              "csci599-a4-gate-demo-1207-110212",
+              "csci599-a4-gate-demo-1207-111050",
+              "csci599-a4-gate-demo-1207-112003"
+            ],
+            "service_fields_seen": [
+              "gate"
+            ],
+            "severities_seen": [
+              "INFO"
+            ]
+          }
+        },
+        "window": {
+          "end": "2026-12-07T11:46:53.207482Z",
+          "start": "2026-12-07T11:00:00.000000Z",
+          "starts_at": "--log-since"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "method": "drill: value-free listings of the uptime checks, the alert policies and the alerts of the policy; gate's allUsers binding of roles/run.invoker removed and added back; whether gate is public read before, during and after; gate's revisions and image before and after; the structured log entries of the three services in the window, value-free (no message text)",
+  "observations": {
+    "alert_policies": {
+      "api_disabled": false,
+      "error": null,
+      "views": [
+        {
+          "alert_strategy": {
+            "autoClose": "1800s",
+            "notificationPrompts": [
+              "OPENED",
+              "CLOSED"
+            ]
+          },
+          "channels": 1,
+          "combiner": "OR",
+          "condition_filters": [
+            "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-uURhAE0_jTE\" AND resource.type=\"uptime_url\""
+          ],
+          "display_name": "csci599-a4-gate-health-failing",
+          "enabled": true,
+          "severity": "ERROR",
+          "user_labels": {
+            "app": "csci599-a4"
+          }
+        }
+      ]
+    },
+    "alerts_before": {
+      "error": null,
+      "listed": 0,
+      "open": 0
+    },
+    "poll_seconds": 60.0,
+    "public_before": {
+      "error": null,
+      "public": true,
+      "read": true
+    },
+    "region": "us-central1",
+    "uptime_checks": {
+      "api_disabled": false,
+      "error": null,
+      "views": [
+        {
+          "accepted_status": [
+            {
+              "statusClass": "STATUS_CLASS_2XX"
+            }
+          ],
+          "check_id": "csci599-a4-gate-health-uURhAE0_jTE",
+          "content_matchers": [
+            {
+              "content": "\"ok\"",
+              "jsonPathMatcher": {
+                "jsonMatcher": "EXACT_MATCH",
+                "jsonPath": "$.status"
+              },
+              "matcher": "MATCHES_JSON_PATH"
+            }
+          ],
+          "disabled": false,
+          "display_name": "csci599-a4-gate-health",
+          "path": "/health",
+          "period": "900s",
+          "port": 443,
+          "regions": [
+            "USA_IOWA",
+            "USA_OREGON",
+            "USA_VIRGINIA"
+          ],
+          "request_method": "GET",
+          "resource_type": "uptime_url",
+          "timeout": "60s",
+          "use_ssl": true,
+          "user_labels": {
+            "app": "csci599-a4"
+          },
+          "validate_ssl": true
+        }
+      ]
+    },
+    "window": {
+      "alerts": [
+        {
+          "close_time": "2026-12-07T11:45:51Z",
+          "open_time": "2026-12-07T11:38:14Z",
+          "policy": "csci599-a4-gate-health-failing",
+          "state": "CLOSED"
+        }
+      ],
+      "close_timeout_minutes": 60.0,
+      "close_wait": {
+        "alert": {
+          "close_time": "2026-12-07T11:45:51Z",
+          "open_time": "2026-12-07T11:38:14Z",
+          "policy": "csci599-a4-gate-health-failing",
+          "state": "CLOSED"
+        },
+        "deadline": "2026-12-07T12:38:39.390126Z",
+        "last_error": null,
+        "polls": 9,
+        "seen": true,
+        "seen_at": "2026-12-07T11:46:51.681897Z"
+      },
+      "induced": true,
+      "open_timeout_minutes": 40.0,
+      "open_wait": {
+        "alert": {
+          "close_time": null,
+          "open_time": "2026-12-07T11:38:14Z",
+          "policy": "csci599-a4-gate-health-failing",
+          "state": "OPEN"
+        },
+        "deadline": "2026-12-07T12:07:20.956316Z",
+        "last_error": null,
+        "polls": 12,
+        "seen": true,
+        "seen_at": "2026-12-07T11:38:36.699662Z"
+      },
+      "public_after": {
+        "error": null,
+        "public": true,
+        "read": true
+      },
+      "public_during": {
+        "error": null,
+        "public": false,
+        "read": true
+      },
+      "removal_exit_status": 0,
+      "removal_requested": "2026-12-07T11:27:18.261871Z",
+      "removed_at": "2026-12-07T11:27:20.956316Z",
+      "restore": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "exit_status": 0,
+            "requested": "2026-12-07T11:38:36.700654Z"
+          }
+        ],
+        "passed": true,
+        "restored_at": "2026-12-07T11:38:39.390126Z"
+      },
+      "restored_at": "2026-12-07T11:38:39.390126Z"
+    }
+  },
+  "out_of_scope": "whether every line a service writes is JSON: the drill needs at least 1 structured entry per service in the window; tests/test_app_m10_structured_logs.py checks every line offline",
+  "passed": true,
+  "precondition": "no case is running during the drill: the owner's word before the start; the drill does not measure it",
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads_made": [
+    {
+      "command": "gcloud monitoring uptime list-configs --project=<project> '--format=json(name,displayName,period,timeout,selectedRegions,checkerType,disabled,userLabels,monitoredResource.type,httpCheck.path,httpCheck.port,httpCheck.useSsl,httpCheck.validateSsl,httpCheck.requestMethod,httpCheck.acceptedResponseStatusCodes,contentMatchers)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring policies list --project=<project> '--format=json(name,displayName,enabled,combiner,severity,userLabels,conditions,alertStrategy,notificationChannels)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.latestReadyRevisionName,status.latestCreatedRevisionName,spec.template.spec.containers[].image)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services get-iam-policy csci599-a4-gate --region=us-central1 --project=<project> '--format=json(bindings)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services remove-iam-policy-binding csci599-a4-gate --member=allUsers --role=roles/run.invoker --region=us-central1 --project=<project> --format=none --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services get-iam-policy csci599-a4-gate --region=us-central1 --project=<project> '--format=json(bindings)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-gate --member=allUsers --role=roles/run.invoker --region=us-central1 --project=<project> --format=none --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services get-iam-policy csci599-a4-gate --region=us-central1 --project=<project> '--format=json(bindings)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud monitoring alerts list '--filter=policy.display_name=\"csci599-a4-gate-health-failing\"' --project=<project> '--format=json(state,openTime,closeTime,policy.displayName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.latestReadyRevisionName,status.latestCreatedRevisionName,spec.template.spec.containers[].image)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"csci599-a4-desk\" AND jsonPayload.build_id:* AND timestamp>=\"2026-12-07T11:00:00.000000Z\" AND timestamp<=\"2026-12-07T11:46:53.207482Z\"' --project=<project> --limit=200 '--format=json(severity,timestamp,resource.labels.service_name,resource.labels.revision_name,jsonPayload.build_id,jsonPayload.service)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"csci599-a4-gate\" AND jsonPayload.build_id:* AND timestamp>=\"2026-12-07T11:00:00.000000Z\" AND timestamp<=\"2026-12-07T11:46:53.207482Z\"' --project=<project> --limit=200 '--format=json(severity,timestamp,resource.labels.service_name,resource.labels.revision_name,jsonPayload.build_id,jsonPayload.service)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"csci599-a4-counterparty\" AND jsonPayload.build_id:* AND timestamp>=\"2026-12-07T11:00:00.000000Z\" AND timestamp<=\"2026-12-07T11:46:53.207482Z\"' --project=<project> --limit=200 '--format=json(severity,timestamp,resource.labels.service_name,resource.labels.revision_name,jsonPayload.build_id,jsonPayload.service)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-12-07T11:46:57Z",
+  "schema": "a4-live-check/1",
+  "subcommand": "incident-drill"
+}
