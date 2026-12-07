@@ -16,8 +16,11 @@ deploy/cloud/redeploy.py --record (schema a4-redeploy-record/1: per service the 
 <service>-<suffix>, the traffic after the update and updated_utc, the time the update returned, which is the
 service's switch time) and the time window of the recall request (the demo driver's log gives it; --recall-path
 narrows the desk requests of that window to those whose path starts with the prefix). An instance is first seen at
-its earliest request in the rows, so the rows must start before the deploy: the judge requires desk requests before
-desk's switch (an old instance seen), else the "first seen after" clause is unmeasured. updated_utc has whole
+its earliest request in the rows; it is new when that request came after the redeploy started (the journal's
+started_utc, or desk's switch for a journal without it) and reached the beat's desk revision, since Cloud Run routes
+to a ready revision a moment before the update returns (ADR 0176). The rows must start before the deploy: the judge
+requires desk requests before that start (an old instance seen), else the "first seen after" clause is unmeasured.
+updated_utc has whole
 seconds, so a request counts as after a switch from one second past it; an in-flight request that started before the
 switch is not late.
 
@@ -123,6 +126,16 @@ def first_seen(rows: Sequence[Mapping[str, Any]]) -> dict[str, datetime]:
     return seen
 
 
+def first_rows(rows: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    """Each instance's earliest request row (the rows are sorted by time)."""
+    found: dict[str, Mapping[str, Any]] = {}
+    for row in sorted(rows, key=lambda item: str(item.get("time"))):
+        instance = row.get("instance")
+        if isinstance(instance, str) and instance and instance not in found and parse_time(row.get("time")):
+            found[instance] = row
+    return found
+
+
 def switch_times(redeploy: Mapping[str, Any]) -> dict[str, datetime]:
     times: dict[str, datetime] = {}
     for entry in redeploy.get("services") or []:
@@ -188,8 +201,21 @@ def judge_mem14(
         )
     ]
     desk_switch = switches.get(names.DESK)
+    # "After the deploy" counts from the redeploy's start (the journal's started_utc; a journal without it falls back
+    # to desk's switch). Cloud Run routes to a new revision once it is ready, a moment before the update command
+    # returns, so an instance of the new revision can be first seen before updated_utc (ADR 0176). An instance is new
+    # when its earliest request is after that start and reached the beat's desk revision.
+    deploy_start = parse_time(redeploy.get("started_utc")) or desk_switch
+    expected_desk = next(
+        (
+            str(entry.get("expected_revision"))
+            for entry in redeploy.get("services") or []
+            if isinstance(entry, Mapping) and entry.get("service") == names.DESK
+        ),
+        None,
+    )
     desk_rows = [row for row in rows if row.get("service") == names.DESK]
-    seen = first_seen(desk_rows)
+    earliest = first_rows(desk_rows)
     recall_rows = [
         row
         for row in desk_rows
@@ -197,14 +223,22 @@ def judge_mem14(
         and recall[0] <= moment <= recall[1]
         and (recall_path is None or str(row.get("path") or "").startswith(recall_path))
     ]
-    old_seen = desk_switch is not None and any(
-        (moment := parse_time(row.get("time"))) is not None and moment < desk_switch for row in desk_rows
+    old_seen = deploy_start is not None and any(
+        (moment := parse_time(row.get("time"))) is not None and moment < deploy_start for row in desk_rows
     )
-    fresh = [
-        row
-        for row in recall_rows
-        if desk_switch is not None and seen.get(str(row.get("instance")), desk_switch) > desk_switch
-    ]
+
+    def new_instance(instance: str) -> bool:
+        first = earliest.get(instance)
+        moment = parse_time(first.get("time")) if first is not None else None
+        return (
+            deploy_start is not None
+            and moment is not None
+            and moment > deploy_start
+            and first is not None
+            and first.get("revision") == expected_desk
+        )
+
+    fresh = [row for row in recall_rows if new_instance(str(row.get("instance")))]
     measured = old_seen and bool(recall_rows)
     criteria.append(
         Criterion(

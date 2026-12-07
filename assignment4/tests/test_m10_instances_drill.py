@@ -139,6 +139,22 @@ class Mem14Tests(unittest.TestCase):
     def test_without_an_old_desk_request_the_first_seen_clause_is_unmeasured(self) -> None:
         self.assertIsNone(self.judge(storyboard_rows()[1:])["recall_on_new_instance"].passed)
 
+    def test_a_new_revision_instance_seen_before_the_update_returns_is_new(self) -> None:
+        """Cloud Run routes to the ready revision a moment before gcloud returns: first seen 2 s before updated_utc.
+
+        Targets: evals.release.instances:judge_mem14
+        """
+        record = journal() | {"started_utc": at(50).split(".")[0] + "Z"}
+        early = [
+            row(names.DESK, f"{names.DESK}-00007-abc", "old-desk-1", 10, "/cases/x"),
+            row(names.DESK, f"{names.DESK}-{SUFFIX}", "early-desk", 98, "/status"),
+            row(names.DESK, f"{names.DESK}-{SUFFIX}", "early-desk", 300, "/cases/x/recall"),
+        ]
+        self.assertTrue(self.judge(early, record)["recall_on_new_instance"].passed)
+        self.assertFalse(self.judge(early, journal())["recall_on_new_instance"].passed)
+        on_old_revision = [early[0], row(names.DESK, f"{names.DESK}-00007-abc", "early-desk", 98), early[2]]
+        self.assertFalse(self.judge(on_old_revision, record)["recall_on_new_instance"].passed)
+
     def test_a_switch_after_the_recall_fails_the_revision_clause(self) -> None:
         self.assertFalse(
             self.judge(storyboard_rows(), journal(switch_seconds=295))["new_revisions_before_recall"].passed
