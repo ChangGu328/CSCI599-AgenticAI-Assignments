@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T142100Z-owner-asks-to-finish-m10-acceptance-quickly.md",
+      "sha256": "0947e328635f20bec0544eeefb23608ff58416f7b48ad8a2d0879e84133a28fd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "5c880b84b7b616a114b47da359a13c6c1c27a184"
+  },
+  "id": "20261207T141921126281Z-prompt-1eb5befc20",
+  "kind": "prompt",
+  "previous": [
+    "20261207T141807988785Z-note-2e24043907"
+  ],
+  "recorded_at_utc": "2026-12-07T14:19:21.126281Z",
+  "schema": "a4-ledger/1",
+  "seal": "2f570fe846088e66881c2b87034a57370278bb52a4eda90cc4969eff819ee19c",
+  "summary": "Owner: push the M10 delivery acceptance as fast as possible and mark it complete; the agent runs the remaining exit steps without further rounds and reports what still needs the owner."
+}
