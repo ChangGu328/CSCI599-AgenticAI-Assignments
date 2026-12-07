@@ -1,0 +1,48 @@
+{
+  "build_id": "build-e13d7a8bb9b5",
+  "build_ids": {
+    "desk-eval": "build-e13d7a8bb9b5"
+  },
+  "builder": "cloud-build",
+  "complete": true,
+  "context": {
+    "content_sha256": "00e98fd53afcfda81ec94e44c62daab79b0dedff94326fa881a7b1acef8d217d",
+    "directory": "build/rc-desk-eval/desk-eval",
+    "files": 137,
+    "test_wiring": "present: evaluation image"
+  },
+  "deployed": false,
+  "digest_kind": "registry digest of the pushed image (Artifact Registry)",
+  "ended_utc": "2026-12-07T01:45:20Z",
+  "exit_status": 0,
+  "image": "desk-eval",
+  "image_references": {
+    "desk-eval": "us-central1-docker.pkg.dev/<project>/csci599-a4/desk-eval@sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872"
+  },
+  "images": {
+    "desk-eval": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872"
+  },
+  "kind": "desk-eval-build",
+  "note": "desk-eval is used by evaluation only and never deployed (ADR 0152 item 1); it carries the test-only wiring of tests/wiring, which no production image carries (ADR 0116)",
+  "schema": "a4-desk-eval-build/1",
+  "source_commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+  "source_commit_note": "the working tree equals its commit",
+  "started_utc": "2026-12-07T01:37:24Z",
+  "steps": [
+    {
+      "command": "uv export --frozen --offline --no-dev --no-emit-project --format requirements.txt --no-header --no-annotate --project . --output-file build/rc-desk-eval/requirements.txt",
+      "exit_status": 0,
+      "title": "Export the locked runtime requirements"
+    },
+    {
+      "command": "gcloud builds submit build/rc-desk-eval/desk-eval --config=build/rc-desk-eval/desk-eval/cloudbuild.json --substitutions=_IMAGE=us-central1-docker.pkg.dev/<project>/csci599-a4/desk-eval:build-e13d7a8bb9b5 --region=us-central1 --timeout=1200s --project=<project>",
+      "exit_status": 0,
+      "title": "Build the desk-eval image"
+    },
+    {
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4/desk-eval:build-e13d7a8bb9b5 --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "exit_status": 0,
+      "title": "Read the digest of the desk-eval image"
+    }
+  ]
+}
