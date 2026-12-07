@@ -3,10 +3,10 @@
 Prepares checks T-GATE-81 (one beat per storyboard segment, n of n, and the routes the driver called), T-GATE-82
 (full storyboard runs, at least 19 of 20 passing, with run, beat, verdict, commit and image digests in every log)
 and T-GATE-83 (three timed runs of 480 to 570 s, each segment the longer of its beat less its labelled model-wait
-cuts and the owner's timed reading). This module is the framework only: the content of each beat (selectors,
-scripted model-double replies, the database queries) is registered later, after M9 has fixed the pages, so a live
-run has not been made yet and every beat without registered content is reported as `not implemented`, never as a
-pass.
+cuts and its measured narration: the owner's timed reading or, by ADR 0173, the length of its TTS audio). This
+module is the framework only: the content of each beat (selectors, scripted model-double replies, the database
+queries) is registered later, after M9 has fixed the pages, so a live run has not been made yet and every beat
+without registered content is reported as `not implemented`, never as a pass.
 
     python -m evals.release.demo_driver beats [--storyboard PATH] [--cut N --cut-reason TEXT]
     python -m evals.release.demo_driver run --out DIR --run-id ID --rc FILE --browser PATH \
@@ -53,9 +53,10 @@ and refused when a credential shape remains.
 summary (T-GATE-82) reads N run logs: passes of N, per beat passes, and whether at least 19 of 20 runs pass with
 the commit and image digests of the release-candidate record and every model-call record naming the pinned model
 in mode live. The cold-start option of T-GATE-82 is read from the deploy record or the idle-time measurement and
-is listed as open here. timed (T-GATE-83) reads the timed run logs and the owner's timed reading of the narration
-(schema a4-narration-timing/1: segments of beat id and seconds), kept with its SHA-256; narration seconds are never
-computed from a word rate.
+is listed as open here. timed (T-GATE-83) reads the timed run logs and the measured narration (schema
+a4-narration-timing/1: segments of beat id and seconds; the owner's timed reading or, by ADR 0173, the measured
+length of each segment's text-to-speech audio file), kept with its SHA-256; narration seconds are never computed
+from a word rate.
 
 The driver imports no src/ module (check T-FEAT-04): deploy.headless drives Chrome and evals.harness.web signs in,
 imported only by `run`. Exit status: 0 pass, 1 fail, 2 bad input.
@@ -860,8 +861,9 @@ class Narration:
 
 
 def read_narration(path: Path) -> Narration:
-    """The owner's timed reading of the narration: schema a4-narration-timing/1 with segments, each a beat id and
-    the measured seconds. The digest is that of the file's bytes."""
+    """The measured narration: schema a4-narration-timing/1 with segments, each a beat id and the measured seconds
+    (the owner's timed reading, or by ADR 0173 the length of the segment's TTS audio). The digest is that of the
+    file's bytes."""
     data = path.read_bytes()
     document = json.loads(data)
     if not isinstance(document, Mapping) or document.get("schema") != NARRATION_SCHEMA:
@@ -963,7 +965,8 @@ def timed_runs(
             ),
         ),
         criterion(
-            "narration seconds of every segment come from the owner's timed reading, kept with its SHA-256",
+            "narration seconds of every segment are measured (the owner's timed reading, or by ADR 0173 the length of"
+            " its TTS audio), kept with its SHA-256",
             bool(runs)
             and bool(narration.sha256)
             and all(segment["narration_seconds"] is not None for run in runs for segment in run["segments"]),
@@ -1086,7 +1089,12 @@ def _parser() -> argparse.ArgumentParser:
         sub.add_argument("--rc", type=Path, required=True)
         sub.add_argument("--pinned-model", required=True)
         sub.add_argument("--out", type=Path, required=True)
-    timed.add_argument("--narration", type=Path, required=True, help="the owner's timed reading (JSON)")
+    timed.add_argument(
+        "--narration",
+        type=Path,
+        required=True,
+        help="the measured narration (JSON): the owner's timed reading or the TTS audio lengths (ADR 0173)",
+    )
     return parser
 
 

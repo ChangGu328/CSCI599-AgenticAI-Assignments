@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T125600Z-owner-chooses-macos-say-with-the-samantha-voice.md",
+      "sha256": "cd3b11b86d769c524023992e7914a8261d2f824c8c3752a82293807151eda3fb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T125649841675Z-prompt-c2bb1afaf8",
+  "kind": "prompt",
+  "previous": [
+    "20261207T125355893467Z-prompt-c8c0da8b14"
+  ],
+  "recorded_at_utc": "2026-12-07T12:56:49.841675Z",
+  "schema": "a4-ledger/1",
+  "seal": "79b88c51523d2efefa3f0303a2485504e9956df0759fbade95b265af6dd12429",
+  "summary": "Owner: 'Use say/Samantha': the narration audio is made with macOS say -v Samantha, one file per segment from narration v2; T-GATE-83 takes each segment's seconds from its audio length with the file's SHA-256."
+}

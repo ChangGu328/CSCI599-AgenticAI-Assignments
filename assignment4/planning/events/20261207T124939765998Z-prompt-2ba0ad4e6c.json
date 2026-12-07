@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T124900Z-owner-chooses-a-silent-caption-for-the-feature-names.md",
+      "sha256": "4a2765ee0a1a73d3e58e091fc32d1da7321f16ef3e25ad1c8a7c2d5b6070de95"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T124939765998Z-prompt-2ba0ad4e6c",
+  "kind": "prompt",
+  "previous": [
+    "20261207T124939647338Z-withdrawal-363c86af35"
+  ],
+  "recorded_at_utc": "2026-12-07T12:49:39.765998Z",
+  "schema": "a4-ledger/1",
+  "seal": "1f6d7c233fc61b18177ea58228f8e255832b1eb6fac7e99285b03c48c38869f6",
+  "summary": "Owner (side chat, relayed): the five feature names appear as a silent caption over beat 1's opening hold; narration v2 unchanged; the owner times the read for T-GATE-83."
+}
