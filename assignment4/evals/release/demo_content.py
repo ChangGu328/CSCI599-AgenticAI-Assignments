@@ -845,16 +845,20 @@ def wait_for(
     context: dd.BeatContext, run: DemoRun, label: str, wanted: str, progressing: frozenset[str] = PROGRESSING
 ) -> tuple[str | None, float, dt.datetime]:
     """Reloads desk's queue until the case shows the wanted status, leaves the progressing ones or the wait ends;
-    returns the last status, the seconds waited and the start of the wait."""
+    returns the last status, the seconds waited and the start of the wait. When the first reload already ends the
+    wait, the case did no model work during it and the seconds waited are 0: the reload is a page load, not a model
+    wait to cut (ADR 0172; the cloud run m10-g82-06 cut a first reload of a second that held no model call)."""
     case_id = run.cases.get(label, "")
     started_m, started_u = context.clock.monotonic(), context.clock.utc()
     status: str | None = None
+    first = True
     while True:
         context.open("desk", "/")
         status = queue_status(page(context), case_id)
         waited = context.clock.monotonic() - started_m
         if status == wanted or (status is not None and status not in progressing) or waited >= run.target.wait_seconds:
-            return status, waited, started_u
+            return status, (0.0 if first else waited), started_u
+        first = False
         run.target.sleep(run.target.poll_seconds)
 
 

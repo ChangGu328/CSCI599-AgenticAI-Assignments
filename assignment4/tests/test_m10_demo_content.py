@@ -131,6 +131,8 @@ class FakeStack:
         self.states = ("input-required", "completed")
         self.round_numbers: tuple[int, ...] = (1, 2)
         self.stop_rows = False
+        # The seconds a page load takes; the cloud run m10-g82-06 of T-GATE-82 attempt 4 saw loads of a second.
+        self.page_seconds = 0.2
 
     # -- the page session ------------------------------------------------------------------------------
 
@@ -141,7 +143,7 @@ class FakeStack:
 
     def open(self, url: str, settle_seconds: float = 0.5) -> int | None:
         self.url = url
-        self.clock.advance(0.2)
+        self.clock.advance(self.page_seconds)
         return 200
 
     def submit(self, form_id: str, settle_seconds: float = 0.5) -> int | None:
@@ -712,8 +714,10 @@ class ContentCase(unittest.TestCase):
         states: tuple[str, str] = ("input-required", "completed"),
         round_numbers: tuple[int, ...] = (1, 2),
         stop_rows: bool = False,
+        page_seconds: float = 0.2,
     ) -> tuple[FakeStack, dict[str, Any]]:
         stack = FakeStack(self.clock, gaps=gaps, cloud=cloud)
+        stack.page_seconds = page_seconds
         stack.read_fails = read_fails
         stack.states = states
         stack.round_numbers = round_numbers
@@ -799,6 +803,18 @@ class ComposeRunTest(ContentCase):
         self.assertEqual(len(log["model_calls"]), len(stack.model_calls))
         self.assertEqual({call["mode"] for call in log["model_calls"]}, {dc.TEST_DOUBLE_MODE})
         self.assertEqual({call["model"] for call in log["model_calls"]}, {"pinned-model"})
+
+    def test_a_slow_first_reload_of_a_case_already_waiting_is_no_model_wait(self) -> None:
+        """Case 2 waits for approval when its intake returns; a first queue reload of 1.2 s (as in the cloud run
+        m10-g82-06) is a page load, not a model wait, so beat 5 cuts nothing and its window check is not asked.
+
+        Targets: evals.release.demo_content:wait_for
+        """
+        _stack, log = self.play(gaps=True, page_seconds=1.2)
+        self.assertEqual(failing(log), {})
+        cuts = {beat["beat"]: beat["cuts"] for beat in log["beats"] if beat["cuts"]}
+        self.assertNotIn("beat-5", cuts)
+        self.assertEqual(len(cuts["beat-4"]), 1)
 
     def test_beat_9_recreates_the_three_app_containers(self) -> None:
         stack, _log = self.play(gaps=True)

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0172-a-first-queue-reload-that-ends-a-wait-is-no-model-wait.md",
+      "sha256": "e1ac63858032ded2b8b1dcd06986b912beeb678fac0009ac36c30e5caa7e0785"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "617c4f58ab27f7d14320076cb7d574ed99275908"
+  },
+  "id": "20261207T032716088452Z-decision-f1ed7d44a4",
+  "kind": "decision",
+  "previous": [
+    "20261207T031712355614Z-prompt-f4023c47ef"
+  ],
+  "recorded_at_utc": "2026-12-07T03:27:16.088452Z",
+  "schema": "a4-ledger/1",
+  "seal": "2c8b86bb3b2ebbf861b6e0146b35ea7b7c4298df99471d526c54ca4775a53f6b",
+  "summary": "ADR 0172: a first queue reload that ends a wait is no model wait; the demo driver no longer cuts it (run m10-g82-06 failed the window check on a 1 s reload). T-GATE-82 attempt 4 goes on; run 6 counts as its one failed run."
+}

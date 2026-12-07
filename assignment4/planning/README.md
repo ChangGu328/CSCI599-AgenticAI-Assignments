@@ -174,6 +174,7 @@ record's status cell names the later record and the part it changes.
 | [0169](decisions/0169-the-demo-browser-keeps-its-session-through-the-redeploy-and-reads-counterparty-through-a-local-proxy.md) | The demo browser keeps its session through the redeploy and reads counterparty through a local proxy | accepted; agent decision under the owner's pre-approval |
 | [0170](decisions/0170-counterparty-loads-its-model-sdks-at-start-and-the-fourth-release-candidate.md) | counterparty loads its model SDKs at start, and the fourth release candidate | accepted; agent decision under the owner's pre-approval |
 | [0171](decisions/0171-the-demo-driver-matches-cloud-revision-names-with-their-service-prefix.md) | The demo driver matches cloud revision names with their service prefix | accepted; agent decision under the owner's pre-approval |
+| [0172](decisions/0172-a-first-queue-reload-that-ends-a-wait-is-no-model-wait.md) | A first queue reload that ends a wait is no model wait | accepted; agent decision under the owner's pre-approval |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands
