@@ -126,7 +126,10 @@ def reduce_event(event: Any) -> dict[str, Any] | None:
 
 
 def reduce_rows(rows: Any) -> dict[str, list[dict[str, Any]]]:
-    """The rows with every content field dropped: frames and vendor events reduced to their timing fields."""
+    """The rows with every content field dropped: frames and vendor events reduced to their timing fields. A saved read
+    of evals/release/db_reads.py a2a-timing holds the rows under its "report" key; they are taken from there."""
+    if isinstance(rows, Mapping) and "frames" not in rows and isinstance(rows.get("report"), Mapping):
+        rows = rows["report"]
     frames = rows.get("frames") if isinstance(rows, Mapping) else None
     if not isinstance(frames, list):
         raise TimingError("the rows hold no list of frames")

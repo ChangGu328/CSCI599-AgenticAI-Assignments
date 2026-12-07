@@ -169,6 +169,14 @@ class JudgeTests(unittest.TestCase):
         record = judged()
         self.assertNotIn(SENTINEL, json.dumps(record))
 
+    def test_a_saved_db_reads_read_gives_the_rows_under_its_report(self) -> None:
+        """evals/release/db_reads.py a2a-timing writes the db_report rows under "report".
+
+        Targets: evals.release.a2a_timing:reduce_rows
+        """
+        wrapped = {"mode": "a2a-timing", "passed": True, "execution": "csci599-a4-migrate-x1", "report": rows()}
+        self.assertEqual(a2a_timing.reduce_rows(wrapped), a2a_timing.reduce_rows(rows()))
+
     def test_rows_without_frames_are_bad_input(self) -> None:
         with self.assertRaises(a2a_timing.TimingError):
             a2a_timing.reduce_rows({"vendor_events": []})

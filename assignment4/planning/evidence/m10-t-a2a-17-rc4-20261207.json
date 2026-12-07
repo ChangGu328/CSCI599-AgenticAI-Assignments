@@ -1,0 +1,264 @@
+{
+  "schema": "a4-m10-check-evidence/1",
+  "check": "T-A2A-17",
+  "release_candidate": "rc-4 (tag a4-m10-rc-4 on b0b9a26d, build build-9589201975aa)",
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "passed": true,
+  "verdict": "passed: 5 of 5 captured exchanges below desk's client bound of 150 s (median 1.9 s, maximum 32.4 s); the bound is below the request timeout of desk and of counterparty (300 s each)",
+  "cases": "the development cases of the second T-DEP-05 attempt's probe writer, run on Cloud Run with the pinned live models: dev-s01 session 1 (paid case, run m10-probe-paid-case-35f9529c50) and dev-115 (vendor wait, run m10-probe-vendor-wait-e555e54b3a), both needing vendor records; the parked and pending-approval runs hold no A2A frame",
+  "serving_images": "desk served revision csci599-a4-desk-00090-x8p (the probe writer's revision without A4_FAULTS) and counterparty csci599-a4-counterparty-dep07-1207-1338 (T-DEP-07's redeploy); their image digests read at 15:02Z equal the rc-4 record's desk and counterparty digests (sha256:119cc818... and sha256:6d228987...)",
+  "method": "evals/release/db_reads.py a2a-timing --live (migration-job execution csci599-a4-migrate-qz7pw as eval_ro, timing fields only), then evals/release/a2a_timing.py --rows with --live for the bound and both timeouts. a2a_timing now takes a saved db_reads read with its rows under \"report\" (test added); before, the two did not fit.",
+  "judge": {
+    "check": "T-A2A-17",
+    "client_bound_seconds": 150.0,
+    "client_bound_source": "src/desk/vendors/peer.py SEND_TIMEOUT_SECONDS",
+    "complete": true,
+    "criteria": [
+      {
+        "clause": "every captured exchange finished below desk's client bound",
+        "id": "exchanges-below-bound",
+        "measured": {
+          "at_or_above_bound": 0,
+          "client_bound_seconds": 150.0,
+          "max_ms": 32420.0,
+          "n": 5,
+          "without_a_duration": 0
+        },
+        "passed": true
+      },
+      {
+        "clause": "the bound is below the request timeout configured on desk and on counterparty (both values recorded)",
+        "id": "bound-below-timeouts",
+        "measured": {
+          "client_bound_seconds": 150.0,
+          "request_timeout_seconds": {
+            "csci599-a4-counterparty": 300.0,
+            "csci599-a4-desk": 300.0
+          }
+        },
+        "passed": true
+      },
+      {
+        "clause": "n, median and maximum are stored with the run ids and the revisions",
+        "id": "figures-stored",
+        "measured": {
+          "exchanges_without_a_run_id": 0,
+          "max_ms": 32420.0,
+          "median_ms": 1932.0,
+          "n": 5,
+          "revisions": {
+            "csci599-a4-counterparty": "csci599-a4-counterparty-dep07-1207-1338",
+            "csci599-a4-desk": "csci599-a4-desk-00090-x8p"
+          },
+          "run_ids": [
+            "m10-probe-paid-case-35f9529c50",
+            "m10-probe-vendor-wait-e555e54b3a"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "dropped": {
+      "other_runs": 0,
+      "server_frames": 0
+    },
+    "exchanges": [
+      {
+        "elapsed_ms": 32420.0,
+        "rpc_method": null,
+        "run_id": "m10-probe-paid-case-35f9529c50"
+      },
+      {
+        "elapsed_ms": 1932.0,
+        "rpc_method": "SendMessage",
+        "run_id": "m10-probe-paid-case-35f9529c50"
+      },
+      {
+        "elapsed_ms": 34.0,
+        "rpc_method": null,
+        "run_id": "m10-probe-paid-case-35f9529c50"
+      },
+      {
+        "elapsed_ms": 1997.0,
+        "rpc_method": "SendMessage",
+        "run_id": "m10-probe-paid-case-35f9529c50"
+      },
+      {
+        "elapsed_ms": 29.0,
+        "rpc_method": null,
+        "run_id": "m10-probe-vendor-wait-e555e54b3a"
+      }
+    ],
+    "overall": {
+      "exchanges": {
+        "max_ms": 32420.0,
+        "median_ms": 1932.0,
+        "n": 5
+      },
+      "run_id": "m10-probe-paid-case-35f9529c50,m10-probe-vendor-wait-e555e54b3a",
+      "send_message_exchanges": {
+        "max_ms": 1997.0,
+        "median_ms": 1964.5,
+        "n": 2
+      },
+      "vendor_model_calls": {
+        "max_ms": 1675.0,
+        "median_ms": 1599.0,
+        "n": 2
+      }
+    },
+    "passed": true,
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "reads": [
+      {
+        "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+        "exit_status": 0
+      }
+    ],
+    "recorded_at_utc": "2026-12-07T15:02:13Z",
+    "request_timeout_seconds": {
+      "csci599-a4-counterparty": 300.0,
+      "csci599-a4-desk": 300.0
+    },
+    "revisions": {
+      "csci599-a4-counterparty": "csci599-a4-counterparty-dep07-1207-1338",
+      "csci599-a4-desk": "csci599-a4-desk-00090-x8p"
+    },
+    "run_ids": [
+      "m10-probe-paid-case-35f9529c50",
+      "m10-probe-vendor-wait-e555e54b3a"
+    ],
+    "runs": [
+      {
+        "exchanges": {
+          "max_ms": 32420.0,
+          "median_ms": 1964.5,
+          "n": 4
+        },
+        "run_id": "m10-probe-paid-case-35f9529c50",
+        "send_message_exchanges": {
+          "max_ms": 1997.0,
+          "median_ms": 1964.5,
+          "n": 2
+        },
+        "vendor_model_calls": {
+          "n": 0
+        }
+      },
+      {
+        "exchanges": {
+          "max_ms": 29.0,
+          "median_ms": 29.0,
+          "n": 1
+        },
+        "run_id": "m10-probe-vendor-wait-e555e54b3a",
+        "send_message_exchanges": {
+          "n": 0
+        },
+        "vendor_model_calls": {
+          "n": 0
+        }
+      }
+    ],
+    "schema": "a4-live-check/1",
+    "sources": [
+      {
+        "path": "a2a-rows-1.json",
+        "sha256": "1a4100bf2610a994d941db0ce375ca8c83567be7882c9e61aaf5a1cdb2a0b491"
+      }
+    ],
+    "subcommand": "timing"
+  },
+  "rows_read": {
+    "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,a2a-timing,--run=m10-probe-paid-case-35f9529c50,--run=m10-probe-vendor-wait-e555e54b3a,--run=m10-probe-parked-case-d50695d36a,--run=m10-probe-pending-approval-27584f323f --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+    "execution": "csci599-a4-migrate-qz7pw",
+    "mode": "a2a-timing",
+    "passed": true,
+    "read_utc": "2026-12-07T15:01:23Z",
+    "report": {
+      "frames": [
+        {
+          "occurred_at": "2026-12-07T14:20:47.266092+00:00",
+          "payload": {
+            "elapsed_ms": 32420
+          },
+          "rpc_method": null,
+          "run_id": "m10-probe-paid-case-35f9529c50",
+          "side": "client"
+        },
+        {
+          "occurred_at": "2026-12-07T14:20:47.365797+00:00",
+          "payload": {
+            "elapsed_ms": 1932
+          },
+          "rpc_method": "SendMessage",
+          "run_id": "m10-probe-paid-case-35f9529c50",
+          "side": "client"
+        },
+        {
+          "occurred_at": "2026-12-07T14:20:50.193169+00:00",
+          "payload": {
+            "elapsed_ms": 34
+          },
+          "rpc_method": null,
+          "run_id": "m10-probe-paid-case-35f9529c50",
+          "side": "client"
+        },
+        {
+          "occurred_at": "2026-12-07T14:20:50.293181+00:00",
+          "payload": {
+            "elapsed_ms": 1997
+          },
+          "rpc_method": "SendMessage",
+          "run_id": "m10-probe-paid-case-35f9529c50",
+          "side": "client"
+        },
+        {
+          "occurred_at": "2026-12-07T14:22:22.779231+00:00",
+          "payload": {
+            "elapsed_ms": 29
+          },
+          "rpc_method": null,
+          "run_id": "m10-probe-vendor-wait-e555e54b3a",
+          "side": "client"
+        }
+      ],
+      "mode": "a2a-timing",
+      "ok": true,
+      "record": "a4-db-report/1",
+      "role": "eval_ro",
+      "runs": [
+        "m10-probe-paid-case-35f9529c50",
+        "m10-probe-vendor-wait-e555e54b3a",
+        "m10-probe-parked-case-d50695d36a",
+        "m10-probe-pending-approval-27584f323f"
+      ],
+      "vendor_events": [
+        {
+          "kind": "model_call",
+          "occurred_at": "2026-12-07T14:20:47.124355+00:00",
+          "payload": {
+            "latency_ms": 1523
+          }
+        },
+        {
+          "kind": "model_call",
+          "occurred_at": "2026-12-07T14:20:50.002960+00:00",
+          "payload": {
+            "latency_ms": 1675
+          }
+        }
+      ]
+    },
+    "schema": "a4-db-read/1"
+  },
+  "recorded_at_utc": "2026-12-07T15:02:30Z"
+}

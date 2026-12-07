@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-a2a-17-rc4-20261207.json",
+      "sha256": "6bf2d8a8208075314564c536ec79e539c6f32175d8a73f242ddc170ee17b7d38"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e4075056b7cd33824bdda8416cabbe0f1f524197"
+  },
+  "id": "20261207T150247039112Z-note-b17b091a6f",
+  "kind": "note",
+  "previous": [
+    "20261207T150246834274Z-change-6f431a21f0"
+  ],
+  "recorded_at_utc": "2026-12-07T15:02:47.039112Z",
+  "schema": "a4-ledger/1",
+  "seal": "9506bee4cab0262b5444ef515dffaf51f3a612646221c039ba0b84c26a81f05b",
+  "summary": "T-A2A-17 passes on rc-4: 5 of 5 desk-to-counterparty exchanges of the dep05b probe writer's live dev cases finish below desk's 150 s bound (max 32.4 s), and the bound is below both services' 300 s request timeouts."
+}
