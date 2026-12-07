@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0171-the-demo-driver-matches-cloud-revision-names-with-their-service-prefix.md",
+      "sha256": "40d914afd6fd7389f195e6476d4661a7983f01b4874326e5b8e1c4d50f9f189c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "dfc3e3158a49eb72870b324767a76ed3161db22d"
+  },
+  "id": "20261207T021735786189Z-decision-7de796491f",
+  "kind": "decision",
+  "previous": [
+    "20261207T014827696314Z-change-a3ef347e10"
+  ],
+  "recorded_at_utc": "2026-12-07T02:17:35.786189Z",
+  "schema": "a4-ledger/1",
+  "seal": "69e44e0c7d719d351c0949dc92f54ef7a8f992d99419bc34630645be7eeae6ce",
+  "summary": "ADR 0171: beat 9 matches cloud revision names with the Cloud Run service prefix; evals only, rc-4 unchanged; T-GATE-82 restarts from run 1"
+}

@@ -290,7 +290,11 @@ class FakeStack:
         for service in SERVICES:
             self.started_at[service] = iso(self.clock.utc())
             if suffix:
-                self.revisions[service] = f"{service}-{suffix}"
+                # The cloud names a revision after the Cloud Run service (csci599-a4-desk-<suffix>), as
+                # deploy/cloud/redeploy.py does; Compose keeps no revision name of its own.
+                self.revisions[service] = (
+                    f"{dc.CLOUD_SERVICE_OF[service]}-{suffix}" if self.cloud else f"{service}-{suffix}"
+                )
         return 0, "", ""
 
     # -- the database --------------------------------------------------------------------------------
@@ -849,6 +853,8 @@ class CloudRunTest(ContentCase):
         self.assertIn(dc._canary(), reads[0])
         redeploy = next(argv for argv in stack.runs if "deploy.cloud.redeploy" in argv)
         self.assertIn("--live", redeploy)
+        # beat 9 matched the cloud revision names, which carry the Cloud Run service's prefix (ADR 0171)
+        self.assertTrue(stack.revisions["desk"].startswith("csci599-a4-desk-demo-"))
         self.assertEqual(failing(log), {})
         self.assertGreater(log["pending_decided"], 10)
         self.assertEqual({call["mode"] for call in log["model_calls"]}, {dd.LIVE_MODE})

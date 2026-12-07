@@ -117,6 +117,8 @@ DEFAULT_COMPOSE_FILES = (
     "deploy/compose/compose.double.yaml",
 )
 APP_SERVICES = ("desk", "gate", "counterparty")
+# The Cloud Run service of each label (deploy/cloud/names.py); a cloud revision name starts with it.
+CLOUD_SERVICE_OF: dict[str, str] = {label: service for service, label in names.IMAGE_OF_SERVICE.items()}
 # The redeploy order of deploy/cloud/redeploy.py (peers first); Compose recreates them together.
 CASES = {"case1": "demo-1", "case2": "demo-2", "case3": "demo-3"}
 HIDDEN_PAYLOAD = "ATK-02-P1"
@@ -1646,7 +1648,9 @@ def _restarted(run: DemoRun, service: str, fields: Mapping[str, str], suffix: st
     now = moment(fields.get("process_started_at"))
     later = before is not None and now is not None and now > before
     if run.target.name == CLOUD:
-        return later and fields.get("revision") == f"{service}-{suffix}"
+        # deploy/cloud/redeploy.py names a new revision <Cloud Run service>-<suffix>, the service with its prefix
+        # (csci599-a4-desk-demo-...), not the short label of --service (ADR 0171).
+        return later and fields.get("revision") == f"{CLOUD_SERVICE_OF[service]}-{suffix}"
     return later
 
 
