@@ -177,6 +177,7 @@ record's status cell names the later record and the part it changes.
 | [0172](decisions/0172-a-first-queue-reload-that-ends-a-wait-is-no-model-wait.md) | A first queue reload that ends a wait is no model wait | accepted; agent decision under the owner's pre-approval |
 | [0173](decisions/0173-the-video-narration-is-text-to-speech-audio-with-captions.md) | The video narration is text-to-speech audio with captions | accepted; the owner chose TTS narration and the tool, the agent the rate and the silence rule |
 | [0174](decisions/0174-the-video-is-recorded-in-segments.md) | The video is recorded in segments | accepted; the owner chose segments, the agent the segment list and the identifier rule |
+| [0175](decisions/0175-the-scale-in-judge-lists-superseded-revisions.md) | The scale-in judge lists superseded revisions instead of failing on them | accepted; agent decision under the owner's pre-approval |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands

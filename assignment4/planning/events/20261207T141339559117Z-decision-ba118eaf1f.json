@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0175-the-scale-in-judge-lists-superseded-revisions.md",
+      "sha256": "2d01bc652ddca1b399ce35b5fb3ad8f34d7a98fb03981390f0cd6df74398a7d9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e8b606f50be3bf52871706751f5620ac1c8e3f81"
+  },
+  "id": "20261207T141339559117Z-decision-ba118eaf1f",
+  "kind": "decision",
+  "previous": [
+    "20261207T141033406587Z-note-4fec55b4e1"
+  ],
+  "recorded_at_utc": "2026-12-07T14:13:39.559117Z",
+  "schema": "a4-ledger/1",
+  "seal": "65300cfd03b9031556d23da5f1d79d0ee6f04af6fe9aaf0998630bf76d1c801c",
+  "summary": "ADR 0175: the scale-in judge lists rows of revisions replaced before the drill (the probe writer's two desk revisions) as superseded; new instances still exclude every instance seen before the idle window."
+}

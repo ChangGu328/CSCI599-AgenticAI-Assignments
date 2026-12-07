@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e8b606f50be3bf52871706751f5620ac1c8e3f81"
+  },
+  "id": "20261207T141339816590Z-change-945cb2651e",
+  "kind": "change",
+  "previous": [
+    "20261207T141339559117Z-decision-ba118eaf1f"
+  ],
+  "recorded_at_utc": "2026-12-07T14:13:39.816590Z",
+  "schema": "a4-ledger/1",
+  "seal": "97f4ca59b7f15974b6ae02e273346b8e90e4582c9099d32cfabdeaa4cbe74980",
+  "summary": "scale_in_drill new_instances: rows before the idle window on a superseded revision are listed, not failed; rows from the window on must name the latest ready revision (ADR 0175); test added."
+}

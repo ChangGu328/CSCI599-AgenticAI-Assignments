@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-05-scale-in-attempt-1-rc4-20261207.json",
+      "sha256": "0d55e5a6d5f974ee410151f0bb8c481e6208d5b6bd574d9603307374f8e045dc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e8b606f50be3bf52871706751f5620ac1c8e3f81"
+  },
+  "id": "20261207T141339926287Z-note-2c638f2325",
+  "kind": "note",
+  "previous": [
+    "20261207T141339816590Z-change-945cb2651e"
+  ],
+  "recorded_at_utc": "2026-12-07T14:13:39.926287Z",
+  "schema": "a4-ledger/1",
+  "seal": "3008388071a788fc17c9b632baca81131e3f2ea6a2e5e9fd81732bbd28e459d7",
+  "summary": "T-DEP-05 attempt 1 on rc-4 did not pass: the driver's buffered sed delayed the read-back past the hold and its --no-tick left counterparty without a request; completion ticks were refused (no Token Creator). Kept as failed."
+}

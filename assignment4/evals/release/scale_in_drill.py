@@ -47,9 +47,11 @@ result) and --drill (the live run's result, for its idle window, revision reads 
 clauses stay unmeasured).
 
 Criteria: new_instances (for desk, gate and counterparty: a request after the idle window on an instance id that no
-request before the window named, every request of the service on one revision, and that revision still the latest
-ready one before and after; counterparty is private, so its requests after the window come from desk's calls during
-the read-back; a service with no request after the window fails, one with no request before it is unmeasured),
+request before the window named, every request from the window on served by the latest ready revision, which is the
+same before and after; rows before the window of a revision it had already replaced, such as the probe writer's two
+desk revisions of the parked case, are listed as superseded (ADR 0175); counterparty is private, so its requests after
+the window come from desk's calls during the read-back; a service with no request after the window fails, one with no
+request before it on the latest ready revision is unmeasured),
 probes_equal (n of n equal hashes, db_reads.compare_probes), read_back_on_new_instances (every probe read back through
 its service after the idle window, its page showed the record, and the request rows of those reads name new
 instances), complete_no_resends (evals/release/redeploy_drill.py completion_criterion: every parked case and
@@ -296,17 +298,26 @@ def new_instances_criterion(
     old_ids: dict[str, set[str]] = {}
     for service in names.SERVICES:
         before, during, after = split_rows(rows, service, window)
+        # Every instance seen before the idle window is old, whatever its revision. Rows of a revision that the
+        # latest ready one had replaced before the drill read it (the probe writer's parked-case switch makes two
+        # desk revisions minutes before the drill; ADR 0175) are superseded: they are listed, not counted against
+        # the same-revision clause. Every row from the idle window on must name the latest ready revision.
         old_ids[service] = _instance_ids(before)
         new = sorted(_instance_ids(after) - old_ids[service])
         seen = sorted({str(row.get("revision")) for row in (*before, *during, *after)})
         ready = (latest["before"].get(service), latest["after"].get(service))
-        same = len(seen) == 1 and ready[0] is not None and ready[0] == ready[1] == seen[0]
+        current = [row for row in before if row.get("revision") == ready[0]]
+        superseded = sorted({str(row.get("revision")) for row in before if row.get("revision") != ready[0]})
+        later = {str(row.get("revision")) for row in (*during, *after)}
+        same = ready[0] is not None and ready[0] == ready[1] and later <= {ready[0]}
         passed: bool | None = bool(new) and same
         note = None
         if not after:
             passed, note = False, "no request after the idle window"
-        elif not before:
-            passed, note = None, "no request before the idle window, so no old instance to compare with"
+        elif not current:
+            passed, note = None, "no request before the idle window on the latest ready revision, so no old instance"
+            if not same:
+                passed = False
         services[service] = {
             "requests_before": len(before),
             "requests_during": len(during),
@@ -314,6 +325,7 @@ def new_instances_criterion(
             "instances_before": sorted(old_ids[service]),
             "new_instances": new,
             "revisions_in_rows": seen,
+            "superseded_revisions_before": superseded,
             "latest_ready_before": ready[0],
             "latest_ready_after": ready[1],
             "passed": passed,

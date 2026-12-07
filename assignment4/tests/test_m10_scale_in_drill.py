@@ -378,6 +378,25 @@ class JudgeTests(unittest.TestCase):
             with self.subTest(label):
                 self.assertFalse(self.judge(rows=rows, record=record)["new_instances"].passed)
 
+    def test_rows_of_a_revision_replaced_before_the_drill_are_superseded_not_a_failure(self) -> None:
+        """The probe writer's parked-case switch leaves desk rows on two earlier revisions minutes before the drill.
+
+        Targets: evals.release.scale_in_drill:new_instances_criterion
+        """
+        earlier = [
+            row(names.DESK, "fault-desk", -400, f"{names.DESK}-00005-flt"),
+            row(names.DESK, "clean-desk", -300, f"{names.DESK}-00006-cln"),
+        ]
+        found = self.judge(rows=[*earlier, *drill_rows()])["new_instances"]
+        self.assertTrue(found.passed, found.measured)
+        desk = found.measured["services"][names.DESK]
+        self.assertEqual(desk["superseded_revisions_before"], [f"{names.DESK}-00005-flt", f"{names.DESK}-00006-cln"])
+        self.assertEqual(desk["instances_before"], ["clean-desk", "fault-desk", "old-desk"])
+        only_earlier = [*earlier, *(item for item in drill_rows() if item["instance"] != "old-desk")]
+        found = self.judge(rows=only_earlier)["new_instances"]
+        self.assertIsNone(found.passed)
+        self.assertIn("latest ready revision", found.measured["services"][names.DESK]["note"])
+
     def test_a_service_without_a_request_before_the_idle_window_is_unmeasured(self) -> None:
         rows = [item for item in drill_rows() if item["instance"] != "old-counterparty"]
         found = self.judge(rows=rows)["new_instances"]
