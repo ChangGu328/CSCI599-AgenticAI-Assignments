@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-05-scale-in-attempt-2-rc4-20261207.json",
+      "sha256": "927114d94a078230c79f006b6f2f4351db68d69980cb95d18170ad09c769a616"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "ba01c1973daa9bb9728317d40a2a2720d8ead99a"
+  },
+  "id": "20261207T224740365562Z-note-f130976566",
+  "kind": "note",
+  "previous": [
+    "20261207T224705499388Z-prompt-061a3d7c6a"
+  ],
+  "recorded_at_utc": "2026-12-07T22:47:40.365562Z",
+  "schema": "a4-ledger/1",
+  "seal": "da986dc1b223384112cfc6889569ae923580060688a9aacd7cf77a4dd3e89992",
+  "summary": "T-DEP-05 attempt 2 on rc-4: 4 of 5; complete_no_resends failed (0 resends; the parked case re-parked with trace_unavailable after a trace sink write failure, the vendor wait stayed open). Attempt 3 runs; the owner allows a waiver if it fails."
+}
