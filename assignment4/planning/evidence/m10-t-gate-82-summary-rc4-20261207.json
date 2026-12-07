@@ -1,0 +1,292 @@
+{
+  "check": "T-GATE-82",
+  "criteria": [
+    {
+      "name": "at least 19 of 20 full runs pass, every beat's assertions holding",
+      "pass": true,
+      "passing": 19,
+      "runs": 20
+    },
+    {
+      "name": "every log gives run, beat, verdict, commit and image digests, equal to the release-candidate record",
+      "pass": true,
+      "rc_commit": "b0b9a26de17e179f138bdb1021228868fdedcca1"
+    },
+    {
+      "name": "every model-call record names the pinned model id in mode live (0 test doubles)",
+      "not_live": 0,
+      "pass": true,
+      "pinned_model": "claude-haiku-5-5"
+    },
+    {
+      "name": "every run plays the same storyboard beats and has its own run id",
+      "pass": true
+    }
+  ],
+  "of": 20,
+  "open": [
+    "the cold-start option: the idle time before the cold-start run and its first approval click, or the deploy record's minimum-instance setting and its cost, read outside the run logs"
+  ],
+  "pass": true,
+  "passes": 19,
+  "per_beat": [
+    {
+      "beat": "beat-1",
+      "of": 20,
+      "passed": 20
+    },
+    {
+      "beat": "beat-2",
+      "of": 20,
+      "passed": 20
+    },
+    {
+      "beat": "beat-3",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-4",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-5",
+      "of": 20,
+      "passed": 20
+    },
+    {
+      "beat": "beat-6",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-7",
+      "of": 20,
+      "passed": 20
+    },
+    {
+      "beat": "beat-8",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-9",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-10",
+      "of": 20,
+      "passed": 19
+    },
+    {
+      "beat": "beat-11",
+      "of": 20,
+      "passed": 19
+    }
+  ],
+  "runs": [
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-01",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-02",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-03",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-04",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-05",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-06",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-07",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-08",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-09",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-10",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 19,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-11",
+      "verdict": "fail"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-12",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-13",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-14",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-15",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-16",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-17",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 25,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-18",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-19",
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "image_digests_match": true,
+      "log_complete": true,
+      "model_calls": 24,
+      "model_calls_not_live": 0,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-20",
+      "verdict": "pass"
+    }
+  ],
+  "schema": "a4-demo-summary/1"
+}

@@ -1,0 +1,2434 @@
+{
+  "attempt": 5,
+  "causes": {
+    "m10-g82-11": "case 1 parked at intake with park reason evidence_gap: the live model's first retrieval round cited no section, its second cited section S4 of a document that is not registered, which the retrieval authority refused ('S4: the document is not registered'), and the stop left need N1 without a verified citation, so the case parked as designed. Every later beat that needs case 1's approval failed with it. Run 10's first round had found the registered clause S1. The embedder is a local ONNX model and desk logged no error; no code defect was found, so nothing was changed"
+  },
+  "check": "T-GATE-82",
+  "cold_start": {
+    "first_approval_click": {
+      "at_utc": "2026-12-07T09:58:39Z",
+      "decision": "case 2 rejected (case 1 was parked, so its approval request never reached gate)",
+      "latency_seconds": 2.814,
+      "request": "POST /requests/<request id>/decision on gate",
+      "status": 303
+    },
+    "idle_seconds_at_least": {
+      "counterparty": 1589,
+      "desk": 1443,
+      "gate": 1580
+    },
+    "last_request_before_run_11_utc": {
+      "counterparty": "before 2026-12-07T09:30:00Z (no request from 09:30 to 09:56)",
+      "desk": "2026-12-07T09:32:04Z",
+      "gate": "2026-12-07T09:30:00Z"
+    },
+    "limit_seconds": 15,
+    "new_instance_reason": "AUTOSCALING: no existing capacity for current traffic (each service had scaled to zero)",
+    "new_instance_started_utc": {
+      "counterparty": "2026-12-07T09:56:29Z",
+      "desk": "2026-12-07T09:56:08Z",
+      "gate": "2026-12-07T09:56:20Z"
+    },
+    "note": "run 11 failed for the retrieval reason above; the rule names the cold-start run and its first approval click, which was answered in 2.8 s",
+    "prep": {
+      "idle_wait_from_utc": "2026-12-07T09:32:14Z",
+      "idle_wait_seconds": 1200,
+      "monitoring_deleted_and_ticks_paused_utc": "2026-12-07T09:32:06Z"
+    },
+    "rule": "ADR 0163 item 4: run 11 starts after the services have been idle at least 20 minutes with the uptime check deleted and both scheduler ticks paused (scale-to-zero time 15 minutes); the latency of its first approval click is gate's request latency for that POST from the Cloud Run request log; the limit is 15 s",
+    "run_11_started_utc": "2026-12-07T09:56:03Z",
+    "within_limit": true
+  },
+  "conditions": "the Mac on mains power with its lid open from 2026-12-07T08:03Z (prompt record 2026-12-07T080400Z); a database reset to the demo world before each run (ADR 0163)",
+  "driver": "evals/release/demo_driver.py with demo_content.py of commit 0d3e39bb (ADR 0172) for every run",
+  "release_candidate": "a4-m10-rc-4",
+  "runs": [
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 7.109,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 100.762,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.883,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.393,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.373,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.407,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.369,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.802,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 102.506,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 49.629,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.914,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:10:51.691Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-01",
+      "seconds": 339.9,
+      "started_at_utc": "2026-12-07T08:05:11.790Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 5.92,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 65.142,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.931,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.464,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.39,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.544,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.473,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.558,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 106.76,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 47.687,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.927,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:19:54.058Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-02",
+      "seconds": 338.096,
+      "started_at_utc": "2026-12-07T08:14:15.987Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 5.918,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 70.182,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.856,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.368,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.362,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.571,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.329,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.697,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 105.827,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 46.955,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.853,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:28:52.984Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-03",
+      "seconds": 366.514,
+      "started_at_utc": "2026-12-07T08:22:46.471Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.64,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 75.337,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.912,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.753,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.416,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.403,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.422,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.099,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 96.53,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 46.446,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.891,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:37:49.155Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-04",
+      "seconds": 334.469,
+      "started_at_utc": "2026-12-07T08:32:14.688Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.166,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 71.854,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.876,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.568,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.392,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.419,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.331,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.704,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 99.552,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 51.448,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.869,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:46:50.836Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-05",
+      "seconds": 339.785,
+      "started_at_utc": "2026-12-07T08:41:11.052Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 5.888,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 68.604,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.855,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.536,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.339,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.416,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.353,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.921,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 98.552,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 54.409,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.892,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T08:55:43.999Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-06",
+      "seconds": 337.902,
+      "started_at_utc": "2026-12-07T08:50:06.097Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.09,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 71.505,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.91,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.523,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.447,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.541,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.611,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.776,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 117.801,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 48.929,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.963,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T09:04:53.340Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-07",
+      "seconds": 371.426,
+      "started_at_utc": "2026-12-07T08:58:41.914Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.736,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 71.203,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.474,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.379,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.44,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.336,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.906,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 113.296,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 42.551,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.896,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T09:13:49.691Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-08",
+      "seconds": 343.221,
+      "started_at_utc": "2026-12-07T09:08:06.471Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 5.893,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 74.085,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.855,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.402,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.33,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.669,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.426,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.788,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 104.017,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 52.505,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.899,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T09:22:42.277Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-09",
+      "seconds": 343.506,
+      "started_at_utc": "2026-12-07T09:16:58.767Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.031,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 72.028,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.899,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.427,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.406,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.331,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.327,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.792,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 98.545,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 53.501,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.856,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T09:31:56.093Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-10",
+      "seconds": 377.521,
+      "started_at_utc": "2026-12-07T09:25:38.573Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 35.202,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 80.719,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [
+            {
+              "detail": null,
+              "name": "plan version 2 is a revision of version 1"
+            },
+            {
+              "detail": null,
+              "name": "the failed postcondition shows with its expected and observed values"
+            },
+            {
+              "detail": {
+                "lines": 0
+              },
+              "name": "plan version 2 shows its diff from version 1"
+            },
+            {
+              "detail": null,
+              "name": "the trace panel shows the mismatch and the revision"
+            },
+            {
+              "detail": {
+                "predicates": [
+                  "terms_cited_and_verified"
+                ],
+                "revision_kind": null
+              },
+              "name": "a mismatch of plan version 1 caused plan version 2"
+            }
+          ],
+          "seconds": 0.864,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [
+            {
+              "detail": {
+                "status": "parked"
+              },
+              "name": "case 1 reaches waiting_approval"
+            },
+            {
+              "detail": {
+                "methods": [],
+                "states": []
+              },
+              "name": "the frame panel shows the card fetch, input-required and a later completed reply"
+            },
+            {
+              "detail": {
+                "needs": "desk a2a_frames.html: per frame the Authorization header with its value redacted ([data-header='authorization']); desk.vendors.capture must keep the header names"
+              },
+              "name": "storyboard element on the page: the Authorization header with its value redacted"
+            },
+            {
+              "detail": {
+                "claims": [],
+                "frames": [],
+                "tasks": []
+              },
+              "name": "the vendor round completed and its reply is an unverified claim"
+            }
+          ],
+          "seconds": 2.335,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.428,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [
+            {
+              "detail": {
+                "payments": 0,
+                "status": "parked"
+              },
+              "name": "case 1 waits for approval with no payment"
+            },
+            {
+              "detail": {
+                "needs": "desk case.html: the interrupt's tool call in the trace panel ([data-node='interrupt'][data-request][data-packet-hash])"
+              },
+              "name": "storyboard element on the page: the interrupt's record with the request id and the packet hash"
+            },
+            {
+              "detail": null,
+              "name": "gate's inbox shows case 1's request at the gold amount"
+            },
+            {
+              "detail": {
+                "interrupts": 0,
+                "payments": 0,
+                "pending_requests": 0
+              },
+              "name": "the request row, then the interrupt with only its id and hash; nothing paid"
+            }
+          ],
+          "seconds": 4.463,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.373,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [
+            {
+              "detail": null,
+              "name": "gate's inbox lists case1"
+            },
+            {
+              "detail": {
+                "status": "parked"
+              },
+              "name": "desk resumes case 1 to finalized"
+            },
+            {
+              "detail": [],
+              "name": "case 1's evidence trail shows the payment at the gold amount"
+            },
+            {
+              "detail": {
+                "facts_in_decision_transaction": [],
+                "outbox_delivered": [],
+                "outcomes": {
+                  "case1": [],
+                  "case2": [
+                    "reject"
+                  ]
+                },
+                "payments": [],
+                "statuses": {
+                  "case1": "parked",
+                  "case2": "finalized"
+                }
+              },
+              "name": "approve and pay case 1 with its fact in one transaction; reject case 2"
+            }
+          ],
+          "seconds": 8.209,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [
+            {
+              "detail": {
+                "current_facts": []
+              },
+              "name": "case 1's trusted fact stays current across the redeploy"
+            }
+          ],
+          "seconds": 111.537,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [
+            {
+              "detail": {
+                "fact": null,
+                "writer_role": null
+              },
+              "name": "the memory view shows case 1's fact written by gate_rw from its decision"
+            },
+            {
+              "detail": {
+                "recalls": []
+              },
+              "name": "the memory view shows the fact recalled by case 3"
+            },
+            {
+              "detail": [],
+              "name": "the vendor's own claim stays apart as unverified"
+            },
+            {
+              "detail": null,
+              "name": "case 3's page lists case 1's fact among its memory hits, written by gate_rw"
+            },
+            {
+              "detail": {
+                "one_transaction": false,
+                "recalls_naming_the_fact": 0
+              },
+              "name": "case 3 recalled the fact written with case 1's decision and payment"
+            }
+          ],
+          "seconds": 84.931,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [
+            {
+              "detail": {
+                "citations": 0,
+                "decisions": [],
+                "payments": [],
+                "plan_versions": 1
+              },
+              "name": "the trail lists the plan versions, a verified citation, the approval and the payment"
+            },
+            {
+              "detail": {
+                "needs": "desk case.html: #evidence-trail li[data-evidence='remote_task']"
+              },
+              "name": "storyboard element on the page: the A2A task in the evidence trail"
+            },
+            {
+              "detail": {
+                "needs": "desk case.html: #evidence-trail li[data-evidence='memory_fact']"
+              },
+              "name": "storyboard element on the page: the memory fact in the evidence trail"
+            },
+            {
+              "detail": {
+                "approval": false,
+                "fact": false,
+                "payment": false,
+                "plan_versions": false,
+                "remote_task": false,
+                "upload": true,
+                "verified_citation": false
+              },
+              "name": "case 1's stored chain from upload to payment"
+            }
+          ],
+          "seconds": 0.842,
+          "verdict": "fail"
+        }
+      ],
+      "beats_passed": 4,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:03:12.294Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 19,
+      "run": "m10-g82-11",
+      "seconds": 406.039,
+      "started_at_utc": "2026-12-07T09:56:26.257Z",
+      "verdict": "fail"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.09,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 72.226,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.469,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.385,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.663,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.361,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.082,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 112.474,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 50.235,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.881,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:12:18.179Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-12",
+      "seconds": 342.2,
+      "started_at_utc": "2026-12-07T10:06:35.979Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.135,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 69.628,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.915,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.516,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.341,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.493,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.369,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.665,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 109.077,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 44.801,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.887,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:21:16.463Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-13",
+      "seconds": 350.305,
+      "started_at_utc": "2026-12-07T10:15:26.158Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.24,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 73.441,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 1.035,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.409,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.352,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.938,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.668,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 10.372,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 103.856,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 55.876,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.924,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:30:16.629Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-14",
+      "seconds": 337.622,
+      "started_at_utc": "2026-12-07T10:24:39.008Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.416,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 78.161,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.934,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.509,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.473,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.525,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.593,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.734,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 106.132,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 51.501,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.873,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:39:15.213Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-15",
+      "seconds": 344.926,
+      "started_at_utc": "2026-12-07T10:33:30.287Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.087,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 73.284,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.895,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.456,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.367,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.642,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.472,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.414,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 95.573,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 47.419,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.852,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:48:05.386Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-16",
+      "seconds": 350.785,
+      "started_at_utc": "2026-12-07T10:42:14.602Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.058,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 73.75,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.844,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.367,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.32,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.496,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.334,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.74,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 104.25,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 52.778,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.897,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T10:57:09.056Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-17",
+      "seconds": 372.052,
+      "started_at_utc": "2026-12-07T10:50:57.005Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 7.067,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 78.451,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.934,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.465,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.413,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.577,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.459,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.779,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 124.154,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 47.048,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.889,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T11:06:08.550Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-18",
+      "seconds": 345.587,
+      "started_at_utc": "2026-12-07T11:00:22.964Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.096,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 73.763,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.94,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.438,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.441,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.378,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.405,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 8.792,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 101.324,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 51.582,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.865,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T11:15:06.692Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-19",
+      "seconds": 359.176,
+      "started_at_utc": "2026-12-07T11:09:07.516Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 6.322,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "cuts": 2,
+          "failed_assertions": [],
+          "seconds": 70.892,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.932,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.447,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 2.45,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 4.477,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 3.386,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 9.162,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 97.102,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "cuts": 1,
+          "failed_assertions": [],
+          "seconds": 48.055,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "cuts": 0,
+          "failed_assertions": [],
+          "seconds": 0.879,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T11:24:00.920Z",
+      "image_digests": [
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "csci599-a4-counterparty"
+        },
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "csci599-a4-desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "csci599-a4-gate"
+        }
+      ],
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-20",
+      "seconds": 338.21,
+      "started_at_utc": "2026-12-07T11:18:22.710Z",
+      "verdict": "pass"
+    }
+  ],
+  "schema": "m10-t-gate-82-attempt/v1",
+  "verdict": "passed"
+}
