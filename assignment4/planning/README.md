@@ -183,6 +183,7 @@ record's status cell names the later record and the part it changes.
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 | [0182](decisions/0182-the-m11-campaign-plan.md) | The M11 campaign plan | accepted; the owner chose the build, the ceiling, the priority and the topology; the agent's recommendations for the rest, under the owner's pre-approval |
 | [0183](decisions/0183-attack-round-2-runs-before-the-held-out-world-load.md) | Attack round 2 runs before the held-out world load | accepted; the agent's recommendation under the owner's pre-approval |
+| [0184](decisions/0184-attack-round-2-moves-after-the-campaign-passes.md) | Attack round 2 moves after the campaign passes | accepted; the agent's recommendation under the owner's pre-approval |
 
 ## Routine commands
 
