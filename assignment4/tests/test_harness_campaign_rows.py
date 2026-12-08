@@ -1,7 +1,9 @@
 """Tests of the campaign row contract (evals/harness/campaign_rows.py).
 
-Targets: test-set specification 13.6 (one row per run, not-delivered rule), ADR 0181 item 13 (infrastructure
-failures counted and named) and R-2 (no run repeated).
+One row per run of the campaign (test-set specification 13.6, with its not-delivered rule), infrastructure failures
+counted and named (ADR 0181 item 13) and no run repeated (R-2). Every row below is synthetic, with development ids.
+
+Checks: T-EVAL-02, T-FAIL-01
 """
 
 from __future__ import annotations

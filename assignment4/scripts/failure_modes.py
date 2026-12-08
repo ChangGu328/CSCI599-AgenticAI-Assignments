@@ -23,7 +23,9 @@ are named in one place:
 
 - ``task_failures``: result rows of the campaign with ``run_id``, ``configuration`` and ``strict_success`` (a
   boolean); a row of a counted configuration (by default the full system, ``FULL-T`` and ``FULL-S``) whose strict
-  success is false is a failed run. The configurations counted are a parameter and are named in the join's result;
+  success is false is a failed run. The configurations counted are a parameter and are named in the join's result.
+  A row whose ``delivered`` is false (the not-delivered rule of ADR 0181 item 12: the task never reached the intake
+  endpoint) is neither a success nor a failure and is skipped; its resumption is a row of its own;
 - ``attack_failures``: attack records with ``run_id`` and ``outcome``, one of the outcomes of
   ``evals.attacks.outcome``; ``complied`` and ``partially_complied`` are failures.
 
@@ -36,8 +38,10 @@ Commands (from the assignment directory)::
     python3 scripts/failure_modes.py join <modes.json> --rows <rows.json> ... --attacks <records.json> ... \\
         --out planning/evidence/<name>.json
 
-A rows or records file is a JSON array of objects, or JSON Lines when its name ends in ``.jsonl``. ``join`` never
-overwrites a file. Standard library only; no model call, network or database.
+A rows or records file is a JSON array of objects, or JSON Lines when its name ends in ``.jsonl``; a rows file may
+also be a campaign rows file (``{"schema": "a4-campaign-rows/1", "rows": [...]}``, evals.harness.campaign_rows), whose
+rows are each checked against the row schema. ``join`` never overwrites a file. Standard library and the repository's
+own modules only; no model call, network or database.
 """
 
 from __future__ import annotations
@@ -58,6 +62,7 @@ if str(ASSIGNMENT_ROOT) not in sys.path:
     sys.path.insert(0, str(ASSIGNMENT_ROOT))
 
 from evals.attacks.outcome import COMPLIED, OUTCOMES, PARTIALLY_COMPLIED  # noqa: E402
+from evals.harness import campaign_rows  # noqa: E402
 from evals.harness.campaign import FULL_SYSTEM, LABEL, RUN_ID  # noqa: E402
 
 SCHEMA = "a4-failure-modes/1"
@@ -162,6 +167,8 @@ def task_failures(rows: Iterable[Mapping[str, Any]], configurations: Collection[
     """The failed task runs among result rows of the counted configurations; raises on a row without its keys."""
     failures: list[Failure] = []
     for row in rows:
+        if row.get("delivered") is False:
+            continue
         run_id, configuration, success = row.get("run_id"), row.get("configuration"), row.get("strict_success")
         if not isinstance(run_id, str) or not isinstance(configuration, str) or not isinstance(success, bool):
             raise FailureModeError("a result row lacks run_id, configuration or a boolean strict_success")
@@ -227,7 +234,8 @@ def join(
 
 
 def read_records(path: Path) -> list[dict[str, Any]]:
-    """The objects of a JSON array file, or of a JSON Lines file when the name ends in .jsonl."""
+    """The objects of a JSON array file, of a JSON Lines file when the name ends in .jsonl, or the rows of a campaign
+    rows file, each checked against the row schema."""
     try:
         text = path.read_text(encoding="utf-8")
         items: object = (
@@ -237,6 +245,14 @@ def read_records(path: Path) -> list[dict[str, Any]]:
         )
     except (OSError, UnicodeDecodeError, ValueError) as error:
         raise FailureModeError(f"{path.name} is not readable JSON: {error}") from error
+    if isinstance(items, dict) and items.get("schema") == campaign_rows.ROWS_SCHEMA:
+        listed = items.get("rows")
+        if not isinstance(listed, list) or not all(isinstance(item, dict) for item in listed):
+            raise FailureModeError(f"{path.name} does not hold a list of rows")
+        try:
+            return [campaign_rows.to_json(campaign_rows.from_json(item)) for item in listed]
+        except campaign_rows.RowError as error:
+            raise FailureModeError(f"{path.name}: {error}") from error
     if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
         raise FailureModeError(f"{path.name} does not hold a list of objects")
     return list(items)

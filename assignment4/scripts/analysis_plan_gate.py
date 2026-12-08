@@ -16,11 +16,13 @@ sealed result. The check passes when:
    whitespace collapsed).
 
 A run record is defined by its schema, never by where it lies: a JSON object whose ``schema`` is one of
-``RUN_RECORD_SCHEMAS`` (harness results, sequence results and the attack records, plus any schema the caller adds for
-the campaign runner's rows), a ledger event of kind ``run``, or an exported ``evaluation_runs`` row. Its time is the
-first of ``TIME_KEYS`` it holds. The seal evidence holds sealed task ids by design and is not a run record: the files
-named in ``SEAL_EVIDENCE`` and the seal event ``SEAL_EVENT`` are listed as exempt when a scan meets them. A record
-that holds a sealed id but no time cannot be ordered and fails the check.
+``RUN_RECORD_SCHEMAS`` (harness results, sequence results and the attack records, plus any schema the caller adds), a
+row of a campaign rows file (``a4-campaign-rows/1`` of evals.harness.campaign_rows, the M11 runner's rows: each row is
+a run record of its own), a ledger event of kind ``run``, or an exported ``evaluation_runs`` row. Its time is the
+first of ``TIME_KEYS`` it holds; a campaign row's time is its ``started_utc`` (the intake request), else its
+``finished_utc``, so an undelivered row without either cannot be ordered. The seal evidence holds sealed task ids by
+design and is not a run record: the files named in ``SEAL_EVIDENCE`` and the seal event ``SEAL_EVENT`` are listed as
+exempt when a scan meets them. A record that holds a sealed id but no time cannot be ordered and fails the check.
 
 The sealed task ids are an input (a JSON array of strings, extracted by the caller after the campaign); nothing here
 reads the sealed set. Commands (from the assignment directory)::
@@ -57,6 +59,7 @@ if str(SCRIPTS) not in sys.path:
 from freeze_gate import decision_event, decision_file, ledger  # noqa: E402
 
 from evals.harness.campaign import DECISION, EVENT_ID  # noqa: E402
+from evals.harness.campaign_rows import ROWS_SCHEMA  # noqa: E402
 
 GATE_SCHEMA = "a4-analysis-plan-gate/1"
 RUN_RECORD_SCHEMAS = (
@@ -65,7 +68,9 @@ RUN_RECORD_SCHEMAS = (
     "a4-attack-run/1",
     "a4-vendor-attack-record/1",
     "a4-memory-attack-record/1",
+    ROWS_SCHEMA,
 )
+ROW_TIME_KEYS = ("started_utc", "finished_utc")
 TIME_KEYS = ("started_at_utc", "started_at", "created_at", "recorded_at_utc", "occurred_at", "finished_at")
 SEAL_EVIDENCE = ("seal-checks", "seal-conformance", "m9-seal-record", "m9-t-gate-52")
 SEAL_EVENT = "change-fd93fc0207"
@@ -134,6 +139,15 @@ def record_time(document: Mapping[str, Any]) -> datetime | None:
     return None
 
 
+def row_time(row: Mapping[str, Any]) -> datetime | None:
+    """A campaign row's time: its started_utc, else its finished_utc."""
+    for key in ROW_TIME_KEYS:
+        moment = parse_time(row.get(key))
+        if moment is not None:
+            return moment
+    return None
+
+
 def _strings(value: object) -> Iterator[str]:
     if isinstance(value, str):
         yield value
@@ -196,8 +210,16 @@ def scan_results(
             except (OSError, UnicodeDecodeError, ValueError) as error:
                 raise AnalysisPlanGateError(f"{name} is not readable JSON: {error}") from error
             for index, document in enumerate(documents):
-                if isinstance(document, Mapping) and document.get("schema") in schemas:
-                    records.append(RunRecord(f"{name}#{index}", record_time(document), held_ids(document, matcher)))
+                if not isinstance(document, Mapping) or document.get("schema") not in schemas:
+                    continue
+                if document.get("schema") == ROWS_SCHEMA:
+                    rows = document.get("rows")
+                    for number, row in enumerate(rows if isinstance(rows, list) else []):
+                        if isinstance(row, Mapping):
+                            source = f"{name}#{index}.rows[{number}]"
+                            records.append(RunRecord(source, row_time(row), held_ids(row, matcher)))
+                    continue
+                records.append(RunRecord(f"{name}#{index}", record_time(document), held_ids(document, matcher)))
     return records, exempt
 
 
