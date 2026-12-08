@@ -701,7 +701,14 @@ COMPOSE_WINDOW = (
 
 
 def _count(value: object) -> int:
-    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+    """A count from the database: an int, or the Decimal that psycopg returns for sum() over bigint (numeric)."""
+    if isinstance(value, bool):
+        return 0
+    if isinstance(value, int):
+        return value if value >= 0 else 0
+    if isinstance(value, Decimal) and value.is_finite() and value >= 0 and value == value.to_integral_value():
+        return int(value)
+    return 0
 
 
 class ComposeStack(HttpStack):

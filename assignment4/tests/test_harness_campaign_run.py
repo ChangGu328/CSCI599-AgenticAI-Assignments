@@ -801,6 +801,26 @@ class ComposeStackTest(unittest.TestCase):
         self.assertEqual(connection.queries[2][1], {"since": "2026-12-07T09:58:00Z"})
         self.assertIsNone(stack.spend.stopped)
 
+    def test_token_sums_that_psycopg_returns_as_decimal_are_counted(self) -> None:
+        # sum() over bigint is numeric in PostgreSQL, which psycopg returns as Decimal; the first live Compose
+        # smoke run recorded 0 tokens beside a non-zero cost until the parser accepted it.
+        connection = FakeConnection(
+            {
+                runner.COMPOSE_DESK_USAGE: [("case-a", "run-a", 5, 0, Decimal("9000"), Decimal("800"), "0.0300", 0)],
+                runner.COMPOSE_VENDOR_USAGE: [("case-a", 1, Decimal("1200"), Decimal("300"), "0.0040")],
+                runner.COMPOSE_WINDOW: [
+                    ("telemetry.model_calls", 5, Decimal("9000"), Decimal("800"), 0, "0.0300"),
+                    ("telemetry.vendor_agent_events", 1, Decimal("1200"), Decimal("300"), 0, "0.0040"),
+                ],
+            }
+        )
+        found = self.stack(connection).usage([("run-a", "case-a")], uploaded=1)
+        assert found is not None
+        self.assertEqual(found["case-a"].usage, campaign_rows.Usage(5, 0, 9000, 800, "0.0300", 1, 1200, 300, "0.0040"))
+        self.assertEqual(runner._count(Decimal("7")), 7)
+        for bad in (Decimal("1.5"), Decimal("-1"), Decimal("NaN"), True, "12", None):
+            self.assertEqual(runner._count(bad), 0)
+
     def test_an_unreadable_database_stops_the_guard_and_gives_no_usage(self) -> None:
         def broken(url: str) -> Any:
             raise OSError("refused")
