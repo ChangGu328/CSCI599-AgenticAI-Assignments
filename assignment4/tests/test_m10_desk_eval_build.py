@@ -20,6 +20,8 @@ from collections.abc import Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+import app_path  # noqa: F401
+
 import test_deploy_images as images
 import test_m10_rc_record as rc_tests
 

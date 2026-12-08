@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "01475eb96fc541b275b081f11f8243f59ea70d8d"
+  },
+  "id": "20261208T001915530045Z-change-34b1f4d123",
+  "kind": "change",
+  "previous": [
+    "20261207T232734662719Z-milestone-b329736146"
+  ],
+  "recorded_at_utc": "2026-12-08T00:19:15.530045Z",
+  "schema": "a4-ledger/1",
+  "seal": "7dfc36919e7dbc3e8d7523eb3b3193e4cc6a8f28194d49a314f09b7d2563c9c6",
+  "summary": "Four M10 test modules import app_path first, so on the bare interpreter they skip instead of failing to import httpx (via rc_record, m9_checks, m9_engage); CI run 47944886566 bare job had 4 import errors and the test-count check failed."
+}
