@@ -17,9 +17,10 @@ eval-02 (T-EVAL-02, the result of record is complete): a campaign manifest (kind
 expected number of distinct tasks (120) on the deployed topology and every FULL-T row ran deployed; BASE runs FULL-T's
 tasks; BASE and each claimed ablation (``--claimed``, configuration ids) are in the manifest; every configuration of
 the manifest has its passes full (each pass delivers every unit, and every session of a sequence, once); every row
-belongs to a configuration, pass and unit of the manifest; every delivered row carries its build id, model id, run id
-and start time, the release candidate's commit, its configuration's wiring, set label and per-pass concurrency, and
-images equal to its configuration's images, all of them release-candidate images; every delivered row but the
+belongs to a configuration, pass and unit of the manifest; every delivered row carries its build id, model id (not
+for the rules-only baseline, which calls no model), run id and start time, its configuration's wiring, set label
+and per-pass concurrency, and images equal to its configuration's images, all of them release-candidate images (the
+build is judged by its digests; a row's revision is the serving revision's name); every delivered row but the
 baseline's rests on live model calls (usage with one call or more); no run is repeated; with ``--traces``, every
 delivered full-system row has a kept trace (it reached the deployed ingress).
 
@@ -86,6 +87,9 @@ from evals.report import metrics, tokens  # noqa: E402
 
 PASSES = ("1", "2", "3")
 FULL_T, FULL_S, BASE, ABL_MEM = "FULL-T", "FULL-S", "BASE", "ABL-MEM"
+# Identifiers every delivered row carries (the baseline names no model; a row's revision is the serving revision,
+# such as a Cloud Run revision name, so the build is judged by its image digests).
+IDENTIFIERS = ("build_id", "model_id", "run_id", "started_utc")
 EXPECTED_TASKS = 120
 EXPECTED_SESSIONS = 360
 BOOTSTRAP_RESAMPLES = 10_000
@@ -234,11 +238,11 @@ def eval_02(
         configuration = configurations.get(row.configuration)
         if not row.delivered or configuration is None:
             continue
-        lacking = [name for name in ("build_id", "model_id", "run_id", "started_utc") if not getattr(row, name)]
+        # The rules-only baseline calls no model, so its rows name no model.
+        names = ("build_id", "run_id", "started_utc") if row.configuration == BASE else IDENTIFIERS
+        lacking = [name for name in names if not getattr(row, name)]
         if lacking:
             found.append(f"row {row.run_id} lacks {', '.join(lacking)}")
-        if row.revision != candidate["commit"]:
-            found.append(f"row {row.run_id} is of revision {row.revision}, not the release candidate's")
         if row.wiring != configuration.wiring:
             found.append(f"row {row.run_id} ran wiring {row.wiring}, not {configuration.wiring}")
         if row.set_label != manifest.set_label:
@@ -650,11 +654,10 @@ def tables(
         }
     result["not_delivered"] = _undelivered(rows)
     images = inputs.rc_images(document)
-    commit = document["release_candidate"]["commit"]
     result["build_flags"] = [
         {"run_id": row.run_id, "configuration": row.configuration, "build_id": row.build_id}
         for row in rows
-        if row.delivered and (row.revision != commit or any(images.get(s) != d for s, d in row.images.items()))
+        if row.delivered and any(images.get(s) != d for s, d in row.images.items())
     ]
     found = lint(result)
     found += [
@@ -759,7 +762,7 @@ def mem_16(
         found += [
             f"row {row.run_id} lacks its build, model or run id"
             for row in _of(rows, config_id)
-            if not (row.build_id and row.model_id and row.run_id)
+            if not (row.build_id and row.run_id and (row.model_id or config_id == BASE))
         ]
     criteria.append(criterion("three complete passes of each, with build, model and run ids", found, counts))
 

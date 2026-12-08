@@ -173,7 +173,7 @@ class TablesTests(unittest.TestCase):
 
     def test_other_builds_are_flagged_and_the_lint_finds_bad_figures(self) -> None:
         manifest, document = parsed()
-        rows = swap(fx.campaign_rows_of(), fx.run_id("BASE", 1, "dev-001"), revision="ff" * 20)
+        rows = swap(fx.campaign_rows_of(), fx.run_id("BASE", 1, "dev-001"), images={"desk": "sha256:" + "ff" * 32})
         self.assertEqual(
             [flag["run_id"] for flag in judges.tables(manifest, document, rows)["build_flags"]],
             [fx.run_id("BASE", 1, "dev-001")],
