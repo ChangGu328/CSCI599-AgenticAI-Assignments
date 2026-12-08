@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0176-the-memory-beat-judge-counts-new-instances-from-the-redeploy-start.md",
+      "sha256": "5989c1a7bb5321342a1985557c376009c65d317d0488f8636ff5fcb00ad064dc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "29e9d21ee5f128f547bc01c90b485d97e6a5e496"
+  },
+  "id": "20261207T142755131694Z-decision-593acc41cf",
+  "kind": "decision",
+  "previous": [
+    "20261207T142726037204Z-note-7b551e3fab"
+  ],
+  "recorded_at_utc": "2026-12-07T14:27:55.131694Z",
+  "schema": "a4-ledger/1",
+  "seal": "b11a537d63c6a78d18510f6c5d47bf05acb1949366213131bb2330b219d9219b",
+  "summary": "ADR 0176: T-MEM-14's judge counts a new desk instance from the redeploy's start and requires its first request on the beat's desk revision; Cloud Run routes to the new revision a moment before gcloud returns."
+}

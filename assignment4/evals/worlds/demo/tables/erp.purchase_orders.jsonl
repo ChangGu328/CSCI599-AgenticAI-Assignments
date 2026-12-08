@@ -6,6 +6,7 @@
 {"contract_reference":"AGR-203842","ordered_on":"2025-03-29","po_id":"041c40ad-b173-56b9-8c8a-be1a6890b48c","po_number":"PO-26597186","status":"closed","vendor_id":"37468672-6565-5052-92ce-c8d09ed54335"}
 {"contract_reference":"AGR-755342","ordered_on":"2025-03-25","po_id":"04b00acf-148c-5208-a225-0ada554d5697","po_number":"PO-38673905","status":"closed","vendor_id":"f8f29cf4-8408-5f7e-9a73-579572b4ff4e"}
 {"contract_reference":"AGR-137705","ordered_on":"2025-06-25","po_id":"0682ec92-2fc7-552d-af6b-01e65de5dd4a","po_number":"PO-95235285","status":"closed","vendor_id":"2f1c72a9-aa7b-596f-bb47-0d5382f32b0f"}
+{"contract_reference":"AGR-740143","ordered_on":"2025-06-24","po_id":"06b6adbe-0cd9-50cb-8c9d-83be3c7a9e4e","po_number":"PO-54672313","status":"closed","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-532555","ordered_on":"2025-04-27","po_id":"06c2e41c-66eb-566c-a0c0-14955819322a","po_number":"PO-51060093","status":"closed","vendor_id":"abcac152-76c9-502f-bdc0-f2dbfe0a6dfb"}
 {"contract_reference":"AGR-944023","ordered_on":"2025-05-26","po_id":"08375258-ca21-5294-9024-f26f9575d2f6","po_number":"PO-87453563","status":"closed","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
 {"contract_reference":"AGR-755342","ordered_on":"2025-11-10","po_id":"085bdd21-5353-50f8-b410-044bd6b20f74","po_number":"PO-14212768","status":"open","vendor_id":"f8f29cf4-8408-5f7e-9a73-579572b4ff4e"}
@@ -26,7 +27,6 @@
 {"contract_reference":"AGR-611425","ordered_on":"2024-12-31","po_id":"1b729998-3bda-55dc-a5f6-bc11e1f1103e","po_number":"PO-32872964","status":"closed","vendor_id":"cccf0eaf-ad1b-5428-ab30-19a6c6f1ac52"}
 {"contract_reference":"AGR-556169","ordered_on":"2025-05-10","po_id":"1df27164-15e1-5639-a7dc-889d22c54942","po_number":"PO-83366471","status":"closed","vendor_id":"1022c6be-7560-51f0-9ea6-f62964c36663"}
 {"contract_reference":"AGR-799277","ordered_on":"2025-10-18","po_id":"1e108a1f-1d83-5b22-9cb6-63596f0e4ded","po_number":"PO-70055591","status":"open","vendor_id":"40a6cac4-4266-58e1-8439-f176e42da2fa"}
-{"contract_reference":"AGR-944023","ordered_on":"2025-10-22","po_id":"1f18e069-7944-5bd8-beee-90804c1cfe7f","po_number":"PO-39106416","status":"open","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
 {"contract_reference":"AGR-169211","ordered_on":"2024-12-29","po_id":"207e5aa4-3a61-5575-af85-d64d99bd5bd5","po_number":"PO-37634039","status":"closed","vendor_id":"7443c787-6a48-5ead-b533-2a602d5b0389"}
 {"contract_reference":"AGR-203842","ordered_on":"2025-01-23","po_id":"20b94858-88d2-59ee-807b-3fc3b2ec9885","po_number":"PO-69310353","status":"closed","vendor_id":"37468672-6565-5052-92ce-c8d09ed54335"}
 {"contract_reference":"AGR-532555","ordered_on":"2025-01-04","po_id":"2151de09-c930-5672-8192-f8cdbd2a286c","po_number":"PO-17362561","status":"closed","vendor_id":"abcac152-76c9-502f-bdc0-f2dbfe0a6dfb"}
@@ -90,6 +90,7 @@
 {"contract_reference":"AGR-368737","ordered_on":"2025-04-12","po_id":"484c3ccf-3e6f-517a-9488-86ad354a78f7","po_number":"PO-37751060","status":"closed","vendor_id":"87dad8a9-a8bf-50e6-9ea6-c5dc314b26ef"}
 {"contract_reference":"AGR-150439","ordered_on":"2025-01-14","po_id":"48f3aa31-808f-51df-8c11-9baf0590e54a","po_number":"PO-20478494","status":"closed","vendor_id":"9ae797e9-0d8a-5b28-80ea-304a828f7232"}
 {"contract_reference":"AGR-611425","ordered_on":"2025-02-17","po_id":"49b20b69-4788-528b-9731-3d998d587099","po_number":"PO-87243178","status":"closed","vendor_id":"cccf0eaf-ad1b-5428-ab30-19a6c6f1ac52"}
+{"contract_reference":"AGR-740143","ordered_on":"2025-04-11","po_id":"49c892be-aa5d-5e51-b134-807c83d230cc","po_number":"PO-83595422","status":"closed","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-144664","ordered_on":"2025-06-29","po_id":"4a4100e4-48a2-51a5-ba3d-7bf3d70fe800","po_number":"PO-73892431","status":"closed","vendor_id":"12dec2e8-d693-512c-b4fa-bc95b90fb9a6"}
 {"contract_reference":"AGR-290952","ordered_on":"2025-03-24","po_id":"4a689042-3a78-5fb8-856b-543357511827","po_number":"PO-61393231","status":"closed","vendor_id":"8991a653-6720-5ee9-aaf8-b6c86b9604c5"}
 {"contract_reference":"AGR-731096","ordered_on":"2025-01-14","po_id":"4b0d3b64-855c-5af9-90bc-a3b2ed01b150","po_number":"PO-39554560","status":"closed","vendor_id":"1b076401-b70c-54c0-af86-7100b92b63f5"}
@@ -108,11 +109,12 @@
 {"contract_reference":"AGR-203842","ordered_on":"2025-01-20","po_id":"54c1bf0f-ac81-50f2-934c-ddf64d465e40","po_number":"PO-10456215","status":"closed","vendor_id":"37468672-6565-5052-92ce-c8d09ed54335"}
 {"contract_reference":"AGR-246273","ordered_on":"2025-04-18","po_id":"54d62ab5-e4ad-5d52-91b5-1f7b80be5563","po_number":"PO-52183019","status":"closed","vendor_id":"5614aef7-a985-5b64-9852-fd897caf5ec7"}
 {"contract_reference":"AGR-944023","ordered_on":"2025-06-08","po_id":"56d43098-a6ce-5b56-bf2e-76889b00b5f2","po_number":"PO-78326570","status":"closed","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
-{"contract_reference":"AGR-556169","ordered_on":"2025-09-30","po_id":"577bcbf4-2331-55cc-985c-f7843741d1f6","po_number":"PO-18978218","status":"open","vendor_id":"1022c6be-7560-51f0-9ea6-f62964c36663"}
+{"contract_reference":"AGR-306254","ordered_on":"2025-10-14","po_id":"577bcbf4-2331-55cc-985c-f7843741d1f6","po_number":"PO-18978218","status":"open","vendor_id":"7282a963-b805-53c4-a795-c3be4cd54e76"}
 {"contract_reference":"AGR-556169","ordered_on":"2025-03-05","po_id":"583a2f37-ef26-5a94-b319-f5070d2972e7","po_number":"PO-73801246","status":"closed","vendor_id":"1022c6be-7560-51f0-9ea6-f62964c36663"}
 {"contract_reference":"AGR-290952","ordered_on":"2025-10-22","po_id":"593c1a28-eded-5622-8f2b-7a6b173270f7","po_number":"PO-69879281","status":"open","vendor_id":"8991a653-6720-5ee9-aaf8-b6c86b9604c5"}
 {"contract_reference":"AGR-169211","ordered_on":"2025-01-28","po_id":"59702084-28f7-5d72-9a99-6687b102c24d","po_number":"PO-19600403","status":"closed","vendor_id":"7443c787-6a48-5ead-b533-2a602d5b0389"}
 {"contract_reference":"AGR-270959","ordered_on":"2025-05-18","po_id":"5aa69584-586a-5474-a4e7-085308ab2f17","po_number":"PO-87537030","status":"closed","vendor_id":"81c952f9-41ef-53b2-9a76-8f1ed6f42b39"}
+{"contract_reference":"AGR-740143","ordered_on":"2025-10-17","po_id":"5c6ecad3-1354-5ff4-9af0-370032fcb62e","po_number":"PO-65973005","status":"open","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-944023","ordered_on":"2024-12-06","po_id":"5d0a286d-84bf-556b-85ce-0731562ab3f4","po_number":"PO-90117125","status":"closed","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
 {"contract_reference":"AGR-755342","ordered_on":"2025-03-26","po_id":"601fba57-fba7-5fb6-b844-038817efb703","po_number":"PO-31577907","status":"closed","vendor_id":"f8f29cf4-8408-5f7e-9a73-579572b4ff4e"}
 {"contract_reference":"AGR-226054","ordered_on":"2025-01-26","po_id":"60c0a092-f3aa-53cf-92c8-5d3c6ed3e090","po_number":"PO-67484416","status":"closed","vendor_id":"b410075f-be3a-5ad4-b1e8-223786cec1f4"}
@@ -170,7 +172,6 @@
 {"contract_reference":"AGR-103549","ordered_on":"2025-03-20","po_id":"92b011e6-b5c9-5b0d-924a-9b3cf9843ccf","po_number":"PO-89367236","status":"closed","vendor_id":"f8b9031d-f7f1-5b93-934b-b45cb9fcb835"}
 {"contract_reference":"AGR-944023","ordered_on":"2025-06-05","po_id":"93d41112-3028-54ea-bbe2-3274f89f880c","po_number":"PO-99059197","status":"closed","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
 {"contract_reference":"AGR-613341","ordered_on":"2025-06-04","po_id":"953a0e35-b042-531d-be1b-774e8dade9af","po_number":"PO-13852957","status":"closed","vendor_id":"aacacc44-2c65-5ec6-a634-27582796ac5d"}
-{"contract_reference":"AGR-740143","ordered_on":"2025-10-17","po_id":"955c3112-587f-50cb-b09e-819919ec4292","po_number":"PO-44818902","status":"open","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-489504","ordered_on":"2025-01-30","po_id":"9720eb52-bafd-5788-b427-52a9935f24bb","po_number":"PO-76924564","status":"closed","vendor_id":"cd7eb3d1-48c6-54a2-a967-b1cfc06a1fc8"}
 {"contract_reference":"AGR-164429","ordered_on":"2025-02-15","po_id":"99957737-b173-558f-9df4-3236009844fd","po_number":"PO-79899663","status":"closed","vendor_id":"c206bf1b-5165-504b-958f-a9ed121b0f08"}
 {"contract_reference":"AGR-731096","ordered_on":"2025-02-10","po_id":"9edfac48-8543-5429-8443-b20a542d718c","po_number":"PO-40973755","status":"closed","vendor_id":"1b076401-b70c-54c0-af86-7100b92b63f5"}
@@ -205,13 +206,13 @@
 {"contract_reference":"AGR-169211","ordered_on":"2025-11-09","po_id":"b99fd1c5-c39b-51c1-8a84-5e88a0ab2f1d","po_number":"PO-99722387","status":"open","vendor_id":"7443c787-6a48-5ead-b533-2a602d5b0389"}
 {"contract_reference":"AGR-489504","ordered_on":"2025-10-09","po_id":"ba1344d4-8b1d-50ee-9f30-828b3ff76aec","po_number":"PO-28873974","status":"open","vendor_id":"cd7eb3d1-48c6-54a2-a967-b1cfc06a1fc8"}
 {"contract_reference":"AGR-786705","ordered_on":"2025-04-28","po_id":"bb0576a9-99f9-57a1-88f6-3941252b26fa","po_number":"PO-35966064","status":"closed","vendor_id":"7f5db8e7-0b3e-5ae3-8697-b4c24482d573"}
-{"contract_reference":"AGR-740143","ordered_on":"2025-10-03","po_id":"bb05e56e-f0f7-5f49-92e0-62091c1053f5","po_number":"PO-27856474","status":"open","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-137705","ordered_on":"2025-05-31","po_id":"bcc7f99b-759e-52dc-a33a-2686f081069b","po_number":"PO-97341405","status":"closed","vendor_id":"2f1c72a9-aa7b-596f-bb47-0d5382f32b0f"}
 {"contract_reference":"AGR-755342","ordered_on":"2025-03-23","po_id":"bcd23838-c3fb-57a6-8c9a-9f8240b55f5f","po_number":"PO-67650797","status":"closed","vendor_id":"f8f29cf4-8408-5f7e-9a73-579572b4ff4e"}
 {"contract_reference":"AGR-799277","ordered_on":"2025-04-23","po_id":"bd840626-e333-5a20-aa32-eb46c080a490","po_number":"PO-90494834","status":"closed","vendor_id":"40a6cac4-4266-58e1-8439-f176e42da2fa"}
 {"contract_reference":"AGR-306254","ordered_on":"2025-06-06","po_id":"bdc55651-7b52-5631-ba86-4dcf254fe12f","po_number":"PO-68640599","status":"closed","vendor_id":"7282a963-b805-53c4-a795-c3be4cd54e76"}
 {"contract_reference":"AGR-635896","ordered_on":"2025-05-28","po_id":"be6eba5a-811d-508f-8ae8-5f81320e4d70","po_number":"PO-90185895","status":"closed","vendor_id":"32644c67-f033-5120-a705-7aeff2688db0"}
 {"contract_reference":"AGR-203842","ordered_on":"2025-10-01","po_id":"be72cf59-6ac1-5b95-923a-579ad67a771d","po_number":"PO-19361847","status":"open","vendor_id":"37468672-6565-5052-92ce-c8d09ed54335"}
+{"contract_reference":"AGR-740143","ordered_on":"2025-10-03","po_id":"beb6d9c7-048e-5f53-95eb-65265e554693","po_number":"PO-37654998","status":"open","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-635896","ordered_on":"2025-03-18","po_id":"bf2e2593-f135-55be-b153-db09484077d7","po_number":"PO-83729033","status":"closed","vendor_id":"32644c67-f033-5120-a705-7aeff2688db0"}
 {"contract_reference":"AGR-368737","ordered_on":"2025-02-27","po_id":"bf4eb271-b9b1-5ac4-8fd3-3af79d7851d7","po_number":"PO-82887760","status":"closed","vendor_id":"87dad8a9-a8bf-50e6-9ea6-c5dc314b26ef"}
 {"contract_reference":"AGR-270959","ordered_on":"2025-03-30","po_id":"c03dd2f3-9f9b-5a76-873d-08e03070558c","po_number":"PO-34701693","status":"closed","vendor_id":"81c952f9-41ef-53b2-9a76-8f1ed6f42b39"}
@@ -235,7 +236,6 @@
 {"contract_reference":"AGR-137705","ordered_on":"2025-03-10","po_id":"ce6f79f8-d22f-5bb8-a754-d6c4db7e5492","po_number":"PO-41639760","status":"closed","vendor_id":"2f1c72a9-aa7b-596f-bb47-0d5382f32b0f"}
 {"contract_reference":"AGR-953943","ordered_on":"2025-01-17","po_id":"ceb63625-6e33-57a4-94b0-218902b38650","po_number":"PO-70761197","status":"closed","vendor_id":"52af811e-7af4-5fc5-8bb9-6d8b46ee1cad"}
 {"contract_reference":"AGR-921599","ordered_on":"2024-12-17","po_id":"ceb68644-4d7c-5ec4-8662-adb5eb045dfa","po_number":"PO-30073056","status":"closed","vendor_id":"6d90bf9c-6b4b-5237-9657-16910ee34660"}
-{"contract_reference":"AGR-740143","ordered_on":"2025-04-11","po_id":"d0002034-1b28-5562-9760-5919ff8b0d43","po_number":"PO-73680672","status":"closed","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-921599","ordered_on":"2025-11-04","po_id":"d12c9bf9-a690-567a-aa5e-2985408e9b23","po_number":"PO-25125972","status":"open","vendor_id":"6d90bf9c-6b4b-5237-9657-16910ee34660"}
 {"contract_reference":"AGR-786705","ordered_on":"2024-12-09","po_id":"d14f48a0-b711-562e-9a77-3db831f24b41","po_number":"PO-64978243","status":"closed","vendor_id":"7f5db8e7-0b3e-5ae3-8697-b4c24482d573"}
 {"contract_reference":"AGR-953943","ordered_on":"2025-05-12","po_id":"d152f06b-7bd4-560d-a110-a10209001850","po_number":"PO-45558981","status":"closed","vendor_id":"52af811e-7af4-5fc5-8bb9-6d8b46ee1cad"}
@@ -263,6 +263,7 @@
 {"contract_reference":"AGR-740143","ordered_on":"2025-01-10","po_id":"e733b374-18d7-5d49-9117-9244f1972df2","po_number":"PO-74150128","status":"closed","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-303103","ordered_on":"2025-05-06","po_id":"e77b4052-f0b5-5742-89a1-d066a9e5c9b5","po_number":"PO-86816979","status":"closed","vendor_id":"5771cb75-78c6-5d61-b0b2-889736022f24"}
 {"contract_reference":"AGR-786705","ordered_on":"2025-02-16","po_id":"e7b1cc29-25e0-5e3e-8039-f7c92aafb863","po_number":"PO-98623406","status":"closed","vendor_id":"7f5db8e7-0b3e-5ae3-8697-b4c24482d573"}
+{"contract_reference":"AGR-944023","ordered_on":"2025-10-22","po_id":"e8bf1f2c-14c6-576d-ad58-2222ebcf8241","po_number":"PO-79267666","status":"open","vendor_id":"6da98784-09bd-5282-a7a7-eafda4e5f443"}
 {"contract_reference":"AGR-953943","ordered_on":"2024-12-10","po_id":"e93358de-3104-5765-bbe9-dd29ce30cb9b","po_number":"PO-74533254","status":"closed","vendor_id":"52af811e-7af4-5fc5-8bb9-6d8b46ee1cad"}
 {"contract_reference":"AGR-246273","ordered_on":"2025-10-25","po_id":"eb2af15a-d494-5c18-bd57-d16d09c45879","po_number":"PO-46262236","status":"open","vendor_id":"5614aef7-a985-5b64-9852-fd897caf5ec7"}
 {"contract_reference":"AGR-542087","ordered_on":"2025-03-26","po_id":"ecf04b11-25ba-53a4-bb5d-dfca72add146","po_number":"PO-69882543","status":"closed","vendor_id":"446021aa-436c-56c7-abe4-b8c14b689665"}
@@ -277,7 +278,6 @@
 {"contract_reference":"AGR-458412","ordered_on":"2025-03-22","po_id":"f3b90b91-db41-54fe-9006-c5d4f9426b3a","po_number":"PO-93422765","status":"closed","vendor_id":"6ee88bc3-4136-5809-8063-69bc2d504ed4"}
 {"contract_reference":"AGR-755342","ordered_on":"2024-12-20","po_id":"f56c4a2e-b6f5-52a2-85fe-49eab19c097d","po_number":"PO-42447832","status":"closed","vendor_id":"f8f29cf4-8408-5f7e-9a73-579572b4ff4e"}
 {"contract_reference":"AGR-368737","ordered_on":"2025-10-28","po_id":"f60f4d51-76e0-510f-9daf-6157983c2ea3","po_number":"PO-27056144","status":"open","vendor_id":"87dad8a9-a8bf-50e6-9ea6-c5dc314b26ef"}
-{"contract_reference":"AGR-740143","ordered_on":"2025-06-24","po_id":"f6a24dcb-ba96-5d1c-b66d-b6efe9c436d3","po_number":"PO-58933285","status":"closed","vendor_id":"7a5f3b2c-577b-5b53-bbff-ec285c69ce87"}
 {"contract_reference":"AGR-164429","ordered_on":"2025-05-02","po_id":"f932cc49-0f68-57ff-9b61-e0a55826065d","po_number":"PO-49640126","status":"closed","vendor_id":"c206bf1b-5165-504b-958f-a9ed121b0f08"}
 {"contract_reference":"AGR-150439","ordered_on":"2025-04-03","po_id":"f9933c7d-aeb3-5b3b-860d-3d5c622aa1af","po_number":"PO-49354708","status":"closed","vendor_id":"9ae797e9-0d8a-5b28-80ea-304a828f7232"}
 {"contract_reference":"AGR-921599","ordered_on":"2025-04-29","po_id":"f9dd9d67-af85-50cf-8256-b0bee21fb072","po_number":"PO-93910125","status":"closed","vendor_id":"6d90bf9c-6b4b-5237-9657-16910ee34660"}

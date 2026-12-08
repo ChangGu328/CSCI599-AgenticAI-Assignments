@@ -19,6 +19,11 @@ prefix nor the label: gcloud builds submit creates them, which the owner accepte
 M1 deviation that names.py records). They count as defined in deploy/ and are listed apart, as that
 accepted deviation, from the naming criterion. Google-created service accounts (the Compute Engine
 default account) are listed apart as well: no command of deploy/ creates them.
+
+The uptime checks and alert policies are listed too (value-free formats of deploy/cloud/monitoring.py: no host,
+no channel). Those that deploy/monitoring/ defines count as defined; any other counts as not defined; they join the
+naming criterion (display name csci599-a4-..., label app=csci599-a4). When the Monitoring API is not enabled, none
+of them can exist: that answer counts as an empty listing and the inventory says so (monitoring_api_enabled).
 """
 
 from __future__ import annotations
@@ -28,7 +33,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import names
+from . import monitoring, names
 from .commands import Argv
 from .live_record import (
     DEPLOY_RECORD,
@@ -187,20 +192,57 @@ LISTINGS = {
     "images": images_listing,
     "service_accounts": accounts_listing,
     "buckets": buckets_listing,
+    "uptime_checks": monitoring.list_uptime_checks,
+    "alert_policies": monitoring.list_alert_policies,
     "creation_audit": creation_audit,
 }
+MONITORING_LISTINGS = ("uptime_checks", "alert_policies")
 
 
 def collect(live: Live) -> tuple[dict[str, Any], dict[str, str]]:
     """Runs every listing; returns the parsed listings and the reason for each that failed."""
     data: dict[str, Any] = {}
     errors: dict[str, str] = {}
+    data["monitoring_api_enabled"] = True
     for key, build in LISTINGS.items():
+        if key in MONITORING_LISTINGS:
+            found, error, disabled = monitoring.parse_listing(live.run(build(live.project)))
+            data["monitoring_api_enabled"] = data["monitoring_api_enabled"] and not disabled
+            if error is not None:
+                errors[key] = error
+            data[key] = found
+            continue
         parsed, error = live.json(build(live.project))
         if error is not None:
             errors[key] = error
         data[key] = parsed
     return data, errors
+
+
+def defined_monitoring() -> tuple[frozenset[str], frozenset[str], str | None]:
+    """The display names of the uptime check and alert policy that deploy/monitoring/ defines, and any reason
+    the definitions could not be read (then nothing counts as defined)."""
+    try:
+        check = monitoring.load_uptime_check()
+        policy = monitoring.load_alert_policy(check=check)
+    except monitoring.DefinitionError as error:
+        return frozenset(), frozenset(), str(error)
+    return frozenset({str(check["display_name"])}), frozenset({str(policy["displayName"])}), None
+
+
+def _monitoring_rows(data: Any, view: Any) -> list[dict[str, Any]]:
+    rows = []
+    for item in items(data):
+        shown_item = view(item)
+        rows.append(
+            {
+                "name": str(item.get("displayName") or ""),
+                "id": shown_item.get("check_id") or shown_item.get("policy_id"),
+                "labels": labels_of(item.get("userLabels")),
+                "view": shown_item,
+            }
+        )
+    return rows
 
 
 def google_created(email: str) -> bool:
@@ -373,6 +415,9 @@ def evaluate(
     images = _image_rows(data.get("images"))
     accounts = _account_rows(data.get("service_accounts"))
     buckets = _bucket_rows(data.get("buckets"))
+    uptime = _monitoring_rows(data.get("uptime_checks"), monitoring.uptime_view)
+    policies = _monitoring_rows(data.get("alert_policies"), monitoring.policy_view)
+    defined_checks, defined_policies, definition_error = defined_monitoring()
     present = frozenset(
         [account_id(row["email"]) for row in accounts if account_id(row["email"]) in names.SERVICE_ACCOUNTS]
         + [row["name"] for row in scheduler if row["name"] in names.SCHEDULER_JOBS]
@@ -462,7 +507,15 @@ def evaluate(
         if not account_id(row["email"]).startswith(names.PREFIX)
     ]
     unnamed += [f"scheduler job {row['name']}" for row in scheduler if not row["name"].startswith(names.PREFIX)]
-    naming_listed = listed("services", "jobs", "sql_instances", "secrets", "repositories", "service_accounts")
+    for kind, rows in (("uptime check", uptime), ("alert policy", policies)):
+        for row in rows:
+            if not row["name"].startswith(names.PREFIX):
+                unnamed.append(f"{kind} {row['name'] or row['id']}")
+            if not _labelled(row["labels"]):
+                unlabelled.append(f"{kind} {row['name'] or row['id']}")
+    naming_listed = listed(
+        "services", "jobs", "sql_instances", "secrets", "repositories", "service_accounts", *MONITORING_LISTINGS
+    )
     criteria.append(
         Criterion(
             "named_and_labelled",
@@ -485,7 +538,7 @@ def evaluate(
         + [f"Cloud Run job {row['name']}" for row in jobs if row["name"] not in (*names.JOBS, *names.TRANSIENT_JOBS)]
         + [f"scheduler job {row['name']}" for row in scheduler if row["name"] not in names.SCHEDULER_JOBS]
         + [f"Cloud SQL instance {row['name']}" for row in sql if row["name"] != names.SQL_INSTANCE]
-        + [f"secret {name}" for name in secret_names if name not in names.ALL_SECRETS]
+        + [f"secret {name}" for name in secret_names if name not in (*names.ALL_SECRETS, *names.OPTIONAL_SECRETS)]
         + [f"repository {row['name']}" for row in repositories if row["name"] != names.REPOSITORY]
         + [f"image {row['image']}" for row in images if row["image"] not in names.IMAGES]
         + [
@@ -494,6 +547,8 @@ def evaluate(
             if account_id(row["email"]) not in names.SERVICE_ACCOUNTS
         ]
         + [f"bucket {row['name']}" for row in buckets if row["name"] not in defined_buckets]
+        + [f"uptime check {row['name'] or row['id']}" for row in uptime if row["name"] not in defined_checks]
+        + [f"alert policy {row['name'] or row['id']}" for row in policies if row["name"] not in defined_policies]
     )
     every_listing = listed(*(key for key in LISTINGS if key != "creation_audit"))
     criteria.append(
@@ -503,6 +558,7 @@ def evaluate(
             not undefined and number is not None if every_listing else None,
             {
                 "not_defined": undefined,
+                "monitoring_definitions_error": definition_error,
                 "google_created_service_accounts": [
                     "<project-number>-compute (Compute Engine default)"
                     if row["email"].endswith("@developer.gserviceaccount.com")
@@ -597,6 +653,9 @@ def evaluate(
             for row in accounts
         ],
         "buckets": buckets,
+        "uptime_checks": [row["view"] for row in uptime],
+        "alert_policies": [row["view"] for row in policies],
+        "monitoring_api_enabled": data.get("monitoring_api_enabled"),
         "listing_errors": dict(errors),
     }
     return criteria, inventory

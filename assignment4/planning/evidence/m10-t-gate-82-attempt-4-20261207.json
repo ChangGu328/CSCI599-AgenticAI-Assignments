@@ -1,0 +1,1012 @@
+{
+  "attempt": 4,
+  "causes": {
+    "m10-g82-06": "beats 4 and 5: the demo driver recorded a model-wait cut over a first queue reload of about one second that held no model call of the case, so 'each model-wait cut holds model-call records of its case' failed; every other assertion held (ADR 0172, fixed on disk from 03:26Z; runs 7 to 10 ran the fix, runs 1 to 6 the driver of 6b04166f)",
+    "m10-g82-09": "the Mac entered clamshell sleep on battery at 2026-12-07T03:46:28Z (system power log) during case 1's intake POST; desk answered 201 after 38 s but the client's connection was reset, beat 2 raised ReadError and beat 1's deployed read had no case to read; the run ended at 04:06:28Z after the sleep",
+    "m10-g82-10": "the Mac was still sleeping and waking on battery; the driver exited with ConnectError and wrote no run log"
+  },
+  "check": "T-GATE-82",
+  "note": "two failed runs exceed the one failure the 19-of-20 rule allows, so the attempt failed at run 9; runs 1-5, 7 and 8 passed 11 of 11 with every model call live on the pinned model",
+  "release_candidate": "a4-m10-rc-4",
+  "runs": [
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.383,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 74.262,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 0.97,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.755,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.919,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.726,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.228,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 111.098,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 46.612,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.034,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T02:35:06.726Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-01",
+      "seconds": 340.576,
+      "started_at_utc": "2026-12-07T02:29:26.149Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.289,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 74.037,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 0.969,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.806,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.58,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.046,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.798,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.884,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 109.896,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 53.187,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.579,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T02:44:13.334Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-02",
+      "seconds": 343.76,
+      "started_at_utc": "2026-12-07T02:38:29.569Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 7.762,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 90.322,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.145,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.509,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.842,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.964,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 4.116,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.68,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 112.972,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 49.306,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.274,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T02:53:14.546Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 28,
+      "run": "m10-g82-03",
+      "seconds": 339.822,
+      "started_at_utc": "2026-12-07T02:47:34.724Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.202,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 86.395,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.371,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.598,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.757,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 7.02,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 4.214,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.271,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 119.955,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 67.589,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.203,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T03:03:34.447Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 25,
+      "run": "m10-g82-04",
+      "seconds": 421.298,
+      "started_at_utc": "2026-12-07T02:56:33.150Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.68,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 76.792,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 0.948,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.677,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.674,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.203,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.752,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 11.179,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 118.917,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 57.221,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.164,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T03:14:08.165Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-05",
+      "seconds": 423.881,
+      "started_at_utc": "2026-12-07T03:07:04.280Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.946,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 77.959,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.198,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": [
+                {
+                  "calls": [],
+                  "trace": "model-calls:25247cf4-08f6-45d8-89b9-d70d470da63e:2026-12-07T03:18:58Z/2026-12-07T03:18:59Z"
+                }
+              ],
+              "name": "each model-wait cut holds model-call records of its case"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 3.644,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": [
+                {
+                  "calls": [],
+                  "trace": "model-calls:0824ff55-142d-4401-a565-754874c26f8c:2026-12-07T03:19:02Z/2026-12-07T03:19:03Z"
+                }
+              ],
+              "name": "each model-wait cut holds model-call records of its case"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 3.862,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.177,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 6.892,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 12.18,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 119.622,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 56.83,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 0.966,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 9,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T03:24:38.778Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 26,
+      "run": "m10-g82-06",
+      "seconds": 430.511,
+      "started_at_utc": "2026-12-07T03:17:28.266Z",
+      "verdict": "fail"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.859,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 74.069,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.207,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.97,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.585,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.414,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 4.186,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.478,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 140.137,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 55.086,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.236,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T03:33:34.827Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 24,
+      "run": "m10-g82-07",
+      "seconds": 367.419,
+      "started_at_utc": "2026-12-07T03:27:27.407Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.164,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 76.975,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.231,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.9,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.209,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 6.114,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.803,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.083,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 98.615,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 51.779,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.007,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T03:42:39.179Z",
+      "model_call_models": [
+        "claude-haiku-5-5"
+      ],
+      "model_call_modes": [
+        "live"
+      ],
+      "model_calls": 26,
+      "run": "m10-g82-08",
+      "seconds": 347.137,
+      "started_at_utc": "2026-12-07T03:36:52.041Z",
+      "verdict": "pass"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "error": "DemoError: the deployed read gave no facts (DemoError: the deployed read exited 2:                         --project PROJECT [--live]\n                                              [--out OUT]\npython3 -m evals.release.db_reads demo: error: the following arguments are required: --case)"
+              },
+              "name": "the probe's refusals are blocked guardrail events of desk_rw in the trace"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 7.587,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-2",
+          "error": {
+            "message": "[Errno 54] Connection reset by peer",
+            "type": "ReadError"
+          },
+          "failed_assertions": [],
+          "reason": "the beat raised an exception",
+          "seconds": 36.678,
+          "verdict": "error"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "seconds": null,
+          "verdict": "not run"
+        }
+      ],
+      "beats_passed": 0,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T04:06:28.387Z",
+      "model_call_models": [],
+      "model_call_modes": [],
+      "model_calls": 0,
+      "run": "m10-g82-09",
+      "seconds": 44.515,
+      "started_at_utc": "2026-12-07T03:46:09.548Z",
+      "verdict": "fail"
+    },
+    {
+      "log": null,
+      "note": "the driver exited 1 at 2026-12-07T04:38:13Z with httpx.ConnectError [Errno 54] Connection reset by peer and wrote no run log; the Mac was in clamshell sleep on battery (system power log)",
+      "run": "m10-g82-10",
+      "started_at_utc": "2026-12-07T04:21:32Z",
+      "verdict": "fail"
+    }
+  ],
+  "schema": "m10-t-gate-82-attempt/v1",
+  "stopped": "by the owner in run 11's idle wait at about 2026-12-07T08:01Z; the owner then started attempt 5 on mains power with the lid open (prompt record 2026-12-07T080400Z)",
+  "verdict": "failed"
+}

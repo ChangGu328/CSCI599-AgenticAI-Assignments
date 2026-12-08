@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-mem-14-rc4-20261207.json",
+      "sha256": "7207947a055273c324f7f0e46ed4ba041d00553118953f76b32051917d0e407c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "29e9d21ee5f128f547bc01c90b485d97e6a5e496"
+  },
+  "id": "20261207T142726037204Z-note-7b551e3fab",
+  "kind": "note",
+  "previous": [
+    "20261207T142725851259Z-change-b38eeb2a75"
+  ],
+  "recorded_at_utc": "2026-12-07T14:27:26.037204Z",
+  "schema": "a4-ledger/1",
+  "seal": "29fbecfdbd12171765fb0e17ca6a5b4b4cc68e102c311ca3a3009073776bd5d4",
+  "summary": "T-MEM-14 passes on rc-4: 19 of 19 T-GATE-82 attempt-5 runs that reach the recall serve it on a new desk instance of the beat's revision, all three services switched before it, 0 late requests to old revisions."
+}

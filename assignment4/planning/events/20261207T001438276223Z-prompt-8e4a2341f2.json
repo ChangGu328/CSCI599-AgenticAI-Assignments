@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T000900Z-owner-stops-the-second-t-gate-82-attempt-and-turns-off-ipv6.md",
+      "sha256": "d1e542fb1d8b128b0a0c0da5bdf959024b540933ccbf5edc1a09f0e8051ef59f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e5786f2fd40e4985c06f134d5ea3435fe49d944a"
+  },
+  "id": "20261207T001438276223Z-prompt-8e4a2341f2",
+  "kind": "prompt",
+  "previous": [
+    "20261206T145117914196Z-prompt-5697fa2906"
+  ],
+  "recorded_at_utc": "2026-12-07T00:14:38.276223Z",
+  "schema": "a4-ledger/1",
+  "seal": "d6cfc2172ddfb28277a84451a473483fd93f41b0f46fe9b3f288d84caf980213",
+  "summary": "Owner restarted T-GATE-82, stopped attempt 2 after runs 1 and 2 failed, and turned IPv6 off on the recording Mac's Wi-Fi"
+}

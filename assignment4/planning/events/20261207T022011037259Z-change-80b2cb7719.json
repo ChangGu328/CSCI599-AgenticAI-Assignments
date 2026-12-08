@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-36-20261207.json",
+      "sha256": "c7660355ce8164c3d8dc433f7725f751fb8106034973ea2d113698a2663de6dd"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-37-20261207.json",
+      "sha256": "1b750dbd197fbde22b57e907bafd06000c1324a659ebdb56943e7626c04f3002"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-38-20261207.json",
+      "sha256": "5e45dcbd19008ff267910ce129c50ffb3d345b5cca0129a466918873e20566c8"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-39-20261207.json",
+      "sha256": "56af787857c4a8708ac206e8a58d7da5255619f872ef6a8e46e4d4f568918d50"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "6b04166fc1ba032706795f4360a46e3dff67b8e9"
+  },
+  "id": "20261207T022011037259Z-change-80b2cb7719",
+  "kind": "change",
+  "previous": [
+    "20261207T021735786189Z-decision-7de796491f"
+  ],
+  "recorded_at_utc": "2026-12-07T02:20:11.037259Z",
+  "schema": "a4-ledger/1",
+  "seal": "e68cc1575d3d144f002835466f6760d51803f26afe51b34deff8611937759d90",
+  "summary": "T-GATE-42 Compose on images built from a4-m10-rc-4 (local build build-566b27af3507): 174 of 174 cases pass across T-GATE-36 (116), T-GATE-37 (24), T-GATE-38 (20) and T-GATE-39 (14)"
+}

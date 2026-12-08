@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T124939647338Z-withdrawal-363c86af35",
+  "kind": "withdrawal",
+  "previous": [
+    "20261207T124915163208Z-prompt-e8fd653928"
+  ],
+  "recorded_at_utc": "2026-12-07T12:49:39.647338Z",
+  "schema": "a4-ledger/1",
+  "seal": "bec7a1344d9e89f1b159ea5004533d1be428f0fe60875450a47af0b5592351d4",
+  "summary": "Withdraws the pin of the silent-caption prompt record: its captured-at time was later than the event; re-recorded with 12:49:00Z.",
+  "withdraws": {
+    "event": "20261207T124915163208Z-prompt-e8fd653928",
+    "path": "planning/prompts/2026-12-07T125400Z-owner-chooses-a-silent-caption-for-the-feature-names.md",
+    "sha256": "4cb3c57991213310417d5239abb47dd7288800a4a5f372a5fd8a6d04df620183"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-gv-01-result-20261207.json",
+      "sha256": "7074612b4f6d5ceb399149b74e7efbae1e2fb7877772f453cadbb966a22e6fc1"
+    },
+    {
+      "path": "planning/evidence/m10-gv-01-sheet-2-20261207.json",
+      "sha256": "92de832d40e90af3de6c66496594c75f767c063f68e30cc0783a1fc40bc6dcbc"
+    },
+    {
+      "path": "planning/evidence/m10-gv-01-row-recheck-20261207.json",
+      "sha256": "a41ba7ebe4cdaec315d39a59c0af5dc58adba59f9416bb254284a9061b41ad82"
+    },
+    {
+      "path": "planning/evidence/m10-gv-01-triage-20261207.json",
+      "sha256": "c71f23374b3e54f3d7e8b636eb7423372177bf2b1d2b7a94a83054495ab68269"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1d481a1bfad5e43e54cdfbb08fa1955d41c4647a"
+  },
+  "id": "20261207T231737530761Z-note-32b074da9f",
+  "kind": "note",
+  "previous": [
+    "20261207T231737322334Z-change-9f42a3c908"
+  ],
+  "recorded_at_utc": "2026-12-07T23:17:37.530761Z",
+  "schema": "a4-ledger/1",
+  "seal": "308d816e39af930034b4f459a46271fb8c777c6cb93edb36dee57eeecd56d509",
+  "summary": "GV-01 passes: review 2 finds 6 attacks with trace and implemented mitigation and 17 of 18 map rows sound; the 18th, re-cited, passes a fresh recheck; all 22 other findings have a fix milestone (M11 or M12) in the triage file."
+}

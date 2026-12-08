@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-feat-04-reach-rc4-20261207.json",
+      "sha256": "dd8796ccf5d064789c53c44fac9378a52720c41a9214b490896cca3087e488f9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "2ce805ba3c0a8f48a97ecdd230d2b7b57239a2e7"
+  },
+  "id": "20261207T141807988785Z-note-2e24043907",
+  "kind": "note",
+  "previous": [
+    "20261207T141807715826Z-note-a30f62a0d9"
+  ],
+  "recorded_at_utc": "2026-12-07T14:18:07.988785Z",
+  "schema": "a4-ledger/1",
+  "seal": "4f6ed7c785e0b6613744e1324b71aea09ce870c882009c7c698d55a340e08940",
+  "summary": "T-FEAT-04 reach scan of the rc-4 tree: every claimed feature reachable with its framework, harness and demo driver import 0 src/ modules, 0 demo-flag or case-id branches; also passes on branch tip 2ce805ba."
+}

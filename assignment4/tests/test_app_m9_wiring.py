@@ -370,7 +370,7 @@ class StagingTest(unittest.TestCase):
         self.assertEqual(sorted(environment), sorted(TEST_ONLY_VARIABLES))
         self.assertEqual(environment["A4_CASE_WIRING"], "${A4_CASE_WIRING:-baseline}")
         self.assertEqual(environment["A4_READER"], "${A4_READER:-layout}")
-        for name in ("compose.drill.yaml", "compose.double.yaml", "compose.t-gate-91.yaml"):
+        for name in ("compose.drill.yaml", "compose.double.yaml", "compose.t-gate-91.yaml", "compose.db-port.yaml"):
             with self.subTest(override=name):
                 text = (compose / name).read_text(encoding="utf-8")
                 self.assertEqual([variable for variable in TEST_ONLY_VARIABLES if variable in text], [])

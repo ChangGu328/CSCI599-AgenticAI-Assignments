@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e4075056b7cd33824bdda8416cabbe0f1f524197"
+  },
+  "id": "20261207T150246834274Z-change-6f431a21f0",
+  "kind": "change",
+  "previous": [
+    "20261207T142755131694Z-decision-593acc41cf"
+  ],
+  "recorded_at_utc": "2026-12-07T15:02:46.834274Z",
+  "schema": "a4-ledger/1",
+  "seal": "dc46be1a2f0dea848c13616bbaf88518d61c0f562df349e6127492040f7f4ea4",
+  "summary": "a2a_timing reads a saved db_reads a2a-timing read, whose rows sit under its report key; test added."
+}

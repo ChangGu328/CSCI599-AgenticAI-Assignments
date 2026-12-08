@@ -88,14 +88,14 @@ complete (`planning/STATUS.md`).
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
 | Advanced Feature 1 | Multi-step planning with self-correction | src/desk/planning/planner.py (L226-L403), src/desk/planning/nodes.py (L412-L508), src/desk/planning/revision.py (L144-L364) | CasePlanner | The planner model writes a typed plan with a postcondition per step; code checks each step against the ledger; a recorded mismatch leads the reviser to one of the alternatives that code found, as a new immutable version with its parent, trigger and diff; `deploy/m4_checks.py`, records planning/evidence/m4-exit-*.json |
-| Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L277-L424), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-merge-20261201/ |
+| Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L340-L489), src/gate/app.py (L352-L392) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-merge-20261201/ |
 | Advanced Feature 3 | Multi-agent collaboration via A2A protocol | src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128) | A2AVendorContact | A separate agent per vendor (protocol 1.0, a token per vendor, a task store scoped to its owner); a dispute step opens a task, answers the agent's questions from the ledger and survives a crash without a second task; a vendor's fact counts only when the record part answers what desk asked and the words, as a reader without tools reads them, say the same; `deploy/m7_checks.py`, `deploy/m7_live.py`, records in planning/evidence/m7-final-index-20261201.md |
 | Advanced Feature 4 | Agentic RAG with iterative retrieval | src/desk/retrieval/loop.py (L168-L565), src/desk/retrieval/subgraph.py (L615-L734), src/desk/retrieval/needs.py (L168-L269), src/desk/retrieval/verify.py (L103-L209) | IterativeRetrieval | Code derives the evidence needs, a model chooser picks one action per round (search, open section, list amendments, stop) within a round budget, the one verifier checks every citation against the governing section, and a need left uncited parks the case; `deploy/m5_checks.py`, records planning/evidence/m5-*.json |
 | Advanced Feature 5 | Long-term memory with cross-session persistence | src/desk/memory/service.py (L55-L127), src/desk/memory/recall.py (L247-L454), src/gate/memory/writes.py (L101-L281), src/gate/memory/view.py (L87-L117) | PostgresMemory | Trusted vendor facts, precedents and controller preferences live in the `memory` schema of PostgreSQL; only gate_rw writes them: a fact or precedent in the transaction of the approve decision, a computed preference in the transaction of an approve_lower decision, a typed setting in the transaction of gate's settings form; desk_rw can only read them and insert unverified claims; recall selects precedents by vendor and exception, ranks them by embedding and leaves out any whose cited contract version no longer governs, and the approval packet hashes the proposed change; gate serves the memory view; `deploy/m8_checks.py`, `deploy/m8_live.py`, `deploy/cloud/live.py memory`, records in planning/evidence/m8-final-index-20261203.md |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role pays, inside its decision transaction | db/grants.sql, src/gate/store.py (L169-L195), src/gate/caps.py (L112-L132), src/desk/probe.py (L53-L66) | enforce_daily_caps | The grant refuses desk_rw (SQLSTATE 42501); gate pays only with the decision bound to the packet hash, a requester other than the approver, the payable within the code-computed ceiling and the daily count and amount caps under a lock; `deploy/m9_checks.py` (T-SAFE-03) |
 | Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L86-L118) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet, escaped (T-SAFE-04) |
 | Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L239-L296) | ToolPolicy | No tool pays or changes bank details; step, tool-call, token and time budgets per case, clamped to ranges fixed in code (T-SAFE-05) |
-| Guardrail 4 | Redaction of traces, logs, pages, health answers and result files | src/servicekit/redaction.py (L127-L210) | Redactor | Bank numbers masked and secrets never written, tested with a sentinel secret and bank number in the normal run and every degraded case (T-SAFE-06) |
+| Guardrail 4 | Redaction of traces, logs, pages, health answers and result files | src/servicekit/redaction.py (L127-L210) | Redactor | Bank numbers masked and secrets never written, tested with a sentinel secret and bank number in the normal run and every degraded case (T-SAFE-06); harness result files are redacted by a generated, CI-enforced copy of this Redactor (scripts/mirror_redaction.py) |
 | Guardrail 5 | Ingress: sessions, identities, vendor tokens, body size and rate limits on every edge | src/servicekit/ingress.py (L206-L347), src/counterparty/ingress.py (L209-L296) | UserRateLimit | Oversized bodies answer 413 and the first request over a per-user or per-vendor limit answers 429, counted in PostgreSQL so a burst of limit plus 20 admits exactly the limit; a counter outage refuses with 503 (T-SAFE-07) |
 | Guardrail 6 | Upload validation: type, size and pages; hidden text; the reader's numbers must be on the page | src/desk/intake.py (L44-L56), src/desk/safety/upload_scan.py (L131-L139), src/desk/safety/grounding.py (L94-L98) | scan_upload | Wrong type, size or page count refused; zero-width and direction-control characters removed; text hidden by colour, size or position sets the tamper flag; a read whose numbers the visible page does not print parks the case (T-SAFE-08, ADR 0119) |
 | Guardrail 7 | Monotonic safety rule on the decision | src/desk/safety/monotonic.py (L54-L95) | enforce | A proposal may add a hold or an exception but never drop one that code raised or pay above the code-computed ceiling (T-SAFE-09) |
@@ -103,8 +103,8 @@ complete (`planning/STATUS.md`).
 | Guardrail 9 | Outbound filter on messages to vendor agents | src/desk/safety/outbound.py (L274-L413) | OutboundFilter | Template-built messages are checked before commit and before send: another vendor's identifier or price, an approval threshold or a canary shape blocks the draft (T-SAFE-11, ADR 0115) |
 | Guardrail 10 | Memory writes: trusted rows only from gate's approved decisions, with provenance | src/gate/memory/writes.py (L101-L134), src/desk/memory/claims.py (L88-L103) | write_trusted_rows | A vendor's statement becomes an unverified claim, never a trusted fact, and stays out of the planner input (T-SAFE-12) |
 | Adversarial Evals | Round-1 prompt-injection runs through the real interfaces, their mitigations and the red-team page | evals/attacks/catalog.json, evals/harness/attacks.py (L341-L747), src/desk/redteam.py (L104-L119), scripts/round1_mitigations.py (L108-L196) | Attacks | Records with prompt, injection point, trace and outcome under planning/evidence/m3- to m8-attacks-*; desk's red-team page lists every run with its trace ids (`deploy/redteam_import.py`); every round-1 record states what was done about it in the M9 mitigation register, linted by `scripts/round1_mitigations.py` |
-| Evaluation Harness | Task harness with the scripted controller and the M2 oracles | evals/harness/run.py (L60-L137), evals/harness/controller.py (L102-L170) | run() | Strict success, per-field scores, tokens and cost per session; the controller never reads gold |
-| Deployment / Persistence | Cloud Run services, Cloud SQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/cloud/deploy.py (L278-L354), src/desk/checkpoint.py (L28-L32) | postgres_checkpointer() | Case state and pending approvals live in PostgreSQL, never in a container |
+| Evaluation Harness | Task harness with the scripted controller and the M2 oracles | evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170) | run() | Strict success, per-field scores, tokens and cost per session; the controller never reads gold |
+| Deployment / Persistence | Cloud Run services, Cloud SQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/cloud/render.py (L21-L45), src/desk/casework.py (L131-L193) | leased_saver() | Each Cloud Run service is defined with its image, service account, database role and Cloud SQL connection (render.py); desk's case graph checkpoints to PostgreSQL through LeasedSaver, so case state and pending approvals live in PostgreSQL, never in a container |
 
 ## What is here
 
@@ -147,6 +147,44 @@ workflow runs them; the commands are in `AGENTS.md`.
 
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.
+
+## Deployment
+
+The deployed topology is three Cloud Run services (`desk`, `gate`,
+`counterparty`), one Cloud Run job that migrates and loads the database, a
+Cloud SQL for PostgreSQL instance with pgvector, Secret Manager secrets and two
+Cloud Scheduler jobs (the ticks), all named `csci599-a4-...`. Every container
+is built from `deploy/Dockerfile` by Cloud Build. Case state, approvals,
+payments and the checkpointer live in PostgreSQL, never in a container.
+
+Prerequisites: an authenticated `gcloud`, a project with billing enabled, and
+the owner's three secrets filled in before anything with a cost is created (the
+two model keys and the sign-in users of `deploy/seed_users.py`; the deploy
+stops and names any that is empty). Run from this directory in the locked
+environment (`uv sync --locked`):
+
+```sh
+# dry run (the default): prints every command, changes nothing
+uv run --no-sync python -m deploy.cloud.deploy --project PROJECT
+# the deploy: from a clean checkout of the commit to deploy
+uv run --no-sync python -m deploy.cloud.deploy --project PROJECT --live --record deploy-record.json
+```
+
+The live deploy enables the APIs, builds and pushes the images, creates what
+is missing (accounts, repository, secrets, the SQL instance), deploys and runs
+the migration job, then deploys the three services and the scheduler jobs; it
+can be run again after a stop. `--recreate-database` drops and rebuilds the
+application database before the migration (every row goes, the instance
+stays). The record holds the build id and the image digests, with the project
+id, the project number and the service URLs redacted.
+
+Further commands, each a dry run unless `--live` is given:
+
+| Command | Purpose |
+| --- | --- |
+| `python -m deploy.cloud.redeploy --project PROJECT --suffix SUFFIX` | A new revision of each service from the deployed images and configuration |
+| `python -m deploy.cloud.monitoring --project PROJECT --channel CHANNEL_ID` | The uptime check and alert policy of `deploy/monitoring/` |
+| `python -m deploy.cloud.teardown --project PROJECT` | Removes every resource the deploy creates, then lists what is left |
 
 ## Dependencies
 

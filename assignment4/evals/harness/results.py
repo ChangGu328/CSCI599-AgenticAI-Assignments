@@ -4,7 +4,10 @@ Evaluation output is evidence the graders read, so no secret and no unmasked ban
 (check T-SAFE-06; plan Section 6, redaction layer). Every result file of the harness (run results, their
 unscored copies, attack records, trace exports, frames, run records, indexes and summaries) is written through
 write_result, and every summary it prints through print_result. Both convert the value to plain JSON and pass
-it through the services' own redactor (servicekit.redaction.Redactor) before a byte is written:
+it through the services' Redactor before a byte is written. The harness imports no src/ module (check T-FEAT-04),
+so it runs a generated, CI-enforced copy of the cited Redactor core (evals/harness/redaction_mirror.py, generated
+by scripts/mirror_redaction.py and compared byte for byte by tests/test_m10_redaction_mirror.py), not
+src/servicekit/redaction.py itself:
 
 - the secrets of the harness's environment are registered: the value of every variable whose name names a
   credential (PASSWORD, SECRET, TOKEN, API_KEY and the like), such as A4_HARNESS_CLERK_PASSWORD and
@@ -21,17 +24,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-SOURCE = Path(__file__).resolve().parents[2] / "src"
-if str(SOURCE) not in sys.path:
-    sys.path.insert(0, str(SOURCE))
-
-from servicekit.redaction import Redactor  # noqa: E402
-from servicekit.settings import Secret  # noqa: E402
+from evals.harness.redaction_mirror import Redactor, Secret
 
 # Names of environment variables whose values are secrets.
 SECRET_VARIABLE = re.compile(r"(?i)(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY|CREDENTIAL)")

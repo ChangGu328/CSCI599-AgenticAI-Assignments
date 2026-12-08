@@ -14,7 +14,10 @@ build_vendor_link returns the routes and the middleware of the link and a report
 
 Degrade and report (AGENTS.md priority 4): no vendor token configured, no model key, or a missing database
 password leaves the service running; the health endpoint names each gap, a card of a vendor without a token
-is not found, and a turn that needs the model or the database ends its task failed with a reason.
+is not found, and a turn that needs the model or the database ends its task failed with a reason. The link also
+names, by name and never by value, a model key file that cannot be read, a model key that is absent or malformed,
+and a model_routes.json that cannot be read (counterparty.voice key_problems and read_routes): the service starts
+without routes and each turn that needs the model fails with a reason.
 """
 
 from __future__ import annotations
@@ -44,7 +47,7 @@ from .frames import FrameCapture, FrameSink, PostgresFrameSink
 from .ingress import PostgresVendorCounter, VendorCounter, VendorIngress, ingress_limits
 from .message_ids import DeduplicatingHandler, MessageIdStore
 from .tokens import VendorBinding, VendorTokens
-from .voice import VendorVoice
+from .voice import VendorVoice, key_problems, read_routes
 
 TASK_TABLE = "a2a_tasks"
 RPC_PATH = "/vendors/{code}/a2a"
@@ -131,7 +134,10 @@ def build_vendor_link(
             problems=problems,
         )
     events = events or PostgresAgentEvents(engine, build_id)
-    voice = voice or VendorVoice.from_env(env, events)
+    if voice is None:
+        routes_problem = read_routes()[1]
+        problems += [*([routes_problem] if routes_problem else []), *key_problems(env)]
+        voice = VendorVoice.from_env(env, events)
     if not voice.configured:
         problems.append("no model key for the vendor agents (ANTHROPIC_API_KEY or GEMINI_API_KEY)")
     frame_sink = frame_sink or PostgresFrameSink(engine, build_id)

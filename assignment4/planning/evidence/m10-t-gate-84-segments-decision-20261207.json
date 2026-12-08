@@ -1,0 +1,29 @@
+{
+  "schema": "a4-m10-decision-check/1",
+  "check": "T-GATE-84",
+  "passed": true,
+  "criterion": "a decision record with Status accepted, dated after the third timed run, states single take or segments; for segments it lists each segment's beats and keeps the end-to-end run's case identifier visible across cuts",
+  "decision_record": {
+    "path": "planning/decisions/0174-the-video-is-recorded-in-segments.md",
+    "sha256": "34d41a887cad5899f61917f2439b5ad9496b1e1ddc2c469882d9a4afaa71cd05",
+    "status": "accepted",
+    "captured_at_utc": "2026-12-07T13:14:00Z",
+    "choice": "segments (eleven, one per storyboard beat)"
+  },
+  "owner_prompt_record": {
+    "path": "planning/prompts/2026-12-07T131400Z-owner-chooses-to-record-the-video-in-segments.md",
+    "sha256": "b84b6af1a6c022679a6aca348d9a4181213ac87164de43216e4b931aed98e999"
+  },
+  "third_timed_run": {
+    "evidence": "planning/evidence/m10-t-gate-83-timed-rc4-20261207.json",
+    "sha256": "5fb2965ba8f6c1767ddae6c6346ef60810027c8e960a69c170b48b20072247d4",
+    "note": "T-GATE-83's timed runs are runs 1 to 3 of T-GATE-82 attempt 5, recorded before 13:01Z (ledger note 20261207T130138Z); the decision is captured at 13:14Z"
+  },
+  "measured": {
+    "accepted": true,
+    "dated_after_third_timed_run": true,
+    "segments_listed_with_beats": 11,
+    "case_identifier_rule": "ADR 0174 decision item 3: a caption bar in every segment names case 1 by its vendor invoice number and the first eight characters of its case id; segments 2 to 11 open on a page that shows it"
+  },
+  "recorded_at_utc": "2026-12-07T22:48:44Z"
+}

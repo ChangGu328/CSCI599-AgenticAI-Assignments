@@ -18,6 +18,11 @@ access and error loggers included, is redacted when it is created, and the handl
 get the redacting filter), adds the handler of unexpected errors (HTTP 500 with a fixed text; the error is
 logged, redacted) and wraps the application so that the body of every text response passes through the
 redactor before it leaves.
+
+Structured logs (check T-DEP-04). Once uvicorn has configured its loggers, serve() gives every handler the
+redacting filter and then servicekit.logjson's JSON formatter, so each line on standard output and standard error
+is one JSON object with severity, message, time, logger, service, build id and revision, which Cloud Logging reads
+as a structured entry; the redaction still runs before the formatter.
 """
 
 from __future__ import annotations
@@ -34,6 +39,7 @@ import uvicorn
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
 
+from .logjson import build_of, install_json_logs
 from .redaction import ERROR_LOGGER, ASGIApp, RedactedResponses, Redactor, install_log_redaction
 
 GRACEFUL_SECONDS = 8
@@ -103,8 +109,9 @@ def serve(app: Any, port: int) -> None:
     config = uvicorn.Config(
         harden(app), host="0.0.0.0", port=port, timeout_graceful_shutdown=GRACEFUL_SECONDS, log_level="info"
     )
-    # uvicorn configured its loggers' handlers just now; they get the redacting filter too.
+    # uvicorn configured its loggers' handlers just now; they get the redacting filter too, then the JSON formatter.
     install_log_redaction()
+    install_json_logs(build_of(app))
     server = DrainingServer(config, app.state.runtime.draining)
     factory = config.get_loop_factory()
     loop = factory() if factory is not None else asyncio.new_event_loop()

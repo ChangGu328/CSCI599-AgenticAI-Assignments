@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0174-the-video-is-recorded-in-segments.md",
+      "sha256": "34d41a887cad5899f61917f2439b5ad9496b1e1ddc2c469882d9a4afaa71cd05"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "c3449aacefc84d5ebf7ca1b89c122216a5e919db"
+  },
+  "id": "20261207T131444337066Z-decision-f6ca7aa4df",
+  "kind": "decision",
+  "previous": [
+    "20261207T131422656614Z-prompt-f975920a30"
+  ],
+  "recorded_at_utc": "2026-12-07T13:14:44.337066Z",
+  "schema": "a4-ledger/1",
+  "seal": "ee1a2fbde5db30491d008f85a9d07e215c05599c692b20f3e7356bb71746fef3",
+  "summary": "ADR 0174 (T-GATE-84): the video is recorded in eleven segments, one per storyboard beat, from one deployed run, each cut to its narration audio (548.9 s); case 1's invoice number and case id stay visible across cuts."
+}

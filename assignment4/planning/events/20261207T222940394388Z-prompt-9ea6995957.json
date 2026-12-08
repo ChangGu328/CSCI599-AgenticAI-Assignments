@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T023500Z-owner-restarts-t-gate-82-on-rc-4.md",
+      "sha256": "65bb772d0b3b41f2ae51c52d5cd29bc5285d845934ed4f9f52083ff826e2d78e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222940394388Z-prompt-9ea6995957",
+  "kind": "prompt",
+  "previous": [
+    "20261207T222932658584Z-withdrawal-f2fd2a6868"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:40.394388Z",
+  "schema": "a4-ledger/1",
+  "seal": "3d720667134ab5031bbd9d64884e264c84150b5205aae1a882ca159bc03c19e6",
+  "summary": "Prompt record recorded again under a renamed file with its capture time corrected to 02:35:00Z, before its first ledger event; the content is unchanged."
+}

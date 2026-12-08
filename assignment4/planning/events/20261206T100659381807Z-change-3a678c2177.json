@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-54-attempt-1-20261206.json",
+      "sha256": "bbbe4474945e2ccc0ace6139abd0a34031929d60dee97c2ea7155859d0b73ee2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "78e829ad6e32b72d02944a64d127e54ca3d573f7"
+  },
+  "id": "20261206T100659381807Z-change-3a678c2177",
+  "kind": "change",
+  "previous": [
+    "20261206T100659141989Z-decision-0698150fed"
+  ],
+  "recorded_at_utc": "2026-12-06T10:06:59.381807Z",
+  "schema": "a4-ledger/1",
+  "seal": "7e8c11fa196b8f2a405a7e593fcb4b912469d31d493cc007008688e866b1c5a4",
+  "summary": "gcloud --args lists carry no repeated element (harness snapshots, db_reads probes, a2a-timing and demo); first rehearsal kept as failed attempt"
+}

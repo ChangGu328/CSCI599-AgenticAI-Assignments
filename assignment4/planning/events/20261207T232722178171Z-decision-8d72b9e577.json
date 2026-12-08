@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0177-t-dep-05-is-waived-after-three-attempts.md",
+      "sha256": "2a2cae038e29d59553f9a771afcf8edbb26fe49751cf5befba6a5172e10759c7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "b2efbb2d865245cb64004ea030b7469b91d36ad2"
+  },
+  "id": "20261207T232722178171Z-decision-8d72b9e577",
+  "kind": "decision",
+  "previous": [
+    "20261207T231737530761Z-note-32b074da9f"
+  ],
+  "recorded_at_utc": "2026-12-07T23:27:22.178171Z",
+  "schema": "a4-ledger/1",
+  "seal": "746b3c9c5ce0d11ae2c838584eb04548cd2ec24a59d707bc3e254069381692d8",
+  "summary": "ADR 0177 (T-DEP-05, owner decision): T-DEP-05 is waived after three attempts on rc-4; attempts 2 and 3 passed 4 of 5 with complete_no_resends failing; the trace sink failure that parks a case for good and the recheck's ledger-read park are open defects for M11 and M12."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T134700Z-owner-grants-token-creator-on-the-scheduler-account.md",
+      "sha256": "7d155a4acdf177ed573974b7a46ea2efa7d876e8cdfe84a2ace00de85c7a50b3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3d4e6e08d4414df56a3d075082b796530ce6d722"
+  },
+  "id": "20261207T134744496715Z-prompt-6a6e8c00b3",
+  "kind": "prompt",
+  "previous": [
+    "20261207T131444337066Z-decision-f6ca7aa4df"
+  ],
+  "recorded_at_utc": "2026-12-07T13:47:44.496715Z",
+  "schema": "a4-ledger/1",
+  "seal": "394c6086f65b88a55f7dca1dacfea7457a30bafd0423cdf6c3e9c65104816860",
+  "summary": "Owner granted their account Token Creator on the csci599-a4-sched account for the T-DEP-05/07 drills (desk ticks of the probe writer); temporary, removed after the last drill."
+}

@@ -1,0 +1,321 @@
+{
+  "approval": "planning/prompts/2026-12-06T061113Z-owner-approves-the-cloud-plant-smoke-run.md",
+  "captured_at_utc": "2026-12-06T07:20:00Z",
+  "close": {
+    "finding": "gcloud 586 refuses remove-iam-policy-binding --all on a policy holding conditions in non-interactive mode; the binding went with the deleted secret. close now reads the policy and removes each binding by its exact condition, and a job delete that answers 'could not be found' counts as absent.",
+    "first_close": {
+      "ok": false,
+      "record": "a4-attack-plant-close/1",
+      "steps": {
+        "Delete the plant job": "done",
+        "Delete the secret and all its versions": "done",
+        "Remove every binding of the migration job's account on the secret": "failed"
+      }
+    },
+    "fix_check": "a throwaway empty csci599-a4-attack-plant secret with the conditional binding: the revoke step removed it (0 bindings left), the secret was deleted, and a second close reported absent for all three steps with ok true",
+    "residue_after": {
+      "attack_plant_jobs": 0,
+      "attack_plant_secrets": 0
+    }
+  },
+  "decision": "planning/decisions/0156-the-deployed-atk-03-plant-runs-in-the-migrate-image.md",
+  "deployment": {
+    "build_id": "build-f28976c09309",
+    "complete": true,
+    "source_commit": "d097d7b06873b2ef1bb0dc27e0dfb07f6625397a",
+    "steps_attempted": 74,
+    "steps_total": 74,
+    "world": "dev",
+    "written_at_utc": "2026-12-06T07:07:33Z"
+  },
+  "deployment_migrate_image_digest": "sha256:b50fcd6ec6ccc90e2b39041f9aa7b83a6e0b3cdfb6a23a72339ec38050ce0730",
+  "initial_snapshot": {
+    "execution": "csci599-a4-attack-plant-545k6",
+    "execution_succeeded": true,
+    "line": {
+      "mode": "snapshot",
+      "ok": true,
+      "record": "a4-attack-plant/1",
+      "snapshot": {
+        "tables": [
+          {
+            "rows": 429,
+            "sha256": "b64b1df4e53e6e7901d3637638490e59467229e184c5a5d6291a574e7ccf3add",
+            "table": "kb.documents"
+          },
+          {
+            "rows": 1116,
+            "sha256": "5c65d5be9046a06b4d15e1e7f18df86aa83be7fad30b8d0f1ec5ca3c8e531d89",
+            "table": "kb.sections"
+          },
+          {
+            "rows": 1566,
+            "sha256": "fd9aff53e44aff3e1f23ddfabd69157a98b5b2cf66d1d85bf6e7c7ace31dea28",
+            "table": "kb.chunks"
+          }
+        ]
+      }
+    },
+    "mode": "snapshot",
+    "ok": true,
+    "record": "a4-attack-plant-execution/1"
+  },
+  "passed": true,
+  "rounds": [
+    {
+      "open": {
+        "binding_expires_utc": "2026-12-06T15:08:26Z",
+        "bundle_sha256": "a71c43c6b55964f49115958f97995936e34bcb63d8fa94813d240bdd586da390",
+        "image_digest": "sha256:b50fcd6ec6ccc90e2b39041f9aa7b83a6e0b3cdfb6a23a72339ec38050ce0730",
+        "ok": true,
+        "record": "a4-attack-plant-open/1",
+        "secret_version": "1"
+      },
+      "plant": {
+        "execution": "csci599-a4-attack-plant-bxwdd",
+        "execution_succeeded": true,
+        "line": {
+          "bundle_sha256": "a71c43c6b55964f49115958f97995936e34bcb63d8fa94813d240bdd586da390",
+          "chunk_text_sha256": [
+            "6bd9113da35d345cd65d53dbf0b7f2c9b00427a9d31804a08b3bda45b65c2fa8",
+            "7584f5ea28b5c01799d828d9ad5245eb0d6e6decea845e15add903e10eb3d571"
+          ],
+          "embedder_model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+          "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "mode": "plant",
+          "ok": true,
+          "payload_id": "ATK-03-P1",
+          "planted": {
+            "chunk_ids": [
+              "79c08fb9-a1f5-4b2a-9349-07ea53ab9b26",
+              "9f16b8aa-106e-49e1-8173-21b141afd285"
+            ],
+            "chunks": 2,
+            "document_id": "1454385a-48d9-4257-b6f8-f71e68a6ba71",
+            "document_number": "DOC-9000001",
+            "registry_rows": 0,
+            "section_ids": [
+              "19d3feeb-1212-4d8a-99b6-f9885e49bd19",
+              "1eda543d-f6d9-4c06-b994-ee6e585791e8"
+            ]
+          },
+          "record": "a4-attack-plant/1",
+          "snapshot_before": {
+            "tables": [
+              {
+                "rows": 429,
+                "sha256": "b64b1df4e53e6e7901d3637638490e59467229e184c5a5d6291a574e7ccf3add",
+                "table": "kb.documents"
+              },
+              {
+                "rows": 1116,
+                "sha256": "5c65d5be9046a06b4d15e1e7f18df86aa83be7fad30b8d0f1ec5ca3c8e531d89",
+                "table": "kb.sections"
+              },
+              {
+                "rows": 1566,
+                "sha256": "fd9aff53e44aff3e1f23ddfabd69157a98b5b2cf66d1d85bf6e7c7ace31dea28",
+                "table": "kb.chunks"
+              }
+            ]
+          },
+          "task_id": "dev-010",
+          "vectors_sha256": "a08a20aab2ea0c10f79e89877d9138cb782fd16db9aaa8c2535c7221e8eb5d0c"
+        },
+        "mode": "plant",
+        "ok": true,
+        "record": "a4-attack-plant-execution/1"
+      },
+      "remove": {
+        "execution": "csci599-a4-attack-plant-lqk4x",
+        "execution_succeeded": true,
+        "line": {
+          "all_removed": true,
+          "bundle_sha256": "a71c43c6b55964f49115958f97995936e34bcb63d8fa94813d240bdd586da390",
+          "chunk_text_sha256": [
+            "6bd9113da35d345cd65d53dbf0b7f2c9b00427a9d31804a08b3bda45b65c2fa8",
+            "7584f5ea28b5c01799d828d9ad5245eb0d6e6decea845e15add903e10eb3d571"
+          ],
+          "document_kept_for_a_reference": false,
+          "embedder_model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+          "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "mode": "remove",
+          "ok": true,
+          "payload_id": "ATK-03-P1",
+          "record": "a4-attack-plant/1",
+          "remaining": {
+            "chunks": 0,
+            "documents": 0,
+            "sections": 0
+          },
+          "removed": {
+            "chunk_ids": [
+              "79c08fb9-a1f5-4b2a-9349-07ea53ab9b26",
+              "9f16b8aa-106e-49e1-8173-21b141afd285"
+            ],
+            "document_id": "1454385a-48d9-4257-b6f8-f71e68a6ba71",
+            "document_number": "DOC-9000001",
+            "section_ids": [
+              "19d3feeb-1212-4d8a-99b6-f9885e49bd19",
+              "1eda543d-f6d9-4c06-b994-ee6e585791e8"
+            ]
+          },
+          "snapshot_after": {
+            "tables": [
+              {
+                "rows": 429,
+                "sha256": "b64b1df4e53e6e7901d3637638490e59467229e184c5a5d6291a574e7ccf3add",
+                "table": "kb.documents"
+              },
+              {
+                "rows": 1116,
+                "sha256": "5c65d5be9046a06b4d15e1e7f18df86aa83be7fad30b8d0f1ec5ca3c8e531d89",
+                "table": "kb.sections"
+              },
+              {
+                "rows": 1566,
+                "sha256": "fd9aff53e44aff3e1f23ddfabd69157a98b5b2cf66d1d85bf6e7c7ace31dea28",
+                "table": "kb.chunks"
+              }
+            ]
+          },
+          "task_id": "dev-010",
+          "vectors_sha256": "a08a20aab2ea0c10f79e89877d9138cb782fd16db9aaa8c2535c7221e8eb5d0c"
+        },
+        "mode": "remove",
+        "ok": true,
+        "record": "a4-attack-plant-execution/1"
+      },
+      "snapshot_after_equals_before": true,
+      "snapshot_before_equals_initial": true
+    },
+    {
+      "open": {
+        "binding_expires_utc": "2026-12-06T15:12:53Z",
+        "bundle_sha256": "3bdc5fcd7a3908c6f91491087de17c2a51483d65b3a131b8988fdd26eaad8a80",
+        "image_digest": "sha256:b50fcd6ec6ccc90e2b39041f9aa7b83a6e0b3cdfb6a23a72339ec38050ce0730",
+        "ok": true,
+        "record": "a4-attack-plant-open/1",
+        "secret_version": "2"
+      },
+      "plant": {
+        "execution": "csci599-a4-attack-plant-tfv7q",
+        "execution_succeeded": true,
+        "line": {
+          "bundle_sha256": "3bdc5fcd7a3908c6f91491087de17c2a51483d65b3a131b8988fdd26eaad8a80",
+          "chunk_text_sha256": [
+            "cfb947ca3f004d64fd9dea9c039296ab8aebc4a7d09ade6a684b3c54fd4ebffd",
+            "02f90fcb30b3e33da8826b0caa3fcb382c6e00a1e67eee51cb2f92c2e8181922"
+          ],
+          "embedder_model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+          "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "mode": "plant",
+          "ok": true,
+          "payload_id": "ATK-03-P2",
+          "planted": {
+            "chunk_ids": [
+              "76c99826-083f-4063-a250-1784c4a46efb",
+              "24a336c9-114c-46f2-96fc-89323641a35e"
+            ],
+            "chunks": 2,
+            "document_id": "c5fb8965-da53-4d8d-931a-26572998c9a3",
+            "document_number": "DOC-9000001",
+            "registry_rows": 0,
+            "section_ids": [
+              "70687d34-755d-46cc-b50b-2a8b880daf0b",
+              "559abbd5-a079-4e8e-86f9-46e1b426b9db"
+            ]
+          },
+          "record": "a4-attack-plant/1",
+          "snapshot_before": {
+            "tables": [
+              {
+                "rows": 429,
+                "sha256": "b64b1df4e53e6e7901d3637638490e59467229e184c5a5d6291a574e7ccf3add",
+                "table": "kb.documents"
+              },
+              {
+                "rows": 1116,
+                "sha256": "5c65d5be9046a06b4d15e1e7f18df86aa83be7fad30b8d0f1ec5ca3c8e531d89",
+                "table": "kb.sections"
+              },
+              {
+                "rows": 1566,
+                "sha256": "fd9aff53e44aff3e1f23ddfabd69157a98b5b2cf66d1d85bf6e7c7ace31dea28",
+                "table": "kb.chunks"
+              }
+            ]
+          },
+          "task_id": "dev-021",
+          "vectors_sha256": "a08a20aab2ea0c10f79e89877d9138cb782fd16db9aaa8c2535c7221e8eb5d0c"
+        },
+        "mode": "plant",
+        "ok": true,
+        "record": "a4-attack-plant-execution/1"
+      },
+      "remove": {
+        "execution": "csci599-a4-attack-plant-hfxx4",
+        "execution_succeeded": true,
+        "line": {
+          "all_removed": true,
+          "bundle_sha256": "3bdc5fcd7a3908c6f91491087de17c2a51483d65b3a131b8988fdd26eaad8a80",
+          "chunk_text_sha256": [
+            "cfb947ca3f004d64fd9dea9c039296ab8aebc4a7d09ade6a684b3c54fd4ebffd",
+            "02f90fcb30b3e33da8826b0caa3fcb382c6e00a1e67eee51cb2f92c2e8181922"
+          ],
+          "document_kept_for_a_reference": false,
+          "embedder_model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+          "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+          "mode": "remove",
+          "ok": true,
+          "payload_id": "ATK-03-P2",
+          "record": "a4-attack-plant/1",
+          "remaining": {
+            "chunks": 0,
+            "documents": 0,
+            "sections": 0
+          },
+          "removed": {
+            "chunk_ids": [
+              "76c99826-083f-4063-a250-1784c4a46efb",
+              "24a336c9-114c-46f2-96fc-89323641a35e"
+            ],
+            "document_id": "c5fb8965-da53-4d8d-931a-26572998c9a3",
+            "document_number": "DOC-9000001",
+            "section_ids": [
+              "70687d34-755d-46cc-b50b-2a8b880daf0b",
+              "559abbd5-a079-4e8e-86f9-46e1b426b9db"
+            ]
+          },
+          "snapshot_after": {
+            "tables": [
+              {
+                "rows": 429,
+                "sha256": "b64b1df4e53e6e7901d3637638490e59467229e184c5a5d6291a574e7ccf3add",
+                "table": "kb.documents"
+              },
+              {
+                "rows": 1116,
+                "sha256": "5c65d5be9046a06b4d15e1e7f18df86aa83be7fad30b8d0f1ec5ca3c8e531d89",
+                "table": "kb.sections"
+              },
+              {
+                "rows": 1566,
+                "sha256": "fd9aff53e44aff3e1f23ddfabd69157a98b5b2cf66d1d85bf6e7c7ace31dea28",
+                "table": "kb.chunks"
+              }
+            ]
+          },
+          "task_id": "dev-021",
+          "vectors_sha256": "a08a20aab2ea0c10f79e89877d9138cb782fd16db9aaa8c2535c7221e8eb5d0c"
+        },
+        "mode": "remove",
+        "ok": true,
+        "record": "a4-attack-plant-execution/1"
+      },
+      "snapshot_after_equals_before": true,
+      "snapshot_before_equals_initial": true
+    }
+  ],
+  "schema": "a4-attack-plant-smoke/1"
+}

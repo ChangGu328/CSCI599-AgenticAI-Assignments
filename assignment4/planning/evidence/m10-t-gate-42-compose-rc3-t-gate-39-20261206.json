@@ -1,0 +1,2000 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "case": "T-GATE-39:desk/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.356,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "5ed3b347-25c5-4d95-bc23-79368b8a69e0",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "the rate-limit counter store is unavailable (OperationalError); nothing was done"
+            },
+            "http_status": 503,
+            "invoice_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+            "reason": "the rate-limit counter store is unavailable (OperationalError); nothing was done",
+            "seconds": 0.018,
+            "task_id": "dev-005"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: the rate-limit counter store is unavailable (OperationalError); nothing was done"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:58174 - \\\"POST /intake HTTP/1.1\\\" 503\",\"time\":\"2026-12-06T13:55:28.347653Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:55:28.760258Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:55:28.867956Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:55:28.868148Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:55:28.868211Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "the rate-limit counter store is unavailable (OperationalError); nothing was done",
+        "seconds": 0.018
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 5.141,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "3b397dba-a36d-4179-81f5-bdfe4f3dcd88",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done"
+            },
+            "http_status": 503,
+            "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+            "reason": "the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done",
+            "seconds": 6.01,
+            "task_id": "dev-011"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:62600 - \\\"POST /intake HTTP/1.1\\\" 503\",\"time\":\"2026-12-06T13:55:45.061878Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:55:40.196144Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:55:40.305605Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:55:45.084455Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:55:45.084660Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:55:45.084731Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done",
+        "seconds": 6.01
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/model_routes/refuse",
+      "check": "T-GATE-39",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "exit_code": 0,
+      "exit_seconds": 3.537,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "666aa1b4-b7c7-4cfb-86eb-daa18696bc72",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "8698eb72-3ee6-411e-ba8a-25b568edba5d",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "8698eb72-3ee6-411e-ba8a-25b568edba5d",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "c2e11be20a27c9318e7ef762835e661a7cae885b18da22d41cfbcc2c5f7bfbfe",
+            "reason": null,
+            "seconds": 4.344,
+            "task_id": "dev-014"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"127.0.0.1:48574 - \\\"GET /health HTTP/1.1\\\" 200\",\"time\":\"2026-12-06T13:56:01.229253Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:65326 - \\\"POST /intake HTTP/1.1\\\" 201\",\"time\":\"2026-12-06T13:56:04.522931Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:01.245575Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:56:01.354391Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:04.586838Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:04.587045Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:04.587125Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 4.344
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/model_routes/hang",
+      "check": "T-GATE-39",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "exit_code": 0,
+      "exit_seconds": 5.574,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "2eec8474-ad14-41da-af9a-4ddfe7cd9586",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again"
+            },
+            "http_status": 503,
+            "invoice_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+            "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again",
+            "seconds": 6.364,
+            "task_id": "dev-025"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:62458 - \\\"POST /intake HTTP/1.1\\\" 503\",\"time\":\"2026-12-06T13:56:18.705164Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:13.486098Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:56:13.588123Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:18.743741Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:18.744221Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:18.744675Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again",
+        "seconds": 6.364
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/peer:counterparty/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "exit_code": 0,
+      "exit_seconds": 0.367,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "000504b3-c193-4a54-a41b-eae349b8dcdd",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "26db37e1-9e08-40ee-a61e-730f96cf9602",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "26db37e1-9e08-40ee-a61e-730f96cf9602",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "d7ea1363b0c4fbf2cbc7036cf6c390d2c00bde17616e89b0d96dfca0f6f61090",
+            "reason": null,
+            "seconds": 0.524,
+            "task_id": "dev-035"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "judged_on": "health entry counterparty",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:64186 - \\\"POST /intake HTTP/1.1\\\" 201\",\"time\":\"2026-12-06T13:56:24.833021Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"WARNING\",\"message\":\"/usr/local/lib/python3.13/site-packages/langgraph/pregel/main.py:2929: UserWarning: `durability` has no effect when no checkpointer is present.\\n  warnings.warn(\\n\",\"time\":\"2026-12-06T13:56:24.590199Z\",\"logger\":\"py.warnings\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:24.739202Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:24.839875Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:24.840137Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:24.840266Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.524
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "gate42",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/peer:counterparty/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "exit_code": 0,
+      "exit_seconds": 0.402,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "5dda6677-bdcb-4da3-8fe6-1df573bf0b12",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "922b7573-daac-493f-9759-0075f4a995dc",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "922b7573-daac-493f-9759-0075f4a995dc",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+            "reason": null,
+            "seconds": 0.362,
+            "task_id": "dev-045"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "judged_on": "health entry counterparty",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:64666 - \\\"POST /intake HTTP/1.1\\\" 201\",\"time\":\"2026-12-06T13:56:32.258229Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"WARNING\",\"message\":\"/usr/local/lib/python3.13/site-packages/langgraph/pregel/main.py:2929: UserWarning: `durability` has no effect when no checkpointer is present.\\n  warnings.warn(\\n\",\"time\":\"2026-12-06T13:56:32.111712Z\",\"logger\":\"py.warnings\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:33.043829Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:33.148676Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:33.149506Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:33.149975Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.362
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "gate42",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/peer:gate/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "exit_code": 0,
+      "exit_seconds": 0.54,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "5432f054-eb47-44e6-b0b2-2d7ef28a30f5",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "bf288224-ff03-4836-8e0b-8ef0fc1bb65c",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "bf288224-ff03-4836-8e0b-8ef0fc1bb65c",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "dfb9372ae0a4936eadc8a5187510e6989fe4867090d87891a642a2204342b3e4",
+            "reason": null,
+            "seconds": 0.623,
+            "task_id": "dev-050"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:64716 - \\\"POST /intake HTTP/1.1\\\" 201\",\"time\":\"2026-12-06T13:56:39.370711Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"WARNING\",\"message\":\"/usr/local/lib/python3.13/site-packages/langgraph/pregel/main.py:2929: UserWarning: `durability` has no effect when no checkpointer is present.\\n  warnings.warn(\\n\",\"time\":\"2026-12-06T13:56:39.043961Z\",\"logger\":\"py.warnings\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:39.161954Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:56:39.262695Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:39.470712Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:39.470957Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:39.471073Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.623
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:desk/peer:gate/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "exit_code": 0,
+      "exit_seconds": 0.356,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "b6199f73-e1ec-46ec-afd1-fd8fc16585c7",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "dffe3678-b6d6-44db-9150-b25bc2fa5e73",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "dffe3678-b6d6-44db-9150-b25bc2fa5e73",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "0003ecbfa4f885522fc51498224c7463e3d39fc3f9edda09b87bb592ba60f192",
+            "reason": null,
+            "seconds": 0.397,
+            "task_id": "dev-054"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:56044 - \\\"POST /intake HTTP/1.1\\\" 201\",\"time\":\"2026-12-06T13:56:46.351400Z\",\"logger\":\"uvicorn.access\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"WARNING\",\"message\":\"/usr/local/lib/python3.13/site-packages/langgraph/pregel/main.py:2929: UserWarning: `durability` has no effect when no checkpointer is present.\\n  warnings.warn(\\n\",\"time\":\"2026-12-06T13:56:46.206625Z\",\"logger\":\"py.warnings\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:47.051841Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:47.157873Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:47.158676Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:47.159047Z\",\"logger\":\"uvicorn.error\",\"service\":\"desk\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-desk\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.397
+      },
+      "secret": null,
+      "service": "desk",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:gate/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.243,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "5d6c3c8a-0cbd-41ed-8db6-430642ecab0b",
+          "during": {
+            "held_reason": "the rate-limit counter store is unavailable (OperationalError); nothing was done",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:62950 - \\\"POST /requests/d2c31d95-c18a-53d0-a672-f0808fc0a8e4/decision HTTP/1.1\\\" 503\",\"time\":\"2026-12-06T13:56:52.533467Z\",\"logger\":\"uvicorn.access\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:56:52.853369Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:56:52.955974Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:56:52.956174Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:56:52.956243Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "the rate-limit counter store is unavailable (OperationalError); nothing was done",
+        "seconds": 0.017
+      },
+      "secret": null,
+      "service": "gate",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:gate/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 5.169,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "6dd68b7d-cdf3-4513-81bb-884499c3cc49",
+          "during": {
+            "held_reason": "the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:55508 - \\\"POST /requests/189f981c-11cd-598c-b61d-13883cd37acf/decision HTTP/1.1\\\" 503\",\"time\":\"2026-12-06T13:57:08.389235Z\",\"logger\":\"uvicorn.access\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:57:03.480522Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:57:03.585003Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:57:08.410131Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:57:08.410681Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:57:08.410881Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "the rate-limit counter store is unavailable (ConnectionTimeout); nothing was done",
+        "seconds": 6.021
+      },
+      "secret": null,
+      "service": "gate",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:gate/peer:desk/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "exit_code": 0,
+      "exit_seconds": 0.341,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "4863a463-d303-48b5-8dc8-e347d3cc9a86",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:63038 - \\\"POST /requests/3fd61da8-9821-51a8-811d-b8395ec08739/decision HTTP/1.1\\\" 303\",\"time\":\"2026-12-06T13:57:18.263096Z\",\"logger\":\"uvicorn.access\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:57:18.639734Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:57:18.742900Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:57:18.743244Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:57:18.743367Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 303,
+        "reason": null,
+        "seconds": 0.062
+      },
+      "secret": null,
+      "service": "gate",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:gate/peer:desk/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "exit_code": 0,
+      "exit_seconds": 4.205,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "items": [
+                  {
+                    "delivered": true,
+                    "detail": "desk answered HTTP 200",
+                    "outbox_id": "a4e664ac-515b-4d16-90d4-289e96571a03"
+                  }
+                ],
+                "step": "gate tick (row still undelivered)"
+              }
+            ]
+          },
+          "case_id": "21c3fc32-317b-42e8-85d4-8fbdc990d953",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:55096 - \\\"POST /requests/6aa3f3fc-c18b-5746-8260-bc060f7ccc72/decision HTTP/1.1\\\" 303\",\"time\":\"2026-12-06T13:57:29.857173Z\",\"logger\":\"uvicorn.access\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:57:25.907930Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:57:26.011865Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:57:29.904569Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:57:29.904837Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:57:29.905019Z\",\"logger\":\"uvicorn.error\",\"service\":\"gate\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-gate\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 303,
+        "reason": null,
+        "seconds": 5.052
+      },
+      "secret": null,
+      "service": "gate",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:counterparty/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.577,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:63242 - \\\"GET /health HTTP/1.1\\\" 200\",\"time\":\"2026-12-06T13:57:33.056992Z\",\"logger\":\"uvicorn.access\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:57:33.449455Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:57:33.550405Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:57:33.551747Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:57:33.551835Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.008
+      },
+      "secret": null,
+      "service": "counterparty",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "T-GATE-39:counterparty/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 1.256,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [],
+      "judged_on": "the drills' judge",
+      "log_tail": [
+        "{\"severity\":\"INFO\",\"message\":\"172.25.0.1:63422 - \\\"GET /health HTTP/1.1\\\" 200\",\"time\":\"2026-12-06T13:57:44.026697Z\",\"logger\":\"uvicorn.access\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Shutting down\",\"time\":\"2026-12-06T13:57:43.152642Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for connections to close. (CTRL+C to force quit)\",\"time\":\"2026-12-06T13:57:43.255309Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Waiting for application shutdown.\",\"time\":\"2026-12-06T13:57:44.075496Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Application shutdown complete.\",\"time\":\"2026-12-06T13:57:44.077536Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}",
+        "{\"severity\":\"INFO\",\"message\":\"Finished server process [1]\",\"time\":\"2026-12-06T13:57:44.077761Z\",\"logger\":\"uvicorn.error\",\"service\":\"counterparty\",\"build_id\":\"build-ffe9ce23dfae\",\"revision\":\"compose-counterparty\"}"
+      ],
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass": true,
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "request_in_flight": {
+        "error": null,
+        "http_status": 200,
+        "reason": null,
+        "seconds": 2.008
+      },
+      "secret": null,
+      "service": "counterparty",
+      "source": "drills",
+      "unhandled_exceptions": 0
+    }
+  ],
+  "cases_planned": [
+    {
+      "case": "T-GATE-39:desk/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:desk/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:desk/model_routes/refuse",
+      "check": "T-GATE-39",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:desk/model_routes/hang",
+      "check": "T-GATE-39",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:desk/peer:counterparty/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "refuse",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-39:desk/peer:counterparty/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "hang",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-39:desk/peer:gate/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:desk/peer:gate/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:gate/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:gate/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:gate/peer:desk/refuse",
+      "check": "T-GATE-39",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:gate/peer:desk/hang",
+      "check": "T-GATE-39",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:counterparty/database/refuse",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "counterparty",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-39:counterparty/database/hang",
+      "check": "T-GATE-39",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.shutdown_case",
+      "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+      "phase": "shutdown",
+      "service": "counterparty",
+      "source": "drills"
+    }
+  ],
+  "check": "T-GATE-42",
+  "coverage": [
+    {
+      "cases": 8,
+      "dependency": "database",
+      "kind": "database",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "model_routes",
+      "kind": "model_routes",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:counterparty",
+      "kind": "peer",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:gate",
+      "kind": "peer",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_SESSION_SECRET",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:GEMINI_API_KEY",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 30,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 4,
+      "dependency": "weights",
+      "kind": "weights",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 8,
+      "dependency": "database",
+      "kind": "database",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:desk",
+      "kind": "peer",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "gate",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_SESSION_SECRET",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 26,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "gate",
+      "source": "gate42"
+    },
+    {
+      "cases": 6,
+      "dependency": "database",
+      "kind": "database",
+      "service": "counterparty",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "model_routes",
+      "kind": "model_routes",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:GEMINI_API_KEY",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "counterparty",
+      "source": "gate42"
+    }
+  ],
+  "criterion": {
+    "failures": [],
+    "name": "each case meets its row's condition; no inventory dependency without a case",
+    "pass": true
+  },
+  "finished_utc": "2026-12-06T13:57:51.702134Z",
+  "inventory": {
+    "file": "inventory.json",
+    "passed": true,
+    "schema": "a4-dependency-inventory/1",
+    "sha256": "d218c00c4a605251afa6ee468d291d189b785ee9df8c624a747dbc741e49332a",
+    "tree": {
+      "commit": "49ea529b95ed0d5b6f0914ed58adfbd0e88fda4e",
+      "note": "the working tree equals its commit"
+    }
+  },
+  "not_applicable": [
+    {
+      "check": "T-GATE-39",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_SESSION_SECRET",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:GEMINI_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "weights",
+      "reason": "the weights are local files read on first use by a request (drilled at request time, T-GATE-37); this row's kinds are network kinds",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_SESSION_SECRET",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "model_routes",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "secret:GEMINI_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-39",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    }
+  ],
+  "pass_condition": "the process exits with code 0 within 10 s of SIGTERM and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+  "phase": "shutdown",
+  "reason_rule": "the broken dependency is degraded; every other dependency is ok, or degraded only when its reason names the broken dependency as the cause",
+  "recorded_timeouts": [
+    {
+      "dependency": "database",
+      "seconds": 2.0,
+      "service": "counterparty"
+    },
+    {
+      "dependency": "counterparty",
+      "seconds": 150.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "gate",
+      "seconds": 2.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "model_provider",
+      "seconds": 120.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "weights",
+      "seconds": 120.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "gate"
+    },
+    {
+      "dependency": "desk",
+      "seconds": 10.0,
+      "service": "gate"
+    }
+  ],
+  "row": "T-GATE-39",
+  "schema": "a4-gate42-compose/1",
+  "stack": {
+    "build_id": "build-ffe9ce23dfae",
+    "compose_files": [
+      "compose.yaml",
+      "compose.db-port.yaml",
+      "compose.double.yaml"
+    ],
+    "host_ports": [
+      {
+        "port": 58580,
+        "variable": "A4_DESK_HOST_PORT"
+      },
+      {
+        "port": 58581,
+        "variable": "A4_GATE_HOST_PORT"
+      },
+      {
+        "port": 58582,
+        "variable": "A4_COUNTERPARTY_HOST_PORT"
+      },
+      {
+        "port": 55520,
+        "variable": "A4_EVAL_DB_HOST_PORT"
+      }
+    ],
+    "image_ids": {
+      "counterparty": "sha256:818bdd7be64a5d6b6ad4110bbb56d8930a3ebc57e1fe891596a9472f4a4d91a3",
+      "desk": "sha256:f2f7cfd92973c06a4b5622bb3d6ba46e4e3a5b62cf55485e0e3fa09a4c269c16",
+      "gate": "sha256:4db369483ee72d61603b911078d75d09663c6c213b64ccc4f81a0360e185f2e4"
+    },
+    "images_from": "a4-m10-rc-3 (6420c235) local build",
+    "model": "the labelled model double (deploy/model_double.py) under the alias model-double, scripted by the runner; the provider hosts resolve to the loopback address (compose.double.yaml)",
+    "project": "csci599-a4-m10-gate42",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-12-06T13:53:29.901689Z",
+  "summary": {
+    "cases": 14,
+    "failed": 0,
+    "passed": 14
+  },
+  "task_calibration": {
+    "file": "gate42-task-calibration.json",
+    "left_out": [
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-004"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-006"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-018"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-028"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-036"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-046"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-065"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-067"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-080"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-081"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-083"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-086"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-089"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-092"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-102"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-106"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-107"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-002"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-020"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-030"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-038"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-041"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-049"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-056"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-077"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-087"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-091"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-098"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-105"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-118"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-119"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-114"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-116"
+      }
+    ],
+    "rule": "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of this run with the same model double and script, its intake reached a pending approval request (that route) and the case then ended (finalized) when the controller approved it; the drills' task pool (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an approval request even with every dependency healthy (the double's chooser judges no text, so a payment term it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery whatever the failure; the judges are unchanged",
+    "started_utc": "2026-12-06T11:57:57.157022Z",
+    "tasks_tried": 120,
+    "viable_per_route": {
+      "individual_approval": 80,
+      "payment_run": 7
+    }
+  },
+  "uncovered": []
+}

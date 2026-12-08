@@ -1,0 +1,84 @@
+{
+  "action": "create",
+  "alert_policies": [
+    {
+      "alert_strategy": {
+        "autoClose": "1800s",
+        "notificationPrompts": [
+          "OPENED",
+          "CLOSED"
+        ]
+      },
+      "channels": 1,
+      "combiner": "OR",
+      "condition_filters": [
+        "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-zTEmenQ5ryQ\" AND resource.type=\"uptime_url\""
+      ],
+      "display_name": "csci599-a4-gate-health-failing",
+      "enabled": true,
+      "policy_id": "<number>",
+      "severity": "ERROR",
+      "user_labels": {
+        "app": "csci599-a4"
+      }
+    }
+  ],
+  "finished_utc": "2026-12-06T10:52:55Z",
+  "passed": true,
+  "schema": "a4-monitoring-record/1",
+  "started_utc": "2026-12-06T10:52:48Z",
+  "steps": [
+    {
+      "command": "gcloud monitoring uptime create csci599-a4-gate-health --resource-type=uptime-url --resource-labels=host={service-host},project_id=<project> --protocol=https --port=443 --request-method=get --validate-ssl=true --path=/health --status-classes=2xx --period=15 --timeout=60 --regions=usa-iowa,usa-oregon,usa-virginia --matcher-type=matches-json-path '--matcher-content=\"ok\"' '--json-path=$.status' --json-path-matcher-type=exact-match --user-labels=app=csci599-a4 --project=<project> '--format=value(name)'",
+      "passed": true,
+      "step": "uptime check"
+    },
+    {
+      "command": "gcloud monitoring policies create '--policy={\"displayName\":\"csci599-a4-gate-health-failing\",\"documentation\":{\"subject\":\"csci599-a4: the gate health check fails\",\"content\":\"The uptime check csci599-a4-gate-health failed from more than one region: GET /health of csci599-a4-gate did not answer 2xx with status ok. The incident closes by itself once the check passes again.\",\"mimeType\":\"text/markdown\"},\"userLabels\":{\"app\":\"csci599-a4\"},\"combiner\":\"OR\",\"severity\":\"ERROR\",\"enabled\":true,\"conditions\":[{\"displayName\":\"csci599-a4-gate-health fails from more than one region\",\"conditionThreshold\":{\"filter\":\"metric.type=\\\"monitoring.googleapis.com/uptime_check/check_passed\\\" AND metric.label.check_id=\\\"csci599-a4-gate-health-zTEmenQ5ryQ\\\" AND resource.type=\\\"uptime_url\\\"\",\"aggregations\":[{\"alignmentPeriod\":\"1200s\",\"perSeriesAligner\":\"ALIGN_NEXT_OLDER\",\"crossSeriesReducer\":\"REDUCE_COUNT_FALSE\",\"groupByFields\":[\"resource.label.*\"]}],\"comparison\":\"COMPARISON_GT\",\"thresholdValue\":1,\"duration\":\"60s\",\"trigger\":{\"count\":1}}}],\"alertStrategy\":{\"autoClose\":\"1800s\",\"notificationPrompts\":[\"OPENED\",\"CLOSED\"]}}' --notification-channels=<channel> --project=<project> '--format=value(name)'",
+      "passed": true,
+      "step": "alert policy"
+    },
+    {
+      "passed": true,
+      "step": "read back one check and one policy on it with one channel"
+    }
+  ],
+  "uptime_checks": [
+    {
+      "accepted_status": [
+        {
+          "statusClass": "STATUS_CLASS_2XX"
+        }
+      ],
+      "check_id": "csci599-a4-gate-health-zTEmenQ5ryQ",
+      "content_matchers": [
+        {
+          "content": "\"ok\"",
+          "jsonPathMatcher": {
+            "jsonMatcher": "EXACT_MATCH",
+            "jsonPath": "$.status"
+          },
+          "matcher": "MATCHES_JSON_PATH"
+        }
+      ],
+      "disabled": false,
+      "display_name": "csci599-a4-gate-health",
+      "path": "/health",
+      "period": "900s",
+      "port": 443,
+      "regions": [
+        "USA_IOWA",
+        "USA_OREGON",
+        "USA_VIRGINIA"
+      ],
+      "request_method": "GET",
+      "resource_type": "uptime_url",
+      "timeout": "60s",
+      "use_ssl": true,
+      "user_labels": {
+        "app": "csci599-a4"
+      },
+      "validate_ssl": true
+    }
+  ]
+}

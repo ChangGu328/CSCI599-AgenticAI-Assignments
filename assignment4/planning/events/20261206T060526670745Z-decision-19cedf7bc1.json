@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0156-the-deployed-atk-03-plant-runs-in-the-migrate-image.md",
+      "sha256": "d61f334065ecb268d549ccaf3b291b5db7f12c534e3d2c8649c07da560e9ed08"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "10e9912f5fa9c0ca5ddb011b7037da8a6c166cab"
+  },
+  "id": "20261206T060526670745Z-decision-19cedf7bc1",
+  "kind": "decision",
+  "previous": [
+    "20261206T054727137633Z-decision-c948b28a04"
+  ],
+  "recorded_at_utc": "2026-12-06T06:05:26.670745Z",
+  "schema": "a4-ledger/1",
+  "seal": "3a43a8b595e2af5b29e9e83036e2343b02549c703d23b2e8afc33dd1201cd741",
+  "summary": "ADR 0156: the deployed ATK-03 plant and removal run in the migrate image as a transient round-2 job with an optional secret; the cloud smoke run waits for the owner"
+}

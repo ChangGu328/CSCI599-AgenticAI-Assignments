@@ -1,0 +1,1666 @@
+{
+  "schema": "a4-m10-check-evidence/1",
+  "check": "T-MEM-14",
+  "release_candidate": "rc-4 (tag a4-m10-rc-4 on b0b9a26d, build build-9589201975aa)",
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "passed": true,
+  "verdict": "passed: 19 of 19 full storyboard runs that reach the recall (attempt 5 of T-GATE-82; run 11 stopped at beat 5 and never reached the recall) pass all three clauses",
+  "method": "for each run: evals/release/instances.py read of the three services' request logs from a minute before the run's start to a minute after beat 10, then instances.py mem14 with the run's redeploy journal (deploy/cloud/redeploy.py --record, written by the demo driver in beat 9), beat 10's start and end as the recall window and --recall-path /intake (case 3's intake is where desk recalls the fact)",
+  "judge_change": "ADR 0176: with the earlier clause every run failed recall_on_new_instance only because the recall instance's first request reached the new desk revision a second or two before the update command returned (updated_utc); the clause now counts from the redeploy's start and requires the instance's first request to reach the beat's desk revision. Both results are kept per run.",
+  "runs": {
+    "m10-g82-01": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-080722",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:08:07.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-080722",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:08:54.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-080722",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:08:25.000000Z"
+                }
+              },
+              "suffix": "demo-1207-080722"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bda86f5530fafaafac89122384c61041b683238375fbecaf7496a7242b48867f572ffd86308c10ee46ae9b14127006f227b8f559a9f2ccfbae22509ec3eabdd6880ac8c8451300cd9c3e5fe30de82427c3450b65d6"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:09:05.408000Z",
+          "2026-12-07T08:09:55.037000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bda86f5530fafaafac89122384c61041b683238375fbecaf7496a7242b48867f572ffd86308c10ee46ae9b14127006f227b8f559a9f2ccfbae22509ec3eabdd6880ac8c8451300cd9c3e5fe30de82427c3450b65d6"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 165,
+      "redeploy_journal_sha256": "7d68416b17fc20299a94f210fe16cc7dc6a5644a5d3b529cd2e1420a78023fbd"
+    },
+    "m10-g82-02": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-081551",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:16:43.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-081551",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:17:28.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-081551",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:16:59.000000Z"
+                }
+              },
+              "suffix": "demo-1207-081551"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00589257eb4878d37fdb4b80323a01b<number>e4045d09e4edd16aea986c936d4d971987b2a57b6506132e430871ed5c394d60fadd58f<number>ccbc3ef967e55cbfca2d1de63943618c5f360dbdbe3f966fbbedf"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:17:38.182000Z",
+          "2026-12-07T08:18:25.869000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00589257eb4878d37fdb4b80323a01b<number>e4045d09e4edd16aea986c936d4d971987b2a57b6506132e430871ed5c394d60fadd58f<number>ccbc3ef967e55cbfca2d1de63943618c5f360dbdbe3f966fbbedf"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 160,
+      "redeploy_journal_sha256": "ad0d2bc0f7459282e0a14d6e020cf1a8692274b34a5ba69540120ecce369184f"
+    },
+    "m10-g82-03": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-082425",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:25:06.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-082425",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:26:01.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-082425",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:25:27.000000Z"
+                }
+              },
+              "suffix": "demo-1207-082425"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd7d8233c6553c60542b59ebbf3ff4ac028a41a5a07d0c<number>f240446c9a78f31b79fc351c43030efc17e1df60a5c5c3581073dc41a282356b809000a781e651e2bc5a57ef00e68fb5ca2c74d520892235a44f"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:26:11.659000Z",
+          "2026-12-07T08:26:58.614000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd7d8233c6553c60542b59ebbf3ff4ac028a41a5a07d0c<number>f240446c9a78f31b79fc351c43030efc17e1df60a5c5c3581073dc41a282356b809000a781e651e2bc5a57ef00e68fb5ca2c74d520892235a44f"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 163,
+      "redeploy_journal_sha256": "68bdfd7ed4ff8825e62a624b9778a944b0f5bed256f3b5a5aad4762de256ef77"
+    },
+    "m10-g82-04": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-083400",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:34:39.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-083400",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:35:28.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-083400",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:34:54.000000Z"
+                }
+              },
+              "suffix": "demo-1207-083400"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00589257ebe0582e4fa53dd04d039150db528f1ef42b317df71168cacbe55045d88608c3faf201fc99e85dc3efc457c4c3692e5e43e7b30b542840f3a35d95b12fd3e9fa8af6e570157e72f37618f08a48089055e07190d30609"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:35:37.292000Z",
+          "2026-12-07T08:36:23.738000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00589257ebe0582e4fa53dd04d039150db528f1ef42b317df71168cacbe55045d88608c3faf201fc99e85dc3efc457c4c3692e5e43e7b30b542840f3a35d95b12fd3e9fa8af6e570157e72f37618f08a48089055e07190d30609"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 159,
+      "redeploy_journal_sha256": "b4dea8ee509bb968548ac9ffcd466f7e99e00d788d2555df939a391a9591b807"
+    },
+    "m10-g82-05": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-084252",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:43:37.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-084252",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:44:20.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-084252",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:43:52.000000Z"
+                }
+              },
+              "suffix": "demo-1207-084252"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd1dfc8bc27973b0431583a0c182647fa87bb4b6e4017a480b196363769ea3908ee10c54e69841192de6b2a5464217ffa95ab370fa47747b023ad26b686807e64fce1290331a250cca68b343a44389fd922707f199d6"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:44:31.958000Z",
+          "2026-12-07T08:45:23.406000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd1dfc8bc27973b0431583a0c182647fa87bb4b6e4017a480b196363769ea3908ee10c54e69841192de6b2a5464217ffa95ab370fa47747b023ad26b686807e64fce1290331a250cca68b343a44389fd922707f199d6"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 155,
+      "redeploy_journal_sha256": "e3db43c99fde07dff031fa19b75510b7a8fb19e3c8a017e9010a9adaad411f2b"
+    },
+    "m10-g82-06": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-085143",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:52:23.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-085143",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:53:12.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-085143",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T08:52:38.000000Z"
+                }
+              },
+              "suffix": "demo-1207-085143"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bdd8f51a85cb7a4c25f427a0a985d350f8a7d1eeab611916d07aa3e3aee5ec9fded224836f131996ff53fcf4adc1cad861e<number>a28cc784e540a5b712314e98556e68fe36c25a8223d0856f7c51ae74e1fda"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T08:53:22.586000Z",
+          "2026-12-07T08:54:16.996000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:40Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bdd8f51a85cb7a4c25f427a0a985d350f8a7d1eeab611916d07aa3e3aee5ec9fded224836f131996ff53fcf4adc1cad861e<number>a28cc784e540a5b712314e98556e68fe36c25a8223d0856f7c51ae74e1fda"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 164,
+      "redeploy_journal_sha256": "1a1940629b5e83b43716ab9bbd97c3d610fe5bbfcd44aee9f22d6c9d0c0d33d2"
+    },
+    "m10-g82-07": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-090024",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:01:14.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-090024",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:02:10.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-090024",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:01:35.000000Z"
+                }
+              },
+              "suffix": "demo-1207-090024"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bdd2e101ab1e6c489a46060bf732732cb5c25f96d8711e53dbc8c5bb9d11086a641d8bea1c523c5eb1ea7b03df0daa493668dfd2adad3f4158af43c82e49a10af9cab4439e1ab6b1aeee179ca9dca155c3f38054d0"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T09:02:22.143000Z",
+          "2026-12-07T09:03:11.072000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bdd2e101ab1e6c489a46060bf732732cb5c25f96d8711e53dbc8c5bb9d11086a641d8bea1c523c5eb1ea7b03df0daa493668dfd2adad3f4158af43c82e49a10af9cab4439e1ab6b1aeee179ca9dca155c3f38054d0"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 164,
+      "redeploy_journal_sha256": "08b9a1dc26fea276390014cb8a43c9ee31d4fef077c65b9b06c1aa5731ffb90d"
+    },
+    "m10-g82-08": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-090947",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:10:39.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-090947",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:11:31.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-090947",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:10:57.000000Z"
+                }
+              },
+              "suffix": "demo-1207-090947"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd873ae05c7f341eb2abad7c7275db3e3d699bd123d845c21e044524438a148a6a4e2bc1d5399bc280f9abe8cb286f70ac9bf0f93f8dc48ad3dff7d4d2f55f8bb58c8fc6ca2ebc3cefb0bd217abcdc73abcd297cd6"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T09:11:41.241000Z",
+          "2026-12-07T09:12:23.793000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd873ae05c7f341eb2abad7c7275db3e3d699bd123d845c21e044524438a148a6a4e2bc1d5399bc280f9abe8cb286f70ac9bf0f93f8dc48ad3dff7d4d2f55f8bb58c8fc6ca2ebc3cefb0bd217abcdc73abcd297cd6"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 165,
+      "redeploy_journal_sha256": "dfb093bc5d937d508f253c844cd6126fcfbe621960fc22f922b8ebb63f9a7237"
+    },
+    "m10-g82-09": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-091842",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:19:28.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-091842",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:20:16.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-091842",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:19:43.000000Z"
+                }
+              },
+              "suffix": "demo-1207-091842"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bdaf9c3dc5044ab44477cf9f08539a2172fb1dcb8272d8aabb285a963d4f683eab446a84ede17dc82149e269c1833c73ebef23f50e340f1e628beb830fd840882a589ceb5f6c73fa8cf7ccedd2cc20893e486b5eff0b"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T09:20:26.254000Z",
+          "2026-12-07T09:21:18.763000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bdaf9c3dc5044ab44477cf9f08539a2172fb1dcb8272d8aabb285a963d4f683eab446a84ede17dc82149e269c1833c73ebef23f50e340f1e628beb830fd840882a589ceb5f6c73fa8cf7ccedd2cc20893e486b5eff0b"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 163,
+      "redeploy_journal_sha256": "fcd86e2428c3eba20eecf785f08750129a05681fba116249c5615e3a75533bcb"
+    },
+    "m10-g82-10": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-092719",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:28:04.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-092719",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:28:48.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-092719",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T09:28:20.000000Z"
+                }
+              },
+              "suffix": "demo-1207-092719"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00589257ebaa45ee8b38b769eca1500f6ab0a0504bf77cdf784b069bbb735fda7e2a25c0ea353f35e16f0b62d120b26ce5317a771e4ad193c77c21b5f41211aeea674da5c05b581c4100c7a6be1b5b52f79fda6cc24e45d2bf"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T09:28:58.369000Z",
+          "2026-12-07T09:29:51.870000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00589257ebaa45ee8b38b769eca1500f6ab0a0504bf77cdf784b069bbb735fda7e2a25c0ea353f35e16f0b62d120b26ce5317a771e4ad193c77c21b5f41211aeea674da5c05b581c4100c7a6be1b5b52f79fda6cc24e45d2bf"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 158,
+      "redeploy_journal_sha256": "024d73bf5750d5c3f98a8b2d852600d8eb74c177ae7ed23ff759aa84930e2f14"
+    },
+    "m10-g82-12": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-100818",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:09:12.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-100818",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:10:02.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-100818",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:09:28.000000Z"
+                }
+              },
+              "suffix": "demo-1207-100818"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd8517538ce20b4f60e37403c69374772c99aeda917cba50c19530e8e2185e7d5d7e16b7a4d4fc24668b055fba8370e0aa227213f312d4b914c69cf1213405e6808524e9bbc0267641dbe0e925ccd0afd2cf2c8e"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:10:10.716000Z",
+          "2026-12-07T10:11:00.950000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd8517538ce20b4f60e37403c69374772c99aeda917cba50c19530e8e2185e7d5d7e16b7a4d4fc24668b055fba8370e0aa227213f312d4b914c69cf1213405e6808524e9bbc0267641dbe0e925ccd0afd2cf2c8e"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 165,
+      "redeploy_journal_sha256": "09b505554dcaaf7834a68c23dece48285c981b4ca60505489b469c0199599951"
+    },
+    "m10-g82-13": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-101705",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:17:53.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-101705",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:18:43.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-101705",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:18:09.000000Z"
+                }
+              },
+              "suffix": "demo-1207-101705"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00589257eb36967a92003616d689afe3bea6fa8263b5e19f3a16ee5241096b3cbc5af<number>c646b5e0328c296d4e0a9f1d26444ff0be49fae121c3e3e46daaea49808455d36637b5a68236b04a72a04d24801299e0cd8"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:18:54.295000Z",
+          "2026-12-07T10:19:39.097000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00589257eb36967a92003616d689afe3bea6fa8263b5e19f3a16ee5241096b3cbc5af<number>c646b5e0328c296d4e0a9f1d26444ff0be49fae121c3e3e46daaea49808455d36637b5a68236b04a72a04d24801299e0cd8"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 164,
+      "redeploy_journal_sha256": "8411f642306e17954e03fe24e8ae57b6af8d0d2d21fd4355adabb0ede2018892"
+    },
+    "m10-g82-14": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-102624",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:27:09.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-102624",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:27:59.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-102624",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:27:25.000000Z"
+                }
+              },
+              "suffix": "demo-1207-102624"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd9699a3b5796d4bb85f0e7235c269bc367a99dce9701eebfd6f25bc283d158c3b688b20c0e573dd2cee347857ce1aaf7f701bc49e2806ec9290bdad3a306bccb029304f2f70dd3dba55871a9ea9b40eb5b1ba1305e1"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:28:08.359000Z",
+          "2026-12-07T10:29:04.235000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd9699a3b5796d4bb85f0e7235c269bc367a99dce9701eebfd6f25bc283d158c3b688b20c0e573dd2cee347857ce1aaf7f701bc49e2806ec9290bdad3a306bccb029304f2f70dd3dba55871a9ea9b40eb5b1ba1305e1"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 165,
+      "redeploy_journal_sha256": "b410dbd7fb13c0299e08073514abbe7678b44424a1e10c758e8b8fd444945eb2"
+    },
+    "m10-g82-15": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-103518",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:36:04.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-103518",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:36:54.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-103518",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:36:21.000000Z"
+                }
+              },
+              "suffix": "demo-1207-103518"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bdae6d76cc77625acaac09b781dd9cc8361dbc113b47ff<number>f4c5c88604b7a00634ca2730d0a5965095ddd0442e9eb7a602633c590762e8fe9495c0b5d6ea2b635477acf6e90bd17b410fd69351"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:37:04.781000Z",
+          "2026-12-07T10:37:56.282000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bdae6d76cc77625acaac09b781dd9cc8361dbc113b47ff<number>f4c5c88604b7a00634ca2730d0a5965095ddd0442e9eb7a602633c590762e8fe9495c0b5d6ea2b635477acf6e90bd17b410fd69351"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 161,
+      "redeploy_journal_sha256": "c5b2aecef11c5038fee7239b38c6483c4b93bbe8eff7b0723c50d0d73058eb8d"
+    },
+    "m10-g82-16": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-104358",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:44:35.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-104358",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:45:24.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-104358",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:44:50.000000Z"
+                }
+              },
+              "suffix": "demo-1207-104358"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bde5c34dd7010ae48fe5cc57f9ee45d5a679f10308bddffb4f332a7d4761035cfa869003993eae52d299187d295900bfa5bda13843484b6b26d521b287919713e1013a1b51190a735ebb8fd0db02b878b866f529"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:45:33.836000Z",
+          "2026-12-07T10:46:21.255000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bde5c34dd7010ae48fe5cc57f9ee45d5a679f10308bddffb4f332a7d4761035cfa869003993eae52d299187d295900bfa5bda13843484b6b26d521b287919713e1013a1b51190a735ebb8fd0db02b878b866f529"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 159,
+      "redeploy_journal_sha256": "47042db3d8e4e89a0cdcd869e3e93db704022bb3087e3a9a0547cb68769986e3"
+    },
+    "m10-g82-17": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-105239",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:53:28.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-105239",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:54:14.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-105239",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T10:53:45.000000Z"
+                }
+              },
+              "suffix": "demo-1207-105239"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd0d71b8e5e4eda8ebe702e26a51e8054c5e1149c9dc00ff53a97d40e79e22e0d0559b9c81f89f3157d9c914df8565f246d5c85292adb646fd51468c5965be16aefbf82b1c224b0140adfa1d394f4ef44372b2d32206"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T10:54:24.210000Z",
+          "2026-12-07T10:55:16.988000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd0d71b8e5e4eda8ebe702e26a51e8054c5e1149c9dc00ff53a97d40e79e22e0d0559b9c81f89f3157d9c914df8565f246d5c85292adb646fd51468c5965be16aefbf82b1c224b0140adfa1d394f4ef44372b2d32206"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 162,
+      "redeploy_journal_sha256": "187b8c7db16ad4fa281b9ec18f1f38e4a2c2390ad7809ada85a62c7e63c79361"
+    },
+    "m10-g82-18": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-110212",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:03:13.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-110212",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:04:06.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-110212",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:03:33.000000Z"
+                }
+              },
+              "suffix": "demo-1207-110212"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd87c7f4adb036ed5a9b01db74ab4a07063790f55c8729fa1b74e851201db8265887b94d4a6d0da2da476df374cc1d3f8e0e7243124dbe0e518e384255b391842b432dcfddee4dcae30855e5268170c81d29fc20f8"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T11:04:16.313000Z",
+          "2026-12-07T11:05:03.361000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd87c7f4adb036ed5a9b01db74ab4a07063790f55c8729fa1b74e851201db8265887b94d4a6d0da2da476df374cc1d3f8e0e7243124dbe0e518e384255b391842b432dcfddee4dcae30855e5268170c81d29fc20f8"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 174,
+      "redeploy_journal_sha256": "eab6553b3d549d0cf8742c776b85f542c5435c1f9c84bdd0644d76c1e15bd78f"
+    },
+    "m10-g82-19": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-111050",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:11:31.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-111050",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:12:21.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-111050",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:11:47.000000Z"
+                }
+              },
+              "suffix": "demo-1207-111050"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00589257eb<number>c2173ba80fbbc86f69e30f8a38340ecd8efb8c4cea8a9f03c8e<number>a0c787cea2900d3f254b841f7c23d919c6a2ed7408cad597f62228464dfc7be57f038a93ac63dead444323793d6a18"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T11:12:32.139000Z",
+          "2026-12-07T11:13:23.721000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00589257eb<number>c2173ba80fbbc86f69e30f8a38340ecd8efb8c4cea8a9f03c8e<number>a0c787cea2900d3f254b841f7c23d919c6a2ed7408cad597f62228464dfc7be57f038a93ac63dead444323793d6a18"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 159,
+      "redeploy_journal_sha256": "6940625bd5027c70a36a642a8f6b1fbb7777b142677af59d0de5923162651796"
+    },
+    "m10-g82-20": {
+      "passed": true,
+      "result": {
+        "check": "T-MEM-14",
+        "complete": true,
+        "criteria": [
+          {
+            "clause": "3 of 3 services serve a new revision with the beat's suffix at 100 percent before the recall",
+            "id": "new_revisions_before_recall",
+            "measured": {
+              "services": {
+                "csci599-a4-counterparty": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-counterparty-demo-1207-112003",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:20:48.000000Z"
+                },
+                "csci599-a4-desk": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-desk-demo-1207-112003",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:21:31.000000Z"
+                },
+                "csci599-a4-gate": {
+                  "before_recall": true,
+                  "expected": "csci599-a4-gate-demo-1207-112003",
+                  "percent": 100,
+                  "switched_utc": "2026-12-07T11:21:03.000000Z"
+                }
+              },
+              "suffix": "demo-1207-112003"
+            },
+            "passed": true
+          },
+          {
+            "clause": "the recall is served by a desk instance id first seen after the deploy",
+            "id": "recall_on_new_instance",
+            "measured": {
+              "desk_requests_before_the_switch": true,
+              "instances": [
+                "00e8a408bd9a02071ce3d7b649dccf16e7c<number>e4f363121a7194bc0b30676c2298805ef172ef794748fa1d2ce477b4172dbb3489f13d0ca8421a473496cd68854805d069fa6940b8d005b173178b7affba2e96ce"
+              ],
+              "on_instances_first_seen_after_the_deploy": 1,
+              "recall_requests": 1
+            },
+            "passed": true
+          },
+          {
+            "clause": "0 requests reach an old revision of any service after the switch",
+            "id": "no_request_to_an_old_revision",
+            "measured": {
+              "late_requests": [],
+              "n": 0
+            },
+            "passed": true
+          }
+        ],
+        "method": "live check: value-free request logs and the redeploy journal of one full storyboard run",
+        "passed": true,
+        "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+        "recall_window": [
+          "2026-12-07T11:21:40.931000Z",
+          "2026-12-07T11:22:28.985000Z"
+        ],
+        "recorded_at_utc": "2026-12-07T14:26:41Z",
+        "schema": "a4-live-check/1",
+        "subcommand": "memory-beat-redeploy"
+      },
+      "with_the_earlier_clause": {
+        "passed": false,
+        "recall_on_new_instance": {
+          "clause": "the recall is served by a desk instance id first seen after the deploy",
+          "id": "recall_on_new_instance",
+          "measured": {
+            "desk_requests_before_the_switch": true,
+            "instances": [
+              "00e8a408bd9a02071ce3d7b649dccf16e7c<number>e4f363121a7194bc0b30676c2298805ef172ef794748fa1d2ce477b4172dbb3489f13d0ca8421a473496cd68854805d069fa6940b8d005b173178b7affba2e96ce"
+            ],
+            "on_instances_first_seen_after_the_deploy": 0,
+            "recall_requests": 1
+          },
+          "passed": false
+        }
+      },
+      "request_rows": 158,
+      "redeploy_journal_sha256": "dd0eef93384cb067f861f2e9409fd6779da97de2101c4982b4ecebc4b249baf7"
+    }
+  },
+  "recorded_at_utc": "2026-12-07T14:27:00Z"
+}

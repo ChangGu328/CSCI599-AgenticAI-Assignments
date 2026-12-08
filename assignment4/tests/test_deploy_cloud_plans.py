@@ -144,7 +144,15 @@ class FakeHttp:
 def fake_tree(root: Path) -> None:
     """The files the staging reads: the deploy files and a minimal src/."""
     (root / "deploy").mkdir(parents=True)
-    for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py", "db_report.py"):
+    for name in (
+        "Dockerfile",
+        "launch.sh",
+        "migrate.py",
+        "seed_users.py",
+        "tick.py",
+        "db_report.py",
+        "attack_plant.py",
+    ):
         shutil.copy2(DEPLOY_ROOT / name, root / "deploy" / name)
     for package in ("servicekit", "desk", "gate", "counterparty", "desk/embedding"):
         (root / "src" / package).mkdir(parents=True)
@@ -155,6 +163,9 @@ def fake_tree(root: Path) -> None:
     for name in ("__init__.py", "apply.py", "grants.py", "catalog.py", "embed.py"):
         (root / "db" / name).write_text('"""Synthetic."""\n', encoding="ascii")
     (root / "db" / "erp.sql").write_text("-- synthetic\n", encoding="ascii")
+    for relative in build_context.MIGRATE_EVAL_MODULES:
+        (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ASSIGNMENT_ROOT / relative, root / relative)
     for world in ("dev", "demo"):
         (root / "evals" / "worlds" / world / "tables").mkdir(parents=True)
         (root / "evals" / "worlds" / world / "manifest.json").write_text("{}\n", encoding="ascii")
@@ -748,8 +759,14 @@ class DeskConfigurationTests(unittest.TestCase):
                 self.assertEqual((environment["A4_CASE_WIRING"], environment["A4_READER"]), (wiring, "model"))
         for service in (names.GATE, names.COUNTERPARTY):
             self.assertNotIn("A4_CASE_WIRING", commands.service_environment(PROJECT, service))
-        with self.assertRaises(ValueError):
-            commands.service_environment(PROJECT, names.DESK, case_wiring="skeleton")
+        # The production image ignores any other wiring (ADR 0116, item 7): the deploy offers the agent alone.
+        self.assertEqual(commands.CASE_WIRINGS, ("agent",))
+        for refused in ("skeleton", "baseline"):
+            with self.subTest(refused=refused), self.assertRaises(ValueError):
+                commands.service_environment(PROJECT, names.DESK, case_wiring=refused)
+            with self.subTest(refused=refused), self.assertRaises(ValueError):
+                deploy.build_plan(PROJECT, case_wiring=refused)
+        self.assertEqual(commands.service_environment(PROJECT, names.DESK)["A4_CASE_WIRING"], "agent")
         argvs = command_argvs(deploy.build_plan(PROJECT, case_wiring="agent"))
         desk = next(argv for argv in argvs if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
         self.assertIn("A4_CASE_WIRING=agent", next(arg for arg in desk if arg.startswith("--set-env-vars=")))

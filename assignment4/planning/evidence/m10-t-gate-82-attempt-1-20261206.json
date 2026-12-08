@@ -1,0 +1,214 @@
+{
+  "attempt": 1,
+  "causes": {
+    "beat-1": "counterparty is deployed private, so the browser's GET /status had no invoker identity and the page showed no build fields",
+    "beat-9": "the DevTools websocket of deploy/headless.py closed with 1011 keepalive ping timeout while the driver waited for the redeploy; beats 10 and 11 did not run"
+  },
+  "check": "T-GATE-82",
+  "release_candidate": "a4-m10-rc-3",
+  "runs": [
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "database": null,
+                "process_started_at": "",
+                "revision": ""
+              },
+              "name": "counterparty's status page shows its build, revision and process start"
+            }
+          ],
+          "reason": "an assertion failed",
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": {
+            "message": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+            "type": "ConnectionClosedError"
+          },
+          "failed_assertions": [],
+          "reason": "the beat raised an exception",
+          "verdict": "error"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "verdict": "not run"
+        }
+      ],
+      "beats_passed": 7,
+      "beats_total": 11,
+      "commit": "6420c2355e15f75432f7db707bcce77e93fd8553",
+      "finished_at_utc": "2026-12-06T14:32:36.692Z",
+      "run": "m10-g82-01",
+      "started_at_utc": "2026-12-06T14:26:55.875Z",
+      "verdict": "fail"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "database": null,
+                "process_started_at": "",
+                "revision": ""
+              },
+              "name": "counterparty's status page shows its build, revision and process start"
+            }
+          ],
+          "reason": "an assertion failed",
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": {
+            "message": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+            "type": "ConnectionClosedError"
+          },
+          "failed_assertions": [],
+          "reason": "the beat raised an exception",
+          "verdict": "error"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "verdict": "not run"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": "an earlier beat stopped the run",
+          "verdict": "not run"
+        }
+      ],
+      "beats_passed": 7,
+      "beats_total": 11,
+      "commit": "6420c2355e15f75432f7db707bcce77e93fd8553",
+      "finished_at_utc": "2026-12-06T14:40:15.262Z",
+      "run": "m10-g82-02",
+      "started_at_utc": "2026-12-06T14:35:54.728Z",
+      "verdict": "fail"
+    }
+  ],
+  "schema": "m10-t-gate-82-attempt-1/v1",
+  "stopped": "by the owner during run 3, after runs 1 and 2 ended at 7 of 11 beats; run 3 left no result file",
+  "verdict": "failed"
+}

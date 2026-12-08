@@ -1,0 +1,1486 @@
+{
+  "cases": [
+    {
+      "broken_dependency": "database",
+      "case": "desk-no-database",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-database",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-desk-00106-ves",
+      "old_image_digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-desk-demo-1207-112003",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:49:12.904874Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": "no answer within 2 s",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        },
+        {
+          "at_utc": "2026-12-07T11:49:20.345453Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": "probe failed: ReadTimeout",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 2,
+          "status": "degraded"
+        },
+        {
+          "at_utc": "2026-12-07T11:49:27.101267Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": "probe failed: ReadTimeout",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 3,
+          "status": "degraded"
+        },
+        {
+          "at_utc": "2026-12-07T11:49:33.876938Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": "probe failed: ReadTimeout",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 4,
+          "status": "degraded"
+        },
+        {
+          "at_utc": "2026-12-07T11:49:40.660408Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": "probe failed: ReadTimeout",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 5,
+          "status": "degraded"
+        },
+        {
+          "at_utc": "2026-12-07T11:49:47.447252Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "counterparty": {
+              "reason": null,
+              "state": "ok"
+            },
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            },
+            "weights": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 6,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the Cloud SQL connection",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-desk-00081-xnz",
+        "serving_digest_after": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-desk",
+      "tag": "t42-nodb-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [],
+        "failures": [],
+        "matched_poll": 6,
+        "pass": true
+      }
+    },
+    {
+      "broken_dependency": "secret:database",
+      "case": "desk-no-secret",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-secret",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-desk-00110-hob",
+      "old_image_digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-desk-00081-xnz",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:51:02.719398Z",
+          "configuration_problems": [
+            "secret A4_DB_PASSWORD is absent"
+          ],
+          "dependencies": {
+            "database": {
+              "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+              "state": "degraded"
+            },
+            "gate": {
+              "reason": null,
+              "state": "ok"
+            },
+            "model_provider": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": "absent or malformed",
+              "state": "degraded"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+              "state": "degraded"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the secret variable A4_DB_PASSWORD",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-desk-00083-x48",
+        "serving_digest_after": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-desk",
+      "tag": "t42-nosec-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [
+          "database",
+          "trace"
+        ],
+        "failures": [],
+        "matched_poll": 1,
+        "pass": true
+      }
+    },
+    {
+      "broken_dependency": "database",
+      "case": "gate-no-database",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-database",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-gate-00067-fen",
+      "old_image_digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-gate-demo-1207-112003",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:51:54.437337Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "database": {
+              "reason": "probe failed: OperationalError",
+              "state": "degraded"
+            },
+            "desk": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the Cloud SQL connection",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-gate-00068-bmq",
+        "serving_digest_after": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-gate",
+      "tag": "t42-nodb-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [],
+        "failures": [],
+        "matched_poll": 1,
+        "pass": true
+      }
+    },
+    {
+      "broken_dependency": "secret:database",
+      "case": "gate-no-secret",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-secret",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-gate-00071-kad",
+      "old_image_digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-gate-00068-bmq",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:52:44.278051Z",
+          "configuration_problems": [
+            "secret A4_DB_PASSWORD is absent"
+          ],
+          "dependencies": {
+            "database": {
+              "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+              "state": "degraded"
+            },
+            "desk": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:database": {
+              "reason": "absent or malformed",
+              "state": "degraded"
+            },
+            "secret:edge": {
+              "reason": null,
+              "state": "ok"
+            },
+            "secret:session": {
+              "reason": null,
+              "state": "ok"
+            },
+            "trace": {
+              "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+              "state": "degraded"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the secret variable A4_DB_PASSWORD",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-gate-00070-kdk",
+        "serving_digest_after": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-gate",
+      "tag": "t42-nosec-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [
+          "database",
+          "trace"
+        ],
+        "failures": [],
+        "matched_poll": 1,
+        "pass": true
+      }
+    },
+    {
+      "broken_dependency": "database",
+      "case": "counterparty-no-database",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-database",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-counterparty-00054-viv",
+      "old_image_digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-counterparty-demo-1207-112003",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:54:02.287608Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "a2a_link": {
+              "reason": null,
+              "state": "ok"
+            },
+            "database": {
+              "reason": "connection failed",
+              "state": "degraded"
+            },
+            "secret:database": {
+              "reason": null,
+              "state": "ok"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the Cloud SQL connection",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-counterparty-00055-pqj",
+        "serving_digest_after": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-counterparty",
+      "tag": "t42-nodb-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [],
+        "failures": [],
+        "matched_poll": 1,
+        "pass": true
+      }
+    },
+    {
+      "broken_dependency": "secret:database",
+      "case": "counterparty-no-secret",
+      "conditions": [
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Ready"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "Active"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerHealthy"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ContainerReady"
+        },
+        {
+          "reason": null,
+          "status": "True",
+          "type": "ResourcesAvailable"
+        }
+      ],
+      "create_exit_status_ok": true,
+      "kind": "no-secret",
+      "new_percent": 0,
+      "new_revision": "csci599-a4-counterparty-00058-mar",
+      "old_image_digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+      "old_percent_after_create": 100,
+      "old_revision": "csci599-a4-counterparty-00055-pqj",
+      "polls": [
+        {
+          "at_utc": "2026-12-07T11:55:28.539963Z",
+          "configuration_problems": [],
+          "dependencies": {
+            "a2a_link": {
+              "reason": "secret:database is absent: A4_DB_PASSWORD is not set: no database: the task store, the records and the trace are unavailable",
+              "state": "degraded"
+            },
+            "database": {
+              "reason": "no login attempted: secret:database is absent: A4_DB_PASSWORD is not set",
+              "state": "degraded"
+            },
+            "secret:database": {
+              "reason": "absent: A4_DB_PASSWORD is not set",
+              "state": "degraded"
+            }
+          },
+          "http_status": 200,
+          "poll": 1,
+          "status": "degraded"
+        }
+      ],
+      "ready": true,
+      "removed": "the secret variable A4_DB_PASSWORD",
+      "restore": {
+        "broken_revision_deleted": true,
+        "routing_restored": true,
+        "same_image": true,
+        "serving_after": "csci599-a4-counterparty-00057-h7j",
+        "serving_digest_after": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+        "tag_removed": true,
+        "template_restored": true
+      },
+      "routes_latest_before": true,
+      "service": "csci599-a4-counterparty",
+      "tag": "t42-nosec-rc4",
+      "tag_url_read": true,
+      "verdict": {
+        "degraded_naming_the_cause": [
+          "a2a_link",
+          "database"
+        ],
+        "failures": [],
+        "matched_poll": 1,
+        "pass": true
+      }
+    }
+  ],
+  "check": "T-GATE-42",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "csci599-a4-desk without the Cloud SQL connection is ready and its health endpoint reports database degraded",
+      "id": "desk-no-database",
+      "measured": {
+        "failures": [],
+        "matched_poll": 6,
+        "polls": 6,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "csci599-a4-desk without the secret variable A4_DB_PASSWORD is ready and its health endpoint reports secret:database degraded",
+      "id": "desk-no-secret",
+      "measured": {
+        "failures": [],
+        "matched_poll": 1,
+        "polls": 1,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "csci599-a4-gate without the Cloud SQL connection is ready and its health endpoint reports database degraded",
+      "id": "gate-no-database",
+      "measured": {
+        "failures": [],
+        "matched_poll": 1,
+        "polls": 1,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "csci599-a4-gate without the secret variable A4_DB_PASSWORD is ready and its health endpoint reports secret:database degraded",
+      "id": "gate-no-secret",
+      "measured": {
+        "failures": [],
+        "matched_poll": 1,
+        "polls": 1,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "csci599-a4-counterparty without the Cloud SQL connection is ready and its health endpoint reports database degraded",
+      "id": "counterparty-no-database",
+      "measured": {
+        "failures": [],
+        "matched_poll": 1,
+        "polls": 1,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "csci599-a4-counterparty without the secret variable A4_DB_PASSWORD is ready and its health endpoint reports secret:database degraded",
+      "id": "counterparty-no-secret",
+      "measured": {
+        "failures": [],
+        "matched_poll": 1,
+        "polls": 1,
+        "ready": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "every broken revision lost its tag and was deleted, and each service serves its release-candidate image with its routing as before",
+      "id": "restored",
+      "measured": {
+        "counterparty-no-database": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-counterparty-00055-pqj",
+          "serving_digest_after": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "tag_removed": true,
+          "template_restored": true
+        },
+        "counterparty-no-secret": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-counterparty-00057-h7j",
+          "serving_digest_after": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "tag_removed": true,
+          "template_restored": true
+        },
+        "desk-no-database": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-desk-00081-xnz",
+          "serving_digest_after": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "tag_removed": true,
+          "template_restored": true
+        },
+        "desk-no-secret": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-desk-00083-x48",
+          "serving_digest_after": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "tag_removed": true,
+          "template_restored": true
+        },
+        "gate-no-database": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-gate-00068-bmq",
+          "serving_digest_after": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "tag_removed": true,
+          "template_restored": true
+        },
+        "gate-no-secret": {
+          "broken_revision_deleted": true,
+          "routing_restored": true,
+          "same_image": true,
+          "serving_after": "csci599-a4-gate-00070-kdk",
+          "serving_digest_after": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "tag_removed": true,
+          "template_restored": true
+        }
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-demo-1207-112003 --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --tag=t42-nodb-rc4 --clear-cloudsql-instances --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00106-ves --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --remove-tags=t42-nodb-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00106-ves --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00081-xnz --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00081-xnz --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --tag=t42-nosec-rc4 --remove-secrets=A4_DB_PASSWORD --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00110-hob --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --remove-tags=t42-nosec-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-secrets=A4_DB_PASSWORD=csci599-a4-db-desk-rw:latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00110-hob --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-desk-00083-x48 --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-demo-1207-112003 --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --no-traffic --tag=t42-nodb-rc4 --clear-cloudsql-instances --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00067-fen --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-gate --remove-tags=t42-nodb-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --no-traffic --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-gate-00067-fen --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-gate --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00068-bmq --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00068-bmq --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --no-traffic --tag=t42-nosec-rc4 --remove-secrets=A4_DB_PASSWORD --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00071-kad --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-gate --remove-tags=t42-nosec-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --no-traffic --update-secrets=A4_DB_PASSWORD=csci599-a4-db-gate-rw:latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-gate-00071-kad --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-gate --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-gate-00070-kdk --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-demo-1207-112003 --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-counterparty --no-traffic --tag=t42-nodb-rc4 --clear-cloudsql-instances --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00054-viv --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-counterparty --remove-tags=t42-nodb-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-counterparty --no-traffic --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-counterparty-00054-viv --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-counterparty --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00055-pqj --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00055-pqj --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-counterparty --no-traffic --tag=t42-nosec-rc4 --remove-secrets=A4_DB_PASSWORD --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00058-mar --region=us-central1 --project=<project> '--format=json(metadata.name,status.conditions)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-counterparty --remove-tags=t42-nosec-rc4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-counterparty --no-traffic --update-secrets=A4_DB_PASSWORD=csci599-a4-db-vendor-rw:latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-counterparty-00058-mar --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-counterparty --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions describe csci599-a4-counterparty-00057-h7j --region=us-central1 --project=<project> '--format=json(metadata.name,spec.containers[].image,status.imageDigest)'",
+      "exit_status": 0
+    }
+  ],
+  "reason_rule": "the broken dependency is degraded; every other dependency is ok, or degraded only when its reason names the broken dependency as the cause",
+  "recorded_at_utc": "2026-12-07T11:56:34Z",
+  "revisions": [
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:49:11.528835Z",
+      "case": "desk-no-database",
+      "revision": "csci599-a4-desk-00106-ves"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:50:04.599021Z",
+      "case": "desk-no-database",
+      "revision": "csci599-a4-desk-00106-ves"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:51:01.395657Z",
+      "case": "desk-no-secret",
+      "revision": "csci599-a4-desk-00110-hob"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:51:17.492949Z",
+      "case": "desk-no-secret",
+      "revision": "csci599-a4-desk-00110-hob"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:51:53.063797Z",
+      "case": "gate-no-database",
+      "revision": "csci599-a4-gate-00067-fen"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:52:12.864371Z",
+      "case": "gate-no-database",
+      "revision": "csci599-a4-gate-00067-fen"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:52:42.957790Z",
+      "case": "gate-no-secret",
+      "revision": "csci599-a4-gate-00071-kad"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:52:58.535481Z",
+      "case": "gate-no-secret",
+      "revision": "csci599-a4-gate-00071-kad"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:54:00.499348Z",
+      "case": "counterparty-no-database",
+      "revision": "csci599-a4-counterparty-00054-viv"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:54:20.023682Z",
+      "case": "counterparty-no-database",
+      "revision": "csci599-a4-counterparty-00054-viv"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-12-07T11:55:26.809309Z",
+      "case": "counterparty-no-secret",
+      "revision": "csci599-a4-counterparty-00058-mar"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-12-07T11:55:44.350329Z",
+      "case": "counterparty-no-secret",
+      "revision": "csci599-a4-counterparty-00058-mar"
+    }
+  ],
+  "run_id": "rc4",
+  "schema": "a4-live-check/1",
+  "steps": [
+    {
+      "at_utc": "2026-12-07T11:49:10.028821Z",
+      "case": "desk-no-database",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:49:53.695144Z",
+      "case": "desk-no-database",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:50:01.518509Z",
+      "case": "desk-no-database",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:50:04.598976Z",
+      "case": "desk-no-database",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:50:35.123528Z",
+      "case": "desk-no-database",
+      "exit_status": 0,
+      "step": "restore the routing"
+    },
+    {
+      "at_utc": "2026-12-07T11:50:59.935389Z",
+      "case": "desk-no-secret",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:51:08.453777Z",
+      "case": "desk-no-secret",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:51:14.410467Z",
+      "case": "desk-no-secret",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:51:17.492908Z",
+      "case": "desk-no-secret",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:51:33.249273Z",
+      "case": "desk-no-secret",
+      "exit_status": 0,
+      "step": "restore the routing"
+    },
+    {
+      "at_utc": "2026-12-07T11:51:51.576299Z",
+      "case": "gate-no-database",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:00.171340Z",
+      "case": "gate-no-database",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:08.982656Z",
+      "case": "gate-no-database",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:12.864333Z",
+      "case": "gate-no-database",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:24.494186Z",
+      "case": "gate-no-database",
+      "exit_status": 0,
+      "step": "restore the routing"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:41.502308Z",
+      "case": "gate-no-secret",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:48.812313Z",
+      "case": "gate-no-secret",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:54.698687Z",
+      "case": "gate-no-secret",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:52:58.535442Z",
+      "case": "gate-no-secret",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:53:09.475340Z",
+      "case": "gate-no-secret",
+      "exit_status": 0,
+      "step": "restore the routing"
+    },
+    {
+      "at_utc": "2026-12-07T11:53:58.914718Z",
+      "case": "counterparty-no-database",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:54:06.763453Z",
+      "case": "counterparty-no-database",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:54:16.107370Z",
+      "case": "counterparty-no-database",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:54:20.023633Z",
+      "case": "counterparty-no-database",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:55:02.894369Z",
+      "case": "counterparty-no-database",
+      "exit_status": 0,
+      "step": "restore the routing"
+    },
+    {
+      "at_utc": "2026-12-07T11:55:25.312078Z",
+      "case": "counterparty-no-secret",
+      "exit_status": 0,
+      "step": "create the broken revision without traffic, with a tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:55:33.769469Z",
+      "case": "counterparty-no-secret",
+      "exit_status": 0,
+      "step": "remove the tag"
+    },
+    {
+      "at_utc": "2026-12-07T11:55:40.551857Z",
+      "case": "counterparty-no-secret",
+      "exit_status": 0,
+      "step": "restore the template as deployed"
+    },
+    {
+      "at_utc": "2026-12-07T11:55:44.350281Z",
+      "case": "counterparty-no-secret",
+      "exit_status": 0,
+      "step": "delete the broken revision"
+    },
+    {
+      "at_utc": "2026-12-07T11:56:31.440829Z",
+      "case": "counterparty-no-secret",
+      "exit_status": 0,
+      "step": "restore the routing"
+    }
+  ],
+  "subcommand": "cloud-startup"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc3-t-gate-36-20261206.json",
+      "sha256": "8e5ec77c4a7d123ad7bae593d5456bada93c1fb974cc57086754a504dd8ccfc2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "a8de8e5351cf7680fb505f47a91e6338d2f0fecb"
+  },
+  "id": "20261206T135906858188Z-change-711f043e58",
+  "kind": "change",
+  "previous": [
+    "20261206T125249668362Z-change-18ed1d963b"
+  ],
+  "recorded_at_utc": "2026-12-06T13:59:06.858188Z",
+  "schema": "a4-ledger/1",
+  "seal": "0d296fc9e5bd524069f0bc3ba8fd3cecd9909a07c26bb1b926abcaf288b3f60c",
+  "summary": "T-GATE-42 Compose on images built from a4-m10-rc-3 (local build build-ffe9ce23dfae): 174 of 174 cases pass across T-GATE-36 (116), T-GATE-37 (24), T-GATE-38 (20) and T-GATE-39 (14); one case used the fresh-volume retry of ADR 0168"
+}

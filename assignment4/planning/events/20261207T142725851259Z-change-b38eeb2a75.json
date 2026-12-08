@@ -1,0 +1,18 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "29e9d21ee5f128f547bc01c90b485d97e6a5e496"
+  },
+  "id": "20261207T142725851259Z-change-b38eeb2a75",
+  "kind": "change",
+  "previous": [
+    "20261206T082002396290Z-prompt-f5373e585d",
+    "20261207T141934152958Z-prompt-6ecb800984"
+  ],
+  "recorded_at_utc": "2026-12-07T14:27:25.851259Z",
+  "schema": "a4-ledger/1",
+  "seal": "67b93fa3c3743f6c2a9dc46a5e20e93af7af8fb40948494d7c6fa11fd7c8b7e6",
+  "summary": "instances.py mem14: new instances count from the redeploy journal's started_utc and must first reach the beat's desk revision (ADR 0176); test added."
+}

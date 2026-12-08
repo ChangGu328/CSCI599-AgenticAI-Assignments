@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-41-rc3-compare-20261206.json",
+      "sha256": "f3643f02e7575c31b3a140fe72bda4245ae8c8efc6eb2380822a091d553c9982"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "f75618f75b51219284f80d39391094aeb7e0f619"
+  },
+  "id": "20261206T125249668362Z-change-18ed1d963b",
+  "kind": "change",
+  "previous": [
+    "20261206T123756258686Z-change-b4586bd7c5"
+  ],
+  "recorded_at_utc": "2026-12-06T12:52:49.668362Z",
+  "schema": "a4-ledger/1",
+  "seal": "50736fd15c7dd6471e6a7f6a23e8517eb73c1c04a0f2807e8fd12618df45e4a6",
+  "summary": "Release candidate 3 deployed (6420c235, build build-fe100d9b206e, dev world, database rebuilt); desk and gate ok; RC3 record written; T-GATE-41 and the T-OBJ-02 image part pass against the live services; supersedes the rc-2 comparison"
+}

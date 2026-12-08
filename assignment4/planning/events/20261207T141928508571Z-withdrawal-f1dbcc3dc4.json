@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "5c880b84b7b616a114b47da359a13c6c1c27a184"
+  },
+  "id": "20261207T141928508571Z-withdrawal-f1dbcc3dc4",
+  "kind": "withdrawal",
+  "previous": [
+    "20261207T141921126281Z-prompt-1eb5befc20"
+  ],
+  "recorded_at_utc": "2026-12-07T14:19:28.508571Z",
+  "schema": "a4-ledger/1",
+  "seal": "0442de58636507532b3d23d5ed31335c41b947435e75a86f2b0f6dff4d2bdf5d",
+  "summary": "Withdrawn: its captured-at time (14:21:00Z) was later than its event; re-recorded with 14:19:00Z.",
+  "withdraws": {
+    "event": "20261207T141921126281Z-prompt-1eb5befc20",
+    "path": "planning/prompts/2026-12-07T142100Z-owner-asks-to-finish-m10-acceptance-quickly.md",
+    "sha256": "0947e328635f20bec0544eeefb23608ff58416f7b48ad8a2d0879e84133a28fd"
+  }
+}

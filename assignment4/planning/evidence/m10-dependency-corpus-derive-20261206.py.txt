@@ -1,0 +1,293 @@
+"""Builds the T-SRC-08 dependency corpus manifest and copies the existing corpus roots, outside the repository.
+
+Reads only files already on disk (no network). Writes:
+- <corpus>/dependency-corpus-20261206.json (schema a4-template-corpus/1), root <corpus>;
+- <corpus>/derived/...: the code blocks of every docs page (md, rst, txt, ipynb, PKG-INFO), one .py file each;
+- <corpus>/existing/<manifest stem>/...: a copy of each existing manifest's template files, found in the candidate
+  roots by SHA-256, and <corpus>/existing-roots.json naming manifest -> root.
+Never overwrites a file whose bytes differ. Never deletes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+CORPUS = Path(sys.argv[1])
+REPO = Path(sys.argv[2])
+CANDIDATE_ROOTS = [Path(p) for p in sys.argv[3:]]
+DOC_SUFFIXES = (".md", ".rst", ".txt", ".ipynb")
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_new(path: Path, data: bytes) -> None:
+    if path.exists():
+        if path.read_bytes() != data:
+            raise SystemExit(f"refusing to overwrite a different file: {path}")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+PROMPT = re.compile(r"^(\s*)(?:>>>|\.\.\.)( |$)")
+
+
+def strip_prompts(lines: list[str]) -> list[str]:
+    if any(PROMPT.match(line) for line in lines):
+        kept = []
+        for line in lines:
+            match = PROMPT.match(line)
+            if match:
+                kept.append(match.group(1) + line[match.end() :])
+        return kept
+    return lines
+
+
+def dedent(lines: list[str]) -> list[str]:
+    widths = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
+    cut = min(widths) if widths else 0
+    return [line[cut:] for line in lines]
+
+
+def md_blocks(text: str) -> list[list[str]]:
+    blocks, current, fence = [], None, None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if current is None:
+            match = re.match(r"(`{3,}|~{3,})", stripped)
+            if match:
+                current, fence = [], match.group(1)
+        elif stripped.startswith(fence or "```"):
+            blocks.append(dedent(current))
+            current, fence = None, None
+        else:
+            current.append(line)
+    return blocks
+
+
+def rst_blocks(text: str) -> list[list[str]]:
+    lines = text.splitlines()
+    blocks: list[list[str]] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        directive = re.match(r"\s*\.\. (?:code-block|code|sourcecode|testcode|doctest|ipython)::", line)
+        literal = line.rstrip().endswith("::") and not line.lstrip().startswith("..")
+        if directive or literal:
+            base = len(line) - len(line.lstrip())
+            index += 1
+            # options of a directive
+            while index < len(lines) and re.match(r"\s+:[\w-]+:", lines[index]):
+                index += 1
+            block = []
+            while index < len(lines):
+                current = lines[index]
+                if current.strip() and len(current) - len(current.lstrip()) <= base:
+                    break
+                block.append(current)
+                index += 1
+            while block and not block[-1].strip():
+                block.pop()
+            if any(item.strip() for item in block):
+                blocks.append(dedent(block))
+            continue
+        if PROMPT.match(line):
+            block = []
+            while index < len(lines) and lines[index].strip():
+                block.append(lines[index])
+                index += 1
+            blocks.append(dedent(block))
+            continue
+        index += 1
+    return blocks
+
+
+def notebook_blocks(data: bytes) -> list[list[str]]:
+    try:
+        value = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return []
+    blocks = []
+    for cell in value.get("cells", []) if isinstance(value, dict) else []:
+        if isinstance(cell, dict) and cell.get("cell_type") == "code":
+            source = cell.get("source")
+            text = "".join(source) if isinstance(source, list) else str(source or "")
+            blocks.append(text.splitlines())
+    return blocks
+
+
+def code_of(name: str, data: bytes) -> str:
+    if name.endswith(".ipynb"):
+        blocks = notebook_blocks(data)
+    else:
+        text = data.decode("utf-8", errors="replace")
+        if name.endswith(".md"):
+            blocks = md_blocks(text)
+        elif name.endswith((".rst", ".txt")):
+            blocks = rst_blocks(text)
+        else:  # PKG-INFO and README of either syntax
+            blocks = md_blocks(text) + rst_blocks(text)
+    out = []
+    for block in blocks:
+        body = strip_prompts(block)
+        if any(line.strip() for line in body):
+            out.append("\n".join(body).rstrip() + "\n")
+    return "\n".join(out)
+
+
+def is_doc(path: str) -> bool:
+    return path.endswith(DOC_SUFFIXES) or path.endswith("PKG-INFO") or Path(path).name.upper().startswith("README")
+
+
+def main() -> None:
+    draft = json.loads((CORPUS / "dependency-corpus-draft.json").read_bytes())
+    docs = json.loads((CORPUS / "supplement-dependency-docs-draft.json").read_bytes())
+    recorded = json.loads((CORPUS / "supplement-recorded-sources-draft.json").read_bytes())
+    upstream = json.loads((CORPUS / "upstream-download-list.json").read_bytes())
+
+    templates: list[dict] = []
+    seen: set[str] = set()
+
+    def add(entry: dict) -> None:
+        if entry["path"] in seen:
+            return
+        body = (CORPUS / entry["path"]).read_bytes()
+        if sha(body) != entry["sha256"]:
+            raise SystemExit(f"digest mismatch: {entry['path']}")
+        seen.add(entry["path"])
+        templates.append(entry)
+
+    def add_derived(origin: dict) -> None:
+        body = (CORPUS / origin["path"]).read_bytes()
+        code = code_of(origin["path"], body)
+        if not code.strip():
+            return
+        data = code.encode("utf-8")
+        target = f"derived/{origin['path']}.code.py"
+        write_new(CORPUS / target, data)
+        entry = {
+            "path": target,
+            "sha256": sha(data),
+            "size": len(data),
+            "kind": "code blocks of a docs page, extracted (" + origin["kind"] + ")",
+            "origin": "derived",
+            "derived_from": {"path": origin["path"], "sha256": origin["sha256"]},
+            "source": origin["source"],
+        }
+        for key in ("dependency", "version"):
+            if key in origin:
+                entry[key] = origin[key]
+        add(entry)
+
+    for group in (draft["templates"], docs["templates"], recorded["templates"]):
+        for item in group:
+            entry = dict(item)
+            entry["path"] = "extracted/" + item["path"]
+            add(entry)
+            if is_doc(item["path"]):
+                add_derived(entry)
+
+    absent = [item for item in upstream["files"] if item["in_extracted_sdist"] == "absent"]
+    for item in absent:
+        owner, repo = item["repository"].split("/")
+        path = f"upstream/{owner}/{repo}/{item['commit']}/{item['path']}"
+        body = (CORPUS / path).read_bytes()
+        blob = hashlib.sha1(b"blob %d\0" % len(body) + body).hexdigest()
+        if blob != item["blob_sha"]:
+            raise SystemExit(f"blob mismatch: {path}")
+        entry = {
+            "path": path,
+            "sha256": sha(body),
+            "size": len(body),
+            "kind": "upstream docs or example file at the commit of the locked version's tag",
+            "origin": "downloaded",
+            "dependency": item["dependency"],
+            "version": item["version"],
+            "repository": item["repository"],
+            "tag": item["tag"],
+            "commit": item["commit"],
+            "blob_sha1": item["blob_sha"],
+            "source": f"{item['repository']} {item['tag']} ({item['dependency']} {item['version']} in uv.lock): "
+            + item["raw_url"],
+        }
+        add(entry)
+        if is_doc(item["path"]):
+            add_derived(entry)
+
+    by_dep: dict[str, int] = {}
+    for entry in templates:
+        if "dependency" in entry:
+            by_dep[entry["dependency"]] = by_dep.get(entry["dependency"], 0) + 1
+    repos: dict[str, dict] = {}
+    for item in upstream["files"]:
+        repos.setdefault(item["dependency"], {"repository": item["repository"], "tag": item["tag"], "commit": item["commit"]})
+    dependencies = []
+    for dep in draft["dependencies"]:
+        count = by_dep.get(dep["name"], 0)
+        dependencies.append(
+            {
+                "name": dep["name"],
+                "version": dep["version"],
+                "requirements": dep.get("requirements"),
+                "groups": dep.get("groups"),
+                "examples": "pinned" if count else "not downloaded yet",
+                "templates": count,
+                "sources": dep.get("sources", []) + ([repos[dep["name"]]] if dep["name"] in repos else []),
+            }
+        )
+
+    manifest = {
+        "schema": "a4-template-corpus/1",
+        "check": "T-SRC-08",
+        "label": "dependency corpus of the release candidate: the docs code and examples of each direct dependency at "
+        "its locked version (distribution files, upstream docs and examples at the tag's commit, and the code blocks "
+        "extracted from every docs page), plus the ledger-recorded a2a-sdk sources",
+        "corpus_root": "the folder that holds this manifest (outside the repository)",
+        "handling": "every distribution was verified against uv.lock by size and SHA-256 and extracted path-safely; "
+        "every upstream file was verified against its git blob hash; derived files hold only the code blocks of their "
+        "origin, which is pinned beside them; all files are read as text, never imported or run",
+        "drafted_from": draft.get("drafted_from"),
+        "dependencies": dependencies,
+        "templates": templates,
+    }
+    data = (json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
+    write_new(CORPUS / "dependency-corpus-20261206.json", data)
+    print("templates", len(templates), "derived", sum(1 for t in templates if t["origin"] == "derived"))
+    print("dependencies not pinned", [d["name"] for d in dependencies if d["examples"] != "pinned"])
+
+    # existing manifests: find each one's root and copy its templates
+    roots = {}
+    for manifest_path in sorted((REPO / "planning/evidence").glob("*.json")):
+        value = json.loads(manifest_path.read_bytes())
+        if not isinstance(value, dict) or value.get("schema") != "a4-template-corpus/1":
+            continue
+        wanted = [(t["path"], t["sha256"]) for t in value["templates"]]
+        chosen = None
+        for root in CANDIDATE_ROOTS:
+            if all((root / p).is_file() and sha((root / p).read_bytes()) == s for p, s in wanted):
+                chosen = root
+                break
+        if chosen is None:
+            print("NO ROOT for", manifest_path.name)
+            continue
+        target = CORPUS / "existing" / manifest_path.stem
+        for p, _ in wanted:
+            write_new(target / p, (chosen / p).read_bytes())
+        roots[manifest_path.name] = {"root": f"existing/{manifest_path.stem}", "templates": len(wanted)}
+    write_new(
+        CORPUS / "existing-roots.json",
+        (json.dumps(roots, indent=1, sort_keys=True) + "\n").encode("ascii"),
+    )
+    print("existing manifests", len(roots))
+    _ = shutil
+
+
+if __name__ == "__main__":
+    main()

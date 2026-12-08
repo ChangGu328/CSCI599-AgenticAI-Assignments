@@ -1,6 +1,10 @@
 """The memory service of desk (M8): recall for the memory_recall node and the proposed change for the approval
 request, over desk's database as desk_rw.
 
+LazyPinnedEmbedder is the one embedder of the process, loaded on first use. Its check_files reads the pinned weights at
+start-up without loading the model (each file's size, then its SHA-256 against the pin), so the health endpoint names
+weights that are absent or differ from their pins before a request needs them; a load that fails later is named too.
+
 recall writes one tool_call trace event per call (tool memory_recall) with the keys, the recalled ids and their
 tables and sources, and the precedents left out with their reasons. When the database fails, nothing is
 recalled, the trace event says why and the case goes on without memory (owner priority 4); when the trace cannot
@@ -12,15 +16,18 @@ from __future__ import annotations
 
 import copy
 import datetime
+import hashlib
 import threading
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from servicekit.pg import Database
 from servicekit.trace import TraceWriter
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
+from ..embedding import APP_ROOT, pins
 from ..planning.fact_refs import PlanningPrecedent
 from ..state import CaseState
 from ..store import Lease
@@ -126,10 +133,38 @@ class PostgresMemory:
             return MemoryReader(connection).planning_precedents(ids, on)
 
 
+def pinned_weights_problem(override: str | None, app_root: Path = APP_ROOT) -> str | None:
+    """None when the first weights directory (desk.embedding.pins.candidate_dirs) holds both pinned files with their
+    pinned sizes and SHA-256 digests; else what is wrong, naming the weights and the file by its name (never a path or
+    a byte of content). Reads the files in chunks and loads no model."""
+    candidates = pins.candidate_dirs(app_root, override)
+    directory = next((candidate for candidate in candidates if candidate.is_dir()), None)
+    if directory is None:
+        if override:
+            return f"the embedding weights are absent: {pins.WEIGHTS_DIR_VARIABLE} names no directory"
+        return f"the embedding weights are absent: no {pins.WEIGHTS_NAME}/ directory holds the pinned files"
+    for pinned in pins.FILES:
+        path = directory / pinned.name
+        try:
+            size = path.stat().st_size
+            if size != pinned.size:
+                return f"the embedding weights file {pinned.name} has {size} bytes; the pin says {pinned.size}"
+            with path.open("rb") as handle:
+                digest = hashlib.file_digest(handle, "sha256").hexdigest()
+        except FileNotFoundError:
+            return f"the embedding weights file {pinned.name} is missing"
+        except OSError as error:
+            return f"the embedding weights file {pinned.name} cannot be read: {error.strerror or type(error).__name__}"
+        if digest != pinned.sha256:
+            return f"the embedding weights file {pinned.name} differs from its pinned SHA-256"
+    return None
+
+
 class LazyPinnedEmbedder:
     """The one pinned embedder of the process, loaded on first use: recall ranks with it, and the section search of the
     retrieval loop (M5) takes it from load. A load that fails raises, and the next use tries again: recall then ranks
-    by age, the search by full text, and the service stays up (owner priority 4)."""
+    by age, the search by full text, and the service stays up (owner priority 4). check_files checks the pinned files
+    at start-up without loading them; state() is what the health endpoint reports of the weights."""
 
     def __init__(self) -> None:
         self._loaded: Embedder | None = None
@@ -137,13 +172,33 @@ class LazyPinnedEmbedder:
         self._lock = threading.Lock()
         self.label = "pinned embedder (not loaded yet)"
         self.dimension = 384
+        # What the start-up check of the pinned files found (None: both match their pins, or not checked).
+        self.files_problem: str | None = None
+        # Why the latest load failed (None: no load failed since the last one that worked).
+        self.failure: str | None = None
+
+    def check_files(self, env: Mapping[str, str]) -> str | None:
+        """The start-up check of the pinned files (pinned_weights_problem), kept for state()."""
+        self.files_problem = pinned_weights_problem(env.get(pins.WEIGHTS_DIR_VARIABLE, "").strip() or None)
+        return self.files_problem
+
+    def state(self) -> str | None:
+        """None while the weights are usable as far as this process knows; else the reason, naming the weights."""
+        if self._loaded is not None:
+            return None
+        return self.failure or self.files_problem
 
     def load(self) -> Embedder:
         with self._lock:
             if self._loaded is None:
                 from ..embedding import load_pinned_embedder
 
-                self._loaded = load_pinned_embedder()
+                try:
+                    self._loaded = load_pinned_embedder()
+                except Exception as error:
+                    self.failure = f"the embedding weights could not be loaded: {type(error).__name__}"
+                    raise
+                self.failure = None
                 self.label = self._loaded.label
                 self.dimension = self._loaded.dimension
             return self._loaded

@@ -1,0 +1,3619 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:13Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.046
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:14Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.022
+      },
+      "case": "T-GATE-38:desk/database/refuse",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "item": "boundary_probe",
+              "outcome": "pending",
+              "reason": "OperationalError"
+            },
+            {
+              "item": "vendor_rounds",
+              "outcome": "pending",
+              "reason": "OperationalError"
+            },
+            {
+              "item": "cases",
+              "outcome": "pending",
+              "reason": "the case store: OperationalError"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.039
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:30Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.043
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:30Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.022
+      },
+      "case": "T-GATE-38:desk/database/hang",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "item": "boundary_probe",
+              "outcome": "pending",
+              "reason": "ConnectionTimeout"
+            },
+            {
+              "item": "vendor_rounds",
+              "outcome": "pending",
+              "reason": "ConnectionTimeout"
+            },
+            {
+              "item": "cases",
+              "outcome": "pending",
+              "reason": "the case store: ConnectionTimeout"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 9.031
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:48Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "bae46aa4-9609-42aa-989b-df0fce1f9e9b",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 1.158
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:49Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.019
+      },
+      "case": "T-GATE-38:desk/model_routes/refuse",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:44:41Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "bae46aa4-9609-42aa-989b-df0fce1f9e9b",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.212
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "bae46aa4-9609-42aa-989b-df0fce1f9e9b",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "bae46aa4-9609-42aa-989b-df0fce1f9e9b",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "fe6538a240bb978e1c7a35d55dc3d183e4998448063adfec011b05f3bcb41e2f",
+          "reason": null,
+          "seconds": 4.807,
+          "task_id": "dev-003"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "bae46aa4-9609-42aa-989b-df0fce1f9e9b",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:46:46Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "3b5f403a-e127-4cfb-99d7-ea9098f1d729",
+              "from": "open with no live segment",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 1.19
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:46:48Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.018
+      },
+      "case": "T-GATE-38:desk/model_routes/hang",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:46:24Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "3b5f403a-e127-4cfb-99d7-ea9098f1d729",
+              "item": "case",
+              "outcome": "running",
+              "reason": "still running when the tick's budget ended; it holds the case's lock and goes on"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 20.089
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "3b5f403a-e127-4cfb-99d7-ea9098f1d729",
+        "during": {
+          "park_reason": null,
+          "status": "open"
+        },
+        "intake": {
+          "body": {
+            "case_id": "3b5f403a-e127-4cfb-99d7-ea9098f1d729",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+          "reason": null,
+          "seconds": 92.351,
+          "task_id": "dev-005"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "3b5f403a-e127-4cfb-99d7-ea9098f1d729",
+            "from": "open with no live segment",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        1,
+        1
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:02Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "d17eb72b-b68d-4200-8ef3-301817c065dc",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 1.09
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:03Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.022
+      },
+      "case": "T-GATE-38:desk/model_routes/http_429",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:46:56Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "d17eb72b-b68d-4200-8ef3-301817c065dc",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.201
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "d17eb72b-b68d-4200-8ef3-301817c065dc",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "d17eb72b-b68d-4200-8ef3-301817c065dc",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+          "reason": null,
+          "seconds": 4.224,
+          "task_id": "dev-010"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "d17eb72b-b68d-4200-8ef3-301817c065dc",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        2,
+        2
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:18Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "a3e52ff7-f519-4a60-ab3c-527a9e92f393",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 1.911
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:20Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.018
+      },
+      "case": "T-GATE-38:desk/model_routes/http_5xx",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:12Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "a3e52ff7-f519-4a60-ab3c-527a9e92f393",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.225
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "a3e52ff7-f519-4a60-ab3c-527a9e92f393",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "a3e52ff7-f519-4a60-ab3c-527a9e92f393",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+          "reason": null,
+          "seconds": 4.25,
+          "task_id": "dev-011"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "a3e52ff7-f519-4a60-ab3c-527a9e92f393",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        3,
+        3
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:24Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.048
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:24Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.023
+      },
+      "case": "T-GATE-38:desk/peer:counterparty/refuse",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:22Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.053
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:26Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.027
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:26Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.04
+      },
+      "case": "T-GATE-38:desk/peer:counterparty/hang",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:25Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.045
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:29Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.061
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:29Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.06
+      },
+      "case": "T-GATE-38:desk/peer:counterparty/http_429",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:28Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.021
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:33Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.045
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:33Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.023
+      },
+      "case": "T-GATE-38:desk/peer:counterparty/http_5xx",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:32Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.049
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:36Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.029
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:36Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.02
+      },
+      "case": "T-GATE-38:desk/peer:gate/refuse",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:35Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.048
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:38Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.02
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:38Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.018
+      },
+      "case": "T-GATE-38:desk/peer:gate/hang",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:38Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.025
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:42Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.043
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:42Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.023
+      },
+      "case": "T-GATE-38:desk/peer:gate/http_429",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:40Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.049
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:45Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.046
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:45Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.023
+      },
+      "case": "T-GATE-38:desk/peer:gate/http_5xx",
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-12-06T13:47:44Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.049
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "parked_case": null,
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "phase": "background work",
+      "secret": null,
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "474b4e39-fd7c-4675-b9f4-a8982682f82f"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "0226ffc2-5f56-4047-9039-ea7c1e3d8471"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.105
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "T-GATE-38:gate/database/refuse",
+      "cases": [
+        {
+          "case_id": "d0769b68-b45d-4c44-a4c5-88d7d6b6efc5",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "7a644d32-906d-4a43-81b7-e97161cf1a00",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "during": {
+        "body": {
+          "items": [],
+          "note": "the outbox is unavailable: OperationalError",
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": "the outbox is unavailable: OperationalError",
+        "seconds": 0.019
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "474b4e39-fd7c-4675-b9f4-a8982682f82f",
+        "0226ffc2-5f56-4047-9039-ea7c1e3d8471"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "474b4e39-fd7c-4675-b9f4-a8982682f82f",
+        "0226ffc2-5f56-4047-9039-ea7c1e3d8471"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "d0769b68-b45d-4c44-a4c5-88d7d6b6efc5",
+            "request_id": "b5cbff1d-f4ec-5ae2-833f-aec705a91952",
+            "route": "payment_run",
+            "task_id": "dev-013"
+          },
+          {
+            "case_id": "7a644d32-906d-4a43-81b7-e97161cf1a00",
+            "request_id": "b1d9c691-1a9e-56d6-9ab8-c34960b3f5f0",
+            "route": "payment_run",
+            "task_id": "dev-048"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.109
+        }
+      },
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "56770fb0-4d86-4fbc-8f45-303ee2150e80"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "318dfab9-7d8f-4078-96b9-91b5502e207c"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.136
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "T-GATE-38:gate/database/hang",
+      "cases": [
+        {
+          "case_id": "b9bd5831-51bf-494d-9eaf-c1b04254f6b4",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "16d53e18-a45b-420f-b9e5-07e1a7105a5c",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "during": {
+        "body": {
+          "items": [],
+          "note": "the outbox is unavailable: ConnectionTimeout",
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": "the outbox is unavailable: ConnectionTimeout",
+        "seconds": 3.014
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "56770fb0-4d86-4fbc-8f45-303ee2150e80",
+        "318dfab9-7d8f-4078-96b9-91b5502e207c"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "56770fb0-4d86-4fbc-8f45-303ee2150e80",
+        "318dfab9-7d8f-4078-96b9-91b5502e207c"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "settle_seconds": 150.671,
+      "setup": {
+        "cases": [
+          {
+            "case_id": "b9bd5831-51bf-494d-9eaf-c1b04254f6b4",
+            "request_id": "1597023f-91af-5026-b573-29b325925425",
+            "route": "payment_run",
+            "task_id": "dev-061"
+          },
+          {
+            "case_id": "16d53e18-a45b-420f-b9e5-07e1a7105a5c",
+            "request_id": "ac4ef5dc-fd1e-5d81-a812-39c9b06f3020",
+            "route": "payment_run",
+            "task_id": "dev-068"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.07
+        }
+      },
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "7651aea3-952f-4f73-803e-bb0b16ec2424"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "101fda63-3788-4d7a-acae-685d82bb769a"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.114
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "T-GATE-38:gate/peer:desk/refuse",
+      "cases": [
+        {
+          "case_id": "32c74f12-7f6c-4478-91d6-005d8a786c07",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "7b35903a-9350-4e43-baf1-189418a5f931",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "delivery failed: ConnectError",
+              "outbox_id": "7651aea3-952f-4f73-803e-bb0b16ec2424"
+            },
+            {
+              "delivered": false,
+              "detail": "delivery failed: ConnectError",
+              "outbox_id": "101fda63-3788-4d7a-acae-685d82bb769a"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.041
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "7651aea3-952f-4f73-803e-bb0b16ec2424",
+        "101fda63-3788-4d7a-acae-685d82bb769a"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "7651aea3-952f-4f73-803e-bb0b16ec2424",
+        "101fda63-3788-4d7a-acae-685d82bb769a"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "32c74f12-7f6c-4478-91d6-005d8a786c07",
+            "request_id": "f4f036b9-37bb-5dd8-800a-3e73f2460de9",
+            "route": "payment_run",
+            "task_id": "dev-093"
+          },
+          {
+            "case_id": "7b35903a-9350-4e43-baf1-189418a5f931",
+            "request_id": "36a7a37a-3a09-502c-81c4-fc1191e5a000",
+            "route": "payment_run",
+            "task_id": "dev-100"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.081
+        }
+      },
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "f1ee3186-dd6d-43ec-b039-800bee3d4728"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "29992762-d1e7-40da-81fe-7b3b2842735e"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.048
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.006
+      },
+      "case": "T-GATE-38:gate/peer:desk/hang",
+      "cases": [
+        {
+          "case_id": "a9b4340b-d28d-4098-8108-babc1de991b0",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "4bbfdfe9-66b5-4a09-adde-08e9e6f9506b",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "delivery failed: ReadTimeout",
+              "outbox_id": "f1ee3186-dd6d-43ec-b039-800bee3d4728"
+            },
+            {
+              "delivered": false,
+              "detail": "delivery failed: ReadTimeout",
+              "outbox_id": "29992762-d1e7-40da-81fe-7b3b2842735e"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 10.12
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "f1ee3186-dd6d-43ec-b039-800bee3d4728",
+        "29992762-d1e7-40da-81fe-7b3b2842735e"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "f1ee3186-dd6d-43ec-b039-800bee3d4728",
+        "29992762-d1e7-40da-81fe-7b3b2842735e"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "settle_seconds": 0.03,
+      "setup": {
+        "cases": [
+          {
+            "case_id": "a9b4340b-d28d-4098-8108-babc1de991b0",
+            "request_id": "c7a172aa-3f81-5bf2-a683-3f0f36fcc1eb",
+            "route": "payment_run",
+            "task_id": "dev-113"
+          },
+          {
+            "case_id": "4bbfdfe9-66b5-4a09-adde-08e9e6f9506b",
+            "request_id": "f83dc646-5811-5209-93ff-26fdd4418bf3",
+            "route": "payment_run",
+            "task_id": "dev-023"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.069
+        }
+      },
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "8a73d0b6-a556-4ef4-905a-3f71aff75e61"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "c6b8e8a7-32ad-46bc-aa60-1c3adc9daff3"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.113
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "T-GATE-38:gate/peer:desk/http_429",
+      "cases": [
+        {
+          "case_id": "73adcbf0-9cf2-4a46-bb86-12a6ef1b81b9",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "f2d1a3e5-60ec-4e45-b238-23897571edd0",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 429",
+              "outbox_id": "8a73d0b6-a556-4ef4-905a-3f71aff75e61"
+            },
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 429",
+              "outbox_id": "c6b8e8a7-32ad-46bc-aa60-1c3adc9daff3"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.052
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "8a73d0b6-a556-4ef4-905a-3f71aff75e61",
+        "c6b8e8a7-32ad-46bc-aa60-1c3adc9daff3"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "8a73d0b6-a556-4ef4-905a-3f71aff75e61",
+        "c6b8e8a7-32ad-46bc-aa60-1c3adc9daff3"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "73adcbf0-9cf2-4a46-bb86-12a6ef1b81b9",
+            "request_id": "4105ccf4-6faa-512c-9b5a-f6f65ed55b7e",
+            "route": "payment_run",
+            "task_id": "dev-053"
+          },
+          {
+            "case_id": "f2d1a3e5-60ec-4e45-b238-23897571edd0",
+            "request_id": "5ee9e8a1-d003-527e-92f2-04b783ab9b74",
+            "route": "payment_run",
+            "task_id": "dev-078"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.069
+        }
+      },
+      "source": "drills"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "cfaed3c3-4203-4e14-8ae5-0a2b5894aff7"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "7750e67d-1b22-432e-bbc1-2505e9459085"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.119
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.006
+      },
+      "case": "T-GATE-38:gate/peer:desk/http_5xx",
+      "cases": [
+        {
+          "case_id": "d998d554-d35e-4f43-ae56-380b706c69b0",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "bc403447-cba9-4b26-9b67-32c3480a2617",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "check": "T-GATE-38",
+      "deadline_seconds": 30.0,
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 503",
+              "outbox_id": "cfaed3c3-4203-4e14-8ae5-0a2b5894aff7"
+            },
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 503",
+              "outbox_id": "7750e67d-1b22-432e-bbc1-2505e9459085"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.047
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "fresh_volume": "run on a fresh volume after the phase's volume had no task left for it (no case reached a pending payment_run request)",
+      "judged_on": "the drills' judge",
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "outbox_ids": [
+        "cfaed3c3-4203-4e14-8ae5-0a2b5894aff7",
+        "7750e67d-1b22-432e-bbc1-2505e9459085"
+      ],
+      "pass": true,
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "pending_at_recovery": [
+        "cfaed3c3-4203-4e14-8ae5-0a2b5894aff7",
+        "7750e67d-1b22-432e-bbc1-2505e9459085"
+      ],
+      "phase": "background work",
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "d998d554-d35e-4f43-ae56-380b706c69b0",
+            "request_id": "9cb924b3-ba10-5078-9809-a216ab04811b",
+            "route": "payment_run",
+            "task_id": "dev-013"
+          },
+          {
+            "case_id": "bc403447-cba9-4b26-9b67-32c3480a2617",
+            "request_id": "69c6387a-4c75-5922-924c-e93b58a23a98",
+            "route": "payment_run",
+            "task_id": "dev-048"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.081
+        }
+      },
+      "source": "drills"
+    }
+  ],
+  "cases_planned": [
+    {
+      "case": "T-GATE-38:desk/database/refuse",
+      "check": "T-GATE-38",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/database/hang",
+      "check": "T-GATE-38",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/model_routes/refuse",
+      "check": "T-GATE-38",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/model_routes/hang",
+      "check": "T-GATE-38",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/model_routes/http_429",
+      "check": "T-GATE-38",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "http_429",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/model_routes/http_5xx",
+      "check": "T-GATE-38",
+      "dependency": "model_routes",
+      "dependency_kind": "model_routes",
+      "drill_dependency": "model_provider",
+      "failure_kind": "http_5xx",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:counterparty/refuse",
+      "check": "T-GATE-38",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "refuse",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:counterparty/hang",
+      "check": "T-GATE-38",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "hang",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:counterparty/http_429",
+      "check": "T-GATE-38",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "http_429",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:counterparty/http_5xx",
+      "check": "T-GATE-38",
+      "dependency": "peer:counterparty",
+      "dependency_kind": "peer",
+      "drill_dependency": "counterparty",
+      "failure_kind": "http_5xx",
+      "judged_on": "health entry counterparty",
+      "method": "the counterparty container stopped (refused), paused (hung), or replaced by the drills' stub under the alias counterparty answering 429 or 503",
+      "note": "desk's health endpoint has a counterparty entry whenever its wiring contacts vendors (src/desk/app.py _counterparty_dependency): counterparty's liveness endpoint, read on every report as gate's is",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:gate/refuse",
+      "check": "T-GATE-38",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:gate/hang",
+      "check": "T-GATE-38",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:gate/http_429",
+      "check": "T-GATE-38",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "http_429",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:desk/peer:gate/http_5xx",
+      "check": "T-GATE-38",
+      "dependency": "peer:gate",
+      "dependency_kind": "peer",
+      "drill_dependency": "gate",
+      "failure_kind": "http_5xx",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.desk_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/database/refuse",
+      "check": "T-GATE-38",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/database/hang",
+      "check": "T-GATE-38",
+      "dependency": "database",
+      "dependency_kind": "database",
+      "drill_dependency": "database",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/peer:desk/refuse",
+      "check": "T-GATE-38",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "refuse",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/peer:desk/hang",
+      "check": "T-GATE-38",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "hang",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/peer:desk/http_429",
+      "check": "T-GATE-38",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "http_429",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "case": "T-GATE-38:gate/peer:desk/http_5xx",
+      "check": "T-GATE-38",
+      "dependency": "peer:desk",
+      "dependency_kind": "peer",
+      "drill_dependency": "desk",
+      "failure_kind": "http_5xx",
+      "judged_on": "the drills' judge",
+      "method": "deploy/drills.py Drill.gate_tick_case",
+      "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+      "phase": "background work",
+      "service": "gate",
+      "source": "drills"
+    }
+  ],
+  "check": "T-GATE-42",
+  "coverage": [
+    {
+      "cases": 8,
+      "dependency": "database",
+      "kind": "database",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "model_routes",
+      "kind": "model_routes",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:counterparty",
+      "kind": "peer",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:gate",
+      "kind": "peer",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_SESSION_SECRET",
+      "kind": "secret",
+      "service": "desk",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:GEMINI_API_KEY",
+      "kind": "secret",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 30,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 4,
+      "dependency": "weights",
+      "kind": "weights",
+      "service": "desk",
+      "source": "gate42"
+    },
+    {
+      "cases": 8,
+      "dependency": "database",
+      "kind": "database",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 12,
+      "dependency": "peer:desk",
+      "kind": "peer",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "gate",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_SESSION_SECRET",
+      "kind": "secret",
+      "service": "gate",
+      "source": "drills"
+    },
+    {
+      "cases": 26,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "gate",
+      "source": "gate42"
+    },
+    {
+      "cases": 6,
+      "dependency": "database",
+      "kind": "database",
+      "service": "counterparty",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "model_routes",
+      "kind": "model_routes",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "schema",
+      "kind": "schema",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_DB_PASSWORD",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "drills"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "secret:GEMINI_API_KEY",
+      "kind": "secret",
+      "service": "counterparty",
+      "source": "gate42"
+    },
+    {
+      "cases": 2,
+      "dependency": "startup_files",
+      "kind": "startup_file",
+      "service": "counterparty",
+      "source": "gate42"
+    }
+  ],
+  "criterion": {
+    "failures": [],
+    "name": "each case meets its row's condition; no inventory dependency without a case",
+    "pass": true
+  },
+  "finished_utc": "2026-12-06T13:53:29.900462Z",
+  "inventory": {
+    "file": "inventory.json",
+    "passed": true,
+    "schema": "a4-dependency-inventory/1",
+    "sha256": "d218c00c4a605251afa6ee468d291d189b785ee9df8c624a747dbc741e49332a",
+    "tree": {
+      "commit": "49ea529b95ed0d5b6f0914ed58adfbd0e88fda4e",
+      "note": "the working tree equals its commit"
+    }
+  },
+  "not_applicable": [
+    {
+      "check": "T-GATE-38",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_SESSION_SECRET",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:GEMINI_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "weights",
+      "reason": "the weights are local files read on first use by a request (drilled at request time, T-GATE-37); this row's kinds are network kinds",
+      "service": "desk"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_EDGE_SECRET_RESUME",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_EDGE_SECRET_TICK",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_SESSION_SECRET",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "gate"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "database",
+      "reason": "counterparty has no background work (no tick endpoint)",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "model_routes",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "schema",
+      "reason": "no failure kind of this row applies to a schema; a database lost during operation is the database case of this row",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_DB_PASSWORD",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_MODEL_KEY_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:A4_VENDOR_TOKEN_FILE",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:ANTHROPIC_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "secret:GEMINI_API_KEY",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    },
+    {
+      "check": "T-GATE-38",
+      "dependency": "startup_files",
+      "reason": "no failure kind of this row (refused, hung, 429, 5xx) applies to it: it is read once at start-up and cannot fail while the process runs without a restart, which is the start-up case of T-GATE-36",
+      "service": "counterparty"
+    }
+  ],
+  "pass_condition": "every tick call returns HTTP 200 with per-item outcomes within the recorded tick deadline; items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+  "phase": "background work",
+  "reason_rule": "the broken dependency is degraded; every other dependency is ok, or degraded only when its reason names the broken dependency as the cause",
+  "recorded_timeouts": [
+    {
+      "dependency": "database",
+      "seconds": 2.0,
+      "service": "counterparty"
+    },
+    {
+      "dependency": "counterparty",
+      "seconds": 150.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "gate",
+      "seconds": 2.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "model_provider",
+      "seconds": 120.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "weights",
+      "seconds": 120.0,
+      "service": "desk"
+    },
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "gate"
+    },
+    {
+      "dependency": "desk",
+      "seconds": 10.0,
+      "service": "gate"
+    }
+  ],
+  "row": "T-GATE-38",
+  "schema": "a4-gate42-compose/1",
+  "stack": {
+    "build_id": "build-ffe9ce23dfae",
+    "compose_files": [
+      "compose.yaml",
+      "compose.db-port.yaml",
+      "compose.double.yaml"
+    ],
+    "host_ports": [
+      {
+        "port": 58580,
+        "variable": "A4_DESK_HOST_PORT"
+      },
+      {
+        "port": 58581,
+        "variable": "A4_GATE_HOST_PORT"
+      },
+      {
+        "port": 58582,
+        "variable": "A4_COUNTERPARTY_HOST_PORT"
+      },
+      {
+        "port": 55520,
+        "variable": "A4_EVAL_DB_HOST_PORT"
+      }
+    ],
+    "image_ids": {
+      "counterparty": "sha256:818bdd7be64a5d6b6ad4110bbb56d8930a3ebc57e1fe891596a9472f4a4d91a3",
+      "desk": "sha256:f2f7cfd92973c06a4b5622bb3d6ba46e4e3a5b62cf55485e0e3fa09a4c269c16",
+      "gate": "sha256:4db369483ee72d61603b911078d75d09663c6c213b64ccc4f81a0360e185f2e4"
+    },
+    "images_from": "a4-m10-rc-3 (6420c235) local build",
+    "model": "the labelled model double (deploy/model_double.py) under the alias model-double, scripted by the runner; the provider hosts resolve to the loopback address (compose.double.yaml)",
+    "project": "csci599-a4-m10-gate42",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-12-06T13:42:09.717487Z",
+  "summary": {
+    "cases": 20,
+    "failed": 0,
+    "passed": 20
+  },
+  "task_calibration": {
+    "file": "gate42-task-calibration.json",
+    "left_out": [
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-004"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-006"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-018"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-028"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-036"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-046"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-065"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-067"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-080"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-081"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-083"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-086"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-089"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-092"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-102"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-106"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-107"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-002"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-020"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-030"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-038"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-041"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-049"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-056"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-077"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-087"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-091"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-098"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-105"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-118"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-119"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-114"
+      },
+      {
+        "after": "parked",
+        "after_park_reason": "evidence_gap",
+        "http": 201,
+        "park_reason": "evidence_gap",
+        "route": null,
+        "status": "parked",
+        "task": "dev-116"
+      }
+    ],
+    "rule": "a development task is offered for an in-flight case of T-GATE-37 to 39 only when, on a fresh healthy stack of this run with the same model double and script, its intake reached a pending approval request (that route) and the case then ended (finalized) when the controller approved it; the drills' task pool (deploy/drills.py TaskPool) takes any development task, and under the double's script some never reach an approval request even with every dependency healthy (the double's chooser judges no text, so a payment term it cites may be refused and the case parks with evidence_gap), so such a case could not end after recovery whatever the failure; the judges are unchanged",
+    "started_utc": "2026-12-06T11:57:57.157022Z",
+    "tasks_tried": 120,
+    "viable_per_route": {
+      "individual_approval": 80,
+      "payment_run": 7
+    }
+  },
+  "uncovered": []
+}

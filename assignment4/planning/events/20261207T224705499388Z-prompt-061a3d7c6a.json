@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T224600Z-owner-starts-t-dep-05-attempt-3-and-allows-a-waiver.md",
+      "sha256": "cb9d12ef6ac06ea767f84f854fc12669fde05ed317b15ad9c09aec6ae1e8036c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "ba01c1973daa9bb9728317d40a2a2720d8ead99a"
+  },
+  "id": "20261207T224705499388Z-prompt-061a3d7c6a",
+  "kind": "prompt",
+  "previous": [
+    "20261207T223807216456Z-note-129a2bab76"
+  ],
+  "recorded_at_utc": "2026-12-07T22:47:05.499388Z",
+  "schema": "a4-ledger/1",
+  "seal": "009f490361069a5c0232a2b79d79405d1f865b6d77c5660d688450f3b41d54f2",
+  "summary": "The owner ran the completion step, granted Token Creator on the desk and counterparty accounts, ran the trace diagnostic, started T-DEP-05 attempt 3, and allows an ADR waiver if it fails again."
+}

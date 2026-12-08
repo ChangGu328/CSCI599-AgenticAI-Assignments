@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0173-the-video-narration-is-text-to-speech-audio-with-captions.md",
+      "sha256": "12cb58c428eb5938b3f9d6fb3557c65ac996ab99b9cdf4d6742cfd4f2b700b42"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T130124207665Z-decision-bc922d9de9",
+  "kind": "decision",
+  "previous": [
+    "20261207T125649841675Z-prompt-c2bb1afaf8"
+  ],
+  "recorded_at_utc": "2026-12-07T13:01:24.207665Z",
+  "schema": "a4-ledger/1",
+  "seal": "31d20bf4ce512a037e5e29d34317e3c863a4ed47cf0081e1e2f714c8a5e7b129",
+  "summary": "ADR 0173: the video narration is macOS say (Samantha, -r 100) TTS of narration v2 with captions, each file padded with silence to its storyboard budget; T-GATE-83 takes the measured audio lengths with SHA-256; supersedes ADR 0152 item 8."
+}

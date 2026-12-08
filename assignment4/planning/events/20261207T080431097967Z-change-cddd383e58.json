@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-82-attempt-4-20261207.json",
+      "sha256": "55214e001107a305e7101d063034c0fdd21ed1f7494a5106fcfbd6f0fa60d9d2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "0d3e39bb8ce8edf02993d06be7d7d9e87d27d87b"
+  },
+  "id": "20261207T080431097967Z-change-cddd383e58",
+  "kind": "change",
+  "previous": [
+    "20261207T080354568616Z-prompt-b1c04cccd1"
+  ],
+  "recorded_at_utc": "2026-12-07T08:04:31.097967Z",
+  "schema": "a4-ledger/1",
+  "seal": "67d9b2bc89eb87ae190b9095766f26d29e70027ebc1599fd78c1e8e7c46b5f69",
+  "summary": "T-GATE-82 attempt 4 on rc-4 kept as failed: runs 1-5, 7, 8 passed 11 of 11; run 6 failed the model-wait window check (driver, ADR 0172); runs 9 and 10 failed while the Mac slept with its lid closed on battery."
+}

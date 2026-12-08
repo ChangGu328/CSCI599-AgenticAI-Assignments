@@ -23,7 +23,7 @@
 <section id="retrieval-rounds" data-case="{{ citation.case_id }}">
   <h2>Retrieval rounds</h2>
   <table>
-    <thead><tr><th>Round</th><th>Action</th><th>Target</th><th>Returned</th><th>Citations proposed</th><th>Gap list after</th></tr></thead>
+    <thead><tr><th>Round</th><th>Action</th><th>Target</th><th>Returned</th><th>Citations proposed</th><th>Gap list after</th><th>Needs of the round</th></tr></thead>
     <tbody>
     {% for line in rounds %}
       <tr data-round="{{ line.round if line.round is not none else '' }}" data-action="{{ line.action }}">
@@ -33,9 +33,10 @@
         <td>{{ line.returned | join(", ") }}</td>
         <td>{{ line.verdicts | join("; ") }}</td>
         <td>{% if line.gaps %}{{ line.gaps | join(", ") }}{% else %}empty{% endif %}</td>
+        <td data-field="needs">{{ line.needs | join(", ") }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="6">No retrieval rounds are stored for this case.</td></tr>
+      <tr><td colspan="7">No retrieval rounds are stored for this case.</td></tr>
     {% endfor %}
     </tbody>
   </table>

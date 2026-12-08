@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-42-compose-rc1-rc2-20261206.json",
+      "sha256": "5a0db913d9cd6662b82927be411d079ebce4093e23acbeef0c28e9156b6f708e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "15b12e7795de8d6962231516568105cdcd3fcbbb"
+  },
+  "id": "20261206T115440546092Z-change-7b7d8c5b48",
+  "kind": "change",
+  "previous": [
+    "20261206T115440310468Z-decision-bf879f9477"
+  ],
+  "recorded_at_utc": "2026-12-06T11:54:40.546092Z",
+  "schema": "a4-ledger/1",
+  "seal": "da51eb293e758d0e1778a34f9de6accb21d08887800f3f59b63025c31f487865",
+  "summary": "T-GATE-42 Compose: rc-1 full run 14 failures and a teardown crash; rc-2 rerun after runner fixes leaves B1-B3 only"
+}

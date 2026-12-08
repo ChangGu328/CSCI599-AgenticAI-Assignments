@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T080400Z-owner-restarts-t-gate-82-after-the-mac-slept.md",
+      "sha256": "7ee291fbde0956eef45e58af09a6293ebf68699de491da30ec54be3fba245b1e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "0d3e39bb8ce8edf02993d06be7d7d9e87d27d87b"
+  },
+  "id": "20261207T080354568616Z-prompt-b1c04cccd1",
+  "kind": "prompt",
+  "previous": [
+    "20261207T032716088452Z-decision-f1ed7d44a4"
+  ],
+  "recorded_at_utc": "2026-12-07T08:03:54.568616Z",
+  "schema": "a4-ledger/1",
+  "seal": "55bfda843850c9a5ddd7bb7ce65c96368a89ddc5c8d8be07babf8c2eb097edd2",
+  "summary": "Owner: 'Try again' and 'Plugged in': T-GATE-82 attempt 4 kept as failed (runs 6, 9, 10); attempt 5 runs 1-20 on rc-4 with the ADR 0172 driver, on mains power with the lid open."
+}

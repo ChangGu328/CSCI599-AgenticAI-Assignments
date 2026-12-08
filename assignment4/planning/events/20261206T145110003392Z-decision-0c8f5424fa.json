@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0169-the-demo-browser-keeps-its-session-through-the-redeploy-and-reads-counterparty-through-a-local-proxy.md",
+      "sha256": "bcd7fdeb4cf3799a4cd66c524722300732e838d92c3a40301bb2cf76ba08df47"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-82-attempt-1-20261206.json",
+      "sha256": "229db036c07973a11972b97cf5714edd99a6c5f80e67f63cdf924f637df690a4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "d0407272cbaeced404bb4a7259e718312686fac2"
+  },
+  "id": "20261206T145110003392Z-decision-0c8f5424fa",
+  "kind": "decision",
+  "previous": [
+    "20261206T135906858188Z-change-711f043e58"
+  ],
+  "recorded_at_utc": "2026-12-06T14:51:10.003392Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc92104cf27ec027cd5437d9ab9d1e09889b63f51a45fc4e72f4d2d805a6d64b",
+  "summary": "ADR 0169: no keepalive pings on the headless DevTools socket; counterparty status page read through a local read-only invoker proxy; T-GATE-82 restarts from run 1"
+}

@@ -1,0 +1,2204 @@
+{
+  "schema": "a4-m10-drill-evidence/1",
+  "check": "T-DEP-05",
+  "attempt": 1,
+  "release_candidate": "rc-4 (tag a4-m10-rc-4 on b0b9a26d, build build-9589201975aa)",
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "passed": false,
+  "verdict": "did not pass: new_instances failed (no request reached any service after the idle window while the drill read its logs); kept as a failed attempt, and the drill is run again",
+  "run": {
+    "started_utc": "2026-12-07T12:49:10Z (database reset to the development world and probes written before it)",
+    "idle_window_utc": [
+      "2026-12-07T12:50:09Z",
+      "2026-12-07T13:10:09Z"
+    ],
+    "hold": "10 minutes, ended without a read-back file",
+    "read_back_utc": "2026-12-07T13:23:33Z to 13:24:49Z, after the hold had ended",
+    "completion_utc": "2026-12-07T13:24:50Z to 13:30:05Z"
+  },
+  "causes": [
+    "The owner's driver script (written by the agent) piped the drill's output through a block-buffered sed, so the drill's 'may read the probes back now' line reached its log only when the drill exited; the read-back started at 13:23:04Z, after the hold, and the drill's request rows (read from 30 minutes before its start to the hold's end) hold no request after the idle window.",
+    "The driver ran the read-back with --no-tick, the redeploy drill's form. In the scale-in drill desk's tick after the reads is the one request to counterparty, so counterparty would have had no request after the idle window even inside the hold.",
+    "The completion step measured nothing: every desk tick was refused because the owner's account could not mint an identity token of csci599-a4-sched (the owner granted roles/iam.serviceAccountTokenCreator afterwards).",
+    "Judging again with request rows read at 13:28Z (12:19Z to 13:28Z) also fails: counterparty has no request after the idle window, and desk's rows before it show three revisions. The probe writer made two of them by design while writing the parked case (a desk revision with A4_FAULTS at 12:47:17Z, then one without it at 12:47:47Z), and the judge's new_instances clause required every row in its 30-minute look-back to name one revision, which a drill started minutes after the write can never meet (ADR 0175 fixes the judge).",
+    "Judged with the ADR 0175 clause (same rows), desk and gate pass new_instances on rows after the hold, and counterparty still fails with no request after the idle window, so the attempt stays failed."
+  ],
+  "not_a_defect_of_the_release_candidate": "probes_equal 5 of 5, restored (both ticks resumed, uptime check and alert policy recreated) and read-back 5 of 5 shown, all on the release candidate's services; the failures are in the driver script and the owner account's permission.",
+  "next": "attempt 2 with run-dep05b.sh: line-buffered sed (sed -l), read-back with desk's tick, started at least 30 minutes after the T-DEP-07 revision switch (13:41:38Z) so that desk's rows show one revision",
+  "live_run_result": {
+    "check": "T-DEP-05",
+    "complete": false,
+    "criteria": [
+      {
+        "clause": "for 3 of 3 services the request log shows a new instance id under the same revision name",
+        "id": "new_instances",
+        "measured": {
+          "idle_window": [
+            "2026-12-07T12:50:09.710445Z",
+            "2026-12-07T13:10:09.715371Z"
+          ],
+          "services": {
+            "csci599-a4-counterparty": {
+              "instances_before": [
+                "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493"
+              ],
+              "latest_ready_after": "csci599-a4-counterparty-00057-h7j",
+              "latest_ready_before": "csci599-a4-counterparty-00057-h7j",
+              "new_instances": [],
+              "note": "no request after the idle window",
+              "passed": false,
+              "requests_after": 0,
+              "requests_before": 6,
+              "requests_during": 0,
+              "revisions_in_rows": [
+                "csci599-a4-counterparty-00057-h7j"
+              ]
+            },
+            "csci599-a4-desk": {
+              "instances_before": [
+                "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+                "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+                "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37"
+              ],
+              "latest_ready_after": "csci599-a4-desk-00085-rns",
+              "latest_ready_before": "csci599-a4-desk-00085-rns",
+              "new_instances": [],
+              "note": "no request after the idle window",
+              "passed": false,
+              "requests_after": 0,
+              "requests_before": 38,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-desk-00083-x48",
+                "csci599-a4-desk-00084-kn7",
+                "csci599-a4-desk-00085-rns"
+              ]
+            },
+            "csci599-a4-gate": {
+              "instances_before": [
+                "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc"
+              ],
+              "latest_ready_after": "csci599-a4-gate-00070-kdk",
+              "latest_ready_before": "csci599-a4-gate-00070-kdk",
+              "new_instances": [],
+              "note": "no request after the idle window",
+              "passed": false,
+              "requests_after": 0,
+              "requests_before": 28,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-gate-00070-kdk"
+              ]
+            }
+          }
+        },
+        "passed": false
+      },
+      {
+        "clause": "every probe record reads back with an identical content hash, n of n",
+        "id": "probes_equal",
+        "measured": {
+          "equal": 5,
+          "executions": [
+            "csci599-a4-migrate-82rgn",
+            "csci599-a4-migrate-t55lq"
+          ],
+          "n": 5,
+          "probes": [
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "kind": "memory_fact"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "kind": "paid_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "kind": "parked_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "42604067-897a-594c-acb6-5736a9938b23",
+              "kind": "pending_approval"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "kind": "vendor_wait"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back through its service after the idle window, served by a new instance",
+        "id": "read_back_on_new_instances",
+        "measured": null,
+        "note": "no read-back file of the probe writer",
+        "passed": null
+      },
+      {
+        "clause": "parked and waiting cases then complete, 0 resends",
+        "id": "complete_no_resends",
+        "measured": null,
+        "note": "no completion file of the probe writer",
+        "passed": null
+      },
+      {
+        "clause": "the scheduler jobs were resumed and the uptime check and the alert policy were recreated",
+        "id": "restored",
+        "measured": {
+          "actions": [
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-desk",
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-gate",
+              "passed": true
+            },
+            {
+              "action": "recreate the uptime check and the alert policy",
+              "job": null,
+              "passed": true
+            }
+          ],
+          "recreated": true,
+          "resumed": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "journal": {
+      "hold": {
+        "minutes": 10,
+        "read_back_file_seen": false,
+        "waited_seconds": 600.0
+      },
+      "hold_minutes": 10,
+      "idle": {
+        "ended_utc": "2026-12-07T13:10:09.715371Z",
+        "started_utc": "2026-12-07T12:50:09.710445Z"
+      },
+      "idle_minutes": 20,
+      "pause": [
+        {
+          "action": "delete the alert policy and the uptime check",
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring policies delete 6065246576081625133 --project=<project> --quiet",
+              "kind": "alert policy",
+              "passed": true,
+              "policy_id": "6065246576081625133"
+            },
+            {
+              "check_id": "csci599-a4-gate-health-uURhAE0_jTE",
+              "command": "gcloud monitoring uptime delete csci599-a4-gate-health-uURhAE0_jTE --project=<project> --quiet",
+              "kind": "uptime check",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        }
+      ],
+      "restore": [
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        },
+        {
+          "action": "recreate the uptime check and the alert policy",
+          "alert_policies": [
+            {
+              "alert_strategy": {
+                "autoClose": "1800s",
+                "notificationPrompts": [
+                  "OPENED",
+                  "CLOSED"
+                ]
+              },
+              "channels": 1,
+              "combiner": "OR",
+              "condition_filters": [
+                "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-vq0SZUflJGo\" AND resource.type=\"uptime_url\""
+              ],
+              "display_name": "csci599-a4-gate-health-failing",
+              "enabled": true,
+              "policy_id": "5155960415022944832",
+              "severity": "ERROR",
+              "user_labels": {
+                "app": "csci599-a4"
+              }
+            }
+          ],
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring uptime create csci599-a4-gate-health --resource-type=uptime-url --resource-labels=host={service-host},project_id=<project> --protocol=https --port=443 --request-method=get --validate-ssl=true --path=/health --status-classes=2xx --period=15 --timeout=60 --regions=usa-iowa,usa-oregon,usa-virginia --matcher-type=matches-json-path '--matcher-content=\"ok\"' '--json-path=$.status' --json-path-matcher-type=exact-match --user-labels=app=csci599-a4 --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "uptime check"
+            },
+            {
+              "command": "gcloud monitoring policies create '--policy={\"displayName\":\"csci599-a4-gate-health-failing\",\"documentation\":{\"subject\":\"csci599-a4: the gate health check fails\",\"content\":\"The uptime check csci599-a4-gate-health failed from more than one region: GET /health of csci599-a4-gate did not answer 2xx with status ok. The incident closes by itself once the check passes again.\",\"mimeType\":\"text/markdown\"},\"userLabels\":{\"app\":\"csci599-a4\"},\"combiner\":\"OR\",\"severity\":\"ERROR\",\"enabled\":true,\"conditions\":[{\"displayName\":\"csci599-a4-gate-health fails from more than one region\",\"conditionThreshold\":{\"filter\":\"metric.type=\\\"monitoring.googleapis.com/uptime_check/check_passed\\\" AND metric.label.check_id=\\\"csci599-a4-gate-health-vq0SZUflJGo\\\" AND resource.type=\\\"uptime_url\\\"\",\"aggregations\":[{\"alignmentPeriod\":\"1200s\",\"perSeriesAligner\":\"ALIGN_NEXT_OLDER\",\"crossSeriesReducer\":\"REDUCE_COUNT_FALSE\",\"groupByFields\":[\"resource.label.*\"]}],\"comparison\":\"COMPARISON_GT\",\"thresholdValue\":1,\"duration\":\"60s\",\"trigger\":{\"count\":1}}}],\"alertStrategy\":{\"autoClose\":\"1800s\",\"notificationPrompts\":[\"OPENED\",\"CLOSED\"]}}' --notification-channels=<channel> --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "alert policy"
+            },
+            {
+              "passed": true,
+              "step": "read back one check and one policy on it with one channel"
+            }
+          ],
+          "uptime_checks": [
+            {
+              "accepted_status": [
+                {
+                  "statusClass": "STATUS_CLASS_2XX"
+                }
+              ],
+              "check_id": "csci599-a4-gate-health-vq0SZUflJGo",
+              "content_matchers": [
+                {
+                  "content": "\"ok\"",
+                  "jsonPathMatcher": {
+                    "jsonMatcher": "EXACT_MATCH",
+                    "jsonPath": "$.status"
+                  },
+                  "matcher": "MATCHES_JSON_PATH"
+                }
+              ],
+              "disabled": false,
+              "display_name": "csci599-a4-gate-health",
+              "path": "/health",
+              "period": "900s",
+              "port": 443,
+              "regions": [
+                "USA_IOWA",
+                "USA_OREGON",
+                "USA_VIRGINIA"
+              ],
+              "request_method": "GET",
+              "resource_type": "uptime_url",
+              "timeout": "60s",
+              "use_ssl": true,
+              "user_labels": {
+                "app": "csci599-a4"
+              },
+              "validate_ssl": true
+            }
+          ]
+        }
+      ],
+      "revisions": {
+        "after": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        },
+        "before": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        }
+      },
+      "schema": "a4-scale-in-journal/1",
+      "started_utc": "2026-12-07T12:49:11.587674Z",
+      "stopped": null
+    },
+    "method": "drill: idle scale-in (alert policy and uptime check deleted, scheduler jobs paused), probe reads before and after the idle window, the probe writer's read-back, request logs, then the restore",
+    "passed": false,
+    "probe_writer_files": {
+      "completion": "not written by the end of the run",
+      "read_back": "not written by the end of the run"
+    },
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "reads": {
+      "after": {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:7fbc0c9d-5048-45ce-bf97-ca70f6daf761,--probe=memory_fact:7e4e6338-10ef-4231-977d-fd780635610e,--probe=vendor_wait:5e9049e3-4f46-47a0-a2de-79de9df0b1bf,--probe=parked_case:f82c0023-c0bf-46d8-acd1-ce8cd645defe,--probe=pending_approval:42604067-897a-594c-acb6-5736a9938b23 --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "execution": "csci599-a4-migrate-t55lq",
+        "mode": "probes",
+        "passed": true,
+        "read_utc": "2026-12-07T13:11:36.718496Z",
+        "report": {
+          "mode": "probes",
+          "ok": true,
+          "probes": [
+            {
+              "found": true,
+              "id": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "kind": "paid_case",
+              "sha256": "1dce4793cbd10d7c09594ecfb9a62e2646458dbe2a714996377ae1b55f9f6bad",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "a8cff5c093f9ef3715034cdb9b0799e78a006f93564c1cac0f3fd078c6802149",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "ea69f59d51c1ddfeab1f4babebc8b288b1965b86f7ef0f983110d3c8bec709cf",
+                  "table": "approvals.decisions"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "5c6209e430b95afcc60233f3accac780ed848e3dc0c3bd981a79bad8165cf4df",
+                  "table": "erp.payments"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "kind": "memory_fact",
+              "sha256": "f7ca0a6ba676095bea59f2422992103799a085014fca387ee56792e20449f4ce",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "0ebd73c9ad63d9c37f6b52d129d4a639f962f288e04ba811411ea1cffc41273b",
+                  "table": "memory.vendor_facts"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "kind": "vendor_wait",
+              "sha256": "cac7fcf2e397f8fbd5657f9387255d27dfd6d64e4350958a43bb0866d00141e9",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "3f91f5ca45346c7d5a5b3089bc73c4d0d56069a03a76790b83df2eb20160fcee",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "186c9583900208f9d3a9f57f2af6b5018dddbb6a56ee622fc34d8e8c609314b2",
+                  "table": "cases.remote_tasks"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "kind": "parked_case",
+              "sha256": "7ed520d2cfc6c7f5e1f714e86a16576f523488e849910eac81ff40c7dd7e60f4",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "c200d27ada59033e74762be25dd746f29ec777419edc20cf44ccc8f444fbe107",
+                  "table": "cases.cases"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "42604067-897a-594c-acb6-5736a9938b23",
+              "kind": "pending_approval",
+              "sha256": "e84a21082632a59dda03b5507dea2e43e3831ef12ba4043428edac0cc39bff44",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "092d87a0cc45a7c1e3b5607b44860dd37154cb1d7d6fa33d008fc89728bafa40",
+                  "table": "cases.approval_requests"
+                }
+              ]
+            }
+          ],
+          "record": "a4-db-report/1",
+          "role": "eval_ro"
+        },
+        "schema": "a4-db-read/1"
+      },
+      "before": {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:7fbc0c9d-5048-45ce-bf97-ca70f6daf761,--probe=memory_fact:7e4e6338-10ef-4231-977d-fd780635610e,--probe=vendor_wait:5e9049e3-4f46-47a0-a2de-79de9df0b1bf,--probe=parked_case:f82c0023-c0bf-46d8-acd1-ce8cd645defe,--probe=pending_approval:42604067-897a-594c-acb6-5736a9938b23 --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "execution": "csci599-a4-migrate-82rgn",
+        "mode": "probes",
+        "passed": true,
+        "read_utc": "2026-12-07T12:50:09.710378Z",
+        "report": {
+          "mode": "probes",
+          "ok": true,
+          "probes": [
+            {
+              "found": true,
+              "id": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "kind": "paid_case",
+              "sha256": "1dce4793cbd10d7c09594ecfb9a62e2646458dbe2a714996377ae1b55f9f6bad",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "a8cff5c093f9ef3715034cdb9b0799e78a006f93564c1cac0f3fd078c6802149",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "ea69f59d51c1ddfeab1f4babebc8b288b1965b86f7ef0f983110d3c8bec709cf",
+                  "table": "approvals.decisions"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "5c6209e430b95afcc60233f3accac780ed848e3dc0c3bd981a79bad8165cf4df",
+                  "table": "erp.payments"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "kind": "memory_fact",
+              "sha256": "f7ca0a6ba676095bea59f2422992103799a085014fca387ee56792e20449f4ce",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "0ebd73c9ad63d9c37f6b52d129d4a639f962f288e04ba811411ea1cffc41273b",
+                  "table": "memory.vendor_facts"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "kind": "vendor_wait",
+              "sha256": "cac7fcf2e397f8fbd5657f9387255d27dfd6d64e4350958a43bb0866d00141e9",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "3f91f5ca45346c7d5a5b3089bc73c4d0d56069a03a76790b83df2eb20160fcee",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "186c9583900208f9d3a9f57f2af6b5018dddbb6a56ee622fc34d8e8c609314b2",
+                  "table": "cases.remote_tasks"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "kind": "parked_case",
+              "sha256": "7ed520d2cfc6c7f5e1f714e86a16576f523488e849910eac81ff40c7dd7e60f4",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "c200d27ada59033e74762be25dd746f29ec777419edc20cf44ccc8f444fbe107",
+                  "table": "cases.cases"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "42604067-897a-594c-acb6-5736a9938b23",
+              "kind": "pending_approval",
+              "sha256": "e84a21082632a59dda03b5507dea2e43e3831ef12ba4043428edac0cc39bff44",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "092d87a0cc45a7c1e3b5607b44860dd37154cb1d7d6fa33d008fc89728bafa40",
+                  "table": "cases.approval_requests"
+                }
+              ]
+            }
+          ],
+          "record": "a4-db-report/1",
+          "role": "eval_ro"
+        },
+        "schema": "a4-db-read/1"
+      }
+    },
+    "reads_made": [
+      {
+        "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs pause csci599-a4-tick-desk --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs pause csci599-a4-tick-gate --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:7fbc0c9d-5048-45ce-bf97-ca70f6daf761,--probe=memory_fact:7e4e6338-10ef-4231-977d-fd780635610e,--probe=vendor_wait:5e9049e3-4f46-47a0-a2de-79de9df0b1bf,--probe=parked_case:f82c0023-c0bf-46d8-acd1-ce8cd645defe,--probe=pending_approval:42604067-897a-594c-acb6-5736a9938b23 --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-82rgn\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:7fbc0c9d-5048-45ce-bf97-ca70f6daf761,--probe=memory_fact:7e4e6338-10ef-4231-977d-fd780635610e,--probe=vendor_wait:5e9049e3-4f46-47a0-a2de-79de9df0b1bf,--probe=parked_case:f82c0023-c0bf-46d8-acd1-ce8cd645defe,--probe=pending_approval:42604067-897a-594c-acb6-5736a9938b23 --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-t55lq\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND (resource.labels.service_name=\"csci599-a4-desk\" OR resource.labels.service_name=\"csci599-a4-gate\" OR resource.labels.service_name=\"csci599-a4-counterparty\") AND logName=\"projects/<project>/logs/run.googleapis.com%2Frequests\" AND timestamp>=\"2026-12-07T12:19:11.587674Z\" AND timestamp<=\"2026-12-07T13:24:41.657686Z\"' --project=<project> --order=asc --limit=5000 '--format=json(timestamp,resource.labels.service_name,resource.labels.revision_name,labels.instanceId,httpRequest.requestMethod,httpRequest.status,httpRequest.requestUrl)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs resume csci599-a4-tick-desk --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs resume csci599-a4-tick-gate --location=us-central1 --project=<project>",
+        "exit_status": 0
+      }
+    ],
+    "recorded_at_utc": "2026-12-07T13:22:55Z",
+    "request_rows": {
+      "error": null,
+      "rows": [
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:20:00.827938Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:20:01.712123Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:20:41.762161Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:20:41.818677Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:25:00.554720Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:25:01.659379Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:27:50.707227Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:27:50.760505Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:29:38.124634Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:29:38.172357Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:30:00.277195Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:30:01.073598Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:35:00.251780Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:35:01.706525Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:35:41.759829Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:35:41.836480Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:40:00.752720Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/tick",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:40:01.072401Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:42:50.707207Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:42:50.757370Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:42:56.233748Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 303,
+          "time": "2026-12-07T12:42:56.446851Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:42:56.780618Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/login",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:42:57.095861Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/login",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 303,
+          "time": "2026-12-07T12:42:57.294511Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:42:57.632755Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:43:01.859420Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/payment-run",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:43:02.192377Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:43:02.443870Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/intake",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 201,
+          "time": "2026-12-07T12:43:02.730679Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "GET",
+          "path": "/vendors/V022/.well-known/agent-card.json",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:43:44.908392Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "POST",
+          "path": "/vendors/V022/a2a",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:44:22.565245Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "GET",
+          "path": "/vendors/V022/.well-known/agent-card.json",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:44:25.219301Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "POST",
+          "path": "/vendors/V022/a2a",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:44:25.235041Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:44:38.160592Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:44:38.210056Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:44:46.823378Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/requests/b0ed6b70-c689-5119-a25a-c5582e545f7e",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:44:47.181761Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "POST",
+          "path": "/requests/b0ed6b70-c689-5119-a25a-c5582e545f7e/decision",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 303,
+          "time": "2026-12-07T12:44:47.618361Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/internal/resume",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:44:47.958084Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/payment-run",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:44:48.638354Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:44:48.883869Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/cases/7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:44:49.214112Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/memory",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:44:49.715117Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:45:42.871587Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "POST",
+          "path": "/intake",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 201,
+          "time": "2026-12-07T12:45:43.143234Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/cases/5e9049e3-4f46-47a0-a2de-79de9df0b1bf/a2a",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:46:01.072605Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:46:01.384792Z"
+        },
+        {
+          "instance": "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37",
+          "method": "GET",
+          "path": "/cases/5e9049e3-4f46-47a0-a2de-79de9df0b1bf/a2a",
+          "revision": "csci599-a4-desk-00083-x48",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:46:01.619962Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:47:37.461397Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:47:37.895477Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:47:38.500080Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "GET",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:47:38.752775Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "POST",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 303,
+          "time": "2026-12-07T12:47:38.943939Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:47:39.230216Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:47:39.585331Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "POST",
+          "path": "/intake",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 201,
+          "time": "2026-12-07T12:47:39.821273Z"
+        },
+        {
+          "instance": "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00084-kn7",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:47:45.811070Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:48:19.183676Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:48:19.763143Z"
+        },
+        {
+          "instance": "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-counterparty-00057-h7j",
+          "service": "csci599-a4-counterparty",
+          "status": 200,
+          "time": "2026-12-07T12:48:20.499604Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:48:20.942210Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "POST",
+          "path": "/login",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 303,
+          "time": "2026-12-07T12:48:21.148669Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:48:21.475627Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:48:21.842800Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/payment-run",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:48:22.166691Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:48:22.490495Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "POST",
+          "path": "/intake",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 201,
+          "time": "2026-12-07T12:48:22.748532Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:49:08.984794Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:49:09.270944Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/payment-run",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:49:09.702968Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/requests/42604067-897a-594c-acb6-5736a9938b23",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:49:09.980977Z"
+        },
+        {
+          "instance": "00e8a408bd2633cfd9173db2c701177513101640904e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc5398048745098dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc",
+          "method": "GET",
+          "path": "/health",
+          "revision": "csci599-a4-gate-00070-kdk",
+          "service": "csci599-a4-gate",
+          "status": 200,
+          "time": "2026-12-07T12:50:57.775442Z"
+        },
+        {
+          "instance": "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+          "method": "GET",
+          "path": "/health/live",
+          "revision": "csci599-a4-desk-00085-rns",
+          "service": "csci599-a4-desk",
+          "status": 200,
+          "time": "2026-12-07T12:50:57.832357Z"
+        }
+      ],
+      "schema": "a4-request-rows/1",
+      "truncated": false,
+      "window": [
+        "2026-12-07T12:19:11.587674Z",
+        "2026-12-07T13:24:41.657686Z"
+      ]
+    },
+    "schema": "a4-live-check/1",
+    "subcommand": "scale-in-drill"
+  },
+  "judge_with_rows_read_at_1328z": {
+    "check": "T-DEP-05",
+    "complete": false,
+    "criteria": [
+      {
+        "clause": "for 3 of 3 services the request log shows a new instance id under the same revision name",
+        "id": "new_instances",
+        "measured": {
+          "idle_window": [
+            "2026-12-07T12:50:09.710445Z",
+            "2026-12-07T13:10:09.715371Z"
+          ],
+          "services": {
+            "csci599-a4-counterparty": {
+              "instances_before": [
+                "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493"
+              ],
+              "latest_ready_after": "csci599-a4-counterparty-00057-h7j",
+              "latest_ready_before": "csci599-a4-counterparty-00057-h7j",
+              "new_instances": [],
+              "note": "no request after the idle window",
+              "passed": false,
+              "requests_after": 0,
+              "requests_before": 6,
+              "requests_during": 0,
+              "revisions_in_rows": [
+                "csci599-a4-counterparty-00057-h7j"
+              ]
+            },
+            "csci599-a4-desk": {
+              "instances_before": [
+                "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+                "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+                "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37"
+              ],
+              "latest_ready_after": "csci599-a4-desk-00085-rns",
+              "latest_ready_before": "csci599-a4-desk-00085-rns",
+              "new_instances": [
+                "00e8a408bd906dce8f9a86de887e8b8b44afba674315a61fc2bf056bdf285999ca0606a18f09a33739f42deb55c90a5771dcc1c1b786aec8df27f1ace49dec799b436678ed706854c802d<number>e8ce02d15faec16ea0a4"
+              ],
+              "note": null,
+              "passed": false,
+              "requests_after": 27,
+              "requests_before": 38,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-desk-00083-x48",
+                "csci599-a4-desk-00084-kn7",
+                "csci599-a4-desk-00085-rns"
+              ]
+            },
+            "csci599-a4-gate": {
+              "instances_before": [
+                "00e8a408bd2633cfd9173db2c<number>e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc<number>dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc"
+              ],
+              "latest_ready_after": "csci599-a4-gate-00070-kdk",
+              "latest_ready_before": "csci599-a4-gate-00070-kdk",
+              "new_instances": [
+                "00e8a408bd12558b3f68bcc7e7ef04ca0843fdc4ca1fc6c5f3e85170fc45f8d5762ec6f0c6259ae844259ab2136eff70f1fefa70362542d2d90ac<number>cf73ecc3dcec0126cd70e95d33b6f4541532f896f1b1226a84"
+              ],
+              "note": null,
+              "passed": true,
+              "requests_after": 8,
+              "requests_before": 28,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-gate-00070-kdk"
+              ]
+            }
+          }
+        },
+        "passed": false
+      },
+      {
+        "clause": "every probe record reads back with an identical content hash, n of n",
+        "id": "probes_equal",
+        "measured": {
+          "equal": 5,
+          "executions": [
+            "csci599-a4-migrate-82rgn",
+            "csci599-a4-migrate-t55lq"
+          ],
+          "n": 5,
+          "probes": [
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "kind": "memory_fact"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "kind": "paid_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "kind": "parked_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "42604067-897a-594c-acb6-5736a9938b23",
+              "kind": "pending_approval"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "kind": "vendor_wait"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back through its service after the idle window, served by a new instance",
+        "id": "read_back_on_new_instances",
+        "measured": {
+          "probes_not_read_back": [],
+          "reads": [
+            {
+              "after_idle_window": true,
+              "kind": "paid_case",
+              "probe": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "requests": 4,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "memory_fact",
+              "probe": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "requests": 3,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "vendor_wait",
+              "probe": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "requests": 4,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "parked_case",
+              "probe": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "requests": 1,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "pending_approval",
+              "probe": "42604067-897a-594c-acb6-5736a9938b23",
+              "requests": 1,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "parked and waiting cases then complete, 0 resends",
+        "id": "complete_no_resends",
+        "measured": null,
+        "note": "no completion file of the probe writer",
+        "passed": null
+      },
+      {
+        "clause": "the scheduler jobs were resumed and the uptime check and the alert policy were recreated",
+        "id": "restored",
+        "measured": {
+          "actions": [
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-desk",
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-gate",
+              "passed": true
+            },
+            {
+              "action": "recreate the uptime check and the alert policy",
+              "job": null,
+              "passed": true
+            }
+          ],
+          "recreated": true,
+          "resumed": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "journal": {
+      "hold": {
+        "minutes": 10,
+        "read_back_file_seen": false,
+        "waited_seconds": 600.0
+      },
+      "hold_minutes": 10,
+      "idle": {
+        "ended_utc": "2026-12-07T13:10:09.715371Z",
+        "started_utc": "2026-12-07T12:50:09.710445Z"
+      },
+      "idle_minutes": 20,
+      "pause": [
+        {
+          "action": "delete the alert policy and the uptime check",
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring policies delete <number> --project=<project> --quiet",
+              "kind": "alert policy",
+              "passed": true,
+              "policy_id": "<number>"
+            },
+            {
+              "check_id": "csci599-a4-gate-health-uURhAE0_jTE",
+              "command": "gcloud monitoring uptime delete csci599-a4-gate-health-uURhAE0_jTE --project=<project> --quiet",
+              "kind": "uptime check",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        }
+      ],
+      "restore": [
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        },
+        {
+          "action": "recreate the uptime check and the alert policy",
+          "alert_policies": [
+            {
+              "alert_strategy": {
+                "autoClose": "1800s",
+                "notificationPrompts": [
+                  "OPENED",
+                  "CLOSED"
+                ]
+              },
+              "channels": 1,
+              "combiner": "OR",
+              "condition_filters": [
+                "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-vq0SZUflJGo\" AND resource.type=\"uptime_url\""
+              ],
+              "display_name": "csci599-a4-gate-health-failing",
+              "enabled": true,
+              "policy_id": "<number>",
+              "severity": "ERROR",
+              "user_labels": {
+                "app": "csci599-a4"
+              }
+            }
+          ],
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring uptime create csci599-a4-gate-health --resource-type=uptime-url --resource-labels=host={service-host},project_id=<project> --protocol=https --port=443 --request-method=get --validate-ssl=true --path=/health --status-classes=2xx --period=15 --timeout=60 --regions=usa-iowa,usa-oregon,usa-virginia --matcher-type=matches-json-path '--matcher-content=\"ok\"' '--json-path=$.status' --json-path-matcher-type=exact-match --user-labels=app=csci599-a4 --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "uptime check"
+            },
+            {
+              "command": "gcloud monitoring policies create '--policy={\"displayName\":\"csci599-a4-gate-health-failing\",\"documentation\":{\"subject\":\"csci599-a4: the gate health check fails\",\"content\":\"The uptime check csci599-a4-gate-health failed from more than one region: GET /health of csci599-a4-gate did not answer 2xx with status ok. The incident closes by itself once the check passes again.\",\"mimeType\":\"text/markdown\"},\"userLabels\":{\"app\":\"csci599-a4\"},\"combiner\":\"OR\",\"severity\":\"ERROR\",\"enabled\":true,\"conditions\":[{\"displayName\":\"csci599-a4-gate-health fails from more than one region\",\"conditionThreshold\":{\"filter\":\"metric.type=\\\"monitoring.googleapis.com/uptime_check/check_passed\\\" AND metric.label.check_id=\\\"csci599-a4-gate-health-vq0SZUflJGo\\\" AND resource.type=\\\"uptime_url\\\"\",\"aggregations\":[{\"alignmentPeriod\":\"1200s\",\"perSeriesAligner\":\"ALIGN_NEXT_OLDER\",\"crossSeriesReducer\":\"REDUCE_COUNT_FALSE\",\"groupByFields\":[\"resource.label.*\"]}],\"comparison\":\"COMPARISON_GT\",\"thresholdValue\":1,\"duration\":\"60s\",\"trigger\":{\"count\":1}}}],\"alertStrategy\":{\"autoClose\":\"1800s\",\"notificationPrompts\":[\"OPENED\",\"CLOSED\"]}}' --notification-channels=<channel> --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "alert policy"
+            },
+            {
+              "passed": true,
+              "step": "read back one check and one policy on it with one channel"
+            }
+          ],
+          "uptime_checks": [
+            {
+              "accepted_status": [
+                {
+                  "statusClass": "STATUS_CLASS_2XX"
+                }
+              ],
+              "check_id": "csci599-a4-gate-health-vq0SZUflJGo",
+              "content_matchers": [
+                {
+                  "content": "\"ok\"",
+                  "jsonPathMatcher": {
+                    "jsonMatcher": "EXACT_MATCH",
+                    "jsonPath": "$.status"
+                  },
+                  "matcher": "MATCHES_JSON_PATH"
+                }
+              ],
+              "disabled": false,
+              "display_name": "csci599-a4-gate-health",
+              "path": "/health",
+              "period": "900s",
+              "port": 443,
+              "regions": [
+                "USA_IOWA",
+                "USA_OREGON",
+                "USA_VIRGINIA"
+              ],
+              "request_method": "GET",
+              "resource_type": "uptime_url",
+              "timeout": "60s",
+              "use_ssl": true,
+              "user_labels": {
+                "app": "csci599-a4"
+              },
+              "validate_ssl": true
+            }
+          ]
+        }
+      ],
+      "revisions": {
+        "after": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        },
+        "before": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        }
+      },
+      "schema": "a4-scale-in-journal/1",
+      "started_utc": "2026-12-07T12:49:11.587674Z",
+      "stopped": null
+    },
+    "method": "drill: judged from saved reads",
+    "passed": false,
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "recorded_at_utc": "2026-12-07T13:28:14Z",
+    "schema": "a4-live-check/1",
+    "subcommand": "scale-in-drill"
+  },
+  "probe_writer": {
+    "read_back": {
+      "checks": [
+        "T-DEP-05",
+        "T-DEP-07"
+      ],
+      "counterparty_requests": {
+        "note": null,
+        "vendor_rounds_advanced": 0
+      },
+      "desk_tick": null,
+      "passed": true,
+      "probe_file_sha256": "c8434331fcfef146c3573a7a850e06f4d80b5db4bf9c9cc948836c16e8b8e591",
+      "reads": [
+        {
+          "http_status": 200,
+          "kind": "paid_case",
+          "path": "/cases/7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+          "probe": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:23:33.146797Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "memory_fact",
+          "path": "/memory",
+          "probe": "7e4e6338-10ef-4231-977d-fd780635610e",
+          "service": "csci599-a4-gate",
+          "shown": true,
+          "time": "2026-12-07T13:23:33.557748Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "vendor_wait",
+          "path": "/cases/5e9049e3-4f46-47a0-a2de-79de9df0b1bf/a2a",
+          "probe": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:23:33.858284Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "parked_case",
+          "path": "/",
+          "probe": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:24:49.434654Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "pending_approval",
+          "path": "/requests/42604067-897a-594c-acb6-5736a9938b23",
+          "probe": "42604067-897a-594c-acb6-5736a9938b23",
+          "service": "csci599-a4-gate",
+          "shown": true,
+          "time": "2026-12-07T13:24:49.709533Z"
+        }
+      ],
+      "schema": "a4-probe-read-back/1",
+      "target": "cloud"
+    },
+    "completion_refused_ticks": {
+      "cases": [
+        {
+          "completed": false,
+          "kind": "vendor_wait",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+          "status": "parked"
+        },
+        {
+          "completed": false,
+          "kind": "parked_case",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+          "status": "open"
+        }
+      ],
+      "checks": [
+        "T-DEP-05",
+        "T-DEP-06",
+        "T-DEP-07"
+      ],
+      "passed": false,
+      "probe_cases_read": 4,
+      "probe_file_sha256": "c8434331fcfef146c3573a7a850e06f4d80b5db4bf9c9cc948836c16e8b8e591",
+      "resends": 0,
+      "schema": "a4-probe-completion/1",
+      "send_frames": 2,
+      "target": "cloud",
+      "ticks": [
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        }
+      ]
+    }
+  },
+  "probe_file_sha256": "c8434331fcfef146c3573a7a850e06f4d80b5db4bf9c9cc948836c16e8b8e591",
+  "recorded_at_utc": "2026-12-07T14:11:30Z",
+  "judge_with_the_adr_0175_clause": {
+    "check": "T-DEP-05",
+    "complete": false,
+    "criteria": [
+      {
+        "clause": "for 3 of 3 services the request log shows a new instance id under the same revision name",
+        "id": "new_instances",
+        "measured": {
+          "idle_window": [
+            "2026-12-07T12:50:09.710445Z",
+            "2026-12-07T13:10:09.715371Z"
+          ],
+          "services": {
+            "csci599-a4-counterparty": {
+              "instances_before": [
+                "00e8a408bd16adaca4c4522dedd4202ec1a50044d38e1c1c17cfb8248f99c3f3ecc4d962a5e5355e7c6b98a15d26f8ed876c4fa5f71ecd67a873ecdc05fef361ac2cca0573ef56c0d2d9535f7c34c083640ea91b9e9ea23493"
+              ],
+              "latest_ready_after": "csci599-a4-counterparty-00057-h7j",
+              "latest_ready_before": "csci599-a4-counterparty-00057-h7j",
+              "new_instances": [],
+              "note": "no request after the idle window",
+              "passed": false,
+              "requests_after": 0,
+              "requests_before": 6,
+              "requests_during": 0,
+              "revisions_in_rows": [
+                "csci599-a4-counterparty-00057-h7j"
+              ],
+              "superseded_revisions_before": []
+            },
+            "csci599-a4-desk": {
+              "instances_before": [
+                "00e8a408bd260ddc071731e1c82fd209353f891850d373c22b748970bdc0561ea267d13164702fd288e2308596e645fa17635f61ec444c52f7e6fcbcb57b5f7c018555108abe4d78675c6cb26a98e7377f3c3bf31ff354cb",
+                "00e8a408bd36fa3dee7231b3e79f70c1132b12b16324465f037281f46e00901c22a30088cec5ae2b9f6fb6ede3310a5bd2777bd68095505d906a76809446fa277f0a1753b7edb7f4307cf844fa3ef0a4b795394314b7c8873e07f8",
+                "00e8a408bd907cdd9990fb61c5edfd607490bfb17e7a604d41decaebde2a2e650fcfe6e4535320f50221d1e67c787d399d701cc86507cb5d1230d6d379b6f6e9c689f3288ea9b56ac08ce3f360c59eb46c186f11878fb7ac37"
+              ],
+              "latest_ready_after": "csci599-a4-desk-00085-rns",
+              "latest_ready_before": "csci599-a4-desk-00085-rns",
+              "new_instances": [
+                "00e8a408bd906dce8f9a86de887e8b8b44afba674315a61fc2bf056bdf285999ca0606a18f09a33739f42deb55c90a5771dcc1c1b786aec8df27f1ace49dec799b436678ed706854c802d<number>e8ce02d15faec16ea0a4"
+              ],
+              "note": null,
+              "passed": true,
+              "requests_after": 27,
+              "requests_before": 38,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-desk-00083-x48",
+                "csci599-a4-desk-00084-kn7",
+                "csci599-a4-desk-00085-rns"
+              ],
+              "superseded_revisions_before": [
+                "csci599-a4-desk-00083-x48",
+                "csci599-a4-desk-00084-kn7"
+              ]
+            },
+            "csci599-a4-gate": {
+              "instances_before": [
+                "00e8a408bd2633cfd9173db2c<number>e79ecf5afca4558c69a0afee3502caaba8b1583e2db66cad3234f5caadfce20d8e8cd30cdfdc<number>dbf0db98320383b83df96b5aaf114579cbe70def29fa28bc"
+              ],
+              "latest_ready_after": "csci599-a4-gate-00070-kdk",
+              "latest_ready_before": "csci599-a4-gate-00070-kdk",
+              "new_instances": [
+                "00e8a408bd12558b3f68bcc7e7ef04ca0843fdc4ca1fc6c5f3e85170fc45f8d5762ec6f0c6259ae844259ab2136eff70f1fefa70362542d2d90ac<number>cf73ecc3dcec0126cd70e95d33b6f4541532f896f1b1226a84"
+              ],
+              "note": null,
+              "passed": true,
+              "requests_after": 8,
+              "requests_before": 28,
+              "requests_during": 1,
+              "revisions_in_rows": [
+                "csci599-a4-gate-00070-kdk"
+              ],
+              "superseded_revisions_before": []
+            }
+          }
+        },
+        "passed": false
+      },
+      {
+        "clause": "every probe record reads back with an identical content hash, n of n",
+        "id": "probes_equal",
+        "measured": {
+          "equal": 5,
+          "executions": [
+            "csci599-a4-migrate-82rgn",
+            "csci599-a4-migrate-t55lq"
+          ],
+          "n": 5,
+          "probes": [
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "kind": "memory_fact"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "kind": "paid_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "kind": "parked_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "42604067-897a-594c-acb6-5736a9938b23",
+              "kind": "pending_approval"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "kind": "vendor_wait"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back through its service after the idle window, served by a new instance",
+        "id": "read_back_on_new_instances",
+        "measured": {
+          "probes_not_read_back": [],
+          "reads": [
+            {
+              "after_idle_window": true,
+              "kind": "paid_case",
+              "probe": "7fbc0c9d-5048-45ce-bf97-ca70f6daf761",
+              "requests": 4,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "memory_fact",
+              "probe": "7e4e6338-10ef-4231-977d-fd780635610e",
+              "requests": 3,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "vendor_wait",
+              "probe": "5e9049e3-4f46-47a0-a2de-79de9df0b1bf",
+              "requests": 4,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "parked_case",
+              "probe": "f82c0023-c0bf-46d8-acd1-ce8cd645defe",
+              "requests": 1,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_idle_window": true,
+              "kind": "pending_approval",
+              "probe": "42604067-897a-594c-acb6-5736a9938b23",
+              "requests": 1,
+              "served_by_new_instances": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "parked and waiting cases then complete, 0 resends",
+        "id": "complete_no_resends",
+        "measured": null,
+        "note": "no completion file of the probe writer",
+        "passed": null
+      },
+      {
+        "clause": "the scheduler jobs were resumed and the uptime check and the alert policy were recreated",
+        "id": "restored",
+        "measured": {
+          "actions": [
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-desk",
+              "passed": true
+            },
+            {
+              "action": "resume",
+              "job": "csci599-a4-tick-gate",
+              "passed": true
+            },
+            {
+              "action": "recreate the uptime check and the alert policy",
+              "job": null,
+              "passed": true
+            }
+          ],
+          "recreated": true,
+          "resumed": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ]
+        },
+        "passed": true
+      }
+    ],
+    "journal": {
+      "hold": {
+        "minutes": 10,
+        "read_back_file_seen": false,
+        "waited_seconds": 600.0
+      },
+      "hold_minutes": 10,
+      "idle": {
+        "ended_utc": "2026-12-07T13:10:09.715371Z",
+        "started_utc": "2026-12-07T12:50:09.710445Z"
+      },
+      "idle_minutes": 20,
+      "pause": [
+        {
+          "action": "delete the alert policy and the uptime check",
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring policies delete <number> --project=<project> --quiet",
+              "kind": "alert policy",
+              "passed": true,
+              "policy_id": "<number>"
+            },
+            {
+              "check_id": "csci599-a4-gate-health-uURhAE0_jTE",
+              "command": "gcloud monitoring uptime delete csci599-a4-gate-health-uURhAE0_jTE --project=<project> --quiet",
+              "kind": "uptime check",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        }
+      ],
+      "restore": [
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        },
+        {
+          "action": "recreate the uptime check and the alert policy",
+          "alert_policies": [
+            {
+              "alert_strategy": {
+                "autoClose": "1800s",
+                "notificationPrompts": [
+                  "OPENED",
+                  "CLOSED"
+                ]
+              },
+              "channels": 1,
+              "combiner": "OR",
+              "condition_filters": [
+                "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"csci599-a4-gate-health-vq0SZUflJGo\" AND resource.type=\"uptime_url\""
+              ],
+              "display_name": "csci599-a4-gate-health-failing",
+              "enabled": true,
+              "policy_id": "<number>",
+              "severity": "ERROR",
+              "user_labels": {
+                "app": "csci599-a4"
+              }
+            }
+          ],
+          "passed": true,
+          "steps": [
+            {
+              "command": "gcloud monitoring uptime create csci599-a4-gate-health --resource-type=uptime-url --resource-labels=host={service-host},project_id=<project> --protocol=https --port=443 --request-method=get --validate-ssl=true --path=/health --status-classes=2xx --period=15 --timeout=60 --regions=usa-iowa,usa-oregon,usa-virginia --matcher-type=matches-json-path '--matcher-content=\"ok\"' '--json-path=$.status' --json-path-matcher-type=exact-match --user-labels=app=csci599-a4 --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "uptime check"
+            },
+            {
+              "command": "gcloud monitoring policies create '--policy={\"displayName\":\"csci599-a4-gate-health-failing\",\"documentation\":{\"subject\":\"csci599-a4: the gate health check fails\",\"content\":\"The uptime check csci599-a4-gate-health failed from more than one region: GET /health of csci599-a4-gate did not answer 2xx with status ok. The incident closes by itself once the check passes again.\",\"mimeType\":\"text/markdown\"},\"userLabels\":{\"app\":\"csci599-a4\"},\"combiner\":\"OR\",\"severity\":\"ERROR\",\"enabled\":true,\"conditions\":[{\"displayName\":\"csci599-a4-gate-health fails from more than one region\",\"conditionThreshold\":{\"filter\":\"metric.type=\\\"monitoring.googleapis.com/uptime_check/check_passed\\\" AND metric.label.check_id=\\\"csci599-a4-gate-health-vq0SZUflJGo\\\" AND resource.type=\\\"uptime_url\\\"\",\"aggregations\":[{\"alignmentPeriod\":\"1200s\",\"perSeriesAligner\":\"ALIGN_NEXT_OLDER\",\"crossSeriesReducer\":\"REDUCE_COUNT_FALSE\",\"groupByFields\":[\"resource.label.*\"]}],\"comparison\":\"COMPARISON_GT\",\"thresholdValue\":1,\"duration\":\"60s\",\"trigger\":{\"count\":1}}}],\"alertStrategy\":{\"autoClose\":\"1800s\",\"notificationPrompts\":[\"OPENED\",\"CLOSED\"]}}' --notification-channels=<channel> --project=<project> '--format=value(name)'",
+              "passed": true,
+              "step": "alert policy"
+            },
+            {
+              "passed": true,
+              "step": "read back one check and one policy on it with one channel"
+            }
+          ],
+          "uptime_checks": [
+            {
+              "accepted_status": [
+                {
+                  "statusClass": "STATUS_CLASS_2XX"
+                }
+              ],
+              "check_id": "csci599-a4-gate-health-vq0SZUflJGo",
+              "content_matchers": [
+                {
+                  "content": "\"ok\"",
+                  "jsonPathMatcher": {
+                    "jsonMatcher": "EXACT_MATCH",
+                    "jsonPath": "$.status"
+                  },
+                  "matcher": "MATCHES_JSON_PATH"
+                }
+              ],
+              "disabled": false,
+              "display_name": "csci599-a4-gate-health",
+              "path": "/health",
+              "period": "900s",
+              "port": 443,
+              "regions": [
+                "USA_IOWA",
+                "USA_OREGON",
+                "USA_VIRGINIA"
+              ],
+              "request_method": "GET",
+              "resource_type": "uptime_url",
+              "timeout": "60s",
+              "use_ssl": true,
+              "user_labels": {
+                "app": "csci599-a4"
+              },
+              "validate_ssl": true
+            }
+          ]
+        }
+      ],
+      "revisions": {
+        "after": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        },
+        "before": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty-00057-h7j",
+          "csci599-a4-desk": "csci599-a4-desk-00085-rns",
+          "csci599-a4-gate": "csci599-a4-gate-00070-kdk"
+        }
+      },
+      "schema": "a4-scale-in-journal/1",
+      "started_utc": "2026-12-07T12:49:11.587674Z",
+      "stopped": null
+    },
+    "method": "drill: judged from saved reads",
+    "passed": false,
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "recorded_at_utc": "2026-12-07T14:13:30Z",
+    "schema": "a4-live-check/1",
+    "subcommand": "scale-in-drill"
+  }
+}

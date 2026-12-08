@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0165-repeated-job-arguments-and-the-second-dress-rehearsal.md",
+      "sha256": "757dd7aa17546c44291dae15bf1ec08953fa32264df9e72d944c65f3b297c96e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "78e829ad6e32b72d02944a64d127e54ca3d573f7"
+  },
+  "id": "20261206T100659141989Z-decision-0698150fed",
+  "kind": "decision",
+  "previous": [
+    "20261206T094011491579Z-change-e4ac3082e8"
+  ],
+  "recorded_at_utc": "2026-12-06T10:06:59.141989Z",
+  "schema": "a4-ledger/1",
+  "seal": "5f003d0ba05834dcf1354b019efc71ddf1eeff20940103e30ca4e346350d7349",
+  "summary": "ADR 0165: repeated job arguments go as --option=value; T-GATE-54 runs again as m10-rehearsal-2 on the RC deploy"
+}

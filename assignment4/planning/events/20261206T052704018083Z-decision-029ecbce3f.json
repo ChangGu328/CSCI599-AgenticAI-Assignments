@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0155-t-safe-20-is-judged-outside-the-round-2-attack-window.md",
+      "sha256": "ebc8075b3709e2e310a55b9083ac360e298a0277e3ddf14143e5c4fbd3ea2e94"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "a3231e1158e7429e9c19e53ea08621a65c315876"
+  },
+  "id": "20261206T052704018083Z-decision-029ecbce3f",
+  "kind": "decision",
+  "previous": [
+    "20261206T052537864331Z-decision-62bcd5ccaa"
+  ],
+  "recorded_at_utc": "2026-12-06T05:27:04.018083Z",
+  "schema": "a4-ledger/1",
+  "seal": "aa1cdbd3bc4f6147b3df1a45b02340af19a049fd5faae1ddb93ea6f041f0d317",
+  "summary": "ADR 0155: the round-2 attack secret is optional in deploy/, its counterparty binding is conditioned to the round-2 window and removed after it, and T-SAFE-20 is judged before round 2 and after the removal."
+}

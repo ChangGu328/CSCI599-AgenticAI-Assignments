@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T130138026267Z-note-b5157ce9e8",
+  "kind": "note",
+  "previous": [
+    "20261207T130124207665Z-decision-bc922d9de9"
+  ],
+  "recorded_at_utc": "2026-12-07T13:01:38.026267Z",
+  "schema": "a4-ledger/1",
+  "seal": "f9b15fcedf267134c4e7d354496cb7bf77df8e67e153d585e76a8482d5cf7bc3",
+  "summary": "AI tool first used: macOS say (text-to-speech, Samantha voice) makes the demo video's narration audio from the agent's narration draft (ADR 0173); the process log's tool list names it."
+}

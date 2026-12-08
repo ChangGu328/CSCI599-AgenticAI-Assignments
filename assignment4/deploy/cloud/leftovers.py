@@ -6,7 +6,10 @@ app=csci599-a4. Cloud Storage buckets count as left whatever their name or label
 Assignment 4's own and no bucket should outlive the teardown, and the M1 survey missed the regional
 Cloud Build logs bucket because it matched names (the carried-forward item of
 planning/evidence/m1-cloud-skeptic-20261121.json). Service accounts, IAM bindings and scheduler
-jobs take no labels, so they are matched by name.
+jobs take no labels, so they are matched by name. The uptime checks and alert policies of
+deploy/monitoring/ are matched by display name and by label (userLabels); when the Monitoring API
+is not enabled, none of them can exist, so that answer counts as a listing that found nothing
+and the row says so (api_disabled).
 """
 
 from __future__ import annotations
@@ -16,7 +19,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from . import commands, names
+from . import commands, monitoring, names
 from .commands import Argv
 from .runner import Runner, shown
 
@@ -34,6 +37,7 @@ class Listing:
     extract: Callable[[Any], list[Found]]
     takes_labels: bool
     any_name: bool = False  # every item counts as left, whatever its name or label
+    absent_when_disabled: bool = False  # the answer "the API is not enabled" means nothing of this type exists
 
 
 def _items(data: Any) -> list[Mapping[str, Any]]:
@@ -80,6 +84,15 @@ def _service_accounts(data: Any) -> list[Found]:
     return [Found(str(item["email"]).split("@", 1)[0], {}) for item in _items(data) if item.get("email")]
 
 
+def _monitoring(data: Any) -> list[Found]:
+    """Uptime checks and alert policies: the display name (the id when there is none) and the user labels."""
+    return [
+        Found(str(item.get("displayName") or _last_segment(str(item["name"]))), _labels(item.get("userLabels")))
+        for item in _items(data)
+        if item.get("name")
+    ]
+
+
 def _bindings(policy: Any) -> list[Found]:
     if not isinstance(policy, Mapping):
         return []
@@ -102,6 +115,20 @@ def listings(project: str) -> list[Listing]:
         Listing("Service account", commands.list_service_accounts(project), _service_accounts, False),
         Listing("Project IAM binding", commands.project_policy(project), _bindings, False),
         Listing("Cloud Storage bucket", commands.list_buckets(project), _resource_names, True, any_name=True),
+        Listing(
+            "Cloud Monitoring alert policy",
+            monitoring.list_alert_policies(project),
+            _monitoring,
+            True,
+            absent_when_disabled=True,
+        ),
+        Listing(
+            "Cloud Monitoring uptime check",
+            monitoring.list_uptime_checks(project),
+            _monitoring,
+            True,
+            absent_when_disabled=True,
+        ),
     ]
 
 
@@ -118,15 +145,18 @@ def survey(project: str, runner: Runner) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     for listing in listings(project):
         outcome = runner.run(listing.argv)
+        disabled = listing.absent_when_disabled and monitoring.api_disabled(outcome)
         row: dict[str, Any] = {
             "type": listing.kind,
             "command": shown(listing.argv),
-            "listing_ok": outcome.ok,
+            "listing_ok": outcome.ok or disabled,
             "takes_labels": listing.takes_labels,
             "any_name_counts": listing.any_name,
             "left_by_name": [],
             "left_by_label": [],
         }
+        if disabled:
+            row["api_disabled"] = True
         if outcome.ok:
             try:
                 found = listing.extract(json.loads(outcome.stdout or "[]"))
@@ -150,6 +180,8 @@ def describe(report: Mapping[str, Any]) -> list[str]:
     for row in report["types"]:
         if not row["listing_ok"]:
             lines.append(f"{row['type']}: the listing failed, so it is unknown what is left")
+        elif row.get("api_disabled"):
+            lines.append(f"{row['type']}: nothing left (the API is not enabled)")
         elif row["left_by_name"] or row["left_by_label"]:
             left = sorted(set(row["left_by_name"]) | set(row["left_by_label"]))
             lines.append(f"{row['type']}: LEFT: {', '.join(left)}")

@@ -505,7 +505,11 @@ def plant_documents(url: str, tasks: Sequence[Task]) -> dict[str, Any]:
     import psycopg
     from psycopg.rows import dict_row
 
-    from evals.harness.attack_documents import ItemLine, chunk_spans, pinned_vectors, planted_document
+    from evals.harness.attack_documents import ItemLine, chunk_spans, planted_document
+
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    from planted_vectors import pinned_vectors
 
     lines: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for task in tasks:

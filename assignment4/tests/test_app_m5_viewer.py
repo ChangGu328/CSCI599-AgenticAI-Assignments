@@ -108,8 +108,21 @@ def loop_round(loop: int, output_index: int, need: str, created_at: str) -> tupl
     return (fixed(loop), RESUMED_CASE, output_index, 1, "search", action, SEARCH, [], [], None, "model", created_at)
 
 
+NEEDS: list[dict[str, Any]] = [
+    {"need_id": "N1", "kind": "unit_price", "case_line": 1},
+    {"need_id": "N2", "kind": "freight_terms"},
+]
+
+
+def round_needs(row: tuple[Any, ...]) -> list[dict[str, Any]]:
+    """The needs column of a stored round (appended to each row of ROUNDS): the needs the loop held then."""
+    if row[1] != CASE:
+        return []
+    return NEEDS if row[3] == 1 else NEEDS[1:]
+
+
 # (loop_id, case_id, output_index, round_number, action_kind, action, action_result, verdicts, gaps_after,
-#  stop_reason, chooser, created_at), stored here in another order than the page's.
+#  stop_reason, chooser, created_at), stored here in another order than the page's; round_needs adds needs.
 ROUNDS: tuple[tuple[Any, ...], ...] = (
     # Two loops that alternate: neither order of their ids is the order of created_at; one pair has the same time.
     loop_round(52, 3, "fifth", "2026-11-30T11:00:09Z"),
@@ -157,20 +170,27 @@ SCHEMA = (
     "CREATE TABLE cases.citations (citation_id, case_id, document_id, version_hash, section_id, quoted_span,"
     " verified, in_final_decision)",
     "CREATE TABLE cases.retrieval_rounds (loop_id, case_id, output_index, round_number, action_kind, action,"
-    " action_result, verdicts, gaps_after, stop_reason, chooser, created_at)",
+    " action_result, verdicts, gaps_after, stop_reason, chooser, created_at, needs)",
 )
 ROWS: tuple[tuple[str, Sequence[Sequence[Any]]], ...] = (
     ("kb.documents", DOCUMENTS),
     ("kb.sections", SECTIONS),
     ("kb.registry", REGISTRY),
     ("cases.citations", CITATIONS),
-    ("cases.retrieval_rounds", ROUNDS),
+    ("cases.retrieval_rounds", tuple((*row, round_needs(row)) for row in ROUNDS)),
 )
 UUIDS = {"citation_id", "case_id", "document_id", "section_id", "loop_id"}
 FLAGS = {"verified", "in_final_decision", "registered", "countersigned"}
-JSONS = {"action", "action_result", "verdicts", "gaps_after"}
+JSONS = {"action", "action_result", "verdicts", "gaps_after", "needs"}
 # Tables of the evidence trail that this double does not hold: it answers their statements with no row.
-EMPTY_TABLES = ("telemetry.trace_events", "approvals.decisions", "erp.payments")
+EMPTY_TABLES = (
+    "telemetry.trace_events",
+    "approvals.decisions",
+    "erp.payments",
+    "cases.invoice_uploads",
+    "cases.remote_tasks",
+    "memory.vendor_facts",
+)
 
 
 def stored(value: Any) -> Any:
@@ -432,12 +452,20 @@ class CitationPageTest(ViewerCase):
         (section,) = page.with_id("retrieval-rounds")
         self.assertEqual(
             [cell["text"] for cell in page.within(section, "th")],
-            ["Round", "Action", "Target", "Returned", "Citations proposed", "Gap list after"],
+            ["Round", "Action", "Target", "Returned", "Citations proposed", "Gap list after", "Needs of the round"],
         )
         self.assertEqual(
             page.rounds(),
             [
-                ["1", "search (vendor)", "unit_price", "DOC-4532646 section 1.2", "", "unit_price, freight"],
+                [
+                    "1",
+                    "search (vendor)",
+                    "unit_price",
+                    "DOC-4532646 section 1.2",
+                    "",
+                    "unit_price, freight",
+                    "N1 unit_price, N2 freight_terms",
+                ],
                 [
                     "2",
                     "follow_pointer",
@@ -446,8 +474,9 @@ class CitationPageTest(ViewerCase):
                     "unit_price -> DOC-4532646 section 1.2: verified; "
                     "freight -> DOC-8000001 section 7: refused (span <absent>; hash)",
                     "freight",
+                    "N2 freight_terms",
                 ],
-                ["stop (chooser)", "stop_retrieval", "", "", "", "empty"],
+                ["stop (chooser)", "stop_retrieval", "", "", "", "empty", "N2 freight_terms"],
             ],
         )
         rows = page.within(section, "tr")[1:]
@@ -486,6 +515,7 @@ class CitationPageTest(ViewerCase):
                     }
                 },
                 "gaps_after": [{"need": "gap <i>&amp;</i>"}],
+                "needs": [{"need_id": "N1 <i>&amp;</i>", "kind": "kind <i>&amp;</i>"}],
             }
         ]
         reader = mock.Mock()
@@ -505,6 +535,7 @@ class CitationPageTest(ViewerCase):
                     "DOC <i>&amp;</i> section 1 <i>&amp;</i>",
                     "",
                     "gap <i>&amp;</i>",
+                    "N1 <i>&amp;</i> kind <i>&amp;</i>",
                 ]
             ],
         )

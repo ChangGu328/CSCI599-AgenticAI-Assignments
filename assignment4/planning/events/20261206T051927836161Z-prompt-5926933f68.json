@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T051927Z-owner-approves-the-generator-output-rule-and-the-rc-cloud-runs.md",
+      "sha256": "52cc0ba45aa46137fda014d17ed3c2ab5798e431b281eda7b33221c419221ab1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "f2b45359fedcfef105e38699d609c2b9476480f6"
+  },
+  "id": "20261206T051927836161Z-prompt-5926933f68",
+  "kind": "prompt",
+  "previous": [
+    "20261206T051347407419Z-decision-b8a4f191da"
+  ],
+  "recorded_at_utc": "2026-12-06T05:19:27.836161Z",
+  "schema": "a4-ledger/1",
+  "seal": "b26b6104e5c6a165e2cd30b3602ff706a51c09ff4f3fe284c9eafeb11353c2b6",
+  "summary": "The owner approves the generator-output rule for T-SRC-08 and the release-candidate cloud, Docker and paid steps 1 to 5 with a 5 USD model cap."
+}

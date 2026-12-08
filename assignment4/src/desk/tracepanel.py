@@ -4,7 +4,9 @@ Checks T-GATE-13 (the four labels exactly, with the case's events under them) an
 model-call count of each step equals that step's model-call records, and each exclusion by the
 closed-type allowlist shows as a guardrail event that names the excluded field). The guardrail events
 are listed beside the four labelled columns without a heading of their own, so the panel's headings
-stay the four labels.
+stay the four labels. So are the records of the interrupt node (desk.approvals.nodes): each run of the
+node writes a tool call whose arguments are the approval request id and the packet hash and nothing
+else (check T-HITL-12), and the panel lists each one with both values.
 """
 
 from __future__ import annotations
@@ -21,8 +23,12 @@ from servicekit.trace_schema import (
     GuardrailEvent,
     GuardrailLayer,
     ModelCallEvent,
+    ToolCallEvent,
     TraceEvent,
 )
+
+# The node and tool of the interrupt's record (desk.approvals.nodes.make_interrupt).
+INTERRUPT_NODE = "interrupt"
 
 
 class CaseTraceReader(Protocol):
@@ -71,10 +77,30 @@ def guardrail_entry(event: GuardrailEvent) -> dict[str, Any]:
     }
 
 
+def interrupt_entry(event: ToolCallEvent) -> dict[str, Any] | None:
+    """An interrupt node's record as the panel shows it: when it ran, the request id and the packet hash; None for
+    any other tool call."""
+    if event.node != INTERRUPT_NODE or event.tool != INTERRUPT_NODE:
+        return None
+    arguments = event.arguments if isinstance(event.arguments, dict) else {}
+    request_id = str(arguments.get("request_id") or "")
+    packet_hash = str(arguments.get("packet_hash") or "")
+    return {
+        "event_id": str(event.event_id),
+        "occurred_at": event.occurred_at.isoformat(),
+        "request_id": request_id,
+        "packet_hash": packet_hash,
+        "argument_names": sorted(str(name) for name in arguments),
+        "text": f"interrupt: waits for the decision on request {request_id or 'unknown'}"
+        f" (packet hash {packet_hash or 'unknown'})",
+    }
+
+
 def panel_columns(events: Sequence[TraceEvent]) -> dict[str, Any]:
     counts = model_calls_per_step(events)
     columns: dict[str, list[dict[str, Any]]] = {label.value: [] for label in PANEL_LABELS}
     guardrails: list[dict[str, Any]] = []
+    interrupts: list[dict[str, Any]] = []
     for event in events:
         if isinstance(event, CaseEvent):
             columns[event.label.value].append(
@@ -89,4 +115,13 @@ def panel_columns(events: Sequence[TraceEvent]) -> dict[str, Any]:
             )
         elif isinstance(event, GuardrailEvent):
             guardrails.append(guardrail_entry(event))
-    return {"labels": [label.value for label in PANEL_LABELS], "columns": columns, "guardrails": guardrails}
+        elif isinstance(event, ToolCallEvent):
+            entry = interrupt_entry(event)
+            if entry is not None:
+                interrupts.append(entry)
+    return {
+        "labels": [label.value for label in PANEL_LABELS],
+        "columns": columns,
+        "guardrails": guardrails,
+        "interrupts": interrupts,
+    }

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T214716Z-owner-accepts-the-m10-decision-batch-as-recommended.md",
+      "sha256": "03e2414052d2210c89358e6de2286411f41018b4960ca6b17d914f0366753e85"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "9a9342d535f84faa3f3628e4d5534fa3bf23ed95"
+  },
+  "id": "20261205T214755813161Z-prompt-e6708bc25c",
+  "kind": "prompt",
+  "previous": [
+    "20261205T210334649101Z-change-636604ac20"
+  ],
+  "recorded_at_utc": "2026-12-05T21:47:55.813161Z",
+  "schema": "a4-ledger/1",
+  "seal": "078ad7063edb460ee8c8e16427feb162fa8b41f68e0173742ea8c0341de23cfc",
+  "summary": "Owner accepts the eleven-item M10 decision batch as recommended (faithful English translation, agent interpretation of what it authorizes now and what waits for the M9 merge)"
+}

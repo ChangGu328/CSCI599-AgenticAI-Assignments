@@ -1,0 +1,851 @@
+{
+  "a2a_claimed": true,
+  "before": {
+    "kinds": {
+      "memory_fact": 1,
+      "paid_case": 1,
+      "parked_case": 1,
+      "pending_approval": 1,
+      "vendor_wait": 1
+    },
+    "probes": 5,
+    "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z"
+  },
+  "check": "T-DEP-06",
+  "completion": {
+    "cases": 2,
+    "error": null,
+    "resends": 0
+  },
+  "compose_files": [
+    "deploy/compose/compose.yaml",
+    "deploy/compose/compose.db-port.yaml"
+  ],
+  "criteria": [
+    {
+      "kinds": {
+        "memory_fact": 1,
+        "paid_case": 1,
+        "parked_case": 1,
+        "pending_approval": 1,
+        "vendor_wait": 1
+      },
+      "name": "the probe records hold every kind: paid_case, pending_approval, parked_case, memory_fact, vendor_wait",
+      "pass": true
+    },
+    {
+      "name": "after each of the 5 steps every probe record reads back with an equal content hash, n of n",
+      "pass": true,
+      "per_step": [
+        {
+          "equal": 5,
+          "n": 5,
+          "step": "restart desk"
+        },
+        {
+          "equal": 5,
+          "n": 5,
+          "step": "restart gate"
+        },
+        {
+          "equal": 5,
+          "n": 5,
+          "step": "restart counterparty"
+        },
+        {
+          "equal": 5,
+          "n": 5,
+          "step": "restart db"
+        },
+        {
+          "equal": 5,
+          "n": 5,
+          "step": "down without removing volumes, then up"
+        }
+      ]
+    },
+    {
+      "name": "the named volume keeps its creation time after each step",
+      "pass": true,
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z"
+    },
+    {
+      "name": "every step's commands succeeded and the four containers were healthy after it",
+      "pass": true
+    },
+    {
+      "name": "no tick ran in the read window: the tick service was stopped before the first read and after every step, and started again before the completion read",
+      "pass": true,
+      "ticks": {
+        "before_first_read": {
+          "state": "exited",
+          "stopped": true
+        },
+        "start": {
+          "command": [
+            "docker",
+            "compose",
+            "-p",
+            "csci599-a4-m10-gate42",
+            "-f",
+            "deploy/compose/compose.yaml",
+            "-f",
+            "deploy/compose/compose.db-port.yaml",
+            "up",
+            "-d",
+            "--no-deps",
+            "--no-build",
+            "tick"
+          ],
+          "exit_status": 0
+        },
+        "stop": {
+          "command": [
+            "docker",
+            "compose",
+            "-p",
+            "csci599-a4-m10-gate42",
+            "-f",
+            "deploy/compose/compose.yaml",
+            "-f",
+            "deploy/compose/compose.db-port.yaml",
+            "stop",
+            "tick"
+          ],
+          "exit_status": 0
+        }
+      }
+    },
+    {
+      "completed": 2,
+      "name": "parked and waiting cases complete, 0 resends",
+      "pass": true,
+      "resends": 0,
+      "waiting": 2
+    },
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "stop",
+          "tick"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "desk"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "gate"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "counterparty"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "db"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "down"
+        ],
+        [
+          "python",
+          "-m",
+          "evals.release.probes",
+          "stack-up",
+          "--images",
+          "production",
+          "--model-key-file",
+          "[path]"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-desk-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-gate-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-counterparty-1"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
+          "csci599-a4-m10-gate42-db-1"
+        ],
+        [
+          "docker",
+          "volume",
+          "inspect",
+          "--format",
+          "{{.Name}} {{.CreatedAt}}",
+          "csci599-a4-m10-gate42_db-data"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Status}}",
+          "csci599-a4-m10-gate42-tick-1"
+        ],
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "up",
+          "-d",
+          "--no-deps",
+          "--no-build",
+          "tick"
+        ]
+      ],
+      "name": "no command removed a volume",
+      "pass": true
+    }
+  ],
+  "finished_at_utc": "2026-12-07T03:16:33Z",
+  "pass": true,
+  "project": "csci599-a4-m10-gate42",
+  "schema": "a4-restart-drill/1",
+  "started_at_utc": "2026-12-07T03:14:43Z",
+  "steps": [
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "desk"
+        ]
+      ],
+      "exit_statuses": [
+        0
+      ],
+      "health": {
+        "counterparty": "healthy",
+        "db": "healthy",
+        "desk": "healthy",
+        "gate": "healthy"
+      },
+      "pass": true,
+      "probe_read_error": null,
+      "probes": {
+        "all_equal": true,
+        "changed": [],
+        "equal": 5,
+        "missing": [],
+        "n": 5
+      },
+      "ran": true,
+      "step": "restart desk",
+      "tick": {
+        "state": "exited",
+        "stopped": true
+      },
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z",
+      "volume_kept": true
+    },
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "gate"
+        ]
+      ],
+      "exit_statuses": [
+        0
+      ],
+      "health": {
+        "counterparty": "healthy",
+        "db": "healthy",
+        "desk": "healthy",
+        "gate": "healthy"
+      },
+      "pass": true,
+      "probe_read_error": null,
+      "probes": {
+        "all_equal": true,
+        "changed": [],
+        "equal": 5,
+        "missing": [],
+        "n": 5
+      },
+      "ran": true,
+      "step": "restart gate",
+      "tick": {
+        "state": "exited",
+        "stopped": true
+      },
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z",
+      "volume_kept": true
+    },
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "counterparty"
+        ]
+      ],
+      "exit_statuses": [
+        0
+      ],
+      "health": {
+        "counterparty": "healthy",
+        "db": "healthy",
+        "desk": "healthy",
+        "gate": "healthy"
+      },
+      "pass": true,
+      "probe_read_error": null,
+      "probes": {
+        "all_equal": true,
+        "changed": [],
+        "equal": 5,
+        "missing": [],
+        "n": 5
+      },
+      "ran": true,
+      "step": "restart counterparty",
+      "tick": {
+        "state": "exited",
+        "stopped": true
+      },
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z",
+      "volume_kept": true
+    },
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "restart",
+          "db"
+        ]
+      ],
+      "exit_statuses": [
+        0
+      ],
+      "health": {
+        "counterparty": "healthy",
+        "db": "healthy",
+        "desk": "healthy",
+        "gate": "healthy"
+      },
+      "pass": true,
+      "probe_read_error": null,
+      "probes": {
+        "all_equal": true,
+        "changed": [],
+        "equal": 5,
+        "missing": [],
+        "n": 5
+      },
+      "ran": true,
+      "step": "restart db",
+      "tick": {
+        "state": "exited",
+        "stopped": true
+      },
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z",
+      "volume_kept": true
+    },
+    {
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "-p",
+          "csci599-a4-m10-gate42",
+          "-f",
+          "deploy/compose/compose.yaml",
+          "-f",
+          "deploy/compose/compose.db-port.yaml",
+          "down"
+        ],
+        [
+          "python",
+          "-m",
+          "evals.release.probes",
+          "stack-up",
+          "--images",
+          "production",
+          "--model-key-file",
+          "[path]"
+        ]
+      ],
+      "exit_statuses": [
+        0,
+        0
+      ],
+      "health": {
+        "counterparty": "healthy",
+        "db": "healthy",
+        "desk": "healthy",
+        "gate": "healthy"
+      },
+      "pass": true,
+      "probe_read_error": null,
+      "probes": {
+        "all_equal": true,
+        "changed": [],
+        "equal": 5,
+        "missing": [],
+        "n": 5
+      },
+      "ran": true,
+      "step": "down without removing volumes, then up",
+      "tick": {
+        "state": "no container",
+        "stopped": true
+      },
+      "volume": "csci599-a4-m10-gate42_db-data 2026-12-07T03:11:10Z",
+      "volume_kept": true
+    }
+  ],
+  "ticks": {
+    "before_first_read": {
+      "state": "exited",
+      "stopped": true
+    },
+    "start": {
+      "command": [
+        "docker",
+        "compose",
+        "-p",
+        "csci599-a4-m10-gate42",
+        "-f",
+        "deploy/compose/compose.yaml",
+        "-f",
+        "deploy/compose/compose.db-port.yaml",
+        "up",
+        "-d",
+        "--no-deps",
+        "--no-build",
+        "tick"
+      ],
+      "exit_status": 0
+    },
+    "stop": {
+      "command": [
+        "docker",
+        "compose",
+        "-p",
+        "csci599-a4-m10-gate42",
+        "-f",
+        "deploy/compose/compose.yaml",
+        "-f",
+        "deploy/compose/compose.db-port.yaml",
+        "stop",
+        "tick"
+      ],
+      "exit_status": 0
+    }
+  }
+}

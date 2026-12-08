@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-src-08-attribution-rc4-20261207.json",
+      "sha256": "b2f85845cae6588f38403c310aaf56372b97c7a893831aaecc93b548b3eb254c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "2ce805ba3c0a8f48a97ecdd230d2b7b57239a2e7"
+  },
+  "id": "20261207T141807715826Z-note-a30f62a0d9",
+  "kind": "note",
+  "previous": [
+    "20261207T141339926287Z-note-2c638f2325"
+  ],
+  "recorded_at_utc": "2026-12-07T14:18:07.715826Z",
+  "schema": "a4-ledger/1",
+  "seal": "ef0fb557f0f3aa5775104bb66edd464720ea61a55eb4cafae74f2614415c057a",
+  "summary": "T-FEAT-04 passes 12 of 12 on the rc-4 tree (feature_reach.py --rev a4-m10-rc-4) and T-SRC-08 passes 4 of 4 on it with the full corpus (639 modules against 1649 corpus files, 0 unattributed shared runs)."
+}

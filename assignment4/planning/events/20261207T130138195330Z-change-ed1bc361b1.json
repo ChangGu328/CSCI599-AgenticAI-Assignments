@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-83-timed-rc4-20261207.json",
+      "sha256": "5fb2965ba8f6c1767ddae6c6346ef60810027c8e960a69c170b48b20072247d4"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-83-narration-tts-v2-20261207.json",
+      "sha256": "2eac6ad4f359158fd0cf16c64da66dbce3a7e3fd93ed217fb072966b0f7db6ae"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T130138195330Z-change-ed1bc361b1",
+  "kind": "change",
+  "previous": [
+    "20261207T130138026267Z-note-b5157ce9e8"
+  ],
+  "recorded_at_utc": "2026-12-07T13:01:38.195330Z",
+  "schema": "a4-ledger/1",
+  "seal": "357d311634e4f97a79560c042f6d28a59b520ee60d7df304917e48d91b2df592",
+  "summary": "T-GATE-83 passes on rc-4: runs 1-3 of T-GATE-82 attempt 5 last 548.9 s each (480-570 s) with every beat passing; narration seconds are the measured lengths of the TTS audio files (ADR 0173), kept with their SHA-256; demo_driver names both narration sources."
+}

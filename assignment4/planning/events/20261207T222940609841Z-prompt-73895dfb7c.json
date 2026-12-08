@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T031700Z-owner-creates-the-local-model-key-file.md",
+      "sha256": "a404d9245cda0f35644d78a57c380f18a726b8d8cb3973328ab0f2dc01f11e7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222940609841Z-prompt-73895dfb7c",
+  "kind": "prompt",
+  "previous": [
+    "20261207T222940394388Z-prompt-9ea6995957"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:40.609841Z",
+  "schema": "a4-ledger/1",
+  "seal": "7074a946794c7267b0da215e3bfa101e398593c39dc4274bdfb840cb7a4a7de0",
+  "summary": "Prompt record recorded again under a renamed file with its capture time corrected to 03:17:00Z, before its first ledger event; the content is unchanged."
+}

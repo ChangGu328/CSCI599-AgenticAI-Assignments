@@ -153,6 +153,33 @@ record's status cell names the later record and the part it changes.
 | [0129](decisions/0129-the-merged-run-waits-for-a-slow-resumed-segment.md) | The merged run waits for a slow resumed segment | accepted; a change to the check runner only, the row condition is unchanged |
 | [0130](decisions/0130-catalog-checked-repair-of-shifted-identifier-columns.md) | Catalog-checked repair of shifted identifier columns | accepted; the owner chose the approach, the agent designed the rule |
 | [0131](decisions/0131-the-literal-audit-before-m9-acceptance.md) | The literal audit before M9 acceptance | accepted; the agent made this decision within the M9 scope |
+| [0151](decisions/0151-coordination-of-m10-and-m11-around-m9.md) | Coordination of M10 and M11 around M9 | accepted; agent decisions under the owner's instruction to start the M9-independent parts |
+| [0152](decisions/0152-the-owners-release-candidate-choices.md) | The owner's release-candidate choices | accepted; the owner decided each item, the agent wrote the method |
+| [0153](decisions/0153-the-harness-reaches-no-src-module.md) | The harness reaches no src/ module | accepted; the owner chose the narrow mirror, the agent designed both parts with M11 |
+| [0154](decisions/0154-the-dependency-corpus-and-generator-output-for-t-src-08.md) | The dependency corpus and generator output for T-SRC-08 | accepted; the owner allowed the downloads and chose the rule, the agent built the corpus |
+| [0155](decisions/0155-t-safe-20-is-judged-outside-the-round-2-attack-window.md) | T-SAFE-20 is judged outside the round-2 attack window | accepted; agent decisions agreed with M11 |
+| [0156](decisions/0156-the-deployed-atk-03-plant-runs-in-the-migrate-image.md) | The deployed ATK-03 plant runs in the migrate image | accepted; agent decisions on M11's request, the cloud smoke run waits for the owner |
+| [0157](decisions/0157-the-drill-states-and-the-paused-ticks.md) | The drill states and the paused ticks | accepted; agent decisions inside the approved drills |
+| [0158](decisions/0158-the-deployed-export-the-spend-window-and-fallback-runs.md) | The deployed export, the spend window and fallback runs | accepted; agent decisions inside the approved dress rehearsal |
+| [0159](decisions/0159-the-demo-world-is-regenerated-for-the-memory-recall-beat.md) | The demo world is regenerated for the memory-recall beat | accepted; the owner chose the regeneration; kept on the RC after M11's rule-D2 check |
+| [0160](decisions/0160-broken-templates-answer-503-and-their-pages-need-them.md) | Broken templates answer 503, and their pages need them | accepted; agent decisions before the RC tag |
+| [0161](decisions/0161-the-sealed-set-reproduces-from-the-seal-records-generator-commit.md) | The sealed set reproduces from the seal record's generator commit | accepted; the D2 recheck of 9 new demo identifiers waits on the owner in M11 |
+| [0162](decisions/0162-the-regenerated-demo-world-keeps-rule-d2.md) | The regenerated demo world keeps rule D2 | accepted; 0 collisions in M11's owner-approved count-only run |
+| [0163](decisions/0163-the-deployed-storyboard-runs-reset-to-the-demo-world-per-run.md) | The deployed storyboard runs reset to the demo world per run | accepted; agent decisions under the owner's pre-approval |
+| [0164](decisions/0164-the-demo-content-fixes-and-entry-pages-of-t-gate-81.md) | The demo content fixes and the entry pages of T-GATE-81 | accepted; agent decisions under the owner's pre-approval |
+| [0165](decisions/0165-repeated-job-arguments-and-the-second-dress-rehearsal.md) | Repeated job arguments, and the second dress rehearsal | accepted; agent decisions under the owner's pre-approval |
+| [0166](decisions/0166-a-gemini-key-holds-a-dot-and-the-second-release-candidate.md) | A Gemini key holds a dot, and the second release candidate | accepted; the owner checked the key's character classes; agent decisions under the owner's pre-approval |
+| [0167](decisions/0167-the-uptime-checks-json-path-content-is-a-json-value.md) | The uptime check's JSON path content is a JSON value | accepted; agent decision under the owner's pre-approval |
+| [0168](decisions/0168-three-service-defects-from-t-gate-42-and-the-third-release-candidate.md) | Three service defects from T-GATE-42, and the third release candidate | accepted; agent decisions under the owner's pre-approval |
+| [0169](decisions/0169-the-demo-browser-keeps-its-session-through-the-redeploy-and-reads-counterparty-through-a-local-proxy.md) | The demo browser keeps its session through the redeploy and reads counterparty through a local proxy | accepted; agent decision under the owner's pre-approval |
+| [0170](decisions/0170-counterparty-loads-its-model-sdks-at-start-and-the-fourth-release-candidate.md) | counterparty loads its model SDKs at start, and the fourth release candidate | accepted; agent decision under the owner's pre-approval |
+| [0171](decisions/0171-the-demo-driver-matches-cloud-revision-names-with-their-service-prefix.md) | The demo driver matches cloud revision names with their service prefix | accepted; agent decision under the owner's pre-approval |
+| [0172](decisions/0172-a-first-queue-reload-that-ends-a-wait-is-no-model-wait.md) | A first queue reload that ends a wait is no model wait | accepted; agent decision under the owner's pre-approval |
+| [0173](decisions/0173-the-video-narration-is-text-to-speech-audio-with-captions.md) | The video narration is text-to-speech audio with captions | accepted; the owner chose TTS narration and the tool, the agent the rate and the silence rule |
+| [0174](decisions/0174-the-video-is-recorded-in-segments.md) | The video is recorded in segments | accepted; the owner chose segments, the agent the segment list and the identifier rule |
+| [0175](decisions/0175-the-scale-in-judge-lists-superseded-revisions.md) | The scale-in judge lists superseded revisions instead of failing on them | accepted; agent decision under the owner's pre-approval |
+| [0176](decisions/0176-the-memory-beat-judge-counts-new-instances-from-the-redeploy-start.md) | The memory-beat judge counts new instances from the redeploy's start | accepted; agent decision under the owner's pre-approval |
+| [0177](decisions/0177-t-dep-05-is-waived-after-three-attempts.md) | T-DEP-05 is waived after three attempts on release candidate 4 | accepted; owner decision |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
 
 ## Routine commands

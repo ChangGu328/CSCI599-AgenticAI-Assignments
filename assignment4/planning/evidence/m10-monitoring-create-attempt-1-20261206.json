@@ -1,0 +1,18 @@
+{
+  "action": "create",
+  "enable_api": {
+    "command": "gcloud services enable monitoring.googleapis.com --project=<project>",
+    "passed": true
+  },
+  "finished_utc": "2026-12-06T10:51:27Z",
+  "passed": false,
+  "schema": "a4-monitoring-record/1",
+  "started_utc": "2026-12-06T10:51:24Z",
+  "steps": [
+    {
+      "command": "gcloud monitoring uptime create csci599-a4-gate-health --resource-type=uptime-url --resource-labels=host={service-host},project_id=<project> --protocol=https --port=443 --request-method=get --validate-ssl=true --path=/health --status-classes=2xx --period=15 --timeout=60 --regions=usa-iowa,usa-oregon,usa-virginia --matcher-type=matches-json-path --matcher-content=ok '--json-path=$.status' --json-path-matcher-type=exact-match --user-labels=app=csci599-a4 --project=<project> '--format=value(name)'",
+      "passed": false,
+      "step": "uptime check"
+    }
+  ]
+}
