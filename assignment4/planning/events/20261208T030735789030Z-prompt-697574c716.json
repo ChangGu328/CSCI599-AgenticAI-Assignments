@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T030713Z-owner-runs-m11-on-rc-4-with-a-15-usd-model-spend-ceiling.md",
+      "sha256": "bb8f11fcafb602e08dc91481406ea6365ad0bf81699c2011aa02a924b885af65"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "7bafea863701f25e77988fb57089ae3c69e3fb88"
+  },
+  "id": "20261208T030735789030Z-prompt-697574c716",
+  "kind": "prompt",
+  "previous": [
+    "20261208T025947663893Z-prompt-55cc6add8c"
+  ],
+  "recorded_at_utc": "2026-12-08T03:07:35.789030Z",
+  "schema": "a4-ledger/1",
+  "seal": "82369c07535e307f852af4dfe47c1cd47b08e02c40707ae9d64d66b19ca94268",
+  "summary": "The owner chooses to run M11 on release candidate 4 without a fix of the ADR 0177 trace_unavailable defect, counting such parks as a named infrastructure failure, and sets a 15 USD list-price ceiling for M11 model calls. No held-out opening or cloud change is granted."
+}
