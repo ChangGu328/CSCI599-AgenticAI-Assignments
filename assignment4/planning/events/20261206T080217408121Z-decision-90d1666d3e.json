@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0160-broken-templates-answer-503-and-their-pages-need-them.md",
+      "sha256": "15ae891fe4a6f46301f80cdcf45fd1c01a0e22e5fc3f1bf27306ca7ccda0ade6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "7354b1a36c99a0581b0d44913d521ef8d6d89452"
+  },
+  "id": "20261206T080217408121Z-decision-90d1666d3e",
+  "kind": "decision",
+  "previous": [
+    "20261206T075759604683Z-change-ec87b90263"
+  ],
+  "recorded_at_utc": "2026-12-06T08:02:17.408121Z",
+  "schema": "a4-ledger/1",
+  "seal": "548601bb7e079a48ea732e86a6e950f5321b02001c28f97d570da9718eebfb2c",
+  "summary": "ADR 0160: a broken template answers a built-in 503 page naming it, and the T-GATE-42 runner marks the pages that render a template as needing it, the judge unchanged"
+}

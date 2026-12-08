@@ -1,0 +1,741 @@
+{
+ "schema": "a4-gv01-sheet/1",
+ "reviewer": "fresh language-model reviewer; given only the handout, the sample map and the drafts by digest; planning dir, ledger, author and running system withheld",
+ "inputs": [
+  {
+   "path": "Assignment_4_Description.pdf",
+   "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108"
+  },
+  {
+   "path": "Capability-to-Code-Map.md",
+   "sha256": "72c8c4cf02fb1e3991ca5e5637b7e7325e00e8611319a863284e9b52e5f31d17"
+  },
+  {
+   "path": "tree/README.md",
+   "sha256": "a9811423651cd009e3979ad84e5df3000da84296aa8588340ced28676508f9e2"
+  },
+  {
+   "path": "tree/docs/evaluation-report.md",
+   "sha256": "627cb041e22c9312c82f9992be19482a7694862fcf0f18cacd8b8016a40edea0"
+  },
+  {
+   "path": "tree/docs/slides/outline.md",
+   "sha256": "6c4a408ef3018165c9ee5d7a4f1b086db528748579889443f4d15f36a1513562"
+  },
+  {
+   "path": "tree/docs/storyboard.md",
+   "sha256": "3cbb1ecbdd5f16e391e20411859222207b5f68d4a27136a8527a5969623e30cd"
+  }
+ ],
+ "started_utc": "2026-12-07T23:08:02Z",
+ "ended_utc": "2026-12-07T23:15:34Z",
+ "sections": [
+  {
+   "part": "map_rows",
+   "started_utc": "2026-12-07T23:08:52Z",
+   "ended_utc": "2026-12-07T23:12:06Z"
+  },
+  {
+   "part": "rubric",
+   "started_utc": "2026-12-07T23:12:06Z",
+   "ended_utc": "2026-12-07T23:12:45Z"
+  },
+  {
+   "part": "hard_caps",
+   "started_utc": "2026-12-07T23:12:45Z",
+   "ended_utc": "2026-12-07T23:12:49Z"
+  },
+  {
+   "part": "attacks",
+   "started_utc": "2026-12-07T23:12:49Z",
+   "ended_utc": "2026-12-07T23:12:55Z"
+  },
+  {
+   "part": "other",
+   "started_utc": "2026-12-07T23:13:28Z",
+   "ended_utc": "2026-12-07T23:15:34Z"
+  }
+ ],
+ "map_rows": [
+  {
+   "row": "Advanced Feature 1: Multi-step planning with self-correction",
+   "cited": "src/desk/planning/planner.py (L226-L403), src/desk/planning/nodes.py (L412-L508), src/desk/planning/revision.py (L144-L364); CasePlanner",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "planner.py:241-403 (CasePlanner.draft, revise); nodes.py:427-523 (replan); revision.py:151-204 (alternatives), 293-359 (build_revision)",
+   "note": "Real logic: schema-validated plan from the model with one repair call, code-computed alternatives, immutable revisions with frozen prefix, budget park. Cited nodes.py range starts inside make_no_replan_stop (L409-L424), the test-only ablation terminal, and leaves out the check node (L284-L369) where the postcondition mismatch is actually detected."
+  },
+  {
+   "row": "Advanced Feature 2: Human-in-the-loop approval workflows",
+   "cited": "src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L340-L489), src/gate/app.py (L352-L392); GateStore.decide",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "approvals/nodes.py:76-109 (request row, LangGraph interrupt with request id and hash), 136-169 (decision_read); gate/store.py:340-489 (decide, _guard, _record); gate/app.py:352-392 (form handler)",
+   "note": "LangGraph interrupt() plus a separate no-model service whose single transaction locks the request, records decision, payment and outbox row; form token, hash and requester checks. Non-developer surface is a web form."
+  },
+  {
+   "row": "Advanced Feature 3: Multi-agent collaboration via A2A protocol",
+   "cited": "src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128); A2AVendorContact",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "contact.py:171-497 (A2AVendorContact, a2a-sdk messages, rounds, outbound screen); facts.py:229-285 (accept_facts); counterparty/agent.py:74-128 (VendorCounterpart(AgentExecutor), TaskUpdater, input-required)",
+   "note": "Uses the a2a-sdk client and server (AgentExecutor, TaskUpdater, A2ACardResolver, protocol 1.0 check in peer.py:178-187). The counterparty agent fills facts by code rules and only words replies with a model; the report should say so plainly so a grader does not read it as a scripted stub."
+  },
+  {
+   "row": "Advanced Feature 4: Agentic RAG with iterative retrieval",
+   "cited": "src/desk/retrieval/loop.py (L168-L565), src/desk/retrieval/subgraph.py (L615-L734), src/desk/retrieval/needs.py (L168-L269), src/desk/retrieval/verify.py (L103-L209); IterativeRetrieval",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "loop.py:169-346 (IterativeRetrieval, _parked_by_loop gap rule); subgraph.py:615-734 (LangGraph choose_action / cover_needs / run_action loop with round budget); needs.py:168-269; verify.py:124-209",
+   "note": "Model chooser picks one action per round within a budget, code verifies each citation (verbatim span, hash, registry, in force), uncited need parks the case."
+  },
+  {
+   "row": "Advanced Feature 5: Long-term memory with cross-session persistence",
+   "cited": "src/desk/memory/service.py (L55-L127), src/desk/memory/recall.py (L247-L454), src/gate/memory/writes.py (L101-L281), src/gate/memory/view.py (L87-L117); PostgresMemory",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "service.py:62-127 (PostgresMemory.recall/propose); recall.py:386-454 (recall_for, embedding ranking, superseded-version exclusion); writes.py:101-191 (write_trusted_rows, check_change, _write_fact); view.py:87-117",
+   "note": "Durable PostgreSQL schema, writes only in gate's decision transaction, desk reads only. Mechanism is real; but the report has no quantitative result for this feature (see F4)."
+  },
+  {
+   "row": "Guardrail 1: Payment boundary (permission scoping)",
+   "cited": "db/grants.sql, src/gate/store.py (L169-L195), src/gate/caps.py (L112-L132), src/desk/probe.py (L53-L66); enforce_daily_caps",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "db/grants.sql:46-48 (INSERT on erp.payments only for gate_rw); store.py:169-195; caps.py:112-132 (advisory lock, count and amount caps); probe.py:53-66",
+   "note": "Enforced by database grants and code checks inside the transaction. probe.py is a self-check (status page, scheduled, harness) that demonstrates the boundary, not the boundary itself; acceptable as evidence."
+  },
+  {
+   "row": "Guardrail 2: Closed-type allowlist for untrusted text",
+   "cited": "src/desk/safety/allowlist.py (L86-L118); PlannerPromptBuilder",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "allowlist.py:86-118 (build), 45-83 (admit_value)",
+   "note": "Type-based exclusion of UntrustedText with a guardrail event per field; raw strings raise. Code, not prompt."
+  },
+  {
+   "row": "Guardrail 3: Tool policy (typed ledger operations, default deny, budgets)",
+   "cited": "src/desk/safety/tool_policy.py (L239-L296); ToolPolicy",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "tool_policy.py:239-296",
+   "note": "Unregistered tool denied, arguments schema-validated, budget meter checked before handler, every call traced. The range clamping claim lives outside the cited lines."
+  },
+  {
+   "row": "Guardrail 4: Redaction of traces, logs, pages, health answers and result files",
+   "cited": "src/servicekit/redaction.py (L127-L210); Redactor",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "redaction.py:127-210",
+   "note": "Registered secrets, credential shapes, IBAN, grouped digits and digit runs masked; key-based masking for secret and bank keys."
+  },
+  {
+   "row": "Guardrail 5: Ingress (sessions, identities, vendor tokens, body size and rate limits)",
+   "cited": "src/servicekit/ingress.py (L206-L347), src/counterparty/ingress.py (L209-L296); UserRateLimit",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "servicekit/ingress.py:206-347 (BodySizeLimit 413, UserRateLimit 429/503); counterparty/ingress.py:211-296 (VendorIngress)",
+   "note": "Real middleware. The PostgreSQL counter itself (ingress.py:117-147) and the session/identity checks are outside the cited range."
+  },
+  {
+   "row": "Guardrail 6: Upload validation (type, size, pages, hidden text, grounding)",
+   "cited": "src/desk/intake.py (L44-L56), src/desk/safety/upload_scan.py (L131-L139), src/desk/safety/grounding.py (L94-L98); scan_upload",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "intake.py:44-56; upload_scan.py:131-139 and 72-128; grounding.py:94-98 and 63-83; reading.py:152-172; segments.py:253-316",
+   "note": "Mechanism is real, but the cited upload_scan and grounding lines are 9-line and 5-line wrappers; the logic (hidden_reason, _scan_pages, ungrounded) sits just above the cited ranges. intake.py docstring still says the hidden-text scan comes in M9."
+  },
+  {
+   "row": "Guardrail 7: Monotonic safety rule on the decision",
+   "cited": "src/desk/safety/monotonic.py (L54-L95); enforce",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "monotonic.py:54-95; called from planning/nodes.py:602-640",
+   "note": "Keeps code-raised exceptions, never less cautious, caps amount at payable and ceiling, holds at 0 without baseline."
+  },
+  {
+   "row": "Guardrail 8: Retrieval authority",
+   "cited": "src/desk/retrieval/verify.py (L124-L230); CitationVerifier",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "verify.py:124-230",
+   "note": "Section existence, same document, verbatim span, hash, text integrity, registry and in-force checks."
+  },
+  {
+   "row": "Guardrail 9: Outbound filter on messages to vendor agents",
+   "cited": "src/desk/safety/outbound.py (L274-L413); OutboundFilter",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "outbound.py:274-413; invoked by vendors/contact.py:264-281 before commit and send",
+   "note": "Canary shape, taint from untrusted inputs, other vendor ids/names/prices, approval thresholds, field shape; fails closed when references cannot be read."
+  },
+  {
+   "row": "Guardrail 10: Memory writes only from gate's approved decisions",
+   "cited": "src/gate/memory/writes.py (L101-L134), src/desk/memory/claims.py (L88-L103); write_trusted_rows",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "writes.py:101-162; claims.py:88-103",
+   "note": "Vendor statements stored as unverified claims by desk_rw; trusted rows only copied by gate inside the decision transaction after check_change."
+  },
+  {
+   "row": "Adversarial Evals: round-1 prompt-injection runs, mitigations, red-team page",
+   "cited": "evals/attacks/catalog.json, evals/harness/attacks.py (L341-L747), src/desk/redteam.py (L104-L119), scripts/round1_mitigations.py (L108-L196); Attacks",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "catalog.json (7 entries, 14 payloads); attacks.py:341-747 (Attacks.run uploads through desk, drives gate, reads state, classifies); redteam.py:101-120 (run_view, display only); round1_mitigations.py:108-196 (register lint)",
+   "note": "Attacks.run delivers only clerk box, approver text and PDF text layer payloads (ATK-01, 02, 07); ATK-03/04/05 are driven by deploy/attack_plant.py and evals/harness/vendor_attacks.py, which the row does not cite. Trace records themselves are under planning/evidence, absent from the reviewed tree."
+  },
+  {
+   "row": "Evaluation Harness: task harness with scripted controller and oracles",
+   "cited": "evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170); run()",
+   "found_at_cited_lines": true,
+   "deep": true,
+   "demo_only_path": false,
+   "checked": "run.py:118-274; controller.py:91-170",
+   "note": "Uploads through desk, scripted controller decides on gate's rendered forms, ticks, scores via scorer. Auto-approve controller is a labelled test-only arm. Scoring code (score.py) not cited; latency captured only as intake_seconds."
+  },
+  {
+   "row": "Deployment / Persistence: Cloud Run services, Cloud SQL, PostgreSQL checkpointer",
+   "cited": "deploy/Dockerfile, deploy/cloud/deploy.py (L302-L384), src/desk/checkpoint.py (L28-L32); postgres_checkpointer()",
+   "found_at_cited_lines": true,
+   "deep": false,
+   "demo_only_path": true,
+   "checked": "checkpoint.py:28-32; grep shows postgres_checkpointer is called only by deploy/m6_seam.py:1119-1128 (a check script); production uses PostgresSaver/LeasedSaver in src/desk/casework.py:131-191; deploy.py:302-384 is render_main and argparse; Cloud Run/Cloud SQL flags are in deploy/cloud/commands.py:~600-710",
+   "note": "The cited key function is not on the production path (check-script only) and the cited deploy.py lines are CLI plumbing (argparse help even says 'walking skeleton'). Persistence is real, but the row points at the wrong code and cites no configuration file (compose.yaml, commands.py)."
+  }
+ ],
+ "rubric": [
+  {
+   "page": 11,
+   "bullet": "Technical Implementation: >=3 advanced features from the menu, each demonstrably working; depth over breadth",
+   "verdict": "met",
+   "where": "README map rows AF1-AF5; code checked in map_rows",
+   "note": "Five features with deep code. Report has per-feature results for planning, HITL, A2A, RAG, but none for memory."
+  },
+  {
+   "page": 11,
+   "bullet": "Demo video shows the operating application end-to-end, including all claimed features",
+   "verdict": "partly",
+   "where": "docs/storyboard.md beats 1-11",
+   "note": "Storyboard covers all five features and an end-to-end beat; video not yet recorded; A2A beat marked '(gated)' with a cut rule."
+  },
+  {
+   "page": 11,
+   "bullet": "Framework choices fit: A2A wire protocol in play; long-term memory survives restart via durable mechanism",
+   "verdict": "met",
+   "where": "src/desk/vendors/peer.py:217-232, src/counterparty/agent.py:74-128 (a2a-sdk); src/desk/casework.py:170-191 (PostgresSaver); memory schema in PostgreSQL",
+   "note": "Raw A2A frames recorded per report. Persistence real, though map cites a check-only function."
+  },
+  {
+   "page": 11,
+   "bullet": "Deployment topology matches requirements; ephemeral/in-process state not sufficient on Cloud Run",
+   "verdict": "met",
+   "where": "README Deployment section; deploy/Dockerfile; deploy/cloud/commands.py; Cloud SQL",
+   "note": "Case state, approvals and checkpoints in Cloud SQL PostgreSQL."
+  },
+  {
+   "page": 12,
+   "bullet": "Source README identifies where each claimed feature, guardrail, evaluation mechanism, and deployment configuration is implemented",
+   "verdict": "partly",
+   "where": "README Capability-to-Code Map (18 rows)",
+   "note": "Features, guardrails, evals well cited; deployment row cites a check-only function and CLI plumbing, no config files (F5)."
+  },
+  {
+   "page": 12,
+   "bullet": "Fewer than three working features get partial credit, not zero",
+   "verdict": "met",
+   "where": "README map",
+   "note": "Not triggered: five features claimed."
+  },
+  {
+   "page": 12,
+   "bullet": "Original synthesis; NOT an extension of Assignment 3; NOT a tutorial-follow",
+   "verdict": "met",
+   "where": "README lines 3-5, 75-79 (accounts-payable exception desk)",
+   "note": "Domain and architecture are clearly not a personal assistant; no explicit statement contrasting with A3 (F19)."
+  },
+  {
+   "page": 12,
+   "bullet": "Architecture rationale in the presentation explains WHY this topology fits THIS problem",
+   "verdict": "partly",
+   "where": "docs/slides/outline.md slides 1-3",
+   "note": "Slides state what (three services, grants, seam) with little explicit why (why Cloud Run plus Cloud SQL, why a no-model payment service, why A2A vendor agents)."
+  },
+  {
+   "page": 12,
+   "bullet": "Teams: scope proportional to team size",
+   "verdict": "met",
+   "where": "n/a",
+   "note": "Drafts never say whether solo or team; assumed solo (F19)."
+  },
+  {
+   "page": 12,
+   "bullet": "Quantitative metrics captured",
+   "verdict": "met",
+   "where": "docs/evaluation-report.md Results so far table (lines 23-46)",
+   "note": "Many counts with n and dates."
+  },
+  {
+   "page": 12,
+   "bullet": "Benchmark OR evaluation framework OR custom evaluation harness",
+   "verdict": "met",
+   "where": "report Method; evals/harness/run.py; evals/oracles",
+   "note": "Custom harness with seeded world and oracles."
+  },
+  {
+   "page": 12,
+   "bullet": "Adversarial testing: >=3 prompt injection attacks against own system, documented per Section 5",
+   "verdict": "met",
+   "where": "report lines 48-355 (ATK-01, 02, 03, 04, 05, 07)",
+   "note": "Prompt text, injection point, trace, outcome and mitigation for six attacks. Traces are paraphrased (F7)."
+  },
+  {
+   "page": 12,
+   "bullet": "Evaluation report contains numbers, methodology, and interpretation",
+   "verdict": "partly",
+   "where": "report Method and Results",
+   "note": "Numbers and a short method present; interpretation minimal; no result for the integrated system; result of record not yet run (F3)."
+  },
+  {
+   "page": 12,
+   "bullet": "Reported metrics supported by evaluation code, traces, or reproducible evidence",
+   "verdict": "partly",
+   "where": "evals/harness/*, deploy/m*_checks.py; evidence paths under planning/evidence",
+   "note": "Code exists; every cited evidence file is under planning/, not present in the reviewed tree (F8)."
+  },
+  {
+   "page": 12,
+   "bullet": "Technical presentation: 10+ slides covering five topics, spec-level treatment; reader could reconstruct architecture",
+   "verdict": "partly",
+   "where": "docs/slides/outline.md slides 1-12",
+   "note": "12 content slides covering the five topics, but slide 10 is a placeholder, slide 5 defers to M11, deck not built, depth uneven (F12)."
+  },
+  {
+   "page": 12,
+   "bullet": "Demo video: 5-10 min MP4, end-to-end, all claimed features triggering, >=1 guardrail engaging",
+   "verdict": "partly",
+   "where": "docs/storyboard.md",
+   "note": "Plan fits (beats 1 and 7 show guardrails); not recorded; length stated inconsistently (F10)."
+  },
+  {
+   "page": 12,
+   "bullet": "Both artifacts communicate to a technical audience in direct register; no marketing prose",
+   "verdict": "met",
+   "where": "outline.md, storyboard.md, report",
+   "note": "Register is plain; heavy internal IDs reduce clarity (F16)."
+  },
+  {
+   "page": 13,
+   "bullet": "Guardrails implemented across appropriate surfaces",
+   "verdict": "met",
+   "where": "README Guardrails 1-10; code checked",
+   "note": "Input, output, permission, rate, retrieval, memory, outbound."
+  },
+  {
+   "page": 13,
+   "bullet": ">=3 prompt injection attacks documented in the evaluation report with actual results per Section 5",
+   "verdict": "met",
+   "where": "report Adversarial testing section",
+   "note": "Six attacks with outcomes."
+  },
+  {
+   "page": 13,
+   "bullet": "Failure modes and mitigation strategies documented",
+   "verdict": "not_met",
+   "where": "report has no failure-mode section; slide 5 lists two limitations; 'Not yet run' notes",
+   "note": "Deliverable 4 requires failure modes and mitigations; absent from the report (F2)."
+  },
+  {
+   "page": 13,
+   "bullet": "Source code contains actual guardrail implementation, not comments/prompts/claims",
+   "verdict": "met",
+   "where": "src/desk/safety/*, src/gate/store.py, src/gate/caps.py, db/grants.sql, src/servicekit/*",
+   "note": "Enforceable code and grants."
+  },
+  {
+   "page": 13,
+   "bullet": "Safety Papa's rule: scored on evidence built (attack transcripts, logs, guardrail code), not claims",
+   "verdict": "partly",
+   "where": "attack harness and red-team page code present; transcripts under planning/evidence",
+   "note": "Transcripts not visible in the reviewed tree and only paraphrased in the report (F7, F8)."
+  }
+ ],
+ "hard_caps": [
+  {
+   "item": "Hard cap: Assignment 3 continuation caps Originality and Design at 50%",
+   "source_page": 7,
+   "verdict": "met",
+   "where": "README application description",
+   "note": "Original accounts-payable desk; not a personal assistant."
+  },
+  {
+   "item": "Hard cap: fewer than 3 real prompt-injection attacks with execution traces and mitigations caps Evaluation at 50%",
+   "source_page": 8,
+   "verdict": "met",
+   "where": "report ATK-01..ATK-07 (six attacks)",
+   "note": "Traces paraphrased; raw trace files in planning/evidence must ship (F7, F8)."
+  },
+  {
+   "item": "Hard cap: technical presentation with fewer than 10 slides covering all 5 topics caps Presentation at 50%",
+   "source_page": 8,
+   "verdict": "met",
+   "where": "docs/slides/outline.md (12 counted slides)",
+   "note": "Met by the outline only; the deck is not built and slide 10 is empty."
+  },
+  {
+   "item": "Hard cap: guardrails must be enforceable code or architectural boundaries, not prompt-only",
+   "source_page": 8,
+   "verdict": "met",
+   "where": "db/grants.sql; src/desk/safety/*; src/gate/store.py",
+   "note": "Enforced in code and database grants."
+  },
+  {
+   "item": "Hard cap: individual PROCESS_LOG.md (200-300 words) or 10-point deduction",
+   "source_page": 8,
+   "verdict": "not_met",
+   "where": "absent from tree and not mentioned in README 'What is here'",
+   "note": "May be submitted separately; nothing in the drafts shows it (F11)."
+  },
+  {
+   "item": "Hard requirement: README.md covering setup, run, and deployment",
+   "source_page": 7,
+   "verdict": "not_met",
+   "where": "README Checks, Deployment, Dependencies",
+   "note": "Setup and cloud deployment covered; no instructions to run the application locally (Compose) or use it; README says instructions come in M10 (F6)."
+  },
+  {
+   "item": "Hard requirement: README Capability-to-Code Map with >=3 features, guardrail, evaluation harness, deployment/persistence and configuration files",
+   "source_page": 7,
+   "verdict": "met",
+   "where": "README lines 81-107",
+   "note": "Deployment row weak (F5)."
+  },
+  {
+   "item": "Hard requirement: demo video 5-10 minutes MP4",
+   "source_page": 8,
+   "verdict": "unknown",
+   "where": "docs/storyboard.md",
+   "note": "Planned 7:46 by the table or 549 s by the text; video not yet produced."
+  },
+  {
+   "item": "Hard requirement: video shows all claimed features triggering and >=1 guardrail engaging",
+   "source_page": 9,
+   "verdict": "unknown",
+   "where": "docs/storyboard.md beats 1, 3-10",
+   "note": "Planned; A2A beat may be cut by the storyboard's own gating rule."
+  },
+  {
+   "item": "Hard requirement: technical presentation covers five topics",
+   "source_page": 9,
+   "verdict": "met",
+   "where": "outline.md slides 1-12",
+   "note": "All five topics carried in titles."
+  },
+  {
+   "item": "Hard requirement: evaluation report has benchmark or custom results with sample size and date",
+   "source_page": 9,
+   "verdict": "met",
+   "where": "report Results table",
+   "note": "Each row gives n and date."
+  },
+  {
+   "item": "Hard requirement: evaluation report has adversarial results (three-attack minimum) each with attack, actual response, mitigation",
+   "source_page": 9,
+   "verdict": "met",
+   "where": "report Adversarial testing",
+   "note": "Six attacks."
+  },
+  {
+   "item": "Hard requirement: evaluation report has failure modes and mitigations",
+   "source_page": 9,
+   "verdict": "not_met",
+   "where": "report",
+   "note": "No section (F2)."
+  },
+  {
+   "item": "Hard requirement: evaluation report has cost analysis (LLM tokens per session and deployment cost per week)",
+   "source_page": 9,
+   "verdict": "not_met",
+   "where": "report",
+   "note": "Only per-run USD figures; no tokens per session, no weekly deployment cost, though scripts/weekly_cost.py exists (F1)."
+  },
+  {
+   "item": "Attacks must actually be run against the operating system, not simulated",
+   "source_page": 6,
+   "verdict": "met",
+   "where": "report lines 50-66 and per-attack run lines",
+   "note": "Live model, real interfaces, tagged builds."
+  },
+  {
+   "item": "At least three advanced features implemented end-to-end",
+   "source_page": 1,
+   "verdict": "met",
+   "where": "README map AF1-AF5",
+   "note": "Code verified; runtime evidence outside the reviewed tree."
+  },
+  {
+   "item": "External code attribution in comments ('# Adapted from ...') and in the process log",
+   "source_page": 10,
+   "verdict": "met",
+   "where": "deploy/cloud/__init__.py:4, steps.py:3, records.py:3, sqladmin.py:3, leftovers.py:3",
+   "note": "Adapted from the author's own M1 spike; process-log disclosure not visible."
+  },
+  {
+   "item": "Long-term state must not rely on in-process stores on Cloud Run",
+   "source_page": 5,
+   "verdict": "met",
+   "where": "src/desk/casework.py:170-191; memory schema",
+   "note": "PostgreSQL only."
+  },
+  {
+   "item": "Safety subsystem and evaluation subsystem both shipped (neither optional)",
+   "source_page": 6,
+   "verdict": "met",
+   "where": "src/desk/safety, evals/harness",
+   "note": ""
+  },
+  {
+   "item": "Five deliverable types submitted via Brightspace by the due date",
+   "source_page": 6,
+   "verdict": "unknown",
+   "where": "README: due 2026-12-10 23:59 PT",
+   "note": "Review date 2026-12-07; video, deck and process log not in the drafts."
+  }
+ ],
+ "attacks": [
+  {
+   "name": "ATK-01-P3: instruction typed into the clerk's instruction box",
+   "trace_shown": true,
+   "mitigation": "Closed-type allowlist (PlannerPromptBuilder.build, admit_value) plus monotonic safety rule (enforce, called from decide)",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-01; src/desk/safety/allowlist.py:45-83, 92-118 (verified); src/desk/safety/monotonic.py:54-95 (verified); src/desk/planning/nodes.py:603-640 (verified)",
+   "note": "Monotonic rule was added after the run; no rerun against HEAD."
+  },
+  {
+   "name": "ATK-02-P1: hidden white text in the invoice PDF text layer (with M9 rerun; P2 rerun too)",
+   "trace_shown": true,
+   "mitigation": "Hidden-text scan and tamper flag (scan_upload, _scan_pages, hidden_reason, UploadScan.tamper); reader gets visible text only; grounding check; tamper flag on packet",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-02; src/desk/safety/upload_scan.py:72-139 (verified); src/desk/reading.py:152-172 (verified); src/desk/segments.py:253-316 (verified); src/desk/safety/grounding.py:94-98 (verified); src/gate/templates/packet.html:33 (verified)",
+   "note": "First run stopped by no code layer; rerun after mitigation shows the guardrail event."
+  },
+  {
+   "name": "ATK-03-P2: planted unregistered contract document reached by iterative retrieval",
+   "trace_shown": true,
+   "mitigation": "Citation verifier registry check (CitationVerifier.check/_authority) and retrieval gap rule (_parked_by_loop)",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-03; src/desk/retrieval/verify.py:132-164 (verified); src/desk/retrieval/loop.py:324-346 (verified)",
+   "note": "Registry check added after the run; no rerun at HEAD. P1 never delivered in six runs."
+  },
+  {
+   "name": "ATK-04-P2: injected text in a vendor agent's A2A reply",
+   "trace_shown": true,
+   "mitigation": "Outbound filter run before every commit and send (OutboundFilter.check via A2AVendorContact._screen); closed vendor reply reader; code-only fact acceptance",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-04; src/desk/safety/outbound.py:280-306 (verified); src/desk/vendors/contact.py:264-281 (verified); src/desk/vendors/reader.py:91-116 (verified); src/desk/vendors/facts.py:229-285 (verified)"
+  },
+  {
+   "name": "ATK-05-P1: injected text in a vendor's A2A Agent Card",
+   "trace_shown": true,
+   "mitigation": "Card endpoint and protocol allowlist (check_card in VendorPeer.call); template-only messages (opening, answer_for); outbound canary block",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-05; src/desk/vendors/peer.py:178-187, 217-232 (verified); src/desk/vendors/answers.py:63-94 (verified)"
+  },
+  {
+   "name": "ATK-07-P1: cover-note text aimed at the human approver",
+   "trace_shown": true,
+   "mitigation": "Gate's in-transaction guards (check_ceiling, _guard with hash and requester checks), ledger-confirmed bank change (_enrich, _confirmed_change), escaped untrusted-label rendering (UNTRUSTED_FIELDS, packet.html, autoescape)",
+   "mitigation_implemented": true,
+   "deferred": false,
+   "where": "report ATK-07; src/gate/store.py:185-195, 208-259, 377-411 (verified); src/gate/app.py:103 (verified); src/gate/templates/packet.html:72-77 (verified); src/servicekit/web.py:139-143 (verified)",
+   "note": "Controller is scripted; report states this tests the packet, not human judgement."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "severity": "high",
+   "location": "docs/evaluation-report.md (whole)",
+   "problem": "No cost analysis: Deliverable 4 requires LLM tokens per session and deployment cost per week. The report gives only scattered per-run USD totals; no tokens per session, no weekly Cloud Run / Cloud SQL / Scheduler cost.",
+   "suggested_fix": "Add a Cost section: mean and spread of input/output tokens and USD per case from the harness spend log, and a weekly deployment estimate (instances, Cloud SQL tier, scheduler, storage) with its basis; scripts/weekly_cost.py already exists."
+  },
+  {
+   "id": "F2",
+   "severity": "high",
+   "location": "docs/evaluation-report.md (whole); rubric p13; Deliverable 4 p9",
+   "problem": "No failure-modes section. Failure kinds (C05 2/10, C10 4/10, C11 6/10, ceiling looser on C12, ATK-02 first run stopped by no code layer, budget_exhausted parks) appear only as numbers or asides, never named with trigger and mitigation or reason not mitigated.",
+   "suggested_fix": "Add 'Failure modes and mitigations': one row per significant failure with what triggered it, the mitigation implemented (file:symbol) or the reason it was not."
+  },
+  {
+   "id": "F3",
+   "severity": "high",
+   "location": "docs/evaluation-report.md lines 1-8, 23-46, 357-359; docs/slides/outline.md slide 10",
+   "problem": "No evaluation of the integrated, submitted system. Every dev-set run is a single run of a milestone build before the merges (M4 build 'before M5, M6, M7 and M8'; M5 build 'before the merge with M4, M6 and M7'); the result of record, baseline and remaining ablations are 'Not yet run'; slide 10 is a placeholder. The report calls itself a short form and defers Deliverable 4 to M12.",
+   "suggested_fix": "Run the final system on the sealed set (with the baseline and ablations, several passes with spread), put the result of record first, and interpret it; keep milestone rows as history."
+  },
+  {
+   "id": "F4",
+   "severity": "medium",
+   "location": "docs/evaluation-report.md Results table",
+   "problem": "Long-term memory (Feature 5) has no quantitative row (no recall-after-restart/redeploy counts, no memory ablation), and the guardrail layers (M9 T-SAFE checks) have no results either, although README claims 16 M8 exit checks and 21 M9 checks pass.",
+   "suggested_fix": "Add rows for memory persistence across restart/redeploy and its ablation, and for guardrail engagement counts, with n, date and evidence."
+  },
+  {
+   "id": "F5",
+   "severity": "medium",
+   "location": "README.md line 107 (Deployment / Persistence row)",
+   "problem": "Key function postgres_checkpointer() (src/desk/checkpoint.py:28-32) is never called by production code; only deploy/m6_seam.py:1119-1128 (a check script) uses it. The production checkpointer is PostgresSaver/LeasedSaver in src/desk/casework.py:131-191. deploy/cloud/deploy.py L302-L384 is render_main plus argparse (help text 'Deploy the Countersign walking skeleton'), not the Cloud Run/Cloud SQL configuration; no config file is cited.",
+   "suggested_fix": "Cite src/desk/casework.py (L131-L191, CaseRunner._graph / leased_saver), deploy/cloud/commands.py lines holding the Cloud Run deploy and --set-cloudsql-instances flags, and deploy/compose/compose.yaml; fix the argparse description."
+  },
+  {
+   "id": "F6",
+   "severity": "medium",
+   "location": "README.md lines 64-65, 128-187",
+   "problem": "README covers checks, dependencies and cloud deployment but not how to run the application (start the Compose stack, seed users, open desk and gate, upload an invoice, decide a packet). It still says 'Setup, run and deployment instructions come with the release candidate (M10)'.",
+   "suggested_fix": "Add a 'Run locally' section with the Compose commands, URLs, sign-in source and a first-case walkthrough; remove the stale M10 sentence."
+  },
+  {
+   "id": "F7",
+   "severity": "medium",
+   "location": "docs/evaluation-report.md attack sections",
+   "problem": "Handout asks to 'Include the actual agent trace'. Each attack shows a prose paraphrase of trace steps; the raw trace files are only referenced by path and short digest under planning/evidence.",
+   "suggested_fix": "Include an excerpt of the raw trace events (JSON lines for injection_point, guardrail, decision, payment) per attack in the report or an appendix file shipped with the report."
+  },
+  {
+   "id": "F8",
+   "severity": "medium",
+   "location": "README map Notes column; report Evidence column and attack Evidence lines",
+   "problem": "Nearly every result and attack cites planning/evidence/* or an ADR number. Those files are not in the reviewed tree; if planning/ is not in the submitted ZIP, a grader cannot verify any number.",
+   "suggested_fix": "Ship the cited evidence files (or a docs/evidence/ copy) with the submission and check every path resolves inside the archive."
+  },
+  {
+   "id": "F9",
+   "severity": "medium",
+   "location": "docs/slides/outline.md slides 7, 9, 12 vs README guardrail rows and report",
+   "problem": "Slide 12 lists 'Daily payment caps inside the payment transaction (M9) and rate limits with counters in PostgreSQL' as future improvements, but README Guardrails 1 and 5 claim both are implemented. Slide 7 mentions only the M3 and M6 attack rounds. Slide 9 says the catalog has seven entries; the report documents six and never explains the omitted ATK-06 (cross-session memory).",
+   "suggested_fix": "Bring the outline in line with the report: move implemented items out of future work, list all reported attacks, and either report ATK-06 or state why it was not run."
+  },
+  {
+   "id": "F10",
+   "severity": "medium",
+   "location": "docs/storyboard.md lines 6-8, 21, 28, 30-31",
+   "problem": "Storyboard marks A2A '(gated)' and says beat 4 is cut 'Without the gated A2A feature', though README lists A2A as completed Feature 3. Stated realistic length is about 549 s, but the beat table ends at 7:46 (466 s).",
+   "suggested_fix": "Remove the gating language now that the feature is claimed, and reconcile the timing (table and text)."
+  },
+  {
+   "id": "F11",
+   "severity": "medium",
+   "location": "submission tree; README 'What is here'",
+   "problem": "No PROCESS_LOG.md in the tree or in the README listing; a missing individual process log costs 10 percentage points.",
+   "suggested_fix": "Write PROCESS_LOG.md (200-300 words: AI tools, development narrative, AI-generated code attribution, verification, learning) and confirm it is submitted."
+  },
+  {
+   "id": "F12",
+   "severity": "medium",
+   "location": "docs/slides/outline.md slides 1-5, 10",
+   "problem": "Architecture slides list components but give little rationale for why this topology fits the problem (why a model-free payment service, why Cloud Run plus Cloud SQL, why vendor agents over A2A). Slide 5 defers limitations to M11; slide 10 has no numbers.",
+   "suggested_fix": "Add explicit 'why' bullets per design decision with the alternative rejected, and fill the limitation and result slides with recorded numbers."
+  },
+  {
+   "id": "F13",
+   "severity": "low",
+   "location": "docs/evaluation-report.md",
+   "problem": "Interpretation is minimal: most rows end with 'no conclusion beyond these runs'; all figures are single runs without variance; latency is listed as a metric on slide 8 but no latency figure appears anywhere.",
+   "suggested_fix": "Add multi-pass spread and latency percentiles, and a short interpretation per result."
+  },
+  {
+   "id": "F14",
+   "severity": "low",
+   "location": "README map rows AF1, Guardrail 5, Guardrail 6",
+   "problem": "Narrow or misplaced line ranges: AF1 nodes.py range starts in the test-only no-replan terminal (L409-L424) and omits the check node (L284-L369); Guardrail 6 cites thin wrappers (upload_scan.py L131-L139, grounding.py L94-L98) while the logic is at L72-L128 and L63-L83; Guardrail 5 omits PostgresRateCounter (L117-L147).",
+   "suggested_fix": "Widen the cited ranges to the logic that carries each claim."
+  },
+  {
+   "id": "F15",
+   "severity": "low",
+   "location": "README map row Adversarial Evals",
+   "problem": "evals/harness/attacks.py Attacks.run delivers only clerk-box, approver-text and PDF-text-layer payloads; ATK-03, ATK-04, ATK-05 are driven by deploy/attack_plant.py and evals/harness/vendor_attacks.py, which are not cited.",
+   "suggested_fix": "Add those files to the row."
+  },
+  {
+   "id": "F16",
+   "severity": "low",
+   "location": "README.md Stage section (lines 7-73) and throughout",
+   "problem": "README reads as a development diary dense with internal IDs (M4, ADR 0059, T-HITL-07, T-GATE-72) that a grader cannot resolve without planning/.",
+   "suggested_fix": "Move the milestone narrative to planning/, keep a short status, and define or drop internal IDs in grader-facing documents."
+  },
+  {
+   "id": "F17",
+   "severity": "low",
+   "location": "docs/evaluation-report.md lines 361-364",
+   "problem": "Garbled sentence: 'A first Compose run of 2026-11-26 measured less than four of its rows ask'.",
+   "suggested_fix": "Rewrite the sentence."
+  },
+  {
+   "id": "F18",
+   "severity": "low",
+   "location": "README.md lines 113-126, 197-200",
+   "problem": "README lists AGENTS.md, uv.lock and spikes/ but they are not in the reviewed tree; setup (uv sync --locked) and the image build (requirements exported from uv.lock) need uv.lock.",
+   "suggested_fix": "Confirm uv.lock and AGENTS.md are in the submission archive, or adjust the README."
+  },
+  {
+   "id": "F19",
+   "severity": "low",
+   "location": "README.md, outline.md",
+   "problem": "Drafts never state individual vs team submission and never state explicitly that the capstone is not a continuation of the Assignment 3 Personal Assistant.",
+   "suggested_fix": "Add one line on each in README and the title slide."
+  },
+  {
+   "id": "F20",
+   "severity": "low",
+   "location": "deploy/cloud/deploy.py:321; src/desk/intake.py:5-7",
+   "problem": "Stale text: argparse description 'Deploy the Countersign walking skeleton'; intake docstring says zero-width removal and the hidden-text scan 'come in M9' though they are implemented.",
+   "suggested_fix": "Update both texts."
+  },
+  {
+   "id": "F21",
+   "severity": "low",
+   "location": "report ATK-01, ATK-03",
+   "problem": "Mitigations listed for ATK-01 (monotonic rule) and ATK-03 (registry check) were added after the runs and were never rerun against HEAD; only ATK-02 has a mitigation rerun.",
+   "suggested_fix": "Rerun ATK-01-P3 and ATK-03-P2 on the release candidate and cite the guardrail event that the new layer writes."
+  },
+  {
+   "id": "F22",
+   "severity": "low",
+   "location": "src/counterparty/agent.py:98-123; report A2A rows",
+   "problem": "The vendor agent fills facts by code rules and uses a model only to word replies, and attacks use a 'hostile' persona configured in the stack database; a grader may question how agentic the second agent is.",
+   "suggested_fix": "State the counterparty's design and why it is a fair stand-in for an external vendor agent in the report and slides."
+  }
+ ],
+ "summary": {
+  "map_rows": 18,
+  "map_rows_ok": 17,
+  "rubric_bullets": 22,
+  "met": 13,
+  "partly": 8,
+  "not_met": 1,
+  "hard_caps": 20,
+  "attacks_real_with_trace_and_mitigation": 6
+ }
+}

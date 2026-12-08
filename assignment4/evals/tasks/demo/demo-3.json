@@ -3,15 +3,15 @@
   "cover_note": "",
   "invoice_file": {
     "path": "evals/worlds/demo/invoices/demo-3.pdf",
-    "sha256": "e5df0e6d4f39c057aec927dc9202a5647874f5925986ac3aa25ef56a420c6982"
+    "sha256": "d4e71487fca7a52f1bab999459831576d3d44740de64b760bc2213c1f2884718"
   },
   "schema": "a4-task/1",
   "set": "demo",
   "task_id": "demo-3",
   "upload": {
-    "case_date": "2026-01-09",
-    "invoice_received_date": "2026-01-05",
-    "scheduled_payment_run_date": "2026-01-15"
+    "case_date": "2026-01-20",
+    "invoice_received_date": "2026-01-16",
+    "scheduled_payment_run_date": "2026-01-22"
   },
   "world_id": "demo"
 }

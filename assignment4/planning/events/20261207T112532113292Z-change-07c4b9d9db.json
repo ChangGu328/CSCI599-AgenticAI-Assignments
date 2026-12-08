@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-82-summary-rc4-20261207.json",
+      "sha256": "44ea39f53dccd58fc6ac45ef2483147dc0690255a61789fbdc49d83108b1808c"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-82-attempt-5-20261207.json",
+      "sha256": "349cc68ae896d1ad43beb38a3475fc5dfc55426499475722d5577048c14d613f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "df515d455a6f7e84f4fa304a431aafa142663b30"
+  },
+  "id": "20261207T112532113292Z-change-07c4b9d9db",
+  "kind": "change",
+  "previous": [
+    "20261207T080431097967Z-change-cddd383e58"
+  ],
+  "recorded_at_utc": "2026-12-07T11:25:32.113292Z",
+  "schema": "a4-ledger/1",
+  "seal": "b2d17411a615cdf2931f5d65f280bfddb8f4ed12525d25a6e82cede16c301ad2",
+  "summary": "T-GATE-82 passes on rc-4: attempt 5 passed 19 of 20 full runs (run 11 parked case 1 on a live-model retrieval choice); every log matches the RC record; all model calls live on claude-haiku-5-5; cold-start run 11's first approval click took 2.8 s (limit 15 s)."
+}

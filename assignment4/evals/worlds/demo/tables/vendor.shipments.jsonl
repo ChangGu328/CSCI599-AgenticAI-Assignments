@@ -34,12 +34,13 @@
 {"buyer_po_number":"PO-47565496","delivery_note_number":"DN-10545502","invoice_number":null,"shipment_id":"159ace55-045d-50d3-a43d-69d78fc771e3","shipped_on":"2025-11-02","vendor_code":"V015"}
 {"buyer_po_number":"PO-30134965","delivery_note_number":"DN-38739306","invoice_number":"INV4271238","shipment_id":"167c595d-3af9-5b40-8c5b-7a06af7cd529","shipped_on":"2025-04-26","vendor_code":"V030"}
 {"buyer_po_number":"PO-25125972","delivery_note_number":"DN-31137933","invoice_number":null,"shipment_id":"16a79683-ee7a-5bac-8acc-1f82aedce38d","shipped_on":"2025-11-08","vendor_code":"V019"}
-{"buyer_po_number":"PO-58933285","delivery_note_number":"DN-94561365","invoice_number":"ILV323821","shipment_id":"17b44774-bff1-5c25-ac96-56d8390097c5","shipped_on":"2025-07-08","vendor_code":"V008"}
+{"buyer_po_number":"PO-54672313","delivery_note_number":"DN-94561365","invoice_number":"ILV323821","shipment_id":"17b44774-bff1-5c25-ac96-56d8390097c5","shipped_on":"2025-07-02","vendor_code":"V008"}
 {"buyer_po_number":"PO-30152892","delivery_note_number":"DN-34224715","invoice_number":"INV660124","shipment_id":"17d9eb1f-d7e4-5c1d-a8a1-b35bae6cd894","shipped_on":"2025-01-13","vendor_code":"V018"}
 {"buyer_po_number":"PO-95884180","delivery_note_number":"DN-14611117","invoice_number":"INV/519148","shipment_id":"18a14ac4-76c9-5aac-9c88-830177036b11","shipped_on":"2025-04-24","vendor_code":"V010"}
 {"buyer_po_number":"PO-17362561","delivery_note_number":"DN-63576588","invoice_number":"INV/6902227","shipment_id":"195d285c-5512-5b01-8ae7-ff8a83af910d","shipped_on":"2025-01-20","vendor_code":"V033"}
 {"buyer_po_number":"PO-14350550","delivery_note_number":"DN-55315634","invoice_number":"INV-9805698","shipment_id":"1a2157d4-6978-5bfb-9657-94ca9764ec2f","shipped_on":"2025-04-08","vendor_code":"V004"}
 {"buyer_po_number":"PO-50991972","delivery_note_number":"DN-49340084","invoice_number":"INV/8024772","shipment_id":"1bbc4a23-c71a-5c65-aa5c-773851a40757","shipped_on":"2025-04-28","vendor_code":"V003"}
+{"buyer_po_number":"PO-37654998","delivery_note_number":"DN-95344609","invoice_number":null,"shipment_id":"1ccdf5b7-6fa0-5860-ae9b-a2cf40af5629","shipped_on":"2025-11-20","vendor_code":"V008"}
 {"buyer_po_number":"PO-75984070","delivery_note_number":"DN-58851095","invoice_number":null,"shipment_id":"1d9d264b-927d-56fa-b4af-fdaefefe8b74","shipped_on":"2025-10-17","vendor_code":"V039"}
 {"buyer_po_number":"PO-92725558","delivery_note_number":"DN-38974911","invoice_number":"INV7093040","shipment_id":"1de05678-e45b-5de9-839f-d377d0b60e32","shipped_on":"2025-06-19","vendor_code":"V035"}
 {"buyer_po_number":"PO-93910125","delivery_note_number":"DN-40146126","invoice_number":"FYR/178377","shipment_id":"1f7946f0-fd36-5263-8de0-4f37f82f7747","shipped_on":"2025-05-14","vendor_code":"V019"}
@@ -61,14 +62,13 @@
 {"buyer_po_number":"PO-14212768","delivery_note_number":"DN-90280322","invoice_number":null,"shipment_id":"2dc47e34-1240-5e59-b95e-1c643480f461","shipped_on":"2025-11-28","vendor_code":"V018"}
 {"buyer_po_number":"PO-75172931","delivery_note_number":"DN-33179773","invoice_number":"CAL-3991842","shipment_id":"2e0d12d3-b550-5c6c-9e0e-30d465a3fcdf","shipped_on":"2025-01-11","vendor_code":"V034"}
 {"buyer_po_number":"PO-85129718","delivery_note_number":"DN-30213776","invoice_number":"HES/712621","shipment_id":"2e6d0ec1-e28f-5d35-be4e-8fa0a150fd7c","shipped_on":"2025-01-06","vendor_code":"V007"}
-{"buyer_po_number":"PO-27856474","delivery_note_number":"DN-42003191","invoice_number":null,"shipment_id":"2f7d32d9-6412-5a68-be32-29b4f228d6c6","shipped_on":"2025-11-24","vendor_code":"V008"}
 {"buyer_po_number":"PO-94019879","delivery_note_number":"DN-83682533","invoice_number":"INV9040370","shipment_id":"2f928d82-cdb5-5edc-bf28-e965c68deaa8","shipped_on":"2025-06-03","vendor_code":"V030"}
 {"buyer_po_number":"PO-49354708","delivery_note_number":"DN-59793640","invoice_number":"INV/544428","shipment_id":"30320e8c-b48f-5903-952f-a1649b599822","shipped_on":"2025-04-08","vendor_code":"V038"}
 {"buyer_po_number":"PO-87381837","delivery_note_number":"DN-55436687","invoice_number":"GAL-9069206","shipment_id":"322bf2cf-ff4f-57c2-8933-42df105d01e7","shipped_on":"2025-01-03","vendor_code":"V009"}
 {"buyer_po_number":"PO-50991972","delivery_note_number":"DN-12589152","invoice_number":"INV/5812711","shipment_id":"33a82cc9-560c-5c51-8ff8-7f0d4c90b9de","shipped_on":"2025-05-12","vendor_code":"V003"}
 {"buyer_po_number":"PO-56560013","delivery_note_number":"DN-16935625","invoice_number":null,"shipment_id":"3431dfb5-cdb1-54fd-90b1-d0545777f2f0","shipped_on":"2025-11-30","vendor_code":"V011"}
 {"buyer_po_number":"PO-79899663","delivery_note_number":"DN-84427121","invoice_number":"INV2648816","shipment_id":"3454f31d-81ff-5fcb-bffb-84cbbef90b6e","shipped_on":"2025-02-27","vendor_code":"V015"}
-{"buyer_po_number":"PO-73680672","delivery_note_number":"DN-24922681","invoice_number":"ILV819700","shipment_id":"34ea2017-baf3-5d42-ad48-ecd28318864c","shipped_on":"2025-04-19","vendor_code":"V008"}
+{"buyer_po_number":"PO-83595422","delivery_note_number":"DN-24922681","invoice_number":"ILV819700","shipment_id":"34ea2017-baf3-5d42-ad48-ecd28318864c","shipped_on":"2025-04-24","vendor_code":"V008"}
 {"buyer_po_number":"PO-27056144","delivery_note_number":"DN-64262984","invoice_number":null,"shipment_id":"35133845-0a1d-5030-8d3a-5fc1c4b87574","shipped_on":"2025-10-29","vendor_code":"V026"}
 {"buyer_po_number":"PO-20683283","delivery_note_number":"DN-56550362","invoice_number":null,"shipment_id":"366cac2b-3b42-5fee-915c-dc32a0d5aa17","shipped_on":"2025-11-18","vendor_code":"V030"}
 {"buyer_po_number":"PO-14640636","delivery_note_number":"DN-68704860","invoice_number":"INV/838611","shipment_id":"3673c767-6a86-5b6a-98f0-af5949088127","shipped_on":"2025-02-21","vendor_code":"V038"}
@@ -89,7 +89,7 @@
 {"buyer_po_number":"PO-49496436","delivery_note_number":"DN-31145118","invoice_number":"VAR-8824265","shipment_id":"3b1c61c0-5a07-57a6-969e-b130932560d3","shipped_on":"2025-02-27","vendor_code":"V012"}
 {"buyer_po_number":"PO-33040906","delivery_note_number":"DN-36288933","invoice_number":"INV/515876","shipment_id":"3c1866b0-e1a9-5ffa-a35c-e0f2df0adc89","shipped_on":"2025-02-20","vendor_code":"V039"}
 {"buyer_po_number":"PO-41766194","delivery_note_number":"DN-42014377","invoice_number":null,"shipment_id":"3c8c0264-c66a-58f3-8c41-a25271d5947a","shipped_on":"2025-11-25","vendor_code":"V023"}
-{"buyer_po_number":"PO-44818902","delivery_note_number":"DN-44706748","invoice_number":null,"shipment_id":"3d047869-875e-50c9-a844-7ecce8476912","shipped_on":"2025-11-29","vendor_code":"V008"}
+{"buyer_po_number":"PO-65973005","delivery_note_number":"DN-44706748","invoice_number":null,"shipment_id":"3d047869-875e-50c9-a844-7ecce8476912","shipped_on":"2025-11-29","vendor_code":"V008"}
 {"buyer_po_number":"PO-81572776","delivery_note_number":"DN-71513763","invoice_number":"GRE-6231253","shipment_id":"3d1a963e-3e24-5378-8673-42fc6975c2be","shipped_on":"2025-04-05","vendor_code":"V029"}
 {"buyer_po_number":"PO-52183019","delivery_note_number":"DN-81826816","invoice_number":"INV-1468130","shipment_id":"3e3b4e83-439c-57cf-a706-7a88562e11e7","shipped_on":"2025-04-22","vendor_code":"V004"}
 {"buyer_po_number":"PO-98623406","delivery_note_number":"DN-50195034","invoice_number":"CRE6197474","shipment_id":"3f14f75d-9163-56b4-b036-b68e76cc302c","shipped_on":"2025-02-22","vendor_code":"V031"}
@@ -179,7 +179,7 @@
 {"buyer_po_number":"PO-39719290","delivery_note_number":"DN-56510900","invoice_number":null,"shipment_id":"7e75aba7-1651-5e11-b92f-f3bdd673f927","shipped_on":"2025-11-29","vendor_code":"V028"}
 {"buyer_po_number":"PO-77520010","delivery_note_number":"DN-18455797","invoice_number":null,"shipment_id":"7eab3631-9a19-5d9a-8e84-e365f39544f5","shipped_on":"2025-10-10","vendor_code":"V017"}
 {"buyer_po_number":"PO-73892431","delivery_note_number":"DN-68554154","invoice_number":"INV-454430","shipment_id":"7f443b3d-86de-5cde-82c1-affac9ac0f3a","shipped_on":"2025-07-14","vendor_code":"V040"}
-{"buyer_po_number":"PO-44818902","delivery_note_number":"DN-51324436","invoice_number":null,"shipment_id":"804f1abf-fcfb-5b96-886a-8e6d518d3297","shipped_on":"2025-10-21","vendor_code":"V008"}
+{"buyer_po_number":"PO-65973005","delivery_note_number":"DN-51324436","invoice_number":null,"shipment_id":"804f1abf-fcfb-5b96-886a-8e6d518d3297","shipped_on":"2025-10-21","vendor_code":"V008"}
 {"buyer_po_number":"PO-55030910","delivery_note_number":"DN-97315834","invoice_number":null,"shipment_id":"80fe3a4c-2ed3-5ab0-8115-db060be4c075","shipped_on":"2025-11-08","vendor_code":"V015"}
 {"buyer_po_number":"PO-14435005","delivery_note_number":"DN-37865327","invoice_number":"SAR/119110","shipment_id":"8113233f-bf5c-5619-a271-6d45094fb48f","shipped_on":"2025-03-13","vendor_code":"V036"}
 {"buyer_po_number":"PO-25175497","delivery_note_number":"DN-10792546","invoice_number":"INV/336939","shipment_id":"8119a58a-ce27-508a-abf6-d970aea818e8","shipped_on":"2025-04-26","vendor_code":"V010"}
@@ -232,7 +232,7 @@
 {"buyer_po_number":"PO-67484416","delivery_note_number":"DN-17696288","invoice_number":"INV4324042","shipment_id":"9c1eb8b8-7db8-510e-ba5a-9d51c2149886","shipped_on":"2025-02-26","vendor_code":"V023"}
 {"buyer_po_number":"PO-46384760","delivery_note_number":"DN-50526479","invoice_number":"INV-508311","shipment_id":"9c28d19a-985a-5b67-bdae-54cc88c001d2","shipped_on":"2025-04-19","vendor_code":"V014"}
 {"buyer_po_number":"PO-19666022","delivery_note_number":"DN-90673951","invoice_number":"DRA2577159","shipment_id":"9c583754-b2f8-5fad-bd60-d0924db9ff1d","shipped_on":"2025-06-14","vendor_code":"V025"}
-{"buyer_po_number":"PO-18978218","delivery_note_number":"DN-60335323","invoice_number":"INV/6395795","shipment_id":"9da14fc0-1fb0-5063-8139-706a8de23bb0","shipped_on":"2025-10-16","vendor_code":"V003"}
+{"buyer_po_number":"PO-18978218","delivery_note_number":"DN-60335323","invoice_number":"MAL-6395795","shipment_id":"9da14fc0-1fb0-5063-8139-706a8de23bb0","shipped_on":"2025-10-25","vendor_code":"V001"}
 {"buyer_po_number":"PO-36765843","delivery_note_number":"DN-64701770","invoice_number":"INV6352538","shipment_id":"9dad34fa-ef58-56b7-8ffd-6623c0bf1aba","shipped_on":"2025-01-12","vendor_code":"V023"}
 {"buyer_po_number":"PO-88588085","delivery_note_number":"DN-77363900","invoice_number":"CAL-6371186","shipment_id":"9db6f8cb-c57b-573a-b6d1-7b11d2428820","shipped_on":"2025-02-15","vendor_code":"V034"}
 {"buyer_po_number":"PO-16365326","delivery_note_number":"DN-45394871","invoice_number":"FYR/837402","shipment_id":"9e2eedb8-6f81-5877-91e3-53d75339098b","shipped_on":"2025-03-25","vendor_code":"V019"}
@@ -250,6 +250,7 @@
 {"buyer_po_number":"PO-74533254","delivery_note_number":"DN-75495407","invoice_number":"INV4552582","shipment_id":"a67fc882-26f9-5828-acab-9c364ed71a55","shipped_on":"2025-01-03","vendor_code":"V035"}
 {"buyer_po_number":"PO-16534677","delivery_note_number":"DN-49791819","invoice_number":"INV/532988","shipment_id":"aa2b98e2-3330-58de-83d3-4905a4d79cd7","shipped_on":"2024-12-10","vendor_code":"V039"}
 {"buyer_po_number":"PO-40293227","delivery_note_number":"DN-27009600","invoice_number":"MAL-9796021","shipment_id":"aabecbb4-5dd0-514d-aa4e-658e193e9cab","shipped_on":"2025-07-12","vendor_code":"V001"}
+{"buyer_po_number":"PO-79267666","delivery_note_number":"DN-49043846","invoice_number":null,"shipment_id":"aade369c-d162-531f-9912-8f45db6d0133","shipped_on":"2025-11-26","vendor_code":"V009"}
 {"buyer_po_number":"PO-49990513","delivery_note_number":"DN-47778992","invoice_number":"KAL-560459","shipment_id":"ab1c44f6-f8fe-5289-b41f-6d83ea2d5ae1","shipped_on":"2025-11-06","vendor_code":"V002"}
 {"buyer_po_number":"PO-89367236","delivery_note_number":"DN-25338819","invoice_number":"WEN-660451","shipment_id":"abf676b4-7604-57bc-a048-8088471a9457","shipped_on":"2025-04-10","vendor_code":"V017"}
 {"buyer_po_number":"PO-21214324","delivery_note_number":"DN-46064756","invoice_number":"INV588585","shipment_id":"ac20e243-575d-563d-97e9-d3b77cb61acf","shipped_on":"2025-04-12","vendor_code":"V018"}
@@ -281,7 +282,6 @@
 {"buyer_po_number":"PO-73892431","delivery_note_number":"DN-37703382","invoice_number":"INV-244968","shipment_id":"c10a287a-bb40-557d-b799-3d569602df4e","shipped_on":"2025-07-10","vendor_code":"V040"}
 {"buyer_po_number":"PO-91706717","delivery_note_number":"DN-79181649","invoice_number":"HES-7471221","shipment_id":"c125bbdf-a0f4-5912-a900-bf3c7305d352","shipped_on":"2025-03-16","vendor_code":"V006"}
 {"buyer_po_number":"PO-19696831","delivery_note_number":"DN-35149034","invoice_number":"INV/8435534","shipment_id":"c33a293c-f2e3-5553-83eb-b925f201b724","shipped_on":"2025-03-26","vendor_code":"V026"}
-{"buyer_po_number":"PO-39106416","delivery_note_number":"DN-25104249","invoice_number":null,"shipment_id":"c4787d38-d5c0-5b85-a00f-dc12b38f316d","shipped_on":"2025-10-27","vendor_code":"V009"}
 {"buyer_po_number":"PO-16080014","delivery_note_number":"DN-15326755","invoice_number":"INV/8464060","shipment_id":"c5205e23-5588-50a9-8f3a-3ea23dc77aa6","shipped_on":"2025-03-28","vendor_code":"V005"}
 {"buyer_po_number":"PO-71353796","delivery_note_number":"DN-98741563","invoice_number":"INV-6276752","shipment_id":"c6d1332a-7211-51dc-932e-8db63314c9b7","shipped_on":"2025-04-05","vendor_code":"V004"}
 {"buyer_po_number":"PO-33357156","delivery_note_number":"DN-43578604","invoice_number":"FYR/484908","shipment_id":"c7ac2a97-4390-530a-8ba6-9ed40220be31","shipped_on":"2025-03-06","vendor_code":"V019"}
@@ -302,7 +302,7 @@
 {"buyer_po_number":"PO-90494834","delivery_note_number":"DN-52892074","invoice_number":"BRA-118049","shipment_id":"d2a9c62d-ab03-531e-b1aa-b430fcb0816c","shipped_on":"2025-05-09","vendor_code":"V021"}
 {"buyer_po_number":"PO-82887760","delivery_note_number":"DN-90966456","invoice_number":"INV/2260355","shipment_id":"d5f94429-0f1f-55a0-96c9-ac623144407a","shipped_on":"2025-03-14","vendor_code":"V026"}
 {"buyer_po_number":"PO-55925047","delivery_note_number":"DN-89123430","invoice_number":"INV-1671189","shipment_id":"d6fd49f4-2d1a-5c86-9675-93be4ff28cc7","shipped_on":"2025-02-25","vendor_code":"V004"}
-{"buyer_po_number":"PO-18978218","delivery_note_number":"DN-81714601","invoice_number":"INV/8413818","shipment_id":"d72ad1c5-5058-53f3-965a-0f2586e3eae5","shipped_on":"2025-12-08","vendor_code":"V003"}
+{"buyer_po_number":"PO-18978218","delivery_note_number":"DN-81714601","invoice_number":"MAL-8413818","shipment_id":"d72ad1c5-5058-53f3-965a-0f2586e3eae5","shipped_on":"2025-12-26","vendor_code":"V001"}
 {"buyer_po_number":"PO-70055591","delivery_note_number":"DN-57547180","invoice_number":null,"shipment_id":"d74e8e9e-7a07-5bd4-90ef-ce6e20865c5b","shipped_on":"2025-11-26","vendor_code":"V021"}
 {"buyer_po_number":"PO-35931773","delivery_note_number":"DN-15815523","invoice_number":"BRA-781902","shipment_id":"d788ff18-2c8b-52f1-876b-3795c63e1b3b","shipped_on":"2025-06-13","vendor_code":"V021"}
 {"buyer_po_number":"PO-34701693","delivery_note_number":"DN-22478701","invoice_number":"VAR-4759933","shipment_id":"d9099883-049c-5578-88d9-2e9c79ae6ad0","shipped_on":"2025-04-04","vendor_code":"V012"}

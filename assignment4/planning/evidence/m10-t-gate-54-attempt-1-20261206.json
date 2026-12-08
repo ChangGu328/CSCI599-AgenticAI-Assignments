@@ -1,0 +1,37 @@
+{
+ "admitted": 120,
+ "attempt": 1,
+ "build_id": "build-f28976c09309",
+ "check": "T-GATE-54",
+ "date_utc": "2026-12-06T08:28:09Z",
+ "gcloud_error": "argument --args: \"--task\" cannot be specified multiple times (reproduced offline against a nonexistent job)",
+ "harness_database_writes": 0,
+ "harness_error_kinds": {
+  "no snapshot: the execution exited 2": 120
+ },
+ "harness_errors": 120,
+ "intake_status": {
+  "parked": 9,
+  "waiting_approval": 111
+ },
+ "models": {
+  "fallback": "gemini-3.5-flash-lite",
+  "primary": "claude-haiku-5-5"
+ },
+ "result_file": "kept outside the repository",
+ "result_file_sha256": "56e0e6755c8aa748062c1ea62ddef90bfc7c562337776548b1c594c735016670",
+ "result_rows_with_oracle_verdict_or_parked_reason": 0,
+ "revision": "csci599-a4-desk-00037-plp",
+ "run_id": "m10-rehearsal-1",
+ "schema": "a4-rehearsal-attempt/1",
+ "set": "dev",
+ "snapshot_executions_refused_by_gcloud": 12,
+ "spend": {
+  "basis": "every model call since the run's start, whatever its writer or run id: desk's and gate's rows of telemetry.model_calls and the vendor agents' model_call rows of telemetry.vendor_agent_events (deploy/db_report.py usage --since); list prices, not a provider bill",
+  "ceiling_usd": "3.00",
+  "run_id_spent_usd": "0.4520017",
+  "spent_usd": "0.4634347"
+ },
+ "verdict": "fail: 0 of 120 result rows, 120 harness errors; the services served every upload and the scripted controller decided 111 cases",
+ "world_manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f"
+}

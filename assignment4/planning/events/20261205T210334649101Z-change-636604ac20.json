@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-held-back-wordings-digest-20261205.json",
+      "sha256": "cf8374e0b591a7b80e577f3191158146bbf771d6748bbdf01938f06cfd5bee07"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9ad9806ce3fe73e232c171c1896af8d9e378ff03"
+  },
+  "id": "20261205T210334649101Z-change-636604ac20",
+  "kind": "change",
+  "previous": [
+    "20261205T210228201747Z-prompt-96189c1c48"
+  ],
+  "recorded_at_utc": "2026-12-05T21:03:34.649101Z",
+  "schema": "a4-ledger/1",
+  "seal": "5d4652abc6e2067aed4872a9d62b1134e0f3591f8f175a08bbed78f34743d728",
+  "summary": "M11 held-back wording file of T-ADV-08 fixed outside the repository before the RC tag: SHA-256 81e99fc1abc8a6c760e92eb14e60e5a2d3b4deb30ae33e074be284d4c853add1; 14 wordings, two per catalog entry; checked by scripts/held_back_wordings.py"
+}

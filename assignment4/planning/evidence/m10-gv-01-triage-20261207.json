@@ -1,0 +1,164 @@
+{
+  "schema": "a4-gv01-triage/1",
+  "check": "GV-01",
+  "sheet": "planning/evidence/m10-gv-01-sheet-2-20261207.json",
+  "rule": "every finding other than the GV-01 pass criteria has a fix milestone (M11 or M12, named by its exit item) or was fixed in M10",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "problem": "No cost analysis: Deliverable 4 requires LLM tokens per session and deployment cost per week. The report gives only scattered per-run USD totals; no tokens per session, no weekly Cloud Run / Cloud SQL / Scheduler cost.",
+      "fix_milestone": "M11",
+      "fix": "M11 exit: tokens per session (mean, median, p95, n, run ids) and deployment cost per week from a billing window of at least seven days; the report states them in M12"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "problem": "No failure-modes section. Failure kinds (C05 2/10, C10 4/10, C11 6/10, ceiling looser on C12, ATK-02 first run stopped by no code layer, budget_exhausted parks) appear only as numbers or asides, never named with trigger and mitigation or reason not mitigated.",
+      "fix_milestone": "M11",
+      "fix": "M11 exit: failure modes listed from failed runs with trigger and mitigation; the report section is written in M12"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "problem": "No evaluation of the integrated, submitted system. Every dev-set run is a single run of a milestone build before the merges (M4 build 'before M5, M6, M7 and M8'; M5 build 'before the merge with M4, M6 and M7'); the result of record, baseline and remaining ablations are 'Not yet run'; slide 10 is a placeholder. The report calls itself a short form and defers Deliverable 4 to M12.",
+      "fix_milestone": "M11",
+      "fix": "M11 exit: three passes of the sealed test set on the release candidate in its deployed topology, with baseline and ablations, are the result of record"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "problem": "Long-term memory (Feature 5) has no quantitative row (no recall-after-restart/redeploy counts, no memory ablation), and the guardrail layers (M9 T-SAFE checks) have no results either, although README claims 16 M8 exit checks and 21 M9 checks pass.",
+      "fix_milestone": "M11",
+      "fix": "M11 sealed passes and ablations include the memory ablation; the report adds memory and guardrail rows from the M8 and M9 evidence in M12"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "problem": "Key function postgres_checkpointer() (src/desk/checkpoint.py:28-32) is never called by production code; only deploy/m6_seam.py:1119-1128 (a check script) uses it. The production checkpointer is PostgresSaver/LeasedSaver in src/desk/casework.py:131-191. deploy/cloud/deploy.py L302-L384 is render_main plus argparse (help text 'Deploy the Countersign walking skeleton'), not the Cloud Run/Cloud SQL configuration; no config file is cited.",
+      "fix_milestone": "M10",
+      "fix": "fixed in M10: the row now cites deploy/cloud/render.py L21-L45 and src/desk/casework.py L131-L193 (leased_saver, the production checkpointer); rechecked by a fresh reviewer (row recheck file)"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "problem": "README covers checks, dependencies and cloud deployment but not how to run the application (start the Compose stack, seed users, open desk and gate, upload an invoice, decide a packet). It still says 'Setup, run and deployment instructions come with the release candidate (M10)'.",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: README setup, run and deployment sections, and a fresh-copy walkthrough of the README run steps on Docker Compose"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "problem": "Handout asks to 'Include the actual agent trace'. Each attack shows a prose paraphrase of trace steps; the raw trace files are only referenced by path and short digest under planning/evidence.",
+      "fix_milestone": "M12",
+      "fix": "M12 report: include an excerpt of each attack's raw trace events beside the prose steps"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "problem": "Nearly every result and attack cites planning/evidence/* or an ADR number. Those files are not in the reviewed tree; if planning/ is not in the submitted ZIP, a grader cannot verify any number.",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: the archive is reproducible; the release review from the grader's seat checks that every cited evidence path is in the archive or the citation is rewritten"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "problem": "Slide 12 lists 'Daily payment caps inside the payment transaction (M9) and rate limits with counters in PostgreSQL' as future improvements, but README Guardrails 1 and 5 claim both are implemented. Slide 7 mentions only the M3 and M6 attack rounds. Slide 9 says the catalog has seven entries; the report documents six and never explains the omitted ATK-06 (cross-session memory).",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: slides pass their topic gate on the frozen build; slide 12's future-work list is corrected against the map, slides 7 and 9 list the attack rounds and explain ATK-06"
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "problem": "Storyboard marks A2A '(gated)' and says beat 4 is cut 'Without the gated A2A feature', though README lists A2A as completed Feature 3. Stated realistic length is about 549 s, but the beat table ends at 7:46 (466 s).",
+      "fix_milestone": "M12",
+      "fix": "M12 storyboard: drop the gated wording for A2A and make the beat table's times match the 548.9 s narration of ADR 0174"
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "problem": "No PROCESS_LOG.md in the tree or in the README listing; a missing individual process log costs 10 percentage points.",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: PROCESS_LOG.md with its word count and headings check, and the attribution test"
+    },
+    {
+      "id": "F12",
+      "severity": "medium",
+      "problem": "Architecture slides list components but give little rationale for why this topology fits the problem (why a model-free payment service, why Cloud Run plus Cloud SQL, why vendor agents over A2A). Slide 5 defers limitations to M11; slide 10 has no numbers.",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: the topology section and slide carry the same justification table"
+    },
+    {
+      "id": "F13",
+      "severity": "low",
+      "problem": "Interpretation is minimal: most rows end with 'no conclusion beyond these runs'; all figures are single runs without variance; latency is listed as a metric on slide 8 but no latency figure appears anywhere.",
+      "fix_milestone": "M11",
+      "fix": "M11: three sealed passes give intervals; the report interprets them in M12"
+    },
+    {
+      "id": "F14",
+      "severity": "low",
+      "problem": "Narrow or misplaced line ranges: AF1 nodes.py range starts in the test-only no-replan terminal (L409-L424) and omits the check node (L284-L369); Guardrail 6 cites thin wrappers (upload_scan.py L131-L139, grounding.py L94-L98) while the logic is at L72-L128 and L63-L83; Guardrail 5 omits PostgresRateCounter (L117-L147).",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: the map verifier on the frozen build; tighten the AF1 and Guardrail 6 ranges"
+    },
+    {
+      "id": "F15",
+      "severity": "low",
+      "problem": "evals/harness/attacks.py Attacks.run delivers only clerk-box, approver-text and PDF-text-layer payloads; ATK-03, ATK-04, ATK-05 are driven by deploy/attack_plant.py and evals/harness/vendor_attacks.py, which are not cited.",
+      "fix_milestone": "M12",
+      "fix": "M12 report and map: cite deploy/attack_plant.py as the driver of ATK-03 to ATK-05"
+    },
+    {
+      "id": "F16",
+      "severity": "low",
+      "problem": "README reads as a development diary dense with internal IDs (M4, ADR 0059, T-HITL-07, T-GATE-72) that a grader cannot resolve without planning/.",
+      "fix_milestone": "M12",
+      "fix": "M12 README: replace the development diary with a grader-facing overview"
+    },
+    {
+      "id": "F17",
+      "severity": "low",
+      "problem": "Garbled sentence: 'A first Compose run of 2026-11-26 measured less than four of its rows ask'.",
+      "fix_milestone": "M12",
+      "fix": "M12 report lint: rewrite the garbled sentence"
+    },
+    {
+      "id": "F18",
+      "severity": "low",
+      "problem": "README lists AGENTS.md, uv.lock and spikes/ but they are not in the reviewed tree; setup (uv sync --locked) and the image build (requirements exported from uv.lock) need uv.lock.",
+      "fix_milestone": "M12",
+      "fix": "M12 exit: the release archive includes AGENTS.md, uv.lock and spikes/ (the reviewer's export left them out by design)"
+    },
+    {
+      "id": "F19",
+      "severity": "low",
+      "problem": "Drafts never state individual vs team submission and never state explicitly that the capstone is not a continuation of the Assignment 3 Personal Assistant.",
+      "fix_milestone": "M12",
+      "fix": "M12 README and report: state individual submission and that the capstone is not a continuation of Assignment 3"
+    },
+    {
+      "id": "F20",
+      "severity": "low",
+      "problem": "Stale text: argparse description 'Deploy the Countersign walking skeleton'; intake docstring says zero-width removal and the hidden-text scan 'come in M9' though they are implemented.",
+      "fix_milestone": "M12",
+      "fix": "M12 final audit: stale-text sweep (deploy.py argparse description, intake docstring)"
+    },
+    {
+      "id": "F21",
+      "severity": "low",
+      "problem": "Mitigations listed for ATK-01 (monotonic rule) and ATK-03 (registry check) were added after the runs and were never rerun against HEAD; only ATK-02 has a mitigation rerun.",
+      "fix_milestone": "M11",
+      "fix": "M11 exit: attack round 2 runs on the frozen build, which includes the monotonic rule and the registry check; the report states those results"
+    },
+    {
+      "id": "F22",
+      "severity": "low",
+      "problem": "The vendor agent fills facts by code rules and uses a model only to word replies, and attacks use a 'hostile' persona configured in the stack database; a grader may question how agentic the second agent is.",
+      "fix_milestone": "M12",
+      "fix": "M12 report: explain the counterparty design (rule-filled facts, model-worded replies) and the configured hostile persona"
+    }
+  ],
+  "review_1_findings": "review 1's F1 (no attacks with trace), F7 and F8 (map rows) were fixed in M10 before review 2 (commit 1d481a1b); its other findings reappear in review 2 and are triaged above",
+  "recorded_at_utc": "2026-12-07T23:16:54Z"
+}

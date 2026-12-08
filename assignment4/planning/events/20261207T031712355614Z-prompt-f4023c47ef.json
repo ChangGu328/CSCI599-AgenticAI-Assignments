@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T031730Z-owner-creates-the-local-model-key-file.md",
+      "sha256": "9ead174b0b1a4b19e249baa581c80d6643be9f7a0968ed54f5396df4efdd1532"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "a9b4f392588e1db460bbc94ae76c02c6860c13ce"
+  },
+  "id": "20261207T031712355614Z-prompt-f4023c47ef",
+  "kind": "prompt",
+  "previous": [
+    "20261207T031701797939Z-change-b5b438a070"
+  ],
+  "recorded_at_utc": "2026-12-07T03:17:12.355614Z",
+  "schema": "a4-ledger/1",
+  "seal": "a114f81c41218f5a0fc4340a3a5ab42a93a7812c018175e82058b755f75a688b",
+  "summary": "Owner created the local model key file for the M10 Compose drills; the agent passes only its path"
+}

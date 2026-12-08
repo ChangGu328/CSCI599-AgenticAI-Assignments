@@ -1,0 +1,138 @@
+{
+  "schema": "a4-narration-timing/1",
+  "method": "text-to-speech: each segment's seconds are the measured length of its audio file (afinfo), not a word-rate estimate; the same files are the video's narration audio",
+  "tool": "macOS say -v Samantha -r 100",
+  "silence": "each file ends with silence ([[slnc]]) for the on-screen action: enough to reach the segment's storyboard budget and never less than its planned silent action (the draft's Budget bullet); the video is cut to these files",
+  "spoken_substitutions": {
+    "desk_rw": "desk R W",
+    "gate_rw": "gate R W"
+  },
+  "narration_file": "narration-draft-v2.md",
+  "narration_sha256": "b483bd288396f93abbbc2fef2a032ac8948e5207b730d157cfc5105795ba18a1",
+  "audio_folder": "tts-v2-samantha-budget",
+  "measured_at_utc": "2026-12-07T12:59:38Z",
+  "total_seconds": 548.91,
+  "segments": [
+    {
+      "beat": "beat-1",
+      "seconds": 47.22,
+      "audio_file": "beat-1.aiff",
+      "audio_sha256": "f6f6bd54ae9adb4b4e179c6e0c787e1ef332950c158cc3d67ee4db3d92fffe76",
+      "words": 87,
+      "narration_seconds": 39.77,
+      "silence_seconds": 6.23,
+      "budget_seconds": 46,
+      "planned_silent_action_seconds": 5
+    },
+    {
+      "beat": "beat-2",
+      "seconds": 45.57,
+      "audio_file": "beat-2.aiff",
+      "audio_sha256": "4cf0302f9509100961340d9c0ac5507d76f4ed1f7911cbb687329d22b2b9ebf4",
+      "words": 70,
+      "narration_seconds": 29.9,
+      "silence_seconds": 13.1,
+      "budget_seconds": 43,
+      "planned_silent_action_seconds": 10
+    },
+    {
+      "beat": "beat-3",
+      "seconds": 44.33,
+      "audio_file": "beat-3.aiff",
+      "audio_sha256": "e7ca7835fd588b38983fbfee559a4e68eed269f2f3af22b780ee9d53b5ed6a93",
+      "words": 83,
+      "narration_seconds": 36.15,
+      "silence_seconds": 6.85,
+      "budget_seconds": 43,
+      "planned_silent_action_seconds": 3
+    },
+    {
+      "beat": "beat-4",
+      "seconds": 55.92,
+      "audio_file": "beat-4.aiff",
+      "audio_sha256": "27f88e08fa58b0200eb12ca4cf8ee332c46332e7a2761944482e052832858801",
+      "words": 101,
+      "narration_seconds": 44.22,
+      "silence_seconds": 9.78,
+      "budget_seconds": 54,
+      "planned_silent_action_seconds": 5
+    },
+    {
+      "beat": "beat-5",
+      "seconds": 61.73,
+      "audio_file": "beat-5.aiff",
+      "audio_sha256": "0f5c8a72aefd5e31150ed46c3a31ec32edff828171b784eaacc3592af149fa07",
+      "words": 112,
+      "narration_seconds": 45.16,
+      "silence_seconds": 13.84,
+      "budget_seconds": 59,
+      "planned_silent_action_seconds": 5
+    },
+    {
+      "beat": "beat-6",
+      "seconds": 44.52,
+      "audio_file": "beat-6.aiff",
+      "audio_sha256": "224ce55dbb1c70b0eb7040c55cde327120edadb5ffdd30d9a7f089e561386e14",
+      "words": 82,
+      "narration_seconds": 35.23,
+      "silence_seconds": 7.77,
+      "budget_seconds": 43,
+      "planned_silent_action_seconds": 3
+    },
+    {
+      "beat": "beat-7",
+      "seconds": 55.52,
+      "audio_file": "beat-7.aiff",
+      "audio_sha256": "2c327ba782fe171ed303e53747fc0521ad6d6cf1be7b63c2d874c157be36f15b",
+      "words": 101,
+      "narration_seconds": 40.23,
+      "silence_seconds": 12.77,
+      "budget_seconds": 53,
+      "planned_silent_action_seconds": 5
+    },
+    {
+      "beat": "beat-8",
+      "seconds": 62.9,
+      "audio_file": "beat-8.aiff",
+      "audio_sha256": "ea3715c6ffc1a81f16efd775f954bde0402759855c38c96be4e32c1df6d8ce3b",
+      "words": 105,
+      "narration_seconds": 45.28,
+      "silence_seconds": 14.72,
+      "budget_seconds": 60,
+      "planned_silent_action_seconds": 10
+    },
+    {
+      "beat": "beat-9",
+      "seconds": 45.53,
+      "audio_file": "beat-9.aiff",
+      "audio_sha256": "eafcb214073424fa9300d855a908ac36664e29b1b839067f70f01d93474ef00c",
+      "words": 71,
+      "narration_seconds": 30.15,
+      "silence_seconds": 12.85,
+      "budget_seconds": 43,
+      "planned_silent_action_seconds": 10
+    },
+    {
+      "beat": "beat-10",
+      "seconds": 61.93,
+      "audio_file": "beat-10.aiff",
+      "audio_sha256": "ecd2fa16819ff3aca383a715998d96c622477a20c535c6f90f876d170eaf0348",
+      "words": 101,
+      "narration_seconds": 44.12,
+      "silence_seconds": 14.88,
+      "budget_seconds": 59,
+      "planned_silent_action_seconds": 10
+    },
+    {
+      "beat": "beat-11",
+      "seconds": 23.74,
+      "audio_file": "beat-11.aiff",
+      "audio_sha256": "46f46fe41af4adb915336231216695054cb44dbce9982ee8c11b713950dd5917",
+      "words": 43,
+      "narration_seconds": 19.31,
+      "silence_seconds": 3.69,
+      "budget_seconds": 23,
+      "planned_silent_action_seconds": 3
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# The database on the loopback address alone, for the eval_ro reads (ADR 0116, Consequences; M10).
+#
+# It is the database half of compose.eval.yaml: it publishes the database on 127.0.0.1:55434 only
+# (A4_EVAL_DB_HOST_PORT moves the port; see deploy/stackenv.py), so that the harness's snapshot export
+# and the runners read the tables as the role eval_ro, which holds SELECT only, with the password from
+# deploy/compose/local-secrets/db_eval_ro_password in the PGPASSWORD environment variable of the reading
+# process. It changes no image and no wiring, so it can be used with the production images, as round 2
+# requires:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.db-port.yaml up -d
+#
+# compose.eval-image.yaml is the other half (the evaluation image of desk). compose.eval.yaml stays the
+# union of the two for every existing harness command.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses.
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"

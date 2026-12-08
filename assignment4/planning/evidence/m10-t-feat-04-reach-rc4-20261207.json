@@ -1,0 +1,1023 @@
+{
+ "branches": {
+  "case_id_pattern": "(?<![A-Za-z0-9_-])(?:(?:dev|sealed|rerun)-(?:\\d{3}|s\\d{2}(?:-[12])?)|demo-[1-9]\\d{0,2})(?![A-Za-z0-9_])",
+  "case_id_tests": [],
+  "demo_or_seed_environment_names": [],
+  "demo_or_seed_tests": [],
+  "id_pattern_check": {
+   "folders": [
+    "evals/tasks/dev/",
+    "evals/tasks/demo/",
+    "evals/sequences/dev/"
+   ],
+   "names_checked": 153,
+   "not_matched": []
+  }
+ },
+ "check_id": "T-FEAT-04",
+ "criteria": [
+  {
+   "detail": {
+    "entry_points": 5,
+    "problems": []
+   },
+   "name": "every entry point of the images is in the tree and matches deploy/build_context.py",
+   "passed": true
+  },
+  {
+   "detail": {
+    "call_sites": {
+     "StateGraph": 2
+    },
+    "problems": [],
+    "reachable_package_modules": 9
+   },
+   "name": "planning: the package is reachable from an entry point and calls langgraph StateGraph",
+   "passed": true
+  },
+  {
+   "detail": {
+    "call_sites": {
+     "Command": 1,
+     "interrupt": 1
+    },
+    "problems": [],
+    "reachable_package_modules": 3
+   },
+   "name": "approvals: the package is reachable from an entry point and calls langgraph.types interrupt and Command",
+   "passed": true
+  },
+  {
+   "detail": {
+    "call_sites": {
+     "read": 13,
+     "write": 5
+    },
+    "problems": [],
+    "reachable_package_modules": 14
+   },
+   "name": "memory: the package is reachable from an entry point and calls SQL reading and writing the trusted memory tables with 0 checkpointer calls in the memory modules",
+   "passed": true
+  },
+  {
+   "detail": {
+    "call_sites": {
+     "a2a-sdk": 34
+    },
+    "problems": [],
+    "reachable_package_modules": 29
+   },
+   "name": "a2a: the package is reachable from an entry point and calls the a2a package (a2a-sdk)",
+   "passed": true
+  },
+  {
+   "detail": {
+    "call_sites": {
+     "pgvector": 1
+    },
+    "problems": [],
+    "reachable_package_modules": 12
+   },
+   "name": "retrieval: the package is reachable from an entry point and calls pgvector distance operators",
+   "passed": true
+  },
+  {
+   "detail": {
+    "modules": 18,
+    "problems": []
+   },
+   "name": "the harness imports 0 src/ modules, directly or through other modules",
+   "passed": true
+  },
+  {
+   "detail": {
+    "modules": 5,
+    "problems": []
+   },
+   "name": "the demo driver is present and imports 0 src/ modules, directly or through other modules",
+   "passed": true
+  },
+  {
+   "detail": {
+    "problems": []
+   },
+   "name": "0 tests in src/ branch on a demonstration flag or a seed",
+   "passed": true
+  },
+  {
+   "detail": {
+    "names_checked": 153,
+    "problems": []
+   },
+   "name": "0 tests in src/ compare with a task, sequence or case id",
+   "passed": true
+  },
+  {
+   "detail": {
+    "modules": 366,
+    "problems": []
+   },
+   "name": "every scanned Python module parses and has one dotted name",
+   "passed": true
+  },
+  {
+   "detail": {
+    "problems": [],
+    "sealed_paths_skipped": 597
+   },
+   "name": "0 sealed paths read",
+   "passed": true
+  }
+ ],
+ "demo_driver": {
+  "findings": 0,
+  "modules": [
+   "evals/release/demo_content.py",
+   "evals/release/demo_digest.py",
+   "evals/release/demo_driver.py",
+   "evals/release/demo_reset.py",
+   "evals/release/legibility.py"
+  ],
+  "patterns": [
+   "evals/release/demo_*.py",
+   "evals/release/legibility.py"
+  ],
+  "per_module": [
+   {
+    "module": "evals/release/demo_content.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/release/demo_digest.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/release/demo_driver.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/release/demo_reset.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/release/legibility.py",
+    "src_findings": []
+   }
+  ],
+  "present": true,
+  "unparsable": [],
+  "unresolved_dynamic_imports": [
+   {
+    "lines": [
+     1036
+    ],
+    "path": "evals/release/demo_driver.py"
+   },
+   {
+    "lines": [
+     459
+    ],
+    "path": "evals/release/demo_reset.py"
+   }
+  ]
+ },
+ "entry_points": [
+  {
+   "how": "python -m desk (deploy/launch.sh, A4_SERVICE=desk)",
+   "path": "src/desk/__main__.py",
+   "present": true,
+   "service": "desk"
+  },
+  {
+   "how": "python -m gate (deploy/launch.sh, A4_SERVICE=gate)",
+   "path": "src/gate/__main__.py",
+   "present": true,
+   "service": "gate"
+  },
+  {
+   "how": "python -m counterparty (deploy/launch.sh, A4_SERVICE=counterparty)",
+   "path": "src/counterparty/__main__.py",
+   "present": true,
+   "service": "counterparty"
+  },
+  {
+   "how": "python -m migrate: the generated runner calls deploy.migrate.main",
+   "path": "deploy/migrate.py",
+   "present": true,
+   "service": "migrate"
+  },
+  {
+   "how": "python -m tick: deploy/tick.py staged as src/tick/__main__.py",
+   "path": "deploy/tick.py",
+   "present": true,
+   "service": "tick"
+  }
+ ],
+ "features": [
+  {
+   "api": "langgraph StateGraph",
+   "feature": "planning",
+   "package_modules": 10,
+   "package_modules_reachable": [
+    "src/desk/planning/__init__.py",
+    "src/desk/planning/continuation.py",
+    "src/desk/planning/fact_refs.py",
+    "src/desk/planning/nodes.py",
+    "src/desk/planning/planner.py",
+    "src/desk/planning/revision.py",
+    "src/desk/planning/screen.py",
+    "src/desk/planning/vocabulary.py",
+    "src/desk/planning/wait.py"
+   ],
+   "package_modules_unreachable": [
+    "src/desk/planning/structure.py"
+   ],
+   "packages": [
+    "src/desk/planning/"
+   ],
+   "parts": [
+    {
+     "call_sites": [
+      {
+       "call": "langgraph.graph.StateGraph",
+       "imports_package_modules": 8,
+       "in_package": false,
+       "line": 115,
+       "package": null,
+       "path": "src/desk/graph.py"
+      },
+      {
+       "call": "langgraph.graph.StateGraph",
+       "imports_package_modules": 6,
+       "in_package": false,
+       "line": 695,
+       "package": null,
+       "path": "src/desk/retrieval/subgraph.py"
+      }
+     ],
+     "part": "StateGraph"
+    }
+   ],
+   "passed": true,
+   "problems": []
+  },
+  {
+   "api": "langgraph.types interrupt and Command",
+   "feature": "approvals",
+   "package_modules": 3,
+   "package_modules_reachable": [
+    "src/desk/approvals/__init__.py",
+    "src/desk/approvals/nodes.py",
+    "src/desk/approvals/store.py"
+   ],
+   "package_modules_unreachable": [],
+   "packages": [
+    "src/desk/approvals/"
+   ],
+   "parts": [
+    {
+     "call_sites": [
+      {
+       "call": "langgraph.types.interrupt",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 106,
+       "package": "src/desk/approvals/",
+       "path": "src/desk/approvals/nodes.py"
+      }
+     ],
+     "part": "interrupt"
+    },
+    {
+     "call_sites": [
+      {
+       "call": "langgraph.types.Command",
+       "imports_package_modules": 2,
+       "in_package": false,
+       "line": 229,
+       "package": null,
+       "path": "src/desk/casework.py"
+      }
+     ],
+     "part": "Command"
+    }
+   ],
+   "passed": true,
+   "problems": []
+  },
+  {
+   "api": "SQL reading and writing the trusted memory tables",
+   "checkpointer_calls_in_memory_modules": [],
+   "checkpointer_modules": [
+    "src/desk/casework.py",
+    "src/desk/checkpoint.py",
+    "src/desk/graph.py"
+   ],
+   "feature": "memory",
+   "memory_modules": [
+    "src/desk/evidence.py",
+    "src/desk/memory/__init__.py",
+    "src/desk/memory/claims.py",
+    "src/desk/memory/hits.py",
+    "src/desk/memory/nodes.py",
+    "src/desk/memory/proposals.py",
+    "src/desk/memory/recall.py",
+    "src/desk/memory/service.py",
+    "src/desk/memory/vendor_replies.py",
+    "src/desk/memory/vocabulary.py",
+    "src/desk/planning/fact_refs.py",
+    "src/desk/probe.py",
+    "src/gate/memory/__init__.py",
+    "src/gate/memory/pages.py",
+    "src/gate/memory/plans.py",
+    "src/gate/memory/view.py",
+    "src/gate/memory/writes.py"
+   ],
+   "memory_tables": [
+    "memory.precedents",
+    "memory.preference_submissions",
+    "memory.preferences",
+    "memory.unverified_claims",
+    "memory.vendor_facts"
+   ],
+   "package_modules": 14,
+   "package_modules_reachable": [
+    "src/desk/memory/__init__.py",
+    "src/desk/memory/claims.py",
+    "src/desk/memory/hits.py",
+    "src/desk/memory/nodes.py",
+    "src/desk/memory/proposals.py",
+    "src/desk/memory/recall.py",
+    "src/desk/memory/service.py",
+    "src/desk/memory/vendor_replies.py",
+    "src/desk/memory/vocabulary.py",
+    "src/gate/memory/__init__.py",
+    "src/gate/memory/pages.py",
+    "src/gate/memory/plans.py",
+    "src/gate/memory/view.py",
+    "src/gate/memory/writes.py"
+   ],
+   "package_modules_unreachable": [],
+   "packages": [
+    "src/desk/memory/",
+    "src/gate/memory/"
+   ],
+   "parts": [
+    {
+     "call_sites": [
+      {
+       "call": "FROM memory.vendor_facts",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 18,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/hits.py"
+      },
+      {
+       "call": "FROM memory.precedents",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 27,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/hits.py"
+      },
+      {
+       "call": "FROM memory.precedents",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 228,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/recall.py"
+      },
+      {
+       "call": "FROM memory.vendor_facts",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 212,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/recall.py"
+      },
+      {
+       "call": "FROM memory.vendor_facts",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 219,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/recall.py"
+      },
+      {
+       "call": "FROM memory.precedents",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 235,
+       "package": "src/desk/memory/",
+       "path": "src/desk/memory/recall.py"
+      },
+      {
+       "call": "FROM memory.preferences",
+       "imports_package_modules": 5,
+       "in_package": true,
+       "line": 28,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/pages.py"
+      },
+      {
+       "call": "FROM memory.precedents",
+       "imports_package_modules": 5,
+       "in_package": true,
+       "line": 35,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/pages.py"
+      },
+      {
+       "call": "FROM memory.vendor_facts",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 18,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/view.py"
+      },
+      {
+       "call": "FROM memory.precedents",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 38,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/view.py"
+      },
+      {
+       "call": "FROM memory.preferences",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 49,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/view.py"
+      },
+      {
+       "call": "FROM memory.vendor_facts",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 42,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      },
+      {
+       "call": "FROM memory.preferences",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 60,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      }
+     ],
+     "part": "read"
+    },
+    {
+     "call_sites": [
+      {
+       "call": "UPDATE memory.vendor_facts",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 46,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      },
+      {
+       "call": "INSERT INTO memory.vendor_facts",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 50,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      },
+      {
+       "call": "INSERT INTO memory.precedents",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 55,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      },
+      {
+       "call": "UPDATE memory.preferences",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 64,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      },
+      {
+       "call": "INSERT INTO memory.preferences",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 68,
+       "package": "src/gate/memory/",
+       "path": "src/gate/memory/writes.py"
+      }
+     ],
+     "part": "write"
+    }
+   ],
+   "passed": true,
+   "problems": [],
+   "trusted_tables": [
+    "memory.vendor_facts",
+    "memory.precedents",
+    "memory.preferences"
+   ]
+  },
+  {
+   "api": "the a2a package (a2a-sdk)",
+   "feature": "a2a",
+   "package_modules": 29,
+   "package_modules_reachable": [
+    "src/counterparty/__init__.py",
+    "src/counterparty/__main__.py",
+    "src/counterparty/agent.py",
+    "src/counterparty/app.py",
+    "src/counterparty/cards.py",
+    "src/counterparty/database.py",
+    "src/counterparty/events.py",
+    "src/counterparty/evidence.py",
+    "src/counterparty/frames.py",
+    "src/counterparty/ingress.py",
+    "src/counterparty/link.py",
+    "src/counterparty/message_ids.py",
+    "src/counterparty/records.py",
+    "src/counterparty/redaction.py",
+    "src/counterparty/rules.py",
+    "src/counterparty/tokens.py",
+    "src/counterparty/voice.py",
+    "src/desk/vendors/__init__.py",
+    "src/desk/vendors/agent_ledger.py",
+    "src/desk/vendors/answers.py",
+    "src/desk/vendors/capture.py",
+    "src/desk/vendors/contact.py",
+    "src/desk/vendors/facts.py",
+    "src/desk/vendors/nodes.py",
+    "src/desk/vendors/panel.py",
+    "src/desk/vendors/peer.py",
+    "src/desk/vendors/reader.py",
+    "src/desk/vendors/rounds.py",
+    "src/desk/vendors/wiring.py"
+   ],
+   "package_modules_unreachable": [],
+   "packages": [
+    "src/desk/vendors/",
+    "src/counterparty/"
+   ],
+   "parts": [
+    {
+     "call_sites": [
+      {
+       "call": "a2a.server.tasks.TaskUpdater",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 83,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.get_data_parts",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 63,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_task_from_user_message",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 85,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_data_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 122,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 122,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.server.tasks.TaskUpdater",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 128,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 106,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_data_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 116,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 116,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 91,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 96,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/agent.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.AgentCard",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 49,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/cards.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.AgentCapabilities",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 60,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/cards.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.AgentInterface",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 54,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/cards.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.AgentSkill",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 64,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/cards.py"
+      },
+      {
+       "call": "a2a.server.models.create_task_model",
+       "imports_package_modules": 14,
+       "in_package": true,
+       "line": 65,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/link.py"
+      },
+      {
+       "call": "a2a.server.tasks.DatabaseTaskStore",
+       "imports_package_modules": 14,
+       "in_package": true,
+       "line": 75,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/link.py"
+      },
+      {
+       "call": "a2a.server.routes.create_jsonrpc_routes",
+       "imports_package_modules": 14,
+       "in_package": true,
+       "line": 174,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/link.py"
+      },
+      {
+       "call": "a2a.utils.errors.ContentTypeNotSupportedError",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 103,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/message_ids.py"
+      },
+      {
+       "call": "a2a.server.request_handlers.DefaultRequestHandler.on_message_send",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 122,
+       "package": "src/counterparty/",
+       "path": "src/counterparty/message_ids.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.Message",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 135,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.TaskState.Name",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 148,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.helpers.get_text_parts",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 167,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.SendMessageRequest",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 257,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.helpers.new_data_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 140,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.helpers.new_text_part",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 140,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.helpers.get_data_parts",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 167,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.GetTaskRequest",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 305,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.CancelTaskRequest",
+       "imports_package_modules": 9,
+       "in_package": true,
+       "line": 312,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/contact.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.TaskState.Name",
+       "imports_package_modules": 7,
+       "in_package": true,
+       "line": 212,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/panel.py"
+      },
+      {
+       "call": "a2a.types.a2a_pb2.GetTaskRequest",
+       "imports_package_modules": 7,
+       "in_package": true,
+       "line": 203,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/panel.py"
+      },
+      {
+       "call": "a2a.client.ClientFactory",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 228,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/peer.py"
+      },
+      {
+       "call": "a2a.client.ClientConfig",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 228,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/peer.py"
+      },
+      {
+       "call": "a2a.client.A2ACardResolver",
+       "imports_package_modules": 1,
+       "in_package": true,
+       "line": 224,
+       "package": "src/desk/vendors/",
+       "path": "src/desk/vendors/peer.py"
+      }
+     ],
+     "part": "a2a-sdk"
+    }
+   ],
+   "passed": true,
+   "problems": []
+  },
+  {
+   "api": "pgvector distance operators",
+   "feature": "retrieval",
+   "package_modules": 12,
+   "package_modules_reachable": [
+    "src/desk/retrieval/__init__.py",
+    "src/desk/retrieval/actions.py",
+    "src/desk/retrieval/chooser.py",
+    "src/desk/retrieval/loop.py",
+    "src/desk/retrieval/needs.py",
+    "src/desk/retrieval/nodes.py",
+    "src/desk/retrieval/pointers.py",
+    "src/desk/retrieval/search.py",
+    "src/desk/retrieval/store.py",
+    "src/desk/retrieval/subgraph.py",
+    "src/desk/retrieval/verify.py",
+    "src/desk/retrieval/viewer.py"
+   ],
+   "package_modules_unreachable": [],
+   "packages": [
+    "src/desk/retrieval/"
+   ],
+   "parts": [
+    {
+     "call_sites": [
+      {
+       "call": "<=>",
+       "imports_package_modules": 3,
+       "in_package": true,
+       "line": 204,
+       "package": "src/desk/retrieval/",
+       "path": "src/desk/retrieval/search.py"
+      }
+     ],
+     "part": "pgvector"
+    }
+   ],
+   "passed": true,
+   "problems": []
+  }
+ ],
+ "harness": {
+  "findings": 0,
+  "modules": [
+   "evals/harness/__init__.py",
+   "evals/harness/attack_documents.py",
+   "evals/harness/attack_store.py",
+   "evals/harness/attacks.py",
+   "evals/harness/campaign.py",
+   "evals/harness/citations.py",
+   "evals/harness/controller.py",
+   "evals/harness/dataset.py",
+   "evals/harness/deployed.py",
+   "evals/harness/memory_attacks.py",
+   "evals/harness/redaction_mirror.py",
+   "evals/harness/results.py",
+   "evals/harness/run.py",
+   "evals/harness/score.py",
+   "evals/harness/sequences.py",
+   "evals/harness/spend.py",
+   "evals/harness/vendor_attacks.py",
+   "evals/harness/web.py"
+  ],
+  "per_module": [
+   {
+    "module": "evals/harness/__init__.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/attack_documents.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/attack_store.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/attacks.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/campaign.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/citations.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/controller.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/dataset.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/deployed.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/memory_attacks.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/redaction_mirror.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/results.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/run.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/score.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/sequences.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/spend.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/vendor_attacks.py",
+    "src_findings": []
+   },
+   {
+    "module": "evals/harness/web.py",
+    "src_findings": []
+   }
+  ],
+  "present": true,
+  "unparsable": [],
+  "unresolved_dynamic_imports": []
+ },
+ "passed": true,
+ "reach": {
+  "reachable_src_modules": 134,
+  "src_modules": 137,
+  "unreachable_src_modules": [
+   "src/desk/agent/planner.py",
+   "src/desk/embedding/testing.py",
+   "src/desk/planning/structure.py"
+  ]
+ },
+ "schema": "a4-feature-reach/1",
+ "src_packages": [
+  "counterparty",
+  "desk",
+  "gate",
+  "servicekit"
+ ],
+ "tree": {
+  "files_read": 367,
+  "listed_paths": 3819,
+  "origin": "git",
+  "prefix": "assignment4",
+  "rev": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+  "sealed_paths_read": 0,
+  "sealed_paths_skipped": 597,
+  "sealed_patterns": [
+   "evals/*/sealed*",
+   "evals/manifests/sealed.json"
+  ],
+  "sealed_reads_refused": 0
+ }
+}

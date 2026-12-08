@@ -6,6 +6,12 @@ A request that needs a dependency that is missing or failing answers 503 with a 
 the case store, the trace store and the user directory are ports that the service can start without, and
 the health endpoint reports each as degraded with its cause. The run segments of a case (intake, resume and
 the tick's pickups of parked and orphaned cases) are in desk.segments.
+
+Besides the stores, the health endpoint names (check T-GATE-36): counterparty, the A2A vendor agents, as a peer whose
+liveness endpoint is read like gate's, whenever desk's wiring contacts vendors; the pinned embedding weights, checked
+at start without loading the model (desk.memory.service.LazyPinnedEmbedder.check_files), whenever the process uses
+them; a malformed primary model key and a routes file that cannot be read, by name. The packaged schema files are
+checked at start, and a broken one is a configuration problem that names it.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import httpx
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -46,7 +53,7 @@ from servicekit.pg import Database, PostgresTraceReader, PostgresTraceSink, Post
 from servicekit.redaction import Redactor
 from servicekit.settings import Problems
 from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
-from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName, packaged_json_problem
 from servicekit.web import (
     ServiceRuntime,
     UserDirectory,
@@ -67,7 +74,7 @@ from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .memory.hits import MemoryHitsReader, PostgresMemoryHits
 from .memory.service import LazyPinnedEmbedder
-from .model_factory import ModelFactory, load_keys
+from .model_factory import KEY_VARIABLES, ModelFactory, load_keys, routes_path
 from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
@@ -95,8 +102,22 @@ from .vendors.panel import advance_open_rounds, vendor_routes
 from .vendors.wiring import VendorLinkConfig, vendor_contact_builder, vendor_facts_loader
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
+# desk's packaged schema files: the case state schema and the record of the fixed schemas (desk.graph FIXED_FILE).
+SCHEMA_FILES = tuple(
+    Path(__file__).resolve().parent / "schemas" / name for name in ("case_state.schema.json", "fixed.json")
+)
 DEPENDENCIES = frozenset(
-    {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
+    {
+        "database",
+        "model_provider",
+        "gate",
+        "counterparty",
+        "weights",
+        "trace",
+        "secret:session",
+        "secret:edge",
+        "secret:database",
+    }
 )
 # The table privileges of desk_rw that desk's guardrail layers read through (check T-SAFE-19): the database probe of
 # the health endpoint names each one that is revoked or gone. The trace and the ingress counters; the upload store of
@@ -206,18 +227,64 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
     )
 
 
-def _model_dependency(factory: ModelFactory | None) -> Dependency:
+def _model_dependency(factory: ModelFactory | None, routes_file: str = "model_routes.json") -> Dependency:
     async def probe() -> Any:
         if factory is None:
-            return degraded("the model routes are not configured")
-        if not factory.has_key(factory.routes.primary.provider):
+            return degraded(f"the model routes are not configured: {routes_file} cannot be read")
+        primary = factory.routes.primary.provider
+        if not factory.has_key(primary):
             return degraded("no API key for the primary route")
+        if primary in factory.malformed:
+            return degraded(f"{KEY_VARIABLES[primary]} is not in the form of an API key")
         last = factory.health.last.get("primary")
         if last not in (None, "ok"):
             return degraded(f"the last primary attempt ended {last}")
         return OK
 
     return Dependency(name="model_provider", probe=probe)
+
+
+class _IdentityTransport(httpx.AsyncBaseTransport):
+    """An httpx transport that adds desk's identity token in X-Serverless-Authorization (Cloud Run reads it), for the
+    liveness read of the private counterparty service. Its connection pool outlives each probe's client."""
+
+    def __init__(self, identity: Callable[[], str | None]) -> None:
+        self._identity = identity
+        self._inner = httpx.AsyncHTTPTransport()
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        token = await asyncio.to_thread(self._identity)
+        if token:
+            request.headers["X-Serverless-Authorization"] = f"Bearer {token}"
+        return await self._inner.handle_async_request(request)
+
+    async def aclose(self) -> None:
+        """Kept open: the next probe's client reuses the pool."""
+
+
+def _counterparty_dependency(link: VendorLinkConfig) -> Dependency:
+    """counterparty, the A2A vendor agents, as desk's peer: its liveness endpoint under A4_VENDOR_BASE_URL, read as
+    gate's is (servicekit.config.peer_dependency), with desk's identity token on Cloud Run."""
+    directory = link.directory
+    base = directory.base_url or None
+    if base is None or directory.identity_header is None:
+        return peer_dependency("counterparty", base)
+    return peer_dependency("counterparty", base, _IdentityTransport(directory.identity_header))
+
+
+def _weights_dependency(embedder: LazyPinnedEmbedder) -> Dependency:
+    """The pinned embedding weights: degraded with the reason of the start-up check or of a failed load."""
+
+    async def probe() -> Any:
+        problem = embedder.state()
+        return OK if problem is None else degraded(problem)
+
+    return Dependency(name="weights", probe=probe)
+
+
+def contacts_vendors(ports: DeskPorts) -> bool:
+    """Whether desk's wiring contacts the vendor agents: the agent wiring, unless a test-only wiring disables it."""
+    return agent_wired(ports) and (ports.test_wiring is None or ports.test_wiring.contacts_vendors)
 
 
 def create_app(
@@ -270,15 +337,25 @@ def create_app(
     for secret in load_keys(env, config.problems).values():
         redactor.register(secret)
     limits = UploadLimits.from_env(env, config.problems)
-    dependencies = (
+    for path in SCHEMA_FILES:
+        schema_problem = packaged_json_problem(path)
+        if schema_problem is not None:
+            config.problems.add(schema_problem)
+    dependencies: tuple[Dependency, ...] = (
         database_dependency(config.database, config.database_reason, GUARDRAIL_TABLES),
-        _model_dependency(factory),
+        _model_dependency(factory, routes_path(env).name),
         peer_dependency("gate", config.peer_url),
         static_dependency("trace", trace_status(trace.available, config.database_reason)),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
         secret_dependency("secret:edge", edges_configured(config, outbound=False), "absent or malformed"),
         secret_dependency("secret:database", config.database is not None, "absent or malformed"),
     )
+    if contacts_vendors(ports) and ports.vendor_link is not None:
+        dependencies += (_counterparty_dependency(ports.vendor_link),)
+    if isinstance(ports.embedder, LazyPinnedEmbedder):
+        # The process uses the pinned weights: checked now, so a broken file is named before a request needs it.
+        ports.embedder.check_files(env)
+        dependencies += (_weights_dependency(ports.embedder),)
     runtime = ServiceRuntime(
         config=config,
         dependencies=dependencies,
@@ -387,10 +464,10 @@ def create_app(
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
-        columns = await case_columns(case_id)
-        evidence = await case_evidence(case_id)
-        plans = await case_plans(case_id)
-        hits = await case_memory_hits(case_id)
+        # The four reads run together, so a hung database costs one connect timeout, not four (ADR 0168).
+        columns, evidence, plans, hits = await asyncio.gather(
+            case_columns(case_id), case_evidence(case_id), case_plans(case_id), case_memory_hits(case_id)
+        )
         if columns is None:
             empty = panel_columns([])
             return render(

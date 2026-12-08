@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T050318Z-owner-reports-the-m9-merge-and-asks-to-merge-main-and-speed-up-m10.md",
+      "sha256": "281b7a5ff87be75d0fb40b973491213a40269b32b0ccd1fcfd1d9223600644d7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "71122e1d1f802f801a211443e27642232f5426ac"
+  },
+  "id": "20261206T050335428575Z-prompt-4f899567d9",
+  "kind": "prompt",
+  "previous": [
+    "20261206T021751186528Z-prompt-cbc566e938"
+  ],
+  "recorded_at_utc": "2026-12-06T05:03:35.428575Z",
+  "schema": "a4-ledger/1",
+  "seal": "fcfff6ffe9d0820dbaeab97df9a4b4efaa1a58de1ca3136d55681cd8e4c7ec4b",
+  "summary": "The owner reports the M9 merge and asks to merge origin/main into the M10 branch and speed up M10 acceptance and delivery."
+}

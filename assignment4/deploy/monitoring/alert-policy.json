@@ -1,0 +1,36 @@
+{
+  "displayName": "csci599-a4-gate-health-failing",
+  "documentation": {
+    "subject": "csci599-a4: the gate health check fails",
+    "content": "The uptime check csci599-a4-gate-health failed from more than one region: GET /health of csci599-a4-gate did not answer 2xx with status ok. The incident closes by itself once the check passes again.",
+    "mimeType": "text/markdown"
+  },
+  "userLabels": {"app": "csci599-a4"},
+  "combiner": "OR",
+  "severity": "ERROR",
+  "enabled": true,
+  "conditions": [
+    {
+      "displayName": "csci599-a4-gate-health fails from more than one region",
+      "conditionThreshold": {
+        "filter": "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"{check-id}\" AND resource.type=\"uptime_url\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "1200s",
+            "perSeriesAligner": "ALIGN_NEXT_OLDER",
+            "crossSeriesReducer": "REDUCE_COUNT_FALSE",
+            "groupByFields": ["resource.label.*"]
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 1,
+        "duration": "60s",
+        "trigger": {"count": 1}
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "1800s",
+    "notificationPrompts": ["OPENED", "CLOSED"]
+  }
+}

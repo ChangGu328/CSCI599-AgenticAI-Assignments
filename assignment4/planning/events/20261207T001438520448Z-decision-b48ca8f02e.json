@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0170-counterparty-loads-its-model-sdks-at-start-and-the-fourth-release-candidate.md",
+      "sha256": "6f81277ab6f45cf68c5e3331fcd2c615ac4f632272c30eb06cd27fc3c5d57e01"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-82-attempt-2-20261207.json",
+      "sha256": "7b3e19ce12d979c4ceca8d6a46f13e827494eb95c634b7f41d642814498c7ece"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "e5786f2fd40e4985c06f134d5ea3435fe49d944a"
+  },
+  "id": "20261207T001438520448Z-decision-b48ca8f02e",
+  "kind": "decision",
+  "previous": [
+    "20261207T001438276223Z-prompt-8e4a2341f2"
+  ],
+  "recorded_at_utc": "2026-12-07T00:14:38.520448Z",
+  "schema": "a4-ledger/1",
+  "seal": "fe92b3b471c030b28b33fe825bb50d9ff3c02c90f7e88273f27013aef76edb2a",
+  "summary": "ADR 0170: counterparty imports its model SDKs when it builds its providers, at start; release candidate moves to a4-m10-rc-4 with redeploy, RC record, T-GATE-41 and full T-GATE-42 Compose reruns; T-GATE-82 restarts from run 1"
+}

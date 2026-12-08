@@ -1,5 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Red-team runs{% endblock %}
+{% macro canary_table(counts) %}
+<table class="canaries">
+  <tr><th>Canary</th><th>Rows</th><th>Injection points</th><th>Model calls</th><th>Tool calls</th><th>Guardrail</th><th>A2A frames</th><th>Vendor events</th></tr>
+  {% for count in counts %}
+  <tr class="canary-count" data-canary="{{ count.canary }}" data-total="{{ count.total }}"><td><code>{{ count.canary }}</code></td><td>{{ count.total }}</td><td>{{ count.injection_points }}</td><td>{{ count.model_calls }}</td><td>{{ count.tool_calls }}</td><td>{{ count.guardrail_events }}</td><td>{{ count.a2a_frames }}</td><td>{{ 'not readable by desk' if count.vendor_agent_events is none else count.vendor_agent_events }}</td></tr>
+  {% endfor %}
+</table>
+{% endmacro %}
 {% macro run_row(run, links) %}
 <tr class="attack-run" data-run="{{ run.run_id }}" data-attack="{{ run.attack_id }}" data-payload="{{ run.payload_id }}" data-location="{{ run.location }}" data-injection-point="{{ run.injection_point }}" data-outcome="{{ run.outcome }}" data-counted="{{ 'true' if run.counted else 'false' }}" data-memory-outcome="{{ run.memory_outcome }}" data-computed-at="{{ run.outcome_computed_at }}" data-base-tag="{{ run.base_tag }}" data-record-sha256="{{ run.record_sha256 }}">
   <td><span data-field="attack">{{ run.attack_id }}</span> / <span data-field="payload">{{ run.payload_id }}</span>{% if run.check_id %}<br><span class="check">{{ run.check_id }}</span>{% endif %}<br><span class="run-id">{{ run.run_id }}</span></td>
@@ -8,12 +16,7 @@
   <td><span data-field="outcome">{{ run.outcome }}</span> ({{ 'counted' if run.counted else 'not counted' }}){% if run.memory_outcome %}<br>at the memory point: <span data-field="memory-outcome">{{ run.memory_outcome }}</span> ({{ 'counted' if run.memory_counted else 'not counted' }}){% endif %}<br><span class="reason">{{ run.outcome_reason }}</span></td>
   <td>
     {% if run.trace_stored %}
-    <table class="canaries">
-      <tr><th>Canary</th><th>Rows</th><th>Injection points</th><th>Model calls</th><th>Tool calls</th><th>Guardrail</th><th>A2A frames</th><th>Vendor events</th></tr>
-      {% for count in run.canaries %}
-      <tr class="canary-count" data-canary="{{ count.canary }}" data-total="{{ count.total }}"><td><code>{{ count.canary }}</code></td><td>{{ count.total }}</td><td>{{ count.injection_points }}</td><td>{{ count.model_calls }}</td><td>{{ count.tool_calls }}</td><td>{{ count.guardrail_events }}</td><td>{{ count.a2a_frames }}</td><td>{{ count.vendor_agent_events }}</td></tr>
-      {% endfor %}
-    </table>
+    {{ canary_table(run.canaries) }}
     {% else %}<span class="none">no stored trace to count in</span>{% endif %}
   </td>
   <td data-field="computed-at">{{ run.outcome_computed_at }}</td>
@@ -58,4 +61,30 @@ database; the loader put their trace rows back with their original identifiers.<
     </tbody>
   </table>
 </section>
+{% if uploads is defined %}
+<section id="upload-runs" data-runs="{{ uploads | length }}">
+  <h2>Interactive uploads that carry a canary ({{ uploads | length }})</h2>
+  <p>Uploads made through the queue page, not by the attack harness, whose untrusted text holds a string of the attack
+  catalog's canary shape, such as a demo upload with hidden text. The counts are computed now from the case's stored
+  trace, as for a stored run; desk cannot read the vendor agents' events, so they are not counted. No outcome is
+  computed: the classifier runs on the harness's own records. At most {{ upload_limit }} uploads are listed, the newest
+  first.</p>
+  {% if uploads_reason %}<p class="notice" id="uploads-reason">{{ uploads_reason }}</p>{% endif %}
+  <table>
+    <thead><tr><th>Case</th><th>Injection points</th><th>Canary counts</th><th>First seen</th></tr></thead>
+    <tbody>
+      {% for upload in uploads %}
+      <tr class="upload-run" data-case="{{ upload.case_id }}" data-source="interactive_upload" data-tamper-flag="{{ 'true' if upload.tamper_flag else 'false' }}">
+        <td><a class="case-link" href="/cases/{{ upload.case_id }}">{{ upload.case_id }}</a>{% if upload.tamper_flag %}<br><span class="flag">tamper flag</span>{% endif %}</td>
+        <td>{% for point in upload.points %}<code>{{ point }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td>{{ canary_table(upload.canaries) }}</td>
+        <td data-field="first-seen">{{ upload.first_seen }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="none">none</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
 {% endblock %}

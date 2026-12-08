@@ -1,0 +1,475 @@
+{
+  "check": "T-GATE-83",
+  "criteria": [
+    {
+      "name": "3 of 3 runs have every beat passing and last 480 to 570 s",
+      "pass": true,
+      "seconds": [
+        548.91,
+        548.91,
+        548.91
+      ]
+    },
+    {
+      "name": "per segment the log gives beat seconds and each cut with the model wait it removes in the trace",
+      "pass": true
+    },
+    {
+      "name": "narration seconds of every segment are measured (the owner's timed reading, or by ADR 0173 the length of its TTS audio), kept with its SHA-256",
+      "narration": {
+        "path": "m10-t-gate-83-narration-tts-v2-20261207.json",
+        "sha256": "2eac6ad4f359158fd0cf16c64da66dbce3a7e3fd93ed217fb072966b0f7db6ae"
+      },
+      "pass": true
+    },
+    {
+      "name": "every log names the release-candidate commit and only the pinned model in mode live",
+      "pass": true,
+      "pinned_model": "claude-haiku-5-5",
+      "rc_commit": "b0b9a26de17e179f138bdb1021228868fdedcca1"
+    }
+  ],
+  "pass": true,
+  "runs": [
+    {
+      "commit_matches": true,
+      "every_beat_passes": true,
+      "fits": true,
+      "model_calls": 25,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-01",
+      "seconds": 548.91,
+      "segments": [
+        {
+          "beat": "beat-1",
+          "beat_seconds": 7.109,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 47.22,
+          "segment_seconds": 47.22,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "beat_seconds": 100.762,
+          "cut_seconds": 98.38,
+          "cuts": [
+            {
+              "label": "cut: case1 intake segment (demo-1), 71 s",
+              "seconds": 70.597,
+              "trace": "model-calls:c5e2e66c-1e8a-41c0-8c4b-9b9800b092d5:2026-12-07T08:05:20Z/2026-12-07T08:06:30Z"
+            },
+            {
+              "label": "cut: case2 intake segment (demo-2), 28 s",
+              "seconds": 27.783,
+              "trace": "model-calls:21db66bc-9b43-4f01-955f-d3b2e4b22895:2026-12-07T08:06:30Z/2026-12-07T08:06:58Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.57,
+          "segment_seconds": 45.57,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "beat_seconds": 0.883,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.33,
+          "segment_seconds": 44.33,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "beat_seconds": 2.393,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.92,
+          "segment_seconds": 55.92,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "beat_seconds": 2.373,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 61.73,
+          "segment_seconds": 61.73,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "beat_seconds": 4.407,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.52,
+          "segment_seconds": 44.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "beat_seconds": 3.369,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.52,
+          "segment_seconds": 55.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "beat_seconds": 8.802,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 62.9,
+          "segment_seconds": 62.9,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "beat_seconds": 102.506,
+          "cut_seconds": 98.785,
+          "cuts": [
+            {
+              "label": "cut: redeploy of all three services, 99 s",
+              "seconds": 98.785,
+              "trace": "redeploy:demo-1207-080722"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.53,
+          "segment_seconds": 45.53,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "beat_seconds": 49.629,
+          "cut_seconds": 46.75,
+          "cuts": [
+            {
+              "label": "cut: case3 intake segment (demo-3), 47 s",
+              "seconds": 46.75,
+              "trace": "model-calls:b94c8376-375e-4a6a-8fbf-3905225ebaa9:2026-12-07T08:09:05Z/2026-12-07T08:09:52Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 61.93,
+          "segment_seconds": 61.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "beat_seconds": 0.914,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 23.74,
+          "segment_seconds": 23.74,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "every_beat_passes": true,
+      "fits": true,
+      "model_calls": 24,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-02",
+      "seconds": 548.91,
+      "segments": [
+        {
+          "beat": "beat-1",
+          "beat_seconds": 5.92,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 47.22,
+          "segment_seconds": 47.22,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "beat_seconds": 65.142,
+          "cut_seconds": 62.689,
+          "cuts": [
+            {
+              "label": "cut: case1 intake segment (demo-1), 36 s",
+              "seconds": 35.675,
+              "trace": "model-calls:446faffc-6565-4f38-bc9d-6f1eba4a20fa:2026-12-07T08:14:22Z/2026-12-07T08:14:58Z"
+            },
+            {
+              "label": "cut: case2 intake segment (demo-2), 27 s",
+              "seconds": 27.014,
+              "trace": "model-calls:88f21de9-18b6-4c4f-bfe4-b6ce79f63125:2026-12-07T08:14:58Z/2026-12-07T08:15:25Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.57,
+          "segment_seconds": 45.57,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "beat_seconds": 0.931,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.33,
+          "segment_seconds": 44.33,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "beat_seconds": 2.464,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.92,
+          "segment_seconds": 55.92,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "beat_seconds": 2.39,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 61.73,
+          "segment_seconds": 61.73,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "beat_seconds": 4.544,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.52,
+          "segment_seconds": 44.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "beat_seconds": 3.473,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.52,
+          "segment_seconds": 55.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "beat_seconds": 9.558,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 62.9,
+          "segment_seconds": 62.9,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "beat_seconds": 106.76,
+          "cut_seconds": 103.123,
+          "cuts": [
+            {
+              "label": "cut: redeploy of all three services, 103 s",
+              "seconds": 103.123,
+              "trace": "redeploy:demo-1207-081551"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.53,
+          "segment_seconds": 45.53,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "beat_seconds": 47.687,
+          "cut_seconds": 44.946,
+          "cuts": [
+            {
+              "label": "cut: case3 intake segment (demo-3), 45 s",
+              "seconds": 44.946,
+              "trace": "model-calls:5ec3fae3-010b-4f6b-a796-f5b8ba35fa3c:2026-12-07T08:17:38Z/2026-12-07T08:18:23Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 61.93,
+          "segment_seconds": 61.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "beat_seconds": 0.927,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 23.74,
+          "segment_seconds": 23.74,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    },
+    {
+      "commit_matches": true,
+      "every_beat_passes": true,
+      "fits": true,
+      "model_calls": 24,
+      "model_calls_pinned_live": true,
+      "run": "m10-g82-03",
+      "seconds": 548.91,
+      "segments": [
+        {
+          "beat": "beat-1",
+          "beat_seconds": 5.918,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 47.22,
+          "segment_seconds": 47.22,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "beat_seconds": 70.182,
+          "cut_seconds": 67.811,
+          "cuts": [
+            {
+              "label": "cut: case1 intake segment (demo-1), 40 s",
+              "seconds": 39.718,
+              "trace": "model-calls:93c7d1f3-7528-4294-97f9-270c0944b6bd:2026-12-07T08:22:53Z/2026-12-07T08:23:33Z"
+            },
+            {
+              "label": "cut: case2 intake segment (demo-2), 28 s",
+              "seconds": 28.093,
+              "trace": "model-calls:835a4878-835e-487a-a601-32248954d4be:2026-12-07T08:23:33Z/2026-12-07T08:24:01Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.57,
+          "segment_seconds": 45.57,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "beat_seconds": 0.856,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.33,
+          "segment_seconds": 44.33,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "beat_seconds": 2.368,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.92,
+          "segment_seconds": 55.92,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "beat_seconds": 2.362,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 61.73,
+          "segment_seconds": 61.73,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "beat_seconds": 4.571,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 44.52,
+          "segment_seconds": 44.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "beat_seconds": 3.329,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 55.52,
+          "segment_seconds": 55.52,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "beat_seconds": 8.697,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 62.9,
+          "segment_seconds": 62.9,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "beat_seconds": 105.827,
+          "cut_seconds": 102.135,
+          "cuts": [
+            {
+              "label": "cut: redeploy of all three services, 102 s",
+              "seconds": 102.135,
+              "trace": "redeploy:demo-1207-082425"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 45.53,
+          "segment_seconds": 45.53,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "beat_seconds": 46.955,
+          "cut_seconds": 43.849,
+          "cuts": [
+            {
+              "label": "cut: case3 intake segment (demo-3), 44 s",
+              "seconds": 43.849,
+              "trace": "model-calls:2d7b5d5c-9b29-4c78-8410-f99f7e689263:2026-12-07T08:26:11Z/2026-12-07T08:26:55Z"
+            }
+          ],
+          "cuts_named": true,
+          "narration_seconds": 61.93,
+          "segment_seconds": 61.93,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "beat_seconds": 0.853,
+          "cut_seconds": 0,
+          "cuts": [],
+          "cuts_named": true,
+          "narration_seconds": 23.74,
+          "segment_seconds": 23.74,
+          "verdict": "pass"
+        }
+      ],
+      "verdict": "pass"
+    }
+  ],
+  "schema": "a4-demo-timed/1",
+  "window_seconds": [
+    480.0,
+    570.0
+  ]
+}

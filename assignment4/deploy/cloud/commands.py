@@ -11,6 +11,7 @@ and refuses to run without: {image:<name>} (the digest reference of a built imag
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -235,15 +236,14 @@ def pairs(values: Mapping[str, str]) -> str:
     return ",".join(joined)
 
 
-# The case wirings of desk on Cloud Run (ADR 0054): the rules-only baseline or the thin agent, both with the
-# production reader, the model (A4_READER model); the layout reader of the test wiring is never deployed.
-CASE_WIRINGS = ("baseline", "agent")
+# The case wiring of desk on Cloud Run: the agent with the production reader, the model (A4_READER model). The
+# production image runs no other wiring (ADR 0116, item 7): the rules-only baseline and the layout reader are
+# test-only wiring of the evaluation image, which is never deployed, so the deploy offers the agent alone.
+CASE_WIRINGS = ("agent",)
 COMMIT = build_context.COMMIT
 
 
-def service_environment(
-    project: str, service: str, *, case_wiring: str = "baseline", commit: str = ""
-) -> dict[str, str]:
+def service_environment(project: str, service: str, *, case_wiring: str = "agent", commit: str = "") -> dict[str, str]:
     """The plain environment of a service at deploy time; the URLs follow once they are known.
 
     commit is the Git commit the images were built from (40 hexadecimal characters), or empty when
@@ -593,7 +593,7 @@ def access_flags(service: str) -> Argv:
 
 
 def deploy_service(
-    project: str, service: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = ""
+    project: str, service: str, *, model_keys: bool = True, case_wiring: str = "agent", commit: str = ""
 ) -> Argv:
     spec = SERVICE_SPECS[service]
     # One flag sets both kinds: KEY=secret:latest for a variable, /path=secret:latest for a mounted file.
@@ -679,18 +679,19 @@ def delete_service(project: str, service: str) -> Argv:
 # Cloud Run jobs.
 
 
-def migrate_environment(project: str) -> dict[str, str]:
+def migrate_environment(project: str, world: str = names.WORLD) -> dict[str, str]:
+    """The migration job's plain environment; world is the world package it loads (names.WORLD_CHOICES)."""
     return {
         "A4_IMAGE_DIGEST": digest_ref("migrate"),
         "A4_DB_ADMIN_USER": names.ROLE_ADMIN,
         "A4_DB_NAME": names.DATABASE,
         "A4_DB_INSTANCE": names.instance_connection_name(project),
-        "A4_WORLD": names.WORLD,
+        "A4_WORLD": names.check_world(world),
     }
 
 
-def deploy_migrate_job(project: str) -> Argv:
-    """The image's entry point runs python -m migrate (deploy/migrate.py)."""
+def deploy_migrate_job(project: str, world: str = names.WORLD) -> Argv:
+    """The image's entry point runs python -m migrate (deploy/migrate.py), which loads the world package named."""
     return (
         "gcloud",
         "run",
@@ -701,7 +702,7 @@ def deploy_migrate_job(project: str) -> Argv:
         f"--service-account={names.service_account_email(names.MIGRATE, project)}",
         f"--set-cloudsql-instances={names.instance_connection_name(project)}",
         f"--set-secrets={pairs({key: f'{value}:latest' for key, value in MIGRATE_SECRET_ENV.items()})}",
-        f"--set-env-vars={pairs(migrate_environment(project))}",
+        f"--set-env-vars={pairs(migrate_environment(project, world))}",
         *JOB_COST_FLAGS,
         "--task-timeout=900s",
         _labels(),
@@ -798,3 +799,43 @@ def list_service_accounts(project: str) -> Argv:
 
 def list_buckets(project: str) -> Argv:
     return ("gcloud", "storage", "buckets", "list", _project(project), "--format=json", "--raw")
+
+
+# A redeploy with an explicit revision suffix (prepared in M10 for checks T-DEP-07 and T-MEM-14; run by
+# deploy/cloud/redeploy.py): a new revision of a service from the image and the configuration that it serves,
+# named <service>-<suffix>, so that a drill or the memory beat tells the new revision from the old one by its name.
+# No image is built, so the image digests stay those of the release-candidate record. Traffic follows the new
+# revision, as after every update of a service that routes to its latest revision.
+REVISION_NAME_LIMIT = 63
+_REVISION_SUFFIX = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", re.ASCII)
+
+
+def check_revision_suffix(service: str, suffix: str) -> str:
+    """The suffix, when <service>-<suffix> is a valid revision name; ValueError otherwise."""
+    if not _REVISION_SUFFIX.fullmatch(suffix):
+        raise ValueError(
+            "a revision suffix holds lowercase letters, digits and inner hyphens only, "
+            "and starts and ends with a letter or a digit"
+        )
+    if len(revision_name(service, suffix)) > REVISION_NAME_LIMIT:
+        raise ValueError(f"the revision name of {service} with this suffix is longer than {REVISION_NAME_LIMIT}")
+    return suffix
+
+
+def revision_name(service: str, suffix: str) -> str:
+    return f"{service}-{suffix}"
+
+
+def redeploy_service(project: str, service: str, suffix: str) -> Argv:
+    """A new revision of the service named <service>-<suffix>, with the image and configuration it serves."""
+    check_revision_suffix(service, suffix)
+    return (
+        "gcloud",
+        "run",
+        "services",
+        "update",
+        service,
+        f"--revision-suffix={suffix}",
+        _region(),
+        _project(project),
+    )

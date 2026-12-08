@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0154-the-dependency-corpus-and-generator-output-for-t-src-08.md",
+      "sha256": "6f6075179132c65ff3b1a695141b64c95ce7ac75dde661a5bb237fbbb4706543"
+    },
+    {
+      "path": "planning/evidence/m10-dependency-corpus-20261206.json",
+      "sha256": "f674f1b36d75b1d569d5d2f171344da4fcc65fb6f4ba76dccaaaf8e8da61ed8c"
+    },
+    {
+      "path": "planning/evidence/m10-dependency-corpus-derive-20261206.py.txt",
+      "sha256": "0793094ab9c8bbacfe233d80833c2de0c6919f153887ace6affeae3b8ec3acf8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "a51c5427c49107e2961192802327b6237b608d08"
+  },
+  "id": "20261206T052537864331Z-decision-62bcd5ccaa",
+  "kind": "decision",
+  "previous": [
+    "20261206T051927836161Z-prompt-5926933f68"
+  ],
+  "recorded_at_utc": "2026-12-06T05:25:37.864331Z",
+  "schema": "a4-ledger/1",
+  "seal": "98efc26d4b63792c158da5ded3f942f016a7765786249df99564429bacb175f0",
+  "summary": "ADR 0154: the T-SRC-08 dependency corpus (1099 templates, all 23 direct dependencies pinned, upstream docs at the locked tags, code blocks of docs pages, the recorded a2a-sdk sources) and the narrow generator-output rule for the two pydantic schema files."
+}

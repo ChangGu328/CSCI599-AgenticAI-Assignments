@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-rc4-record-20261207.json",
+      "sha256": "f68950bb5178e37de29d3374ad290c4a5b92541c1d2d38619bd5951a6316f95c"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-41-rc4-compare-20261207.json",
+      "sha256": "b34b0bee6256a9de4edaa447275aebf1c59afc3ab1aa887ede8faff26b75d7cf"
+    },
+    {
+      "path": "planning/evidence/m10-t-gate-41-rc4-compare-attempt-1-20261207.json",
+      "sha256": "f4abc45607866df13dfaf73194bc18f0c3048eee9c7619c131ed3cc279098c57"
+    },
+    {
+      "path": "planning/evidence/m10-rc4-desk-eval-build-attempt-1-20261207.json",
+      "sha256": "233d47a3c24dafdf64d165256f94975e2210cdf2fd64cdef834c1bf724b7bf8e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": false,
+    "revision": "dfc3e3158a49eb72870b324767a76ed3161db22d"
+  },
+  "id": "20261207T014827696314Z-change-a3ef347e10",
+  "kind": "change",
+  "previous": [
+    "20261207T001438520448Z-decision-b48ca8f02e"
+  ],
+  "recorded_at_utc": "2026-12-07T01:48:27.696314Z",
+  "schema": "a4-ledger/1",
+  "seal": "f73f29940f629ead8e5ea5c82678316d7b32d7a0760abf6fe18b0418e008a89e",
+  "summary": "RC4 deployed (b0b9a26d); desk-eval built on the 3rd try after 2 upload failures on a slow uplink; RC4 record; T-GATE-41 and T-OBJ-02 pass on the 2nd comparison (the 1st saw counterparty degraded during its ~28 s cold start)"
+}

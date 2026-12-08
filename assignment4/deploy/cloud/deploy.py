@@ -19,6 +19,10 @@ exception of ADR 0035 covered only the M1 spike's three passwords, so a live run
 agent's only after a new owner decision extends it. Before any live run the cost rule applies: report,
 then the owner's go-ahead.
 
+desk runs the agent wiring (--case-wiring offers agent alone: the production image ignores any other, ADR 0116
+item 7). --world names the world package that the migration job loads and whose vendors get tokens (default dev);
+the migrate image carries dev and demo, and sealed when the tree holds it, which the deploy checks before any step.
+
 With --record a live run writes its journal whatever happens. The record holds the deploy's start
 time as billing_window_start_utc (the first live deploy's record holds the start of the billing
 window of ADR 0007), the build identifier and the image digests, with the project id, the project
@@ -28,6 +32,7 @@ number and the service URLs redacted.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from collections.abc import Sequence
@@ -89,16 +94,25 @@ USERS_MISSING = (
 )
 
 
-def generated_secret(project: str, secret: str) -> EnsureSecret:
+def generated_secret(project: str, secret: str, world: str = names.WORLD) -> EnsureSecret:
     """The step that creates a generated secret: one random value, or for the vendor tokens one random token per
     vendor of the world in the format of the Compose token file (ADR 0067)."""
     if secret == names.SECRET_VENDOR_TOKENS:
+        if world == names.WORLD:
+            return EnsureSecret(
+                f"Create the secret {secret} with generated vendor tokens",
+                project,
+                secret,
+                build=vendor_token_file,
+                content=VENDOR_TOKENS_CONTENT,
+            )
+        # Another world's vendors: an existing secret is kept as it is, so it must already name that world's vendors.
         return EnsureSecret(
-            f"Create the secret {secret} with generated vendor tokens",
+            f"Create the secret {secret} with generated vendor tokens of the {world} world (an existing one is kept)",
             project,
             secret,
-            build=vendor_token_file,
-            content=VENDOR_TOKENS_CONTENT,
+            build=functools.partial(vendor_token_file, world=world),
+            content=f"one A4_VENDOR_TOKEN_<vendor code>=<random token> line per vendor of the {world} world",
         )
     return EnsureSecret(
         f"Create the secret {secret} with a generated value",
@@ -112,12 +126,16 @@ def build_plan(
     project: str,
     *,
     model_keys: bool = True,
-    case_wiring: str = "baseline",
+    case_wiring: str = "agent",
     commit: str = "",
     recreate_database: bool = False,
+    world: str = names.WORLD,
 ) -> list[Step]:
-    """The ordered steps of the deploy. Raises ValueError for a malformed project id."""
+    """The ordered steps of the deploy. Raises ValueError for a malformed project id, case wiring or world."""
     p = names.check_project_id(project)
+    names.check_world(world)
+    if case_wiring not in commands.CASE_WIRINGS:
+        raise ValueError(f"the case wiring must be one of {', '.join(commands.CASE_WIRINGS)}")
     steps: list[Step] = [
         Command(
             "Stop unless billing is enabled on the project (reads only)", commands.billing_enabled(p), expect="True"
@@ -176,7 +194,7 @@ def build_plan(
         )
         for image in names.IMAGES
     ]
-    steps += [generated_secret(p, secret) for secret in names.GENERATED_SECRETS]
+    steps += [generated_secret(p, secret, world) for secret in names.GENERATED_SECRETS]
     steps += [
         Command(f"Let {account} read the secret {secret}", commands.grant_secret_access(p, secret, account))
         for secret, account in commands.SECRET_READERS
@@ -200,7 +218,7 @@ def build_plan(
         for account, role in commands.PROJECT_ROLES
     ]
     steps += [
-        Command("Deploy the migration job", commands.deploy_migrate_job(p)),
+        Command(f"Deploy the migration job (it loads the {world} world)", commands.deploy_migrate_job(p, world)),
         Command(
             "Run the migration job once and wait for it"
             + (" (it drops and rebuilds the database first: --recreate-database)" if recreate_database else ""),
@@ -260,7 +278,12 @@ def dry_run_notes(project: str) -> list[str]:
 
 
 def deploy_record(
-    ctx: Context, status: int, started: str, error: str | None, commit: tuple[str, str] = ("", "not read")
+    ctx: Context,
+    status: int,
+    started: str,
+    error: str | None,
+    commit: tuple[str, str] = ("", "not read"),
+    world: str = names.WORLD,
 ) -> dict[str, object]:
     project_number = ctx.values.get("project-number", names.PROJECT_NUMBER_PLACEHOLDER)
     return {
@@ -272,6 +295,7 @@ def deploy_record(
             "the start of this live deploy; the first live deploy's record holds the start of the billing window"
         ),
         "build_id": ctx.values.get("build-id"),
+        "world": world,
         "images": {image: ctx.values.get(f"digest:{image}") for image in names.IMAGES},
         "image_references": {image: ctx.values.get(f"image:{image}") for image in names.IMAGES},
         "build_buckets": [names.staging_bucket("<project>"), names.logs_bucket(project_number)],
@@ -303,8 +327,9 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     parser.add_argument("--out", type=Path, help="with --render-only: write the definitions to this new file")
     parser.add_argument("--no-model-keys", action="store_true", help="deploy desk without the model key secrets")
     parser.add_argument(
-        "--case-wiring", choices=commands.CASE_WIRINGS, default="baseline", help="desk's case wiring (ADR 0054)"
+        "--case-wiring", choices=commands.CASE_WIRINGS, default="agent", help="desk's case wiring (agent only)"
     )
+    parser.add_argument("--world", choices=names.WORLD_CHOICES, default=names.WORLD, help="the world to load")
     parser.add_argument(
         "--recreate-database",
         action="store_true",
@@ -329,6 +354,10 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     commit, commit_note = (
         build_context.source_commit(build_context.ASSIGNMENT_DIR) if runner is None else ("", "not read")
     )
+    if args.world != names.WORLD and runner is None:
+        problem = build_context.world_problem(build_context.ASSIGNMENT_DIR, args.world)
+        if problem is not None:
+            parser.error(problem)
     try:
         steps = build_plan(
             args.project,
@@ -336,6 +365,7 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
             case_wiring=args.case_wiring,
             commit=commit,
             recreate_database=args.recreate_database,
+            world=args.world,
         )
     except ValueError as error:
         parser.error(str(error))
@@ -365,7 +395,7 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         if args.record is not None:
             urls = {key.removeprefix("url:"): value for key, value in ctx.values.items() if key.startswith("url:")}
             redactor = project_redactor(args.project, number, urls)
-            record = deploy_record(ctx, status, started, stopped_by, (commit, commit_note))
+            record = deploy_record(ctx, status, started, stopped_by, (commit, commit_note), args.world)
             if not write_journal(args.record, record, redactor):
                 status = 1
     return status

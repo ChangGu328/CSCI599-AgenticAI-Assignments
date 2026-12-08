@@ -1,7 +1,9 @@
 """Removes every resource the deploy creates or causes, then lists what is left of each type.
 
-Dry run is the default and prints every command; --live acts. The Cloud SQL instance, the only
-resource with a noticeable cost, goes first, then the scheduler jobs (so nothing calls the services
+Dry run is the default and prints every command; --live acts. The alert policies and uptime checks
+of deploy/monitoring/ go first (seconds, and so that taking the services down raises no alert; when
+the Monitoring API is not enabled there are none), then the Cloud SQL instance, the only resource
+with a noticeable cost, then the scheduler jobs (so nothing calls the services
 any more), the migration job, the services, the secrets, the project-level bindings, the service
 accounts, the repository and both Cloud Build buckets: the staging bucket <project>_cloudbuild and
 the regional logs bucket <project number>-us-central1-cloudbuild-logs, whose name is built from the
@@ -24,7 +26,7 @@ from typing import Any
 
 from deploy import build_context
 
-from . import commands, leftovers, names
+from . import commands, leftovers, monitoring, names
 from .records import project_redactor
 from .runner import Runner, SubprocessRunner, shown
 from .steps import (
@@ -88,15 +90,56 @@ class RevokeProjectBindings:
             raise StepError(f"{self.title}: {len(failed)} of {len(pairs)} removals failed\n" + "\n".join(failed))
 
 
+@dataclass(frozen=True)
+class DeleteMonitoring:
+    """Deletes the alert policies, then the uptime checks, of the deployment; every deletion is tried."""
+
+    title: str
+    project: str
+
+    def show(self, ctx: Context) -> None:
+        ctx.say(f"# {self.title}")
+        for kind, listing, delete, _key in monitoring.DELETION_ORDER:
+            ctx.say(f"#   reads each {kind}: {shown(listing(self.project))}")
+            ctx.say(
+                f"#   then, for each {kind} named {names.PREFIX}-* or labelled {names.LABEL_KEY}={names.LABEL_VALUE}:"
+            )
+            ctx.say(shown(delete(self.project, f"<{kind.replace(' ', '-')}-id>")))
+
+    def apply(self, ctx: Context) -> None:
+        failed = []
+        for kind, listing, delete, _key in monitoring.DELETION_ORDER:
+            found, error, disabled = monitoring.read_listing(ctx.runner, listing(self.project))
+            if disabled:
+                ctx.note(self.title, f"no {kind}: the Monitoring API is not enabled")
+                continue
+            if error is not None:
+                failed.append(f"{kind}: {error}")
+                continue
+            targets = [monitoring.last_segment(item.get("name")) for item in found if monitoring.ours(item)]
+            ctx.say(f"run: {self.title}: {kind} ({len(targets)} found)")
+            for target in targets:
+                argv = delete(self.project, target)
+                removed = ctx.runner.run(argv)
+                ctx.note(self.title, "deleted" if removed.ok else f"failed with exit status {removed.returncode}", argv)
+                if not removed.ok:
+                    failed.append(f"{kind} {target}: exit status {removed.returncode}\n{removed.error_tail()}")
+            if not targets:
+                ctx.note(self.title, f"no {kind} found")
+        if failed:
+            raise StepError(f"{self.title}: {len(failed)} failed\n" + "\n".join(failed))
+
+
 def build_plan(project: str) -> list[Step]:
     """The ordered steps of the teardown. Raises ValueError for a malformed project id."""
     p = names.check_project_id(project)
     steps: list[Step] = [
+        DeleteMonitoring("Delete the alert policies and uptime checks of deploy/monitoring/ first", p),
         Delete(
             "Delete the Cloud SQL instance first, the only resource with a noticeable cost (no final backup)",
             commands.delete_sql_instance(p),
             present=commands.sql_instance_exists(p),
-        )
+        ),
     ]
     steps += [
         Delete(
@@ -122,7 +165,7 @@ def build_plan(project: str) -> list[Step]:
         Delete(
             f"Delete the secret {secret}", commands.delete_secret(p, secret), present=commands.secret_exists(p, secret)
         )
-        for secret in names.ALL_SECRETS
+        for secret in (*names.ALL_SECRETS, *names.OPTIONAL_SECRETS)
     ]
     steps.append(RevokeProjectBindings("Remove the project-level bindings of the csci599-a4 service accounts", p))
     steps += [

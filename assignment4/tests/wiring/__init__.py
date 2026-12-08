@@ -4,9 +4,9 @@ No shipped switch disables a guardrail (check T-SAFE-15). The production image o
 agent, and selects nothing by its configuration. The alternatives that exist for evaluation only, and the
 reading of the variables that choose them, live here in the test tree:
 
-- desk.py: select reads A4_CASE_WIRING (skeleton, baseline, agent, agent-no-replan), A4_READER (model, layout),
-  A4_MEMORY_ABLATION, A4_VENDOR_CONTACT (a2a, disabled), A4_PLANNER_DOUBLE and A4_A2A_KILL_POINT, and
-  TestWiring composes the case services they name;
+- desk.py: select reads A4_CASE_WIRING (skeleton, baseline, agent, agent-no-replan, agent-one-round), A4_READER
+  (model, layout), A4_MEMORY_ABLATION, A4_VENDOR_CONTACT (a2a, disabled), A4_PLANNER_DOUBLE and A4_A2A_KILL_POINT,
+  and TestWiring composes the case services they name (agent-one-round: the one-round retrieval ablation ABL-RAG);
 - baseline.py: the decision maker of the rules-only baseline;
 - reader.py: the layout reader (the M2 extractor, no model call);
 - vendors.py: the disabled vendor contact of the A2A ablation, the planner double of check T-A2A-07 and the

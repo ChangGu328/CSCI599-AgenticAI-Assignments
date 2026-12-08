@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0162-the-regenerated-demo-world-keeps-rule-d2.md",
+      "sha256": "520400c8e521f385fafbae0b69f4bd352be26228477753779edeed76008dc4f4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "49ea529b95ed0d5b6f0914ed58adfbd0e88fda4e"
+  },
+  "id": "20261206T082301353532Z-decision-6e61f3cfd9",
+  "kind": "decision",
+  "previous": [
+    "20261206T080528636010Z-decision-41f1194f39"
+  ],
+  "recorded_at_utc": "2026-12-06T08:23:01.353532Z",
+  "schema": "a4-ledger/1",
+  "seal": "e09000acde5f50e891f7522017bf629d0fe64fc81fc59cb1bdbbe6e1c9dfff86",
+  "summary": "ADR 0162: the 9 new demo identifiers have 0 collisions with the held-out identifiers in M11's owner-approved count-only run; the regenerated demo world stays"
+}

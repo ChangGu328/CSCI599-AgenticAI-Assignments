@@ -1,0 +1,242 @@
+{
+  "attempt": 3,
+  "causes": {
+    "beat-9": "run 1: evals/release/demo_content.py compared each cloud revision with <label>-<suffix> (desk-demo-...) while deploy/cloud/redeploy.py names it <Cloud Run service>-<suffix> (csci599-a4-desk-demo-...); the beat waited out its full wait and failed although every service served a new revision and process (ADR 0171)"
+  },
+  "check": "T-GATE-82",
+  "note": "run 2 started after the fix of ADR 0171 was on disk and passed 11 of 11 beats; it confirms the fix on the deployed release candidate but belongs to this stopped attempt and is not counted",
+  "release_candidate": "a4-m10-rc-4",
+  "runs": [
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 8.797,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 100.252,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.076,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.838,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 2.956,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.374,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.705,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.304,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [
+            {
+              "detail": {
+                "revision_after": "csci599-a4-desk-demo-1207-015709",
+                "revision_before": "csci599-a4-desk-00049-n7w",
+                "started_after": "2026-12-07T01:58:32.538381Z",
+                "started_before": "2026-12-07T00:36:48.767456Z"
+              },
+              "name": "desk serves a new process and revision"
+            },
+            {
+              "detail": {
+                "revision_after": "csci599-a4-gate-demo-1207-015709",
+                "revision_before": "csci599-a4-gate-00036-7w8",
+                "started_after": "2026-12-07T01:58:07.705790Z",
+                "started_before": "2026-12-07T00:37:00.931057Z"
+              },
+              "name": "gate serves a new process and revision"
+            },
+            {
+              "detail": {
+                "revision_after": "csci599-a4-counterparty-demo-1207-015709",
+                "revision_before": "csci599-a4-counterparty-00023-m6z",
+                "started_after": "2026-12-07T01:57:19.192013Z",
+                "started_before": "2026-12-07T01:45:45.220861Z"
+              },
+              "name": "counterparty serves a new process and revision"
+            }
+          ],
+          "reason": "an assertion failed",
+          "seconds": 910.934,
+          "verdict": "fail"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 68.208,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.045,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 10,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T02:15:44.094Z",
+      "run": "m10-g82-01",
+      "seconds": 1249.876,
+      "started_at_utc": "2026-12-07T01:54:54.219Z",
+      "verdict": "fail"
+    },
+    {
+      "beats": [
+        {
+          "beat": "beat-1",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 9.526,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-2",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 106.83,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-3",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.137,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-4",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.172,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-5",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.191,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-6",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 5.417,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-7",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 3.863,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-8",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 10.67,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-9",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 115.777,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-10",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 52.341,
+          "verdict": "pass"
+        },
+        {
+          "beat": "beat-11",
+          "error": null,
+          "failed_assertions": [],
+          "reason": null,
+          "seconds": 1.143,
+          "verdict": "pass"
+        }
+      ],
+      "beats_passed": 11,
+      "beats_total": 11,
+      "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+      "finished_at_utc": "2026-12-07T02:24:36.527Z",
+      "run": "m10-g82-02",
+      "seconds": 370.303,
+      "started_at_utc": "2026-12-07T02:18:26.224Z",
+      "verdict": "pass"
+    }
+  ],
+  "schema": "m10-t-gate-82-attempt/v1",
+  "stopped": "by the owner during run 3's database reset, after the agent recommended a restart: run 1 failed on a defect of the demo driver, which left no margin under the 19-of-20 rule",
+  "verdict": "failed"
+}

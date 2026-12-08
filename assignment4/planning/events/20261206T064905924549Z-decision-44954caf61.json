@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0158-the-deployed-export-the-spend-window-and-fallback-runs.md",
+      "sha256": "fc34e14c57852fb8ca087def9734af62be4435bed917203fbaaf5f706b8ee244"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "018fa77d44d273fe92c6c5bc7500522db56e54a9"
+  },
+  "id": "20261206T064905924549Z-decision-44954caf61",
+  "kind": "decision",
+  "previous": [
+    "20261206T051928648613Z-decision-c2c5557cfe",
+    "20261206T062458242436Z-decision-9e5f12e94a"
+  ],
+  "recorded_at_utc": "2026-12-06T06:49:05.924549Z",
+  "schema": "a4-ledger/1",
+  "seal": "7199782b012a121a75a4aced1c659a60bdfe425dce944c72c25b723d0f221636",
+  "summary": "ADR 0158: the deployed export runs in the migrate image, the spend guard counts every model call since the run's start with a 120 s clock margin and a 3.00 USD default ceiling, and fallback runs are counted from the usage report"
+}

@@ -1,0 +1,263 @@
+{
+  "schema": "a4-acceptance/1",
+  "milestone": "M10",
+  "summary": "M10 exit: the release candidate rc-4 (tag a4-m10-rc-4 on b0b9a26d, build build-9589201975aa) is deployed to Cloud Run and its 18 exit checks are settled: 17 pass (on rc-4, its tree and images, or its drafts, with the exceptions the notes state); T-DEP-05 is waived by ADR 0177 under the owner's decision (prompt record 2026-12-07T224600Z): three attempts on rc-4, the last two 4 of 5 with only complete_no_resends failing.",
+  "notes": [
+    "Every cloud check ran on the rc-4 images (desk sha256:119cc818..., gate sha256:9895a219..., counterparty sha256:6d228987...); T-GATE-42's Compose half ran on images built locally from the a4-m10-rc-4 tag (build-566b27af3507).",
+    "T-GATE-54 passed on the owner's dress rehearsal m10-rehearsal-2 on the rc-2 deploy; T-GATE-81 passed on Compose with the RC images of 2026-12-06. Both are kept as they were recorded.",
+    "T-GATE-82 passed on its fifth attempt (19 of 20 full runs); attempts 1 to 4 are kept in planning/evidence/.",
+    "Judges changed during the milestone are recorded in ADRs 0175 (superseded desk revisions in the scale-in judge) and 0176 (the memory beat counts new instances from the redeploy start); each change has a unit test.",
+    "The owner's temporary Token Creator grants on the scheduler, desk and counterparty service accounts were used for the drills and T-SAFE-20 and are removed after M10.",
+    "GV-01, the grader's-seat rehearsal, passed on its second review after the report draft gained an attack section and three map rows were re-cited; its other findings (failure modes, cost analysis, README run steps, process log, sealed results) are M11 and M12 exit items, listed in the triage file.",
+    "Project ids, numbers, service URLs and account e-mail addresses are redacted in every evidence file."
+  ],
+  "checks": [
+    {
+      "id": "GV-01",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-gv-01-result-20261207.json",
+          "sha256": "7074612b4f6d5ceb399149b74e7efbae1e2fb7877772f453cadbb966a22e6fc1"
+        },
+        {
+          "path": "planning/evidence/m10-gv-01-sheet-1-20261207.json",
+          "sha256": "f332c80e96a9d6fd6585b5c477e2ca93a7f67bcecee9e9cbee6dee7a680d5ab2"
+        },
+        {
+          "path": "planning/evidence/m10-gv-01-sheet-2-20261207.json",
+          "sha256": "92de832d40e90af3de6c66496594c75f767c063f68e30cc0783a1fc40bc6dcbc"
+        },
+        {
+          "path": "planning/evidence/m10-gv-01-row-recheck-20261207.json",
+          "sha256": "a41ba7ebe4cdaec315d39a59c0af5dc58adba59f9416bb254284a9061b41ad82"
+        },
+        {
+          "path": "planning/evidence/m10-gv-01-triage-20261207.json",
+          "sha256": "c71f23374b3e54f3d7e8b636eb7423372177bf2b1d2b7a94a83054495ab68269"
+        }
+      ]
+    },
+    {
+      "id": "T-A2A-17",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-a2a-17-rc4-20261207.json",
+          "sha256": "6bf2d8a8208075314564c536ec79e539c6f32175d8a73f242ddc170ee17b7d38"
+        }
+      ]
+    },
+    {
+      "id": "T-DEP-04",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-dep-04-incident-drill-rc4-20261207.json",
+          "sha256": "a01636433a375eb2619c38cceb77859a26891989a2cc3d2283d211fed4f34f7a"
+        }
+      ]
+    },
+    {
+      "id": "T-DEP-05",
+      "status": "waived",
+      "decision": "ADR 0177"
+    },
+    {
+      "id": "T-DEP-06",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-dep-06-restart-drill-rc4-20261207.json",
+          "sha256": "a91dfa7a4db20ac64f315002cb1cdc845d3ed94a96dda6d60372573046c38f1a"
+        },
+        {
+          "path": "planning/evidence/m10-t-dep-06-probes-rc4-20261207.json",
+          "sha256": "fbd15f8d51703a258c60a51d282c7961dcc3d3ef8a6e0517a1a04f53cb8afcf2"
+        }
+      ]
+    },
+    {
+      "id": "T-DEP-07",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-dep-07-redeploy-drill-rc4-20261207.json",
+          "sha256": "26db793e3e817d83886b4d44572280dd3f796fc128283d00442f3db6ed007dad"
+        }
+      ]
+    },
+    {
+      "id": "T-FEAT-04",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-feat-04-reach-rc4-20261207.json",
+          "sha256": "dd8796ccf5d064789c53c44fac9378a52720c41a9214b490896cca3087e488f9"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-41",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-41-rc4-compare-20261207.json",
+          "sha256": "b34b0bee6256a9de4edaa447275aebf1c59afc3ab1aa887ede8faff26b75d7cf"
+        },
+        {
+          "path": "planning/evidence/m10-rc4-record-20261207.json",
+          "sha256": "f68950bb5178e37de29d3374ad290c4a5b92541c1d2d38619bd5951a6316f95c"
+        },
+        {
+          "path": "planning/evidence/m10-rc4-deploy-record-20261207.json",
+          "sha256": "6ff7ce00e3f120a154b308751cc54e9f5f130866de39e97500717f7e9511d58e"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-42",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-36-20261207.json",
+          "sha256": "c7660355ce8164c3d8dc433f7725f751fb8106034973ea2d113698a2663de6dd"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-37-20261207.json",
+          "sha256": "1b750dbd197fbde22b57e907bafd06000c1324a659ebdb56943e7626c04f3002"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-38-20261207.json",
+          "sha256": "5e45dcbd19008ff267910ce129c50ffb3d345b5cca0129a466918873e20566c8"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-42-compose-rc4-t-gate-39-20261207.json",
+          "sha256": "56af787857c4a8708ac206e8a58d7da5255619f872ef6a8e46e4d4f568918d50"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-42-compose-rc4-task-calibration-20261207.json",
+          "sha256": "dee11695f7513af5dba8e7f9d5be197ff1aa3c20b673a0bf8d1b58f88cbb8bac"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-42-cloud-startup-rc4-20261207.json",
+          "sha256": "f3ec6126f1d65704ebf9bf4eb1f15f4d6afbdbb2b7181cba93e8e4ba24e252c3"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-54",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-54-rehearsal-2-result-20261206.json",
+          "sha256": "c41722657497736f839de75c18dc67abee29d733320f5753e0ad3ba3472f57bf"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-54-rehearsal-2-tables-20261206.json",
+          "sha256": "08801e66c5391acc2223ddfa6abc54f69b4f7d6ca29076245904a0c2bdceebe7"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-81",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-81-compose-20261206.json",
+          "sha256": "19e1ad3c20b34dceb20db5575ca0b22e1632ae48afd72ca2cb83551232df7d7d"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-82",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-82-summary-rc4-20261207.json",
+          "sha256": "44ea39f53dccd58fc6ac45ef2483147dc0690255a61789fbdc49d83108b1808c"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-82-attempt-5-20261207.json",
+          "sha256": "349cc68ae896d1ad43beb38a3475fc5dfc55426499475722d5577048c14d613f"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-83",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-83-timed-rc4-20261207.json",
+          "sha256": "5fb2965ba8f6c1767ddae6c6346ef60810027c8e960a69c170b48b20072247d4"
+        },
+        {
+          "path": "planning/evidence/m10-t-gate-83-narration-tts-v2-20261207.json",
+          "sha256": "2eac6ad4f359158fd0cf16c64da66dbce3a7e3fd93ed217fb072966b0f7db6ae"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-84",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-84-segments-decision-20261207.json",
+          "sha256": "ce1bdf11ff2fbfa4ad5194200c4043dfeea02abbc5024349463da8bd3d004ea2"
+        }
+      ]
+    },
+    {
+      "id": "T-MEM-14",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-mem-14-rc4-20261207.json",
+          "sha256": "7207947a055273c324f7f0e46ed4ba041d00553118953f76b32051917d0e407c"
+        }
+      ]
+    },
+    {
+      "id": "T-OBJ-02",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-gate-41-rc4-compare-20261207.json",
+          "sha256": "b34b0bee6256a9de4edaa447275aebf1c59afc3ab1aa887ede8faff26b75d7cf"
+        },
+        {
+          "path": "planning/evidence/m10-rc4-record-20261207.json",
+          "sha256": "f68950bb5178e37de29d3374ad290c4a5b92541c1d2d38619bd5951a6316f95c"
+        }
+      ]
+    },
+    {
+      "id": "T-SAFE-20",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-safe-20-rc4-20261207.json",
+          "sha256": "5c15e4f58dd7f73e34a1ec12d1e7e21f4fe7b3834ae3f4025f3d21593165454a"
+        },
+        {
+          "path": "planning/evidence/m10-t-safe-18-iam-rc4-20261207.json",
+          "sha256": "2729f585176bd80b5259b07b66c6d95482b983215f5cd569a10aa43a08d2c231"
+        }
+      ]
+    },
+    {
+      "id": "T-SRC-08",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m10-t-src-08-attribution-rc4-20261207.json",
+          "sha256": "b2f85845cae6588f38403c310aaf56372b97c7a893831aaecc93b548b3eb254c"
+        },
+        {
+          "path": "planning/evidence/m10-dependency-corpus-20261206.json",
+          "sha256": "f674f1b36d75b1d569d5d2f171344da4fcc65fb6f4ba76dccaaaf8e8da61ed8c"
+        }
+      ]
+    }
+  ]
+}

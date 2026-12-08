@@ -258,6 +258,9 @@ def inventory_rules(**overrides: Answer) -> list[tuple[str, Answer]]:
             ]
         ),
         "logging|read|cloudaudit": audit_json(),
+        # No uptime check or alert policy before the owner creates them (deploy/cloud/monitoring.py).
+        "monitoring|uptime|list-configs": "[]",
+        "monitoring|policies|list": "[]",
     }
     rules.update(overrides)
     return list(rules.items())

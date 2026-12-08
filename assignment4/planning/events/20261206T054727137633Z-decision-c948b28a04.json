@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0153-the-harness-reaches-no-src-module.md",
+      "sha256": "ab7ac54cc2992e4172cf8ffbddb0b8f5c8ab8cedac9252a6af18c25205cb3021"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "edfb72b734f4cec7ac7d7b939d802749197d02a4"
+  },
+  "id": "20261206T054727137633Z-decision-c948b28a04",
+  "kind": "decision",
+  "previous": [
+    "20261206T052704018083Z-decision-029ecbce3f"
+  ],
+  "recorded_at_utc": "2026-12-06T05:47:27.137633Z",
+  "schema": "a4-ledger/1",
+  "seal": "8a3cc09a113cc022f3337b5f8697c99fe55a860c1adf67b0b925ab8d5b6fffc3",
+  "summary": "ADR 0153: the harness reaches no src/ module: result files run a generated, CI-enforced Redactor mirror, and the ATK-03 runner uses run-time precomputed vectors and a base-check file from scripts/attack_base.py."
+}

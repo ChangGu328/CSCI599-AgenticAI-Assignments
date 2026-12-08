@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0163-the-deployed-storyboard-runs-reset-to-the-demo-world-per-run.md",
+      "sha256": "0bbaf8ce810c3b50fa68bb83cfbf3a7eaa398182a563ec2355e3f916cb40b7f6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "34f04b104b602c0c41833d407ccf8ae829ebd07c"
+  },
+  "id": "20261206T085252383283Z-decision-d998acfe5c",
+  "kind": "decision",
+  "previous": [
+    "20261206T082301353532Z-decision-6e61f3cfd9"
+  ],
+  "recorded_at_utc": "2026-12-06T08:52:52.383283Z",
+  "schema": "a4-ledger/1",
+  "seal": "e9e6e1b3d4d4e741ae26a151377849b628859b3caaa926171d1c281671557f0d",
+  "summary": "ADR 0163: the deployed storyboard runs reset to the demo world per run; runs 1-3 are the timed runs; run 11 is the cold-start run (15 s limit)"
+}

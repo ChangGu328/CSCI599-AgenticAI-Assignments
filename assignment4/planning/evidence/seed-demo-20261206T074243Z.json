@@ -1,0 +1,50 @@
+{
+  "constraints": {
+    "path": "evals/constraints/demo.json",
+    "sha256": "3b0a55b9b185fdbde4c0f6965d9aa6d8734617d6387b01ef87c2941eed3234a4"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "reportlab": "5.1.0"
+  },
+  "finished_at_utc": "2026-12-06T07:42:46Z",
+  "generator": {
+    "commit": "4046ecb3c0372c09cc8d24f0c3025e0c829243eb",
+    "spec": {
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292",
+      "version": "4 (draft 2026-11-21)"
+    },
+    "version": "a4-world 0.4.0 (all classes)"
+  },
+  "output": {
+    "attempt": 0,
+    "classes": [
+      "C01",
+      "C05",
+      "C10"
+    ],
+    "directories": [
+      "evals/worlds/demo",
+      "evals/tasks/demo",
+      "evals/meta/demo",
+      "evals/gold/demo"
+    ],
+    "files": 38,
+    "manifest": {
+      "path": "evals/worlds/demo/manifest.json",
+      "sha256": "4369466be32f399b96562da5cdcdf4d56ee8d01d1b26187312c9668ed221637e"
+    },
+    "sequence_kinds": [],
+    "sequences": 0,
+    "tasks": 3,
+    "tree_sha256": "1651612bd97053cb0101bbffd8f8c5d33d35872c8c739f6193a01d79595cebc8"
+  },
+  "profile": "demo",
+  "purpose": "Demo cases from the recorded seed with case 3 as V001 after case 1, for the memory-recall beat (ADR 0159; SPEC 9 D5; T-EVAL-17)",
+  "schema": "a4-seed-file/1",
+  "seed": "30225121649668033984355757713867858898",
+  "seed_hex": "0x16bd258d33162ec534f382a92032e3d2",
+  "seed_source": "given",
+  "set": "demo",
+  "started_at_utc": "2026-12-06T07:42:43Z"
+}

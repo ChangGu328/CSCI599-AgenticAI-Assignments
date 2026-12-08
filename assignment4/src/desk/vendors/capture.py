@@ -7,8 +7,10 @@ For each exchange that desk.vendors.peer kept, FrameRecorder writes, in this ord
    state as its result. These calls are made by code; no model can request them (check T-A2A-11), so they
    pass no tool policy. The node is the one the attack classifier reads as composing outbound messages.
 2. one row of telemetry.a2a_frames as desk_rw: side client, the case and the trace event of step 1, the
-   method, the A2A-Version header, the status, the identifiers, the SHA-256 of the exact bytes and the
-   redacted bodies with a marker for every redacted value.
+   method, the A2A-Version header, the status, the identifiers, the SHA-256 of the exact bytes, the
+   redacted bodies with a marker for every redacted value, and each credential header the request carried
+   (Authorization, X-Serverless-Authorization) by its name with the fixed marker SECRET_MARK in place of
+   its value. The value is never read here: the exchange keeps header names only (desk.vendors.peer).
 
 The raw frame panel (desk.vendors.panel) reads these rows. A frame that cannot be written stops the step
 like a trace that cannot be written: the case parks with trace_unavailable (TraceUnavailableError).
@@ -23,13 +25,21 @@ from collections.abc import Sequence
 from typing import Any
 
 from servicekit.pg import Database, _json
-from servicekit.redaction import Redactor
+from servicekit.redaction import SECRET_MARK, Redactor
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 from .peer import Exchange
 
 NODE = "vendor_contact_and_wait"
 MAX_KEPT_BYTES = 256_000
+# The request headers that carry a credential: the vendor's bearer token and, on Cloud Run, desk's identity token.
+CREDENTIAL_HEADERS = ("authorization", "x-serverless-authorization")
+
+
+def credential_headers(names: Sequence[str]) -> list[dict[str, str]]:
+    """Each credential header among a request's header names, by its name, with the fixed redaction marker."""
+    present = {name.lower() for name in names}
+    return [{"name": name, "value": SECRET_MARK} for name in CREDENTIAL_HEADERS if name in present]
 
 
 def _json_or_none(body: bytes) -> Any:
@@ -151,6 +161,7 @@ class FrameRecorder:
                 "request": safe_request,
                 "response": safe_response,
                 "redactions": request_markers + response_markers,
+                "headers": credential_headers(exchange.request_header_names),
                 "request_bytes": len(exchange.request_body),
                 "response_bytes": len(exchange.response_body),
                 "elapsed_ms": exchange.elapsed_ms,

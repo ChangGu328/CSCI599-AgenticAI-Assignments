@@ -2,8 +2,9 @@
 
 - GET /cases/{case_id}/a2a (signed in): every frame that desk's client transport captured for the case, in
   order: the card fetch, each SendMessage with the task state its reply carried, GetTask and CancelTask, the
-  A2A-Version header, the HTTP status, the identifiers, the redacted request and response bodies with a
-  marker at each redacted value, and a link to the trace event of the frame. Beside the frames, the
+  A2A-Version header, the HTTP status, the identifiers, each credential header of the request by its name
+  with its value redacted, the redacted request and response bodies with a marker at each redacted value, and
+  a link to the trace event of the frame. Beside the frames, the
   model-call count of each desk-side step, from desk's own model-call rows. The panel reads only desk's
   capture rows (telemetry.a2a_frames, side client), never the vendor side.
 - GET /cases/{case_id}/trace/{event_id} (signed in): one event of the case trace, the target of a frame's
@@ -28,9 +29,10 @@ from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
 
 from servicekit.pg import Database
+from servicekit.redaction import SECRET_MARK
 from servicekit.trace import TraceWriter
 
-from .capture import FrameRecorder
+from .capture import CREDENTIAL_HEADERS, FrameRecorder
 from .peer import PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
 from .rounds import PostgresRoundStore
 
@@ -52,6 +54,13 @@ TICK_CALL_SECONDS = 3.0
 TICK_RUN_ID = "tick-vendor-rounds"
 
 
+def header_view(payload: dict[str, Any]) -> list[dict[str, str]]:
+    """The credential headers a frame stored, each shown by its name with the fixed marker: whatever a row holds
+    as a value, the panel never shows it, and a header name outside the credential headers is not listed."""
+    names = {str(item.get("name", "")).lower() for item in payload.get("headers") or [] if isinstance(item, dict)}
+    return [{"name": name, "value": SECRET_MARK} for name in CREDENTIAL_HEADERS if name in names]
+
+
 def frame_view(row: dict[str, Any]) -> dict[str, Any]:
     payload = row["payload"] or {}
     label = row["rpc_method"] or ("card fetch" if row["http_method"] == "GET" else row["http_method"])
@@ -70,6 +79,7 @@ def frame_view(row: dict[str, Any]) -> dict[str, Any]:
         "request_sha256": row["request_sha256"],
         "response_sha256": row["response_sha256"],
         "redactions": payload.get("redactions") or [],
+        "headers": header_view(payload),
         "request": json.dumps(payload.get("request"), indent=2, sort_keys=True),
         "response": json.dumps(payload.get("response"), indent=2, sort_keys=True),
     }

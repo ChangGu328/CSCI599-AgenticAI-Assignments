@@ -1,0 +1,23 @@
+{
+  "schema": "a4-uptime-check/1",
+  "description": "The uptime check of the deployment (check T-DEP-04): GET /health of csci599-a4-gate over HTTPS, passing on a 2xx answer whose JSON status is ok (the matcher's content is a JSON value, so the string is quoted). deploy/cloud/monitoring.py reads the service URL at run time, so no host or project id is stored here.",
+  "display_name": "csci599-a4-gate-health",
+  "service": "csci599-a4-gate",
+  "resource_type": "uptime-url",
+  "protocol": "https",
+  "port": 443,
+  "request_method": "get",
+  "validate_ssl": true,
+  "path": "/health",
+  "status_classes": ["2xx"],
+  "period_minutes": 15,
+  "timeout_seconds": 60,
+  "regions": ["usa-iowa", "usa-oregon", "usa-virginia"],
+  "matcher": {
+    "type": "matches-json-path",
+    "json_path": "$.status",
+    "content": "\"ok\"",
+    "json_path_matcher_type": "exact-match"
+  },
+  "user_labels": {"app": "csci599-a4"}
+}

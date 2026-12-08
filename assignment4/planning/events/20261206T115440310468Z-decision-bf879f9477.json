@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0168-three-service-defects-from-t-gate-42-and-the-third-release-candidate.md",
+      "sha256": "796addb8667a6c1b3f40c101bd6e3c3f82ddf776364b6ad7eaa79e1793a698e2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "15b12e7795de8d6962231516568105cdcd3fcbbb"
+  },
+  "id": "20261206T115440310468Z-decision-bf879f9477",
+  "kind": "decision",
+  "previous": [
+    "20261206T105344595578Z-change-f203650283"
+  ],
+  "recorded_at_utc": "2026-12-06T11:54:40.310468Z",
+  "schema": "a4-ledger/1",
+  "seal": "90e3bbdf0ea31327e9d22bea20428c6f4319d85259b499ad2a6ceacfd3349cfb",
+  "summary": "ADR 0168: runner fixes for T-GATE-42; service defects B1-B3 fixed (case page reads together, the link names secret:database, the token-file variable is no vendor token); release candidate 3"
+}

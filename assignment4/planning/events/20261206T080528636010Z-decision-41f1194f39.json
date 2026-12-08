@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0161-the-sealed-set-reproduces-from-the-seal-records-generator-commit.md",
+      "sha256": "07db2a476fb4b495cb27901e566c66a38c48b02746752b262101ea73f20c621f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "64202dac13d079192f0859a5461d3cc24ffe5e16"
+  },
+  "id": "20261206T080528636010Z-decision-41f1194f39",
+  "kind": "decision",
+  "previous": [
+    "20261206T080217408121Z-decision-90d1666d3e"
+  ],
+  "recorded_at_utc": "2026-12-06T08:05:28.636010Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc52cefb6862d91a374ec131103e103d8f1af4fd2907ea36de6e0ab7f0dabcd5",
+  "summary": "ADR 0161: the sealed bytes are unchanged and reproduce from the seal record's generator commit; 9 new demo identifiers await M11's count-only D2 check"
+}

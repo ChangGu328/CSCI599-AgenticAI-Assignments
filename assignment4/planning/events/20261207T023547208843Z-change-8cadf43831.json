@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-82-attempt-3-20261207.json",
+      "sha256": "b2606b685cc8e283988743116c0a76e28bd35451244925dc681a705bcef907e8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "83d79113663c7ab1a43b724b10e243e1810bbf0f"
+  },
+  "id": "20261207T023547208843Z-change-8cadf43831",
+  "kind": "change",
+  "previous": [
+    "20261207T023546951579Z-prompt-35c32379f0"
+  ],
+  "recorded_at_utc": "2026-12-07T02:35:47.208843Z",
+  "schema": "a4-ledger/1",
+  "seal": "8800c38ea8b3148dcf1992ff8e12555514c8d32df71830a2e547ce5e69233068",
+  "summary": "T-GATE-82 attempt 3 on rc-4 kept as failed: run 1 at 10 of 11 beats (beat-9 driver defect, ADR 0171); run 2 after the fix passed 11 of 11 but is not counted"
+}

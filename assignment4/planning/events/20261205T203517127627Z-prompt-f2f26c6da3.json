@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T203427Z-owner-starts-the-m9-independent-parts-of-m10-and-m11.md",
+      "sha256": "cdde39b9b86e9d1ac5524cc930efd3a95874decf95b43c9b3706b193665b740e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "619a06b02957369fc16eb3e728bf388d9f96bf5e"
+  },
+  "id": "20261205T203517127627Z-prompt-f2f26c6da3",
+  "kind": "prompt",
+  "previous": [
+    "20261205T045101437769Z-prompt-e7b08a8059"
+  ],
+  "recorded_at_utc": "2026-12-05T20:35:17.127627Z",
+  "schema": "a4-ledger/1",
+  "seal": "a9575b535c6d79945549fb8fa3d00da8c771275075f011d5003328af3b160c09",
+  "summary": "Owner starts the M9-independent parts of M10 and M11 (faithful English translation, agent interpretation, not-granted list); local preparation only"
+}

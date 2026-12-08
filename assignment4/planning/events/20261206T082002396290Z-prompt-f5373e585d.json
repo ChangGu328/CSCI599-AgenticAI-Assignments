@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T081934Z-owner-allows-one-count-only-d2-check-of-the-new-demo-world.md",
+      "sha256": "d350cb08ad7992d1fd463fe23b233af9ad79bb36012a14d5a309a261c2156b34"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "4d90897dbf16fdafb0c6eb1a47f40ce559100910"
+  },
+  "id": "20261206T082002396290Z-prompt-f5373e585d",
+  "kind": "prompt",
+  "previous": [
+    "20261206T051928648613Z-decision-c2c5557cfe"
+  ],
+  "recorded_at_utc": "2026-12-06T08:20:02.396290Z",
+  "schema": "a4-ledger/1",
+  "seal": "a796b1058374744b9f25dfd727ff9954ae6be18b63774aaa380b707b449b5e43",
+  "summary": "The owner allows one count-only D2 check: a script reads the held-out world and gold files and prints only, per kind, how many of the 9 new demo identifiers of M10 commit 7354b1a3 match. No held-out value is printed or recorded."
+}

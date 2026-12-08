@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-84-segments-decision-20261207.json",
+      "sha256": "ce1bdf11ff2fbfa4ad5194200c4043dfeea02abbc5024349463da8bd3d004ea2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "9481abe7a40b556b740918f4bf033edb393cc3ae"
+  },
+  "id": "20261207T224844829326Z-note-d2547114cf",
+  "kind": "note",
+  "previous": [
+    "20261207T224740365562Z-note-f130976566"
+  ],
+  "recorded_at_utc": "2026-12-07T22:48:44.829326Z",
+  "schema": "a4-ledger/1",
+  "seal": "4757af54bb1bc53df8995e016653d9bcd51e832e700634a0fcd24f7147192ce0",
+  "summary": "T-GATE-84 passes: ADR 0174 (accepted, captured 13:14Z, after T-GATE-83's three timed runs) records segments, lists the eleven segments' beats and keeps case 1's identifier visible across cuts; this file cites it for the acceptance report."
+}

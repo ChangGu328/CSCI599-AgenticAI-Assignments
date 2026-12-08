@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/seed-demo-20261206T074243Z.json",
+      "sha256": "fefcf1b3181d1121717f1677cbe5b0fc07226dac5d27847a38c61abc097011df"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "4046ecb3c0372c09cc8d24f0c3025e0c829243eb"
+  },
+  "id": "20261206T075759604683Z-change-ec87b90263",
+  "kind": "change",
+  "previous": [
+    "20261206T075659879601Z-prompt-bf5932e665"
+  ],
+  "recorded_at_utc": "2026-12-06T07:57:59.604683Z",
+  "schema": "a4-ledger/1",
+  "seal": "43a770b08548d93aa58c996bc6a50e5b870cb2b7f6287cb678c0930681af5e99",
+  "summary": "The demo world regenerated from its recorded seed with case 3 as V001 after case 1 (ADR 0159); demo-1 and demo-2 unchanged"
+}

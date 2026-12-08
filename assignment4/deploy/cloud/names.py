@@ -40,9 +40,17 @@ IMAGES = ("desk", "gate", "counterparty", "migrate")
 # image, run once as csci599-a4-desk to attempt desk's boundary probe and deleted right after. The
 # deploy never creates it; the teardown deletes it when a stopped check left it behind.
 PROBE_DESK = f"{PREFIX}-probe-desk"
-TRANSIENT_JOBS = (PROBE_DESK,)
-# The world package that the migration job loads (deploy/migrate.py; the image carries dev and demo).
+# The round-2 plant job of ATK-03 (deploy/cloud/attack_plant.py, ADR 0156): the release candidate's migrate image as
+# the migration job's account, with one version of SECRET_ATTACK_PLANT mounted. Created at round 2 and deleted after
+# it; the deploy never creates it.
+ATTACK_PLANT_JOB = f"{PREFIX}-attack-plant"
+TRANSIENT_JOBS = (PROBE_DESK, ATTACK_PLANT_JOB)
+# The world package that the migration job loads (deploy/migrate.py) by default, and the ones a deploy may name
+# instead (deploy.py --world): the worlds that the migrate image can carry (deploy/build_context.py WORLDS). The
+# sealed world is staged only from a tree that holds it (M11's campaign on the release candidate); a deploy that
+# names it from a tree without it stops before anything is built.
 WORLD = "dev"
+WORLD_CHOICES = ("dev", "demo", "sealed")
 
 # Service accounts: one per service, the scheduler's and the migration job's.
 SCHED = f"{PREFIX}-sched"
@@ -101,6 +109,23 @@ GENERATED_SECRETS = (*SECRET_DB.values(), *SECRET_SESSION.values(), SECRET_VENDO
 MODEL_KEY_SECRETS = (SECRET_ANTHROPIC, SECRET_GEMINI)
 OWNER_SECRETS = (*MODEL_KEY_SECRETS, SECRET_SIGN_IN_USERS)
 ALL_SECRETS = (*GENERATED_SECRETS, *OWNER_SECRETS)
+# The optional secret of the round-2 vendor attacks (M11, ATK-04 and ATK-05): attack text, never a credential, and no
+# value before round 2. The deployment neither creates nor mounts it. Each round-2 run adds a version, which one
+# counterparty revision on the release candidate's image mounts at VENDOR_ATTACK_FILE_PATH. Only that run's variable
+# (A4_VENDOR_ATTACK_REPLY_FILE or A4_VENDOR_ATTACK_CARD_FILE) names the path. Counterparty's account reads it through
+# a binding on this secret alone, with a condition that expires with the round-2 window and is removed after it.
+# T-SAFE-20 is judged before round 2 and after that removal. The inventory counts it as defined; the teardown
+# deletes it when it exists.
+SECRET_VENDOR_ATTACK = f"{PREFIX}-vendor-attack"
+VENDOR_ATTACK_FILE_PATH = "/secrets/vendor-attack/payload"
+# The optional secret of the deployed ATK-03 plant (M11's round 2; ADR 0156): one bundle of deploy/attack_plant.py per
+# run, which holds a payload and planted chunk texts, never a credential, and no value before round 2. The deployment
+# neither creates nor mounts it. deploy/cloud/attack_plant.py creates it, adds one version per run, mounts that version
+# on ATTACK_PLANT_JOB at ATTACK_PLANT_FILE_PATH, lets the migration job's account read it through a binding on this
+# secret alone whose condition expires, and deletes the binding, the job and the secret after round 2.
+SECRET_ATTACK_PLANT = f"{PREFIX}-attack-plant"
+ATTACK_PLANT_FILE_PATH = "/secrets/attack-plant/bundle"
+OPTIONAL_SECRETS = (SECRET_VENDOR_ATTACK, SECRET_ATTACK_PLANT)
 
 # The Cloud Build buckets. The staging bucket holds the uploaded source; the regional logs bucket,
 # created by a regional build, holds the build logs. The logs bucket's name starts with the project
@@ -118,6 +143,13 @@ def check_project_id(project: str) -> str:
             "starts with a letter and does not end with a hyphen"
         )
     return project
+
+
+def check_world(world: str) -> str:
+    """Returns the world name unchanged, or raises ValueError when the migrate image cannot carry it."""
+    if world not in WORLD_CHOICES:
+        raise ValueError(f"the world must be one of {', '.join(WORLD_CHOICES)}")
+    return world
 
 
 def labels_flag() -> str:

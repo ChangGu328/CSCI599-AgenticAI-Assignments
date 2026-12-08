@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0181-the-analysis-plan-of-the-result-of-record.md",
+      "sha256": "b81cbdc4d46d7a22cc7431f764396161ff56b784d49b74c4dd0e73fe881cb6c6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "37629434f3be93938c51e9798febc5611c27423a"
+  },
+  "id": "20261206T051928648613Z-decision-c2c5557cfe",
+  "kind": "decision",
+  "previous": [
+    "20261206T013615757334Z-milestone-f09bca6266",
+    "20261206T050502333292Z-prompt-c1b98f312a"
+  ],
+  "recorded_at_utc": "2026-12-06T05:19:28.648613Z",
+  "schema": "a4-ledger/1",
+  "seal": "7100a17a50b42e6b3ffe33ea177b10d6e17ca8a474f6312c5c24e62d9348ae5b",
+  "summary": "ADR 0181 fixes the analysis plan before the M10 dress rehearsal and any held-out run: strict success, the class groups, Wilson per pass, the 3-of-3 share, a cluster-robust pooled interval, nearest-rank quantiles, billed FULL-T tokens, and the not-delivered and infrastructure-failure rules."
+}

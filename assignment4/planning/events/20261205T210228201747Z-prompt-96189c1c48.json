@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-05T210123Z-owner-chooses-the-held-back-wording-location-and-a-billing-header-sample.md",
+      "sha256": "7ecc75fc13e6ae53c43b2899e6c95737ff83ebb10790e124a184c1af020e10ba"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9ad9806ce3fe73e232c171c1896af8d9e378ff03"
+  },
+  "id": "20261205T210228201747Z-prompt-96189c1c48",
+  "kind": "prompt",
+  "previous": [
+    "20261205T203520926752Z-note-ed152806f7"
+  ],
+  "recorded_at_utc": "2026-12-05T21:02:28.201747Z",
+  "schema": "a4-ledger/1",
+  "seal": "4ff1535f0913d602588e9109fb97fa5295de3a3eb23aafe8591b0714aa8d20d2",
+  "summary": "Owner chose a private folder outside the repository for the M11 held-back wording file and asked for a billing header sample first (decision O9)"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T050445Z-owner-says-m9-is-merged-and-m11-continues.md",
+      "sha256": "3bee04b12cf9f5a67dafc30b8d53bb7bbac11beafe96c04f02ec338ca95d299e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "42970d016b3ff2ec731440bb75612ac7a240db75"
+  },
+  "id": "20261206T050502333292Z-prompt-c1b98f312a",
+  "kind": "prompt",
+  "previous": [
+    "20261206T014326693828Z-prompt-673eab3324"
+  ],
+  "recorded_at_utc": "2026-12-06T05:05:02.333292Z",
+  "schema": "a4-ledger/1",
+  "seal": "3b5897381b9e2f54fcf8ec3c40c21d66a774fe225ff849390825c2373b03899f",
+  "summary": "The owner says M9 is merged and asks the M11 session to continue: merge origin/main into the M11 branch, run the checks again and record the analysis plan before the M10 dress rehearsal; no push, pull request, cloud action or paid call is granted."
+}

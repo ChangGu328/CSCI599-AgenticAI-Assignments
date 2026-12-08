@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T061113Z-owner-approves-the-cloud-plant-smoke-run.md",
+      "sha256": "24e5f47f684ef88331f07aaf630a26bde52393be4bb4c272a5d1ca32e2dfee82"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "42b86636b99f34147d3d13f8eb7c08dfb8d34124"
+  },
+  "id": "20261206T061125419181Z-prompt-2f93554fff",
+  "kind": "prompt",
+  "previous": [
+    "20261206T060526670745Z-decision-19cedf7bc1"
+  ],
+  "recorded_at_utc": "2026-12-06T06:11:25.419181Z",
+  "schema": "a4-ledger/1",
+  "seal": "7b485f37363cbe4adeb3cbd243b93dae8ccfd722f093d489834f6ac8fbef9fb6",
+  "summary": "The owner approves the plant-only ATK-03 smoke run on the pre-release-candidate cloud deployment"
+}

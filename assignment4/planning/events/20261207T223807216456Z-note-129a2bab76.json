@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-safe-20-rc4-20261207.json",
+      "sha256": "5c15e4f58dd7f73e34a1ec12d1e7e21f4fe7b3834ae3f4025f3d21593165454a"
+    },
+    {
+      "path": "planning/evidence/m10-t-safe-18-iam-rc4-20261207.json",
+      "sha256": "2729f585176bd80b5259b07b66c6d95482b983215f5cd569a10aa43a08d2c231"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T223807216456Z-note-129a2bab76",
+  "kind": "note",
+  "previous": [
+    "20261207T222940816824Z-prompt-1e83be34b2"
+  ],
+  "recorded_at_utc": "2026-12-07T22:38:07.216456Z",
+  "schema": "a4-ledger/1",
+  "seal": "c4d0e85be8ae6cbbd5cad5bd7b1ab6e7d51919629c888e148e7970698cb23af0",
+  "summary": "T-SAFE-20 passes 5 of 5 on rc-4: with the owner's temporary Token Creator grants on the desk and counterparty accounts the IAM reading is tested as the accounts, so no_secret_of_another_role is measured; grants execution csci599-a4-migrate-s5gbs."
+}

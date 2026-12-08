@@ -16,6 +16,6 @@ not evidence: the evidence is linked from the status event.
 | M7 | Multi-agent collaboration via A2A protocol | complete | 20261201T093528898078Z-milestone-cfd30aa24d |
 | M8 | Long-term memory with cross-session persistence | complete | 20261203T095936304976Z-milestone-2d7e1c5f33 |
 | M9 | Safety subsystem and mitigations | complete | 20261206T013615757334Z-milestone-f09bca6266 |
-| M10 | Deployment hardening and release candidate | pending | none |
+| M10 | Deployment hardening and release candidate | complete | 20261207T232734662719Z-milestone-b329736146 |
 | M11 | Sealed evaluation, attack round 2 and freeze | pending | none |
 | M12 | Deliverables, final audit, archive and submission | pending | none |

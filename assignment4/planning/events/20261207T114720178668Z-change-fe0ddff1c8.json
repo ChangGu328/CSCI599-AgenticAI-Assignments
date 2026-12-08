@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-04-incident-drill-rc4-20261207.json",
+      "sha256": "a01636433a375eb2619c38cceb77859a26891989a2cc3d2283d211fed4f34f7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "cccc949bc9a8a4345a194e5305199c4207889616"
+  },
+  "id": "20261207T114720178668Z-change-fe0ddff1c8",
+  "kind": "change",
+  "previous": [
+    "20261207T112532113292Z-change-07c4b9d9db"
+  ],
+  "recorded_at_utc": "2026-12-07T11:47:20.178668Z",
+  "schema": "a4-ledger/1",
+  "seal": "5f40746f2fb5bd7d53d4661606008a72f5083eabd4df11ba3bc54574ab54ecff",
+  "summary": "T-DEP-04 incident drill passes on rc-4: 7 of 7 criteria; removing gate's public access opened an incident at 11:38:14Z that closed at 11:45:51Z after the restore; structured logs with the RC build id for all three services; gate unchanged."
+}

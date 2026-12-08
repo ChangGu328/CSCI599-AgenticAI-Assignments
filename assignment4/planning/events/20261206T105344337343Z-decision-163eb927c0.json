@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0167-the-uptime-checks-json-path-content-is-a-json-value.md",
+      "sha256": "2d1a730edcd6f864f749703cd9dbc026c6f651f3568ffd37d23a8cfc274f0089"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "9c9cced5643ab4e338ff90bf05be3f73ebec9b34"
+  },
+  "id": "20261206T105344337343Z-decision-163eb927c0",
+  "kind": "decision",
+  "previous": [
+    "20261206T105045660815Z-change-0dda46e263"
+  ],
+  "recorded_at_utc": "2026-12-06T10:53:44.337343Z",
+  "schema": "a4-ledger/1",
+  "seal": "160d036efc834d20e0e2baae785588e10b180d7c88d3c32c5ffeb48e973e7bdf",
+  "summary": "ADR 0167: the uptime check's JSON path content is the JSON value \"ok\"; no image changes"
+}

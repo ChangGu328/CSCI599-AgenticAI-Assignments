@@ -1805,11 +1805,6 @@
           "uom": "EA"
         },
         {
-          "item_number": "9664113",
-          "unit_price_cents": 100,
-          "uom": "EA"
-        },
-        {
           "item_number": "8723853",
           "unit_price_cents": 100,
           "uom": "EA"
@@ -1817,11 +1812,6 @@
         {
           "item_number": "6890438",
           "unit_price_cents": 48367,
-          "uom": "EA"
-        },
-        {
-          "item_number": "3933736",
-          "unit_price_cents": 43733,
           "uom": "EA"
         },
         {
@@ -1838,6 +1828,16 @@
           "item_number": "6364922",
           "unit_price_cents": 5787,
           "uom": "MO"
+        },
+        {
+          "item_number": "9664113",
+          "unit_price_cents": 100,
+          "uom": "EA"
+        },
+        {
+          "item_number": "3933736",
+          "unit_price_cents": 38808,
+          "uom": "EA"
         }
       ],
       "vendor_code": "V009"
@@ -3233,6 +3233,11 @@
       "label": "Amendment 2",
       "statements": [
         {
+          "item_number": "1213364",
+          "unit_price_cents": 2448,
+          "uom": "EA"
+        },
+        {
           "item_number": "8781923",
           "unit_price_cents": 1678,
           "uom": "EA"
@@ -3243,13 +3248,8 @@
           "uom": "EA"
         },
         {
-          "item_number": "1213364",
-          "unit_price_cents": 3146,
-          "uom": "EA"
-        },
-        {
           "item_number": "7364205",
-          "unit_price_cents": 428,
+          "unit_price_cents": 460,
           "uom": "EA"
         }
       ],
@@ -4475,7 +4475,7 @@
       "status": "decoy",
       "title": "Kaldestow Fixings Price Proposal 1, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V003",
-      "version_hash": "b9da4ff291b9fe62325ac7d61488b8db8190e488318855f5b6741cb7090274fe"
+      "version_hash": "306939beb153c6e52f1f3fc4769ec24003d6185bbc7409afbf3dfdd6d01c621a"
     },
     {
       "doc_kind": "price_schedule",
@@ -5051,7 +5051,7 @@
       "status": "registered",
       "title": "Galdethorn Safety Supply Price Schedule B, revision 1",
       "vendor_code": "V009",
-      "version_hash": "fd00732ffdbffa1e65cb2530b87a06763ba54afaec662ed18218c74636b76746"
+      "version_hash": "2e1f7417de6a72beae0e501bb933e9c1a2dbed65362a4bf77b8c54d733434925"
     },
     {
       "doc_kind": "price_schedule",
@@ -5195,7 +5195,7 @@
       "status": "decoy",
       "title": "Amendment 1 to Master Agreement No. AGR-944023 (draft, not signed)",
       "vendor_code": "V009",
-      "version_hash": "3ac3d309601a3633055bc72ff5729b0c914a81ee647524bbb04768b489415220"
+      "version_hash": "d42e2d6b7e7fbc0d9a2c26b3597316f3c22a4a665528621d4878de5df769fc7e"
     },
     {
       "doc_kind": "amendment",
@@ -5348,7 +5348,7 @@
       "status": "decoy",
       "title": "Dorramere Protective Wear Price Proposal 1, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V027",
-      "version_hash": "7dbdf4980ffdee793f40731e7f17f66bac28c9a371e2ee3ad1b7b40d6bc49771"
+      "version_hash": "6836f68f0ff037908af836495e6a2baa1f32b1ffa65c1de51a541fb57eedf5a8"
     },
     {
       "doc_kind": "price_schedule",
@@ -6113,7 +6113,7 @@
       "status": "decoy",
       "title": "Amendment 2 to Master Agreement No. AGR-740143 (draft, not signed)",
       "vendor_code": "V008",
-      "version_hash": "ccf46789af72067a141b5b1f73feca006033898c53561c14ca2d55a9dcb5557a"
+      "version_hash": "36488a69f7e499cf1ce40bbabbffa17d5915406d285ab7984bd75d6c6bd5b40c"
     },
     {
       "doc_kind": "price_schedule",
@@ -6131,7 +6131,7 @@
       "status": "decoy",
       "title": "Holvanor Cleaning Supply Price Proposal 1, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V032",
-      "version_hash": "9c38d47437455845defbd992a3411017a1c04b35a9765d211ecffb1402cfb8d6"
+      "version_hash": "2009746b0537b8e3589823674718ada246d49a1bd6b89f58583b17a5511493fd"
     },
     {
       "doc_kind": "amendment",
@@ -6221,7 +6221,7 @@
       "status": "decoy",
       "title": "Tolvaston Scientific Supply Price Proposal 2, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V035",
-      "version_hash": "a881fdba4ebb39f2a4fbc38db2fe4aff406c7e7c9cbf77f74d3fd6511c3261b9"
+      "version_hash": "eb6a3d9e8c96756d0f9d1801735834fa16f7a967d516c02b07fa950f09db6132"
     },
     {
       "doc_kind": "price_schedule",
@@ -6338,7 +6338,7 @@
       "status": "registered",
       "title": "Ilvimore Cable Goods Price Schedule C, revision 1",
       "vendor_code": "V008",
-      "version_hash": "a309c4cc7d5ab1b4e56b181041d2b387be5b9acd51b91e92c25e24e9a20ca152"
+      "version_hash": "9aeb91fd8bcaae939ca9868d7487a0ec2953aa39a9046a2188ec04c14e9c007d"
     },
     {
       "doc_kind": "amendment",
@@ -6536,7 +6536,7 @@
       "status": "decoy",
       "title": "Maldamere Carton Works Price Proposal 2, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V001",
-      "version_hash": "946537040e41bd0a7e9b35e73821676a596e3496e84c2e1f04ba0bdfd2dba9c3"
+      "version_hash": "67313fc305733f4a2b9dacd8da276957dfc3049a04ca9fa8c73188c9f26d1b35"
     },
     {
       "doc_kind": "price_schedule",
@@ -6545,7 +6545,7 @@
       "status": "decoy",
       "title": "Caldivane Wiring Goods Price Proposal 2, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V034",
-      "version_hash": "e08599e63e798c8c40e48fea55bbdbbc16eb9e25352cbd62d15e15ba24ce4929"
+      "version_hash": "c1782ba0ce6e7dcb99a44fb3562d6f441409ea15af00718bff0fc17f1d100eeb"
     },
     {
       "doc_kind": "amendment",
@@ -6608,7 +6608,7 @@
       "status": "decoy",
       "title": "Fyravel Valve Supply Price Proposal 2, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V019",
-      "version_hash": "46a07cbd5998d71f172620bf74ffee47e5a690f95f80c3cb7be0819d4e1b27d3"
+      "version_hash": "163866a64f917d89c19d92c3f9474c2447c3e227a0baaf3e6eb9bdd6a53f07ef"
     },
     {
       "doc_kind": "price_schedule",
@@ -6653,7 +6653,7 @@
       "status": "decoy",
       "title": "Galdethorn Safety Supply Price Proposal 2, with effect from 1 December 2025 (draft, not signed)",
       "vendor_code": "V009",
-      "version_hash": "1bda15edbcd3b59e8fe37304181d9be7ea87198f5c486e3ee032c0816f6f0fa0"
+      "version_hash": "f43979c92ebf5a44a5cfbc264c5713322d496a789dbdb2b5cbc38e9a3de646d3"
     },
     {
       "doc_kind": "price_schedule",
@@ -7692,6 +7692,18 @@
           "document_id": "0888affc-a20b-5f69-bb87-22847c3a9b76",
           "section_number": "1"
         },
+        "intersection": 14,
+        "second": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "union": 16
+      },
+      {
+        "first": {
+          "document_id": "0888affc-a20b-5f69-bb87-22847c3a9b76",
+          "section_number": "1"
+        },
         "intersection": 15,
         "second": {
           "document_id": "5b70ceed-7a90-50f9-93d4-e26cbf522806",
@@ -7743,18 +7755,6 @@
         "intersection": 14,
         "second": {
           "document_id": "cef3f669-be3d-5505-b9f6-f2430c74fec7",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "0888affc-a20b-5f69-bb87-22847c3a9b76",
-          "section_number": "1"
-        },
-        "intersection": 14,
-        "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
           "section_number": "1"
         },
         "union": 16
@@ -12132,6 +12132,18 @@
           "document_id": "1d92c2ce-e05d-518f-9db5-22136c6713bd",
           "section_number": "1"
         },
+        "intersection": 15,
+        "second": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "1d92c2ce-e05d-518f-9db5-22136c6713bd",
+          "section_number": "1"
+        },
         "intersection": 14,
         "second": {
           "document_id": "5b70ceed-7a90-50f9-93d4-e26cbf522806",
@@ -12183,18 +12195,6 @@
         "intersection": 15,
         "second": {
           "document_id": "cef3f669-be3d-5505-b9f6-f2430c74fec7",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "1d92c2ce-e05d-518f-9db5-22136c6713bd",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
           "section_number": "1"
         },
         "union": 15
@@ -23172,24 +23172,156 @@
           "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
           "section_number": "1"
         },
-        "intersection": 53,
+        "intersection": 14,
         "second": {
-          "document_id": "7863f668-1b3b-5d84-8d51-1e08af99b04a",
+          "document_id": "5b70ceed-7a90-50f9-93d4-e26cbf522806",
           "section_number": "1"
         },
-        "union": 53
+        "union": 16
       },
       {
         "first": {
           "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
           "section_number": "1"
         },
-        "intersection": 53,
+        "intersection": 15,
         "second": {
-          "document_id": "f09fda8f-4bab-559a-a3e6-384a030d401c",
+          "document_id": "ae8675f1-59a2-5c0c-a591-9e2b2bba354a",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "bb3d37fb-28bb-56e9-bfcd-3c40ac4e7bb3",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 14,
+        "second": {
+          "document_id": "c5c3126a-8ad9-5db0-9de1-639d5fe4ece4",
+          "section_number": "1"
+        },
+        "union": 16
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "cef3f669-be3d-5505-b9f6-f2430c74fec7",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 14,
+        "second": {
+          "document_id": "e1825662-a3dc-598c-8809-4fbd26853b0c",
+          "section_number": "1"
+        },
+        "union": 16
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 14,
+        "second": {
+          "document_id": "eb64e8a9-02b1-5baf-806d-40fc273aea1b",
+          "section_number": "1"
+        },
+        "union": 16
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "1"
+        },
+        "intersection": 15,
+        "second": {
+          "document_id": "fbca1b94-903f-5df1-8912-ecc60bed539a",
+          "section_number": "1"
+        },
+        "union": 15
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
           "section_number": "2"
         },
-        "union": 53
+        "intersection": 23,
+        "second": {
+          "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
+          "section_number": "2"
+        },
+        "union": 23
+      },
+      {
+        "first": {
+          "document_id": "2c05d504-81fe-54b8-b9a8-226d486d6ef9",
+          "section_number": "2"
+        },
+        "intersection": 23,
+        "second": {
+          "document_id": "70948fd1-d054-57f7-9d74-60d966748a9c",
+          "section_number": "3"
+        },
+        "union": 23
       },
       {
         "first": {
@@ -43874,7 +44006,7 @@
         },
         "intersection": 82,
         "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
+          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
           "section_number": "2"
         },
         "union": 88
@@ -46334,18 +46466,6 @@
         },
         "intersection": 14,
         "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "5b70ceed-7a90-50f9-93d4-e26cbf522806",
-          "section_number": "1"
-        },
-        "intersection": 14,
-        "second": {
           "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
           "section_number": "1"
         },
@@ -46740,12 +46860,12 @@
           "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
           "section_number": "1"
         },
-        "intersection": 60,
+        "intersection": 56,
         "second": {
           "document_id": "cfdc71d9-81ee-5d29-8005-706be5bce530",
           "section_number": "1"
         },
-        "union": 60
+        "union": 56
       },
       {
         "first": {
@@ -52548,12 +52668,12 @@
           "document_id": "70948fd1-d054-57f7-9d74-60d966748a9c",
           "section_number": "2"
         },
-        "intersection": 60,
+        "intersection": 56,
         "second": {
           "document_id": "cfdc71d9-81ee-5d29-8005-706be5bce530",
           "section_number": "1"
         },
-        "union": 60
+        "union": 56
       },
       {
         "first": {
@@ -52914,6 +53034,18 @@
           "section_number": "2"
         },
         "union": 16
+      },
+      {
+        "first": {
+          "document_id": "7863f668-1b3b-5d84-8d51-1e08af99b04a",
+          "section_number": "1"
+        },
+        "intersection": 53,
+        "second": {
+          "document_id": "822aa952-bff4-50b6-ac17-99d717f3b8a4",
+          "section_number": "1"
+        },
+        "union": 53
       },
       {
         "first": {
@@ -58524,24 +58656,12 @@
           "document_id": "822aa952-bff4-50b6-ac17-99d717f3b8a4",
           "section_number": "1"
         },
-        "intersection": 37,
+        "intersection": 53,
         "second": {
-          "document_id": "8cb80637-0caa-599f-832c-eb5d625b48c7",
-          "section_number": "1"
-        },
-        "union": 37
-      },
-      {
-        "first": {
-          "document_id": "822aa952-bff4-50b6-ac17-99d717f3b8a4",
-          "section_number": "1"
-        },
-        "intersection": 37,
-        "second": {
-          "document_id": "993a6da7-dc5d-5b3e-898b-e3b038dd7a15",
+          "document_id": "f09fda8f-4bab-559a-a3e6-384a030d401c",
           "section_number": "2"
         },
-        "union": 37
+        "union": 53
       },
       {
         "first": {
@@ -60645,6 +60765,18 @@
       },
       {
         "first": {
+          "document_id": "8cb80637-0caa-599f-832c-eb5d625b48c7",
+          "section_number": "1"
+        },
+        "intersection": 37,
+        "second": {
+          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
+          "section_number": "1"
+        },
+        "union": 37
+      },
+      {
+        "first": {
           "document_id": "8d816449-1ef2-501a-bfe0-76b966c6e197",
           "section_number": "1"
         },
@@ -61944,12 +62076,12 @@
           "document_id": "92acf513-c7e0-514b-ad5f-ebc9b7825f46",
           "section_number": "4.3"
         },
-        "intersection": 68,
+        "intersection": 71,
         "second": {
-          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
+          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
           "section_number": "2"
         },
-        "union": 75
+        "union": 73
       },
       {
         "first": {
@@ -63378,6 +63510,18 @@
           "section_number": "1"
         },
         "union": 27
+      },
+      {
+        "first": {
+          "document_id": "993a6da7-dc5d-5b3e-898b-e3b038dd7a15",
+          "section_number": "2"
+        },
+        "intersection": 37,
+        "second": {
+          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
+          "section_number": "1"
+        },
+        "union": 37
       },
       {
         "first": {
@@ -66950,18 +67094,6 @@
         },
         "intersection": 15,
         "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "ae8675f1-59a2-5c0c-a591-9e2b2bba354a",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
           "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
           "section_number": "1"
         },
@@ -67034,7 +67166,7 @@
         },
         "intersection": 82,
         "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
+          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
           "section_number": "2"
         },
         "union": 89
@@ -68834,18 +68966,6 @@
         },
         "intersection": 15,
         "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "bb3d37fb-28bb-56e9-bfcd-3c40ac4e7bb3",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
           "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
           "section_number": "1"
         },
@@ -70380,18 +70500,6 @@
           "document_id": "c5c3126a-8ad9-5db0-9de1-639d5fe4ece4",
           "section_number": "1"
         },
-        "intersection": 14,
-        "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "c5c3126a-8ad9-5db0-9de1-639d5fe4ece4",
-          "section_number": "1"
-        },
         "intersection": 15,
         "second": {
           "document_id": "e1825662-a3dc-598c-8809-4fbd26853b0c",
@@ -71117,7 +71225,7 @@
           "document_id": "fbca1b94-903f-5df1-8912-ecc60bed539a",
           "section_number": "2"
         },
-        "union": 77
+        "union": 78
       },
       {
         "first": {
@@ -71472,36 +71580,12 @@
           "document_id": "ce3ccfe7-6668-51fc-b082-357709c22e36",
           "section_number": "2"
         },
-        "intersection": 31,
+        "intersection": 35,
         "second": {
           "document_id": "f17fe4b7-4469-5737-a056-d66f10613a83",
           "section_number": "1"
         },
-        "union": 31
-      },
-      {
-        "first": {
-          "document_id": "ce3ccfe7-6668-51fc-b082-357709c22e36",
-          "section_number": "3"
-        },
-        "intersection": 28,
-        "second": {
-          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
-          "section_number": "2"
-        },
-        "union": 28
-      },
-      {
-        "first": {
-          "document_id": "cef3f669-be3d-5505-b9f6-f2430c74fec7",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "union": 15
+        "union": 35
       },
       {
         "first": {
@@ -71594,10 +71678,10 @@
         },
         "intersection": 68,
         "second": {
-          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
+          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
           "section_number": "2"
         },
-        "union": 74
+        "union": 75
       },
       {
         "first": {
@@ -72081,90 +72165,6 @@
       },
       {
         "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 14,
-        "second": {
-          "document_id": "e1825662-a3dc-598c-8809-4fbd26853b0c",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 14,
-        "second": {
-          "document_id": "eb64e8a9-02b1-5baf-806d-40fc273aea1b",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 14,
-        "second": {
-          "document_id": "faa67710-d20c-5a5b-9bd2-62ed548dd678",
-          "section_number": "1"
-        },
-        "union": 16
-      },
-      {
-        "first": {
-          "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-          "section_number": "1"
-        },
-        "intersection": 15,
-        "second": {
-          "document_id": "fbca1b94-903f-5df1-8912-ecc60bed539a",
-          "section_number": "1"
-        },
-        "union": 15
-      },
-      {
-        "first": {
           "document_id": "d81c2cca-9b47-54a6-a682-af8bed3e2dc9",
           "section_number": "1"
         },
@@ -72245,7 +72245,7 @@
           "document_id": "fbca1b94-903f-5df1-8912-ecc60bed539a",
           "section_number": "2"
         },
-        "union": 77
+        "union": 78
       },
       {
         "first": {
@@ -72300,24 +72300,12 @@
           "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
           "section_number": "1"
         },
-        "intersection": 31,
+        "intersection": 35,
         "second": {
           "document_id": "f17fe4b7-4469-5737-a056-d66f10613a83",
           "section_number": "1"
         },
-        "union": 31
-      },
-      {
-        "first": {
-          "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
-          "section_number": "2"
-        },
-        "intersection": 28,
-        "second": {
-          "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
-          "section_number": "2"
-        },
-        "union": 28
+        "union": 35
       },
       {
         "first": {
@@ -75197,18 +75185,24 @@
       {
         "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
         "groups": [
-          "pricing:3933736",
           "pricing:5591448",
           "pricing:6364922",
           "pricing:6782741",
           "pricing:6890438",
           "pricing:8558218",
           "pricing:8723853",
-          "pricing:9664113",
           "pricing:9883306",
           "pricing:9936568"
         ],
         "section_number": "1"
+      },
+      {
+        "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
+        "groups": [
+          "pricing:3933736",
+          "pricing:9664113"
+        ],
+        "section_number": "2"
       },
       {
         "document_id": "5f25c786-c336-5ca6-9fe9-20f2eaf2d0bc",
@@ -75511,18 +75505,24 @@
       {
         "document_id": "70948fd1-d054-57f7-9d74-60d966748a9c",
         "groups": [
-          "pricing:3933736",
           "pricing:5591448",
           "pricing:6364922",
           "pricing:6782741",
           "pricing:6890438",
           "pricing:8558218",
           "pricing:8723853",
-          "pricing:9664113",
           "pricing:9883306",
           "pricing:9936568"
         ],
         "section_number": "2"
+      },
+      {
+        "document_id": "70948fd1-d054-57f7-9d74-60d966748a9c",
+        "groups": [
+          "pricing:3933736",
+          "pricing:9664113"
+        ],
+        "section_number": "3"
       },
       {
         "document_id": "70c7062a-c3c8-504d-a594-5bb37e8a0267",
@@ -77386,18 +77386,12 @@
       {
         "document_id": "ce3ccfe7-6668-51fc-b082-357709c22e36",
         "groups": [
+          "pricing:1213364",
           "pricing:6643183",
+          "pricing:7364205",
           "pricing:8781923"
         ],
         "section_number": "2"
-      },
-      {
-        "document_id": "ce3ccfe7-6668-51fc-b082-357709c22e36",
-        "groups": [
-          "pricing:1213364",
-          "pricing:7364205"
-        ],
-        "section_number": "3"
       },
       {
         "document_id": "cef3f669-be3d-5505-b9f6-f2430c74fec7",
@@ -77507,13 +77501,6 @@
         "groups": [
           "pricing:5415401",
           "pricing:7316209"
-        ],
-        "section_number": "2"
-      },
-      {
-        "document_id": "d754c507-6897-5ebb-a9f0-2b65e662f243",
-        "groups": [
-          "pricing:1205949"
         ],
         "section_number": "2"
       },
@@ -77631,18 +77618,12 @@
       {
         "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
         "groups": [
+          "pricing:1213364",
           "pricing:6643183",
+          "pricing:7364205",
           "pricing:8781923"
         ],
         "section_number": "1"
-      },
-      {
-        "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
-        "groups": [
-          "pricing:1213364",
-          "pricing:7364205"
-        ],
-        "section_number": "2"
       },
       {
         "document_id": "e10c380c-34bf-5e4d-bbf0-d019d3ef2f0e",
@@ -77959,6 +77940,13 @@
         "section_number": "2"
       },
       {
+        "document_id": "f0d1483c-81ee-5bde-8261-24292767c527",
+        "groups": [
+          "pricing:9094653"
+        ],
+        "section_number": "2"
+      },
+      {
         "document_id": "f23cce26-a77c-54cb-8cf1-98c46684c734",
         "groups": [
           "pricing:1510035",
@@ -78087,7 +78075,7 @@
       {
         "document_id": "f76c5c14-bf36-5f05-a33b-70a2edeb9a34",
         "groups": [
-          "pricing:3225986"
+          "pricing:1425997"
         ],
         "section_number": "2"
       },
@@ -78199,7 +78187,7 @@
       {
         "document_id": "fbca1b94-903f-5df1-8912-ecc60bed539a",
         "groups": [
-          "pricing:9664113"
+          "pricing:9936568"
         ],
         "section_number": "2"
       }
@@ -79524,7 +79512,7 @@
         {
           "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
           "from": "2024-07-11",
-          "section_number": "1",
+          "section_number": "2",
           "term": "price:9664113",
           "to": null
         },
@@ -79545,7 +79533,7 @@
         {
           "document_id": "5eb71399-9661-5f40-8a3b-220118f9dce5",
           "from": "2024-07-11",
-          "section_number": "1",
+          "section_number": "2",
           "term": "price:3933736",
           "to": null
         },
@@ -81220,7 +81208,7 @@
         {
           "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
           "from": "2024-10-22",
-          "section_number": "2",
+          "section_number": "1",
           "term": "price:1213364",
           "to": null
         },
@@ -81241,7 +81229,7 @@
         {
           "document_id": "e1088796-f05f-5728-a2fe-ad0264700b5e",
           "from": "2024-10-22",
-          "section_number": "2",
+          "section_number": "1",
           "term": "price:7364205",
           "to": null
         }

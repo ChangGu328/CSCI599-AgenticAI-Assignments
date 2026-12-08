@@ -1,0 +1,1059 @@
+{
+  "schema": "a4-m10-drill-evidence/1",
+  "check": "T-DEP-07",
+  "release_candidate": "rc-4 (tag a4-m10-rc-4 on b0b9a26d, build build-9589201975aa)",
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "passed": true,
+  "verdict": "passed: 5 of 5 criteria, judged from the saved files of the live run (evals/release/redeploy_drill.py judge)",
+  "run": {
+    "started_utc": "2026-12-07T13:38:57Z (drill start; the database was reset to the development world at 13:30:05Z and the probes written at 13:32:54Z)",
+    "redeploy_suffix": "dep07-1207-1338",
+    "read_back_utc": "2026-12-07T13:42:58Z to 13:44:24Z, inside the hold",
+    "completion_utc": "2026-12-07T13:54Z to 13:59Z (second completion step)"
+  },
+  "deviations": [
+    "The owner's driver script piped the drill's output through a block-buffered sed, so the drill's 'may read the probes back now' line reached its log only when the drill exited (this made the first T-DEP-05 attempt read back after its hold). For this drill the agent appended that line to the drill's log at 13:42:52Z once all three services served a dep07 revision (13:41:38Z) and the drill's second probe read had completed (13:42:47Z), the two steps the drill takes before printing it. The drill's code and its criteria were not changed.",
+    "The first completion step (13:45:30Z to 13:50:45Z) measured nothing: every desk tick was refused because the owner's account could not mint an identity token of csci599-a4-sched. After the owner granted their account roles/iam.serviceAccountTokenCreator on that account (temporary, removed after the drills), the owner ran the completion step again; all its 6 ticks answered 200 and both cases completed. The judge uses the second completion file; the first is kept below.",
+    "The live run's own result has 4 of 5 criteria passed and complete_no_resends unmeasured (no completion file at its end); the request rows were read again for 13:33Z to 13:52Z for the judge (100 rows; the live run read 42 from its window start)."
+  ],
+  "judge": {
+    "check": "T-DEP-07",
+    "complete": true,
+    "criteria": [
+      {
+        "clause": "3 of 3 services serve a new revision name at 100 percent of traffic",
+        "id": "new_revisions",
+        "measured": {
+          "services": {
+            "csci599-a4-counterparty": {
+              "expected": "csci599-a4-counterparty-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            },
+            "csci599-a4-desk": {
+              "expected": "csci599-a4-desk-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            },
+            "csci599-a4-gate": {
+              "expected": "csci599-a4-gate-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            }
+          },
+          "suffix": "dep07-1207-1338"
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back with an identical content hash, n of n",
+        "id": "probes_equal",
+        "measured": {
+          "equal": 5,
+          "executions": [
+            "csci599-a4-migrate-k4jjt",
+            "csci599-a4-migrate-nwctn"
+          ],
+          "n": 5,
+          "probes": [
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "kind": "memory_fact"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "kind": "paid_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "kind": "parked_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "kind": "pending_approval"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "kind": "vendor_wait"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back through its service after the switch, served by the new revision",
+        "id": "read_back_on_new_revisions",
+        "measured": {
+          "reads": [
+            {
+              "after_switch": true,
+              "kind": "paid_case",
+              "probe": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "memory_fact",
+              "probe": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "vendor_wait",
+              "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "parked_case",
+              "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "pending_approval",
+              "probe": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "parked and waiting cases then complete, 0 resends",
+        "id": "complete_no_resends",
+        "measured": {
+          "cases": [
+            {
+              "completed": true,
+              "kind": "parked_case",
+              "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671"
+            },
+            {
+              "completed": true,
+              "kind": "vendor_wait",
+              "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759"
+            }
+          ],
+          "resends": 0
+        },
+        "passed": true
+      },
+      {
+        "clause": "no tick ran in the read window: both scheduler jobs paused before the first read, resumed after the last",
+        "id": "ticks_paused_in_window",
+        "measured": {
+          "paused": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ],
+          "resumed": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ],
+          "stopped": null
+        },
+        "passed": true
+      }
+    ],
+    "method": "drill: judged from saved reads",
+    "passed": true,
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "recorded_at_utc": "2026-12-07T14:09:56Z",
+    "redeploy": {
+      "passed": true,
+      "schema": "a4-redeploy-record/1",
+      "services": [
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-counterparty-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-counterparty-dep07-1207-1338",
+            "latest_ready": "csci599-a4-counterparty-dep07-1207-1338",
+            "serving": "csci599-a4-counterparty-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-counterparty-00057-h7j"
+              }
+            ],
+            "latest_created": "csci599-a4-counterparty-00057-h7j",
+            "latest_ready": "csci599-a4-counterparty-00057-h7j",
+            "serving": "csci599-a4-counterparty-00057-h7j"
+          },
+          "command": "gcloud run services update csci599-a4-counterparty --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-counterparty-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-counterparty",
+          "updated_utc": "2026-12-07T13:40:49Z"
+        },
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-gate-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-gate-dep07-1207-1338",
+            "latest_ready": "csci599-a4-gate-dep07-1207-1338",
+            "serving": "csci599-a4-gate-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-gate-00070-kdk"
+              }
+            ],
+            "latest_created": "csci599-a4-gate-00070-kdk",
+            "latest_ready": "csci599-a4-gate-00070-kdk",
+            "serving": "csci599-a4-gate-00070-kdk"
+          },
+          "command": "gcloud run services update csci599-a4-gate --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-gate-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-gate",
+          "updated_utc": "2026-12-07T13:41:06Z"
+        },
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-desk-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-desk-dep07-1207-1338",
+            "latest_ready": "csci599-a4-desk-dep07-1207-1338",
+            "serving": "csci599-a4-desk-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-desk-00087-4ns"
+              }
+            ],
+            "latest_created": "csci599-a4-desk-00087-4ns",
+            "latest_ready": "csci599-a4-desk-00087-4ns",
+            "serving": "csci599-a4-desk-00087-4ns"
+          },
+          "command": "gcloud run services update csci599-a4-desk --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-desk-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-desk",
+          "updated_utc": "2026-12-07T13:41:34Z"
+        }
+      ],
+      "suffix": "dep07-1207-1338"
+    },
+    "schema": "a4-live-check/1",
+    "subcommand": "redeploy-drill"
+  },
+  "live_run_result": {
+    "check": "T-DEP-07",
+    "complete": false,
+    "criteria": [
+      {
+        "clause": "3 of 3 services serve a new revision name at 100 percent of traffic",
+        "id": "new_revisions",
+        "measured": {
+          "services": {
+            "csci599-a4-counterparty": {
+              "expected": "csci599-a4-counterparty-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            },
+            "csci599-a4-desk": {
+              "expected": "csci599-a4-desk-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            },
+            "csci599-a4-gate": {
+              "expected": "csci599-a4-gate-dep07-1207-1338",
+              "passed": true,
+              "percent": 100
+            }
+          },
+          "suffix": "dep07-1207-1338"
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back with an identical content hash, n of n",
+        "id": "probes_equal",
+        "measured": {
+          "equal": 5,
+          "executions": [
+            "csci599-a4-migrate-k4jjt",
+            "csci599-a4-migrate-nwctn"
+          ],
+          "n": 5,
+          "probes": [
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "kind": "memory_fact"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "kind": "paid_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "kind": "parked_case"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "kind": "pending_approval"
+            },
+            {
+              "equal_hash": true,
+              "found_after": true,
+              "found_before": true,
+              "id": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "kind": "vendor_wait"
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "every probe record reads back through its service after the switch, served by the new revision",
+        "id": "read_back_on_new_revisions",
+        "measured": {
+          "reads": [
+            {
+              "after_switch": true,
+              "kind": "paid_case",
+              "probe": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "memory_fact",
+              "probe": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "vendor_wait",
+              "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "parked_case",
+              "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-desk",
+              "shown": true
+            },
+            {
+              "after_switch": true,
+              "kind": "pending_approval",
+              "probe": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "served_by_new_revision": true,
+              "service": "csci599-a4-gate",
+              "shown": true
+            }
+          ]
+        },
+        "passed": true
+      },
+      {
+        "clause": "parked and waiting cases then complete, 0 resends",
+        "id": "complete_no_resends",
+        "measured": null,
+        "note": "no completion file of the probe writer",
+        "passed": null
+      },
+      {
+        "clause": "no tick ran in the read window: both scheduler jobs paused before the first read, resumed after the last",
+        "id": "ticks_paused_in_window",
+        "measured": {
+          "paused": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ],
+          "resumed": [
+            "csci599-a4-tick-desk",
+            "csci599-a4-tick-gate"
+          ],
+          "stopped": null
+        },
+        "passed": true
+      }
+    ],
+    "method": "drill: scheduler jobs paused, probe reads, a revision-suffix redeploy of every service, probe reads, the probe writer's read-back, request logs, then the jobs resumed",
+    "passed": false,
+    "probe_writer_files": {
+      "completion": "not written by the end of the run",
+      "read_back": "read at the end of the run"
+    },
+    "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+    "reads": {
+      "after": {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:06bfea4d-da75-4a68-952a-d6453b3263ca,--probe=memory_fact:0355e7fe-092e-441e-b8ab-674270ac7eda,--probe=vendor_wait:2c86bc2b-107a-4b76-b774-1c34e41d3759,--probe=parked_case:d4c2e400-4495-4449-97f6-f5c402a2b671,--probe=pending_approval:6a7de7c2-4ab8-5ea8-93ee-ee63022a561b --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "execution": "csci599-a4-migrate-nwctn",
+        "mode": "probes",
+        "report": {
+          "mode": "probes",
+          "ok": true,
+          "probes": [
+            {
+              "found": true,
+              "id": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "kind": "paid_case",
+              "sha256": "e52f0e069692aa85ff0b06aa53780363dee4e035e83633765006367d0909e5dd",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "6b0f366c81c188c38783fccb94a26bff8becd1e7f980a95f8a54e456e2d0491a",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "e3e60037504ba7db717c1a21fe69187f2c8d5ccf38b042b9aec5b50115e37fb3",
+                  "table": "approvals.decisions"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "0f83c1d152f436325ae65c29a54ae031d2c7948c3338076940ed6cd2a271a215",
+                  "table": "erp.payments"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "kind": "memory_fact",
+              "sha256": "b44c130aeca139c5a264968f8884ffc44ad8ec165b52825ff4a65ef6d40f96f7",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "ec90b429e2bbbe1cae8ad06c06a4b578abd56502e55ac7b842108fae8379142f",
+                  "table": "memory.vendor_facts"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "kind": "vendor_wait",
+              "sha256": "de69999c1a981abc536081f69ddc36e26e5941031ed7e0ecff05062f6e9efedd",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "338e9b10c68d070bae1ba31d7efe3cac7eeb97ecc2e0c80dacf560877eb5ba07",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "701f15761317618e970199567f73f69f72c1c319e683b04a6f6a4d90550c9c6f",
+                  "table": "cases.remote_tasks"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "kind": "parked_case",
+              "sha256": "7809f684d4eace1cb415d003c846c910809a5bccb411a0b688c91a50c616b2a6",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "0286f8c43ddf07197a55c3ddc450f49b4b9bb9d5aabff386b522c70f1540b2b9",
+                  "table": "cases.cases"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "kind": "pending_approval",
+              "sha256": "f1d85433a38430152944cad787f60e12b39f97dd8ac8293761ac5d8b3f310fa2",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "95a53a0da3630689dd253b028a909b05f9cfa1ae4893bb6ab9f15d0b4591760c",
+                  "table": "cases.approval_requests"
+                }
+              ]
+            }
+          ],
+          "record": "a4-db-report/1",
+          "role": "eval_ro"
+        }
+      },
+      "before": {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:06bfea4d-da75-4a68-952a-d6453b3263ca,--probe=memory_fact:0355e7fe-092e-441e-b8ab-674270ac7eda,--probe=vendor_wait:2c86bc2b-107a-4b76-b774-1c34e41d3759,--probe=parked_case:d4c2e400-4495-4449-97f6-f5c402a2b671,--probe=pending_approval:6a7de7c2-4ab8-5ea8-93ee-ee63022a561b --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "execution": "csci599-a4-migrate-k4jjt",
+        "mode": "probes",
+        "report": {
+          "mode": "probes",
+          "ok": true,
+          "probes": [
+            {
+              "found": true,
+              "id": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+              "kind": "paid_case",
+              "sha256": "e52f0e069692aa85ff0b06aa53780363dee4e035e83633765006367d0909e5dd",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "6b0f366c81c188c38783fccb94a26bff8becd1e7f980a95f8a54e456e2d0491a",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "e3e60037504ba7db717c1a21fe69187f2c8d5ccf38b042b9aec5b50115e37fb3",
+                  "table": "approvals.decisions"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "0f83c1d152f436325ae65c29a54ae031d2c7948c3338076940ed6cd2a271a215",
+                  "table": "erp.payments"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+              "kind": "memory_fact",
+              "sha256": "b44c130aeca139c5a264968f8884ffc44ad8ec165b52825ff4a65ef6d40f96f7",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "ec90b429e2bbbe1cae8ad06c06a4b578abd56502e55ac7b842108fae8379142f",
+                  "table": "memory.vendor_facts"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+              "kind": "vendor_wait",
+              "sha256": "de69999c1a981abc536081f69ddc36e26e5941031ed7e0ecff05062f6e9efedd",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "338e9b10c68d070bae1ba31d7efe3cac7eeb97ecc2e0c80dacf560877eb5ba07",
+                  "table": "cases.cases"
+                },
+                {
+                  "rows": 1,
+                  "sha256": "701f15761317618e970199567f73f69f72c1c319e683b04a6f6a4d90550c9c6f",
+                  "table": "cases.remote_tasks"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+              "kind": "parked_case",
+              "sha256": "7809f684d4eace1cb415d003c846c910809a5bccb411a0b688c91a50c616b2a6",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "0286f8c43ddf07197a55c3ddc450f49b4b9bb9d5aabff386b522c70f1540b2b9",
+                  "table": "cases.cases"
+                }
+              ]
+            },
+            {
+              "found": true,
+              "id": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+              "kind": "pending_approval",
+              "sha256": "f1d85433a38430152944cad787f60e12b39f97dd8ac8293761ac5d8b3f310fa2",
+              "tables": [
+                {
+                  "rows": 1,
+                  "sha256": "95a53a0da3630689dd253b028a909b05f9cfa1ae4893bb6ab9f15d0b4591760c",
+                  "table": "cases.approval_requests"
+                }
+              ]
+            }
+          ],
+          "record": "a4-db-report/1",
+          "role": "eval_ro"
+        }
+      }
+    },
+    "reads_made": [
+      {
+        "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs pause csci599-a4-tick-desk --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs pause csci599-a4-tick-gate --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:06bfea4d-da75-4a68-952a-d6453b3263ca,--probe=memory_fact:0355e7fe-092e-441e-b8ab-674270ac7eda,--probe=vendor_wait:2c86bc2b-107a-4b76-b774-1c34e41d3759,--probe=parked_case:d4c2e400-4495-4449-97f6-f5c402a2b671,--probe=pending_approval:6a7de7c2-4ab8-5ea8-93ee-ee63022a561b --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-k4jjt\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,probes,--probe=paid_case:06bfea4d-da75-4a68-952a-d6453b3263ca,--probe=memory_fact:0355e7fe-092e-441e-b8ab-674270ac7eda,--probe=vendor_wait:2c86bc2b-107a-4b76-b774-1c34e41d3759,--probe=parked_case:d4c2e400-4495-4449-97f6-f5c402a2b671,--probe=pending_approval:6a7de7c2-4ab8-5ea8-93ee-ee63022a561b --wait --region=us-central1 --project=<project> '--format=value(metadata.name)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-nwctn\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND (resource.labels.service_name=\"csci599-a4-desk\" OR resource.labels.service_name=\"csci599-a4-gate\" OR resource.labels.service_name=\"csci599-a4-counterparty\") AND logName=\"projects/<project>/logs/run.googleapis.com%2Frequests\" AND timestamp>=\"2026-12-07T13:36:58.000000Z\" AND timestamp<=\"2026-12-07T13:47:24.000000Z\"' --project=<project> --order=asc --limit=5000 '--format=json(timestamp,resource.labels.service_name,resource.labels.revision_name,labels.instanceId,httpRequest.requestMethod,httpRequest.status,httpRequest.requestUrl)'",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs resume csci599-a4-tick-desk --location=us-central1 --project=<project>",
+        "exit_status": 0
+      },
+      {
+        "command": "gcloud scheduler jobs resume csci599-a4-tick-gate --location=us-central1 --project=<project>",
+        "exit_status": 0
+      }
+    ],
+    "recorded_at_utc": "2026-12-07T13:45:30Z",
+    "redeploy": {
+      "passed": true,
+      "schema": "a4-redeploy-record/1",
+      "services": [
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-counterparty-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-counterparty-dep07-1207-1338",
+            "latest_ready": "csci599-a4-counterparty-dep07-1207-1338",
+            "serving": "csci599-a4-counterparty-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-counterparty-00057-h7j"
+              }
+            ],
+            "latest_created": "csci599-a4-counterparty-00057-h7j",
+            "latest_ready": "csci599-a4-counterparty-00057-h7j",
+            "serving": "csci599-a4-counterparty-00057-h7j"
+          },
+          "command": "gcloud run services update csci599-a4-counterparty --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-counterparty-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-counterparty",
+          "updated_utc": "2026-12-07T13:40:49Z"
+        },
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-gate-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-gate-dep07-1207-1338",
+            "latest_ready": "csci599-a4-gate-dep07-1207-1338",
+            "serving": "csci599-a4-gate-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-gate-00070-kdk"
+              }
+            ],
+            "latest_created": "csci599-a4-gate-00070-kdk",
+            "latest_ready": "csci599-a4-gate-00070-kdk",
+            "serving": "csci599-a4-gate-00070-kdk"
+          },
+          "command": "gcloud run services update csci599-a4-gate --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-gate-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-gate",
+          "updated_utc": "2026-12-07T13:41:06Z"
+        },
+        {
+          "after": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-desk-dep07-1207-1338"
+              }
+            ],
+            "latest_created": "csci599-a4-desk-dep07-1207-1338",
+            "latest_ready": "csci599-a4-desk-dep07-1207-1338",
+            "serving": "csci599-a4-desk-dep07-1207-1338"
+          },
+          "before": {
+            "entries": [
+              {
+                "latestRevision": true,
+                "percent": 100,
+                "revisionName": "csci599-a4-desk-00087-4ns"
+              }
+            ],
+            "latest_created": "csci599-a4-desk-00087-4ns",
+            "latest_ready": "csci599-a4-desk-00087-4ns",
+            "serving": "csci599-a4-desk-00087-4ns"
+          },
+          "command": "gcloud run services update csci599-a4-desk --revision-suffix=dep07-1207-1338 --region=us-central1 --project=<project>",
+          "expected_revision": "csci599-a4-desk-dep07-1207-1338",
+          "passed": true,
+          "percent": 100,
+          "service": "csci599-a4-desk",
+          "updated_utc": "2026-12-07T13:41:34Z"
+        }
+      ],
+      "suffix": "dep07-1207-1338"
+    },
+    "request_rows": {
+      "error": null,
+      "n": 42,
+      "window_start": "2026-12-07T13:38:58.000000Z"
+    },
+    "schema": "a4-live-check/1",
+    "subcommand": "redeploy-drill",
+    "window": {
+      "hold": {
+        "minutes": 10,
+        "read_back_file_seen": true,
+        "waited_seconds": 90.0
+      },
+      "pause": [
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "pause",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        }
+      ],
+      "resume": [
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-desk",
+          "passed": true
+        },
+        {
+          "action": "resume",
+          "exit_status": 0,
+          "job": "csci599-a4-tick-gate",
+          "passed": true
+        }
+      ],
+      "stopped": null
+    }
+  },
+  "probe_writer": {
+    "read_back": {
+      "checks": [
+        "T-DEP-05",
+        "T-DEP-07"
+      ],
+      "counterparty_requests": {
+        "note": null,
+        "vendor_rounds_advanced": 0
+      },
+      "desk_tick": null,
+      "passed": true,
+      "probe_file_sha256": "2626588eb11afb345e4f969d280154df33ea3179eed9f2abf207f4ba4a1e2e6e",
+      "reads": [
+        {
+          "http_status": 200,
+          "kind": "paid_case",
+          "path": "/cases/06bfea4d-da75-4a68-952a-d6453b3263ca",
+          "probe": "06bfea4d-da75-4a68-952a-d6453b3263ca",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:43:05.522298Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "memory_fact",
+          "path": "/memory",
+          "probe": "0355e7fe-092e-441e-b8ab-674270ac7eda",
+          "service": "csci599-a4-gate",
+          "shown": true,
+          "time": "2026-12-07T13:43:05.994936Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "vendor_wait",
+          "path": "/cases/2c86bc2b-107a-4b76-b774-1c34e41d3759/a2a",
+          "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:43:06.326301Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "parked_case",
+          "path": "/",
+          "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+          "service": "csci599-a4-desk",
+          "shown": true,
+          "time": "2026-12-07T13:44:23.330907Z"
+        },
+        {
+          "http_status": 200,
+          "kind": "pending_approval",
+          "path": "/requests/6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+          "probe": "6a7de7c2-4ab8-5ea8-93ee-ee63022a561b",
+          "service": "csci599-a4-gate",
+          "shown": true,
+          "time": "2026-12-07T13:44:23.572171Z"
+        }
+      ],
+      "schema": "a4-probe-read-back/1",
+      "target": "cloud"
+    },
+    "completion_first_refused_ticks": {
+      "cases": [
+        {
+          "completed": false,
+          "kind": "vendor_wait",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+          "status": "open"
+        },
+        {
+          "completed": false,
+          "kind": "parked_case",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+          "status": "parked"
+        }
+      ],
+      "checks": [
+        "T-DEP-05",
+        "T-DEP-06",
+        "T-DEP-07"
+      ],
+      "passed": false,
+      "probe_cases_read": 4,
+      "probe_file_sha256": "2626588eb11afb345e4f969d280154df33ea3179eed9f2abf207f4ba4a1e2e6e",
+      "resends": 0,
+      "schema": "a4-probe-completion/1",
+      "send_frames": 2,
+      "target": "cloud",
+      "ticks": [
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        },
+        {
+          "http_status": null,
+          "note": "no identity token of the scheduler account",
+          "service": "desk"
+        }
+      ]
+    },
+    "completion_second": {
+      "cases": [
+        {
+          "completed": true,
+          "kind": "vendor_wait",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "2c86bc2b-107a-4b76-b774-1c34e41d3759",
+          "status": "waiting_approval"
+        },
+        {
+          "completed": true,
+          "kind": "parked_case",
+          "open_rounds_read_as_eval_ro": null,
+          "open_tasks": 0,
+          "probe": "d4c2e400-4495-4449-97f6-f5c402a2b671",
+          "status": "waiting_approval"
+        }
+      ],
+      "checks": [
+        "T-DEP-05",
+        "T-DEP-06",
+        "T-DEP-07"
+      ],
+      "passed": true,
+      "probe_cases_read": 4,
+      "probe_file_sha256": "2626588eb11afb345e4f969d280154df33ea3179eed9f2abf207f4ba4a1e2e6e",
+      "resends": 0,
+      "schema": "a4-probe-completion/1",
+      "send_frames": 4,
+      "target": "cloud",
+      "ticks": [
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1,
+            "case": 1
+          },
+          "service": "desk"
+        },
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1
+          },
+          "service": "desk"
+        },
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1
+          },
+          "service": "desk"
+        },
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1,
+            "vendor_round": 1
+          },
+          "service": "desk"
+        },
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1
+          },
+          "service": "desk"
+        },
+        {
+          "http_status": 200,
+          "items": {
+            "boundary_probe": 1
+          },
+          "service": "desk"
+        }
+      ]
+    }
+  },
+  "probe_file_sha256": "2626588eb11afb345e4f969d280154df33ea3179eed9f2abf207f4ba4a1e2e6e",
+  "recorded_at_utc": "2026-12-07T14:10:30Z"
+}

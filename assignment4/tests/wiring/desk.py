@@ -5,8 +5,10 @@ select with the service's environment. The variables, their values and the probl
 read itself before M9, so the evaluation image behaves as before:
 
 - A4_CASE_WIRING: skeleton (the M3 stubs), baseline (the rules-only baseline, no model call; ADR 0054, item 7),
-  agent, or agent-no-replan (the no-replan ablation of check T-PLAN-06: no replan node or inbound revision edges;
-  a case that needs a revision parks without a decision). Absent or another value: intake is refused.
+  agent, agent-no-replan (the no-replan ablation of check T-PLAN-06: no replan node or inbound revision edges;
+  a case that needs a revision parks without a decision), or agent-one-round (the one-round retrieval ablation
+  ABL-RAG of T-RAG-02: the iterative retrieval stops after one round; ADR 0126). Absent or another value: intake is
+  refused.
 - A4_READER: model (the default) or layout (the layout reader, tests/wiring/reader.py).
 - A4_MEMORY_ABLATION=1: the memory ablation of T-MEM-02, recall nothing and propose nothing.
 - A4_VENDOR_CONTACT: a2a (the default) or disabled (the A2A ablation of check T-A2A-14).
@@ -18,6 +20,7 @@ Each choice is named on desk's health endpoint.
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -31,8 +34,13 @@ from .baseline import RulesDecisionMaker
 from .reader import LayoutReader
 from .vendors import DISABLED_LABEL, LABEL, CreditMemoTopicDouble, DisabledVendorContact, exit_at
 
-WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan")
-AGENT_WIRINGS = frozenset({"agent", "agent-no-replan"})
+ONE_ROUND_WIRING = "agent-one-round"
+WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan", ONE_ROUND_WIRING)
+AGENT_WIRINGS = frozenset({"agent", "agent-no-replan", ONE_ROUND_WIRING})
+# The one-round retrieval ablation (ABL-RAG, check T-RAG-02). The production limit A4_RETRIEVAL_ROUND_BUDGET has a
+# low bound of 3 (ADR 0126), so the ablation replaces the loop's round budget here, in the evaluation image alone.
+ONE_ROUND_BUDGET = 1
+ONE_ROUND_LABEL = "test-only wiring: one retrieval round (ABL-RAG)"
 READERS = ("model", "layout")
 MODES = ("a2a", "disabled")
 CREDIT_MEMO_DOUBLE = "credit-memo-topic"
@@ -61,6 +69,10 @@ class TestWiring:
         return self.name == "agent-no-replan"
 
     @property
+    def one_round(self) -> bool:
+        return self.name == ONE_ROUND_WIRING
+
+    @property
     def memory_label(self) -> str | None:
         return MEMORY_ABLATED if self.memory_ablated else None
 
@@ -82,7 +94,7 @@ class TestWiring:
             return services
         if not self.memory_ablated:
             services = desk_app.with_memory(ports, trace, services)
-        services = desk_app.agent_case_services(ports, trace, services)
+        services = desk_app.agent_case_services(self.agent_ports(ports), trace, services)
         if self.vendor_mode == "disabled":
             services.vendors = DisabledVendorContact()
         elif self.kill_point is not None and isinstance(services.vendors, A2AVendorContact):
@@ -91,11 +103,21 @@ class TestWiring:
             services.planner = CreditMemoTopicDouble(services.planner)
         return services
 
+    def agent_ports(self, ports: Any) -> Any:
+        """desk's ports as the agent wiring reads them: for the one-round ablation a copy whose iterative retrieval
+        has a round budget of 1. desk's own ports, and the loop they hold, are left as they are."""
+        if not self.one_round or ports.retrieval is None:
+            return ports
+        return dataclasses.replace(ports, retrieval=dataclasses.replace(ports.retrieval, round_budget=ONE_ROUND_BUDGET))
+
     def health(self) -> dict[str, Any]:
         shown: dict[str, Any] = {
             "planner_double": LABEL if self.planner_double else None,
             "a2a_kill_point": f"test-only wiring: exit {self.kill_point}" if self.kill_point else None,
         }
+        if self.one_round:
+            shown["retrieval_round_budget"] = ONE_ROUND_BUDGET
+            shown["retrieval_ablation"] = ONE_ROUND_LABEL
         if self.vendor_mode == "disabled":
             shown["vendor_contact"] = DISABLED_LABEL
         return shown

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T075639Z-owner-pre-approves-the-recommendations-the-merge-and-a-faster-m10.md",
+      "sha256": "ffdb20c7c9931f5fb4c7b9a3d7820e206aac0844052f1709e0ca9c097441a52b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "4046ecb3c0372c09cc8d24f0c3025e0c829243eb"
+  },
+  "id": "20261206T075659879601Z-prompt-bf5932e665",
+  "kind": "prompt",
+  "previous": [
+    "20261206T072725413303Z-decision-76d9919992"
+  ],
+  "recorded_at_utc": "2026-12-06T07:56:59.879601Z",
+  "schema": "a4-ledger/1",
+  "seal": "63cb5caf8e8e00a998171c0d300774e5c831037b30c5d1c9558326e2e0eea6b3",
+  "summary": "The owner pre-approves every recommended decision, the push, the PR and the merge after green CI, approves T-GATE-82/83 and asks for a faster M10 with unnecessary checks skipped"
+}

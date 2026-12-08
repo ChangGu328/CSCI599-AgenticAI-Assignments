@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T080300Z-owner-restarts-t-gate-82-after-the-mac-slept.md",
+      "sha256": "4764e0d7d29527b5fb4bb8406949eb0e389b58ebd105312d481a9f3a17a3eb07"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1269e46bed2c65c81692650fd1097777dd46532b"
+  },
+  "id": "20261207T222940816824Z-prompt-1e83be34b2",
+  "kind": "prompt",
+  "previous": [
+    "20261207T222940609841Z-prompt-73895dfb7c"
+  ],
+  "recorded_at_utc": "2026-12-07T22:29:40.816824Z",
+  "schema": "a4-ledger/1",
+  "seal": "39150dd8c5ba5cf38ab1b03427a5bd5d20ba4fb2fdddc6fa00883470f9305533",
+  "summary": "Prompt record recorded again under a renamed file with its capture time corrected to 08:03:00Z, before its first ledger event; the content is unchanged."
+}

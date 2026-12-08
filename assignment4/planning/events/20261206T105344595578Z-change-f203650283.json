@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-monitoring-create-20261206.json",
+      "sha256": "415e7770da82cec6d03569435b7e0b8ffc3a3772a440de306fc7fa1af324146e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "9c9cced5643ab4e338ff90bf05be3f73ebec9b34"
+  },
+  "id": "20261206T105344595578Z-change-f203650283",
+  "kind": "change",
+  "previous": [
+    "20261206T105344337343Z-decision-163eb927c0"
+  ],
+  "recorded_at_utc": "2026-12-06T10:53:44.595578Z",
+  "schema": "a4-ledger/1",
+  "seal": "2bfefd6068609942117edfb8f297d5413facb985723ae3cae1836ef1eb1ea007",
+  "summary": "Monitoring created on the RC2 deploy: one uptime check on gate /health and one alert policy with one channel; attempt 1 failed on the unquoted content"
+}

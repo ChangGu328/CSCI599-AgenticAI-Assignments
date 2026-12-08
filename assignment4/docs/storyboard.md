@@ -6,8 +6,10 @@ owner accepted in M0 (check T-GATE-94), kept current from the end of M6 (check
 T-GATE-72). Times are by the narration formula of that record (140 words per
 minute plus silent action); the realistic estimate is about 549 s, inside the
 plan's 570 s gate. A feature is named on screen only after its milestone's exit
-checks pass (`AGENTS.md`, owner priority 6). The owner records and narrates the
-video.
+checks pass (`AGENTS.md`, owner priority 6). The owner records the video. The
+narration is text-to-speech audio (macOS `say`, Samantha voice) with on-screen
+captions, and the video states that the voice is AI-generated (ADR 0173). The
+five claimed feature names appear as a silent caption over beat 1's opening hold.
 
 ## Timed segments of the claimed features
 

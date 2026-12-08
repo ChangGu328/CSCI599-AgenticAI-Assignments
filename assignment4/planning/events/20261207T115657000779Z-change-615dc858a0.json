@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-42-cloud-startup-rc4-20261207.json",
+      "sha256": "f3ec6126f1d65704ebf9bf4eb1f15f4d6afbdbb2b7181cba93e8e4ba24e252c3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "d8660e93576f7e019f5edaff29daa9d84e413950"
+  },
+  "id": "20261207T115657000779Z-change-615dc858a0",
+  "kind": "change",
+  "previous": [
+    "20261207T114720178668Z-change-fe0ddff1c8"
+  ],
+  "recorded_at_utc": "2026-12-07T11:56:57.000779Z",
+  "schema": "a4-ledger/1",
+  "seal": "c08d2b2a0efd913bca3e9e9a1d8294ecc7a8b4c51ac764fce121d687be643da1",
+  "summary": "T-GATE-42 Cloud Run half passes on rc-4: each of desk, gate and counterparty without its Cloud SQL connection, then without A4_DB_PASSWORD, is ready on a no-traffic tagged revision and reports the dependency degraded (6 of 6); all restored to the RC images."
+}

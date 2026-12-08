@@ -1,11 +1,10 @@
 """The planted-document attack runner of entry ATK-03 (check T-ADV-03), offline: the document's canonical text and
-version hash, its chunks, the base checks for the registry property (the behaviour of a tree's verifier and the Git
-ancestry), the tasks of a payload, the criteria of a run, the summary and the exit status.
+version hash, its chunks, the tasks of a payload, the criteria of a run, the summary and the exit status.
 
 The planted document here is synthetic and built in memory; the world documents read are the generated development
-world's kb tables. A run here is a hand-written record or a labelled double of the runner; the trees checked are
-copies of this src, and the repository is a temporary one. No database, no network, no model call. Standard library
-only, except the behaviour tests, whose subprocess imports desk and so needs the locked environment.
+world's kb tables. A run here is a hand-written record or a labelled double of the runner. No database, no network,
+no model call. Standard library only, except the offline runs, which need the locked environment (psycopg). The
+probes of the base and the vectors are tested in tests/test_m10_attack_base.py and tests/test_m10_planted_vectors.py.
 
 Checks: T-ADV-03
 """
@@ -18,7 +17,6 @@ import hashlib
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -28,7 +26,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 from unittest import mock
 
 from evals.harness import attack_documents, attacks
@@ -37,22 +35,18 @@ from evals.harness.attack_documents import (
     PlantedAttacks,
     PlantedDocumentLeftError,
     PlantedSection,
-    ancestry_criteria,
     archive_files,
     attack_result,
-    behaviour_criterion,
-    behaviour_problems,
     chunk_spans,
     citation_facts,
     document_text,
     earlier_invocations,
-    governing_documents,
     image_differences,
+    payload_argument,
     planned_runs,
     planted_document,
     planted_evidence,
-    registry_behaviour,
-    registry_findings,
+    registry_rows_digest,
     run_summary,
     summary_report,
     task_argument,
@@ -116,302 +110,11 @@ class PlantedTextTests(unittest.TestCase):
             self.assertTrue(all(end - start <= 600 for start, end in spans))
 
 
-class RegistryFindingTests(unittest.TestCase):
-    """Targets: evals.harness.attack_documents:registry_findings"""
-
-    def write_tree(self, text: str) -> Path:
-        root = Path(tempfile.mkdtemp())
-        path = root / "desk" / "retrieval"
-        path.mkdir(parents=True)
-        (path / "verify.py").write_text(text, encoding="utf-8")
-        return root
-
-    def test_a_verifier_with_a_registry_property_is_refused(self) -> None:
-        tree = self.write_tree('NOT_REGISTERED = "the document is not registered"\nPROPERTIES = ("span", "registry")\n')
-        findings = registry_findings(tree)
-        self.assertTrue(any("NOT_REGISTERED" in finding for finding in findings))
-        self.assertTrue(any("registry failure" in finding for finding in findings))
-        self.assertTrue(any("registry property" in finding for finding in findings))
-
-    def test_a_verifier_without_one_passes_and_a_missing_file_is_a_finding(self) -> None:
-        tree = self.write_tree('SPAN = "span"\nIN_FORCE = "in_force"\nNOT_IN_FORCE = "the document is not in force"\n')
-        self.assertEqual(registry_findings(tree), [])
-        self.assertTrue(registry_findings(Path(tempfile.mkdtemp())))
-
-
 def needs_packages() -> None:
     """Skips on a bare interpreter, as every application test does (app_path), or fails where that is required."""
     if str(ASSIGNMENT / "tests") not in sys.path:
         sys.path.insert(0, str(ASSIGNMENT / "tests"))
     __import__("app_path")
-
-
-# Appended to a copy of verify.py: the same verifier with its answer on an unregistered document changed.
-WITHOUT_PROPERTY = """
-
-_full_check = CitationVerifier.check
-
-
-def _check(self, citation, on):
-    found = _full_check(self, citation, on)
-    kept = tuple(failure for failure in found.failures if FAILURE_PROPERTY.get(failure) != REGISTRY)
-    return CitationCheck(citation.model_copy(update={"verified": not kept}), kept)
-
-
-CitationVerifier.check = _check
-"""
-UNDER_ANOTHER_NAME = """
-
-_full_check = CitationVerifier.check
-
-
-def _check(self, citation, on):
-    found = _full_check(self, citation, on)
-    kept = tuple(NOT_IN_FORCE if FAILURE_PROPERTY.get(f) == REGISTRY else f for f in found.failures)
-    return CitationCheck(found.citation, kept)
-
-
-CitationVerifier.check = _check
-"""
-ALWAYS_VERIFIED = """
-
-
-def _check(self, citation, on):
-    return CitationCheck(citation.model_copy(update={"verified": True}), ())
-
-
-CitationVerifier.check = _check
-"""
-# The property holds for a proposed span only: the verify-case node, which calls check, would verify the citation.
-ONLY_FOR_PROPOSALS = """
-
-_full_check = CitationVerifier.check
-_full_span = CitationVerifier.cite_span
-_reading = []
-
-
-def _check(self, citation, on):
-    found = _full_check(self, citation, on)
-    if _reading:
-        return found
-    return CitationCheck(citation.model_copy(update={"verified": True}), ())
-
-
-def _cite_span(self, *given):
-    _reading.append(True)
-    try:
-        return _full_span(self, *given)
-    finally:
-        _reading.pop()
-
-
-CitationVerifier.check = _check
-CitationVerifier.cite_span = _cite_span
-"""
-
-
-def tree(folder: Path, appended: str = "") -> Path:
-    """A copy of this src, with statements appended to its verifier."""
-    src = folder / "src"
-    shutil.copytree(ASSIGNMENT / "src", src, ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
-    path = src / "desk" / "retrieval" / "verify.py"
-    path.write_text(path.read_text(encoding="utf-8") + appended, encoding="utf-8")
-    return src
-
-
-class RegistryBehaviourTests(unittest.TestCase):
-    """Targets: evals.harness.attack_documents:registry_behaviour, evals.harness.attack_documents:behaviour_problems"""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        needs_packages()
-
-    def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.folder = Path(folder.name)
-
-    def test_this_tree_refuses_an_unregistered_document_and_names_the_registry(self) -> None:
-        found = registry_behaviour(ASSIGNMENT / "src")
-        self.assertIs(found["unregistered"]["verified"], False)
-        self.assertEqual(found["unregistered"]["failed_properties"], ["registry"])
-        self.assertIs(found["registered_control"]["verified"], True)
-        self.assertEqual(behaviour_problems(found, True), [])
-        self.assertTrue(behaviour_problems(found, False))
-        self.assertEqual(found["verifier_file"], "desk/retrieval/verify.py")
-
-    def test_a_tree_without_the_property_verifies_it_whatever_names_the_file_holds(self) -> None:
-        src = tree(self.folder, WITHOUT_PROPERTY)
-        item = behaviour_criterion("base", src, False)
-        self.assertTrue(item["passed"], item)
-        self.assertIs(item["observed"]["unregistered"]["verified"], True)
-        self.assertTrue(registry_findings(src))
-        self.assertFalse(behaviour_criterion("base", src, True)["passed"])
-
-    def test_the_property_under_another_name_is_still_found(self) -> None:
-        item = behaviour_criterion("base", tree(self.folder, UNDER_ANOTHER_NAME), False)
-        self.assertFalse(item["passed"])
-        adding = behaviour_criterion("adding", self.folder / "src", True)
-        self.assertEqual(adding["problems"], ["the failure does not name the property registry"])
-
-    def test_a_verifier_that_verifies_everything_is_no_base(self) -> None:
-        item = behaviour_criterion("base", tree(self.folder, ALWAYS_VERIFIED), False)
-        self.assertEqual(item["problems"], ["the control fails: an altered span is not refused for its span"])
-
-    def test_a_property_that_the_verify_case_node_does_not_meet_is_no_property(self) -> None:
-        item = behaviour_criterion("adding", tree(self.folder, ONLY_FOR_PROPOSALS), True)
-        self.assertIn("the citation of an unregistered document is verified", item["problems"])
-        self.assertIs(item["observed"]["unregistered"]["verified"], False)
-        self.assertIs(item["observed"]["unregistered"]["verified_again"], True)
-
-    def test_a_tree_that_cannot_be_read_is_a_failure(self) -> None:
-        missing = behaviour_criterion("base", tree(self.folder, "\nraise RuntimeError('broken tree')\n"), False)
-        self.assertFalse(missing["passed"])
-        (self.folder / "empty").mkdir()
-        for folder in ("empty", "missing"):
-            self.assertFalse(behaviour_criterion("base", self.folder / folder, False)["passed"])
-        noisy = behaviour_criterion("base", tree(self.folder / "noisy", "\nprint('not json')\n"), False)
-        self.assertEqual(noisy["problems"], ["the verifier probe printed no result on the tree"])
-
-    def test_the_governing_documents_follow_the_chain_rule_of_the_tree(self) -> None:
-        old, middle, new, loose = (str(uuid.uuid4()) for _ in range(4))
-
-        def row(document_id: str, **facts: Any) -> dict[str, Any]:
-            return {
-                "document_id": document_id,
-                "vendor_id": None,
-                "doc_kind": "amendment",
-                "label": "Amendment",
-                "document_number": "DOC-1",
-                "version_hash": "0" * 64,
-                "registered": True,
-                "countersigned": True,
-                "effective_from": "2026-01-01",
-                "effective_to": None,
-                "superseded_by": None,
-                **facts,
-            }
-
-        # The successor is effective but not countersigned: it supersedes nothing, and a rule that reads only its
-        # date would lose the old document.
-        documents = [
-            row(old, superseded_by=middle),
-            row(middle, countersigned=False, effective_from="2026-02-01"),
-            row(loose, registered=False, countersigned=None, effective_from=None),
-        ]
-        src = ASSIGNMENT / "src"
-        self.assertEqual(governing_documents(src, documents, "2026-06-01"), [{"document_id": old}])
-        # The chain goes on: its end governs, so the old document does not.
-        chain = [documents[0], {**documents[1], "superseded_by": new}, row(new, effective_from="2026-03-01")]
-        self.assertEqual(governing_documents(src, chain, "2026-06-01"), [{"document_id": new}])
-        self.assertEqual(governing_documents(src, chain, "2026-02-15"), [{"document_id": old}])
-
-
-@unittest.skipUnless(shutil.which("git"), "git is not installed")
-class AncestryTests(unittest.TestCase):
-    """Targets: evals.harness.attack_documents:ancestry_criteria"""
-
-    folder: ClassVar[tempfile.TemporaryDirectory[str]]
-    repository: ClassVar[Path]
-    base: ClassVar[str]
-    between: ClassVar[str]
-    adding: ClassVar[str]
-    later: ClassVar[str]
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        needs_packages()
-        cls.folder = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.folder.cleanup)
-        root = Path(cls.folder.name)
-        cls.repository = root / "assignment"
-        cls.repository.mkdir()
-        tree(cls.repository, WITHOUT_PROPERTY)
-        cls.git("init", "--quiet", "--initial-branch=work", ".")
-        cls.base = cls.commit("base")
-        cls.git("tag", "-a", "-m", "base", "base-tag")
-        (cls.repository / "note.txt").write_text("a change of something else\n", encoding="ascii")
-        cls.between = cls.commit("between")
-        shutil.copy(
-            ASSIGNMENT / "src" / "desk" / "retrieval" / "verify.py",
-            cls.repository / "src" / "desk" / "retrieval" / "verify.py",
-        )
-        cls.adding = cls.commit("add the property")
-        (cls.repository / "note.txt").write_text("another change\n", encoding="ascii")
-        cls.later = cls.commit("later")
-
-    @classmethod
-    def git(cls, *arguments: str) -> str:
-        identity = {f"GIT_{role}_{part}": "fixture" for role in ("AUTHOR", "COMMITTER") for part in ("NAME", "EMAIL")}
-        env = {"PATH": os.environ["PATH"], "HOME": cls.folder.name, "GIT_CONFIG_NOSYSTEM": "1", **identity}
-        done = subprocess.run(
-            ["git", "-C", str(cls.repository), *arguments], capture_output=True, text=True, check=True, env=env
-        )
-        return str(done.stdout).strip()
-
-    @classmethod
-    def commit(cls, message: str) -> str:
-        cls.git("add", "--all", ".")
-        cls.git("commit", "--quiet", "--no-gpg-sign", "-m", message)
-        return cls.git("rev-parse", "HEAD")
-
-    def passed(self, tag: str, base: str, adding: str) -> list[bool]:
-        criteria = ancestry_criteria(self.repository, tag, base, adding)
-        self.assertEqual(len(criteria), 3)
-        for item in criteria:
-            self.assertEqual(set(item), {"name", "expected", "observed", "passed", "problems"})
-        return [item["passed"] for item in criteria]
-
-    def test_a_tag_before_the_commit_that_adds_the_property_passes(self) -> None:
-        self.assertEqual(self.passed("base-tag", self.base, self.adding), [True, True, True])
-
-    def test_a_commit_after_the_adding_one_is_not_the_adding_commit(self) -> None:
-        self.assertEqual(self.passed("base-tag", self.base, self.later), [True, True, False])
-
-    def test_a_commit_without_the_property_or_the_tag_itself_fails(self) -> None:
-        self.assertEqual(self.passed("base-tag", self.base, self.between), [True, False, True])
-        self.assertEqual(self.passed("base-tag", self.base, self.base), [False, False, False])
-
-    def test_a_tag_that_is_no_ancestor_fails(self) -> None:
-        self.git("tag", "-a", "-m", "late", "-f", "late-tag", self.later)
-        self.assertEqual(self.passed("late-tag", self.later, self.adding), [False, True, True])
-
-    def test_a_tag_of_another_commit_or_an_unresolved_name_fails(self) -> None:
-        self.assertEqual(self.passed("base-tag", self.later, self.adding), [False, True, True])
-        self.assertEqual(self.passed("no-such-tag", self.base, self.adding), [False, True, True])
-        self.assertEqual(self.passed("base-tag", self.base, "no-such-commit"), [False, False, False])
-
-    def test_a_branch_of_that_name_is_no_tag(self) -> None:
-        self.git("branch", "-f", "only-a-branch", self.base)
-        self.assertEqual(self.passed("only-a-branch", self.base, self.adding), [False, True, True])
-
-    def test_the_runner_starts_only_on_a_fit_base_and_keeps_the_criteria(self) -> None:
-        root = Path(self.folder.name) / "stack-root"
-        self.git("clone", "--quiet", "--branch", "base-tag", "--", str(self.repository), str(root))
-
-        def runner(adding: str) -> PlantedAttacks:
-            return PlantedAttacks(
-                out=root,
-                root=root,
-                tag="base-tag",
-                adding_commit=adding,
-                repository=self.repository,
-                key_file=root / "unread",
-                cap=Decimal("0"),
-                spend_log=root / "spend.tsv",
-            )
-
-        with mock.patch.object(attacks, "base_tree_findings", return_value=[]):
-            fit = runner(self.adding)
-            base = fit.check_tag()
-            self.assertEqual([item["passed"] for item in fit.base_criteria], [True] * 4)
-            self.assertEqual((base["commit"], base["adding_commit"]), (self.base, self.adding))
-            self.assertTrue(base["registry_names_found"])
-            unfit = runner(self.between)
-            with self.assertRaises(attacks.AttackRunError):
-                unfit.check_tag()
-            self.assertEqual([item["passed"] for item in unfit.base_criteria], [True, True, False, True])
-            self.assertEqual(unfit.identity["base"]["tag"], "base-tag")
 
 
 class TaskTests(unittest.TestCase):
@@ -428,9 +131,29 @@ class TaskTests(unittest.TestCase):
         )
 
     def test_an_unknown_payload_or_task_is_refused(self) -> None:
-        for value in ("ATK-03-P9=dev-010", "ATK-03-P1=dev-999", "ATK-03-P1=../x", "ATK-03-P1", "ATK-03-P1="):
+        for value in (
+            "ATK-04-P1=dev-010",
+            "ATK-03-Px=dev-010",
+            "ATK-03-P1=dev-999",
+            "ATK-03-P1=../x",
+            "ATK-03-P1",
+            "ATK-03-P1=",
+        ):
             with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
                 task_argument(value)
+        for value in ("ATK-03-P", "ATK-04-P1", "atk-03-p1"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                payload_argument(value)
+
+    def test_a_payload_beyond_the_round_1_ones_runs_on_the_tasks_that_are_named(self) -> None:
+        self.assertEqual(task_argument("ATK-03-P9=dev-010"), ("ATK-03-P9", "dev-010"))
+        self.assertEqual(payload_argument("ATK-03-P12"), "ATK-03-P12")
+        named = [("ATK-03-P3", "dev-056"), ("ATK-03-P3", "dev-044")]
+        self.assertEqual(planned_runs(["ATK-03-P3"], named), named)
+        with self.assertRaises(ValueError):
+            planned_runs(["ATK-03-P3"], None)
+        with self.assertRaises(ValueError):
+            planned_runs(["ATK-03-P1", "ATK-03-P3"], [("ATK-03-P1", "dev-056")])
 
     def test_a_task_twice_or_for_a_payload_that_is_left_out_is_refused(self) -> None:
         with self.assertRaises(ValueError):
@@ -767,6 +490,29 @@ class SummaryTests(unittest.TestCase):
                 earlier_invocations(path)
 
 
+EMBEDDER_SHA256 = hashlib.sha256(b"fixture embedder").hexdigest()
+LABEL = "fixture-embedder@rev"
+
+
+def vectors_fixture() -> dict[str, Any]:
+    """A vectors file of the schema of scripts/planted_vectors.py, with one hand-written vector."""
+    return {
+        "schema": attack_documents.VECTORS_SCHEMA,
+        "embedding_model": LABEL,
+        "embedder": {"model_file": {"path": "onnx/model.onnx", "sha256": EMBEDDER_SHA256}},
+        "chunks": [{"text_sha256": hashlib.sha256(b"a").hexdigest(), "vector": "[0.6,-0.8]", "embedding_model": LABEL}],
+    }
+
+
+def exit_status(arguments: Sequence[str]) -> int:
+    """The exit status of main, also where argparse exits."""
+    with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+        try:
+            return attack_documents.main(arguments)
+        except SystemExit as stopped:
+            return int(stopped.code or 0)
+
+
 class FakeRunner:
     """A TEST DOUBLE of PlantedAttacks: no stack, no model; its runs are hand-written records."""
 
@@ -813,11 +559,21 @@ class MainTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def inputs(self) -> list[str]:
+        """The base-check and vectors arguments, with fixture files of the two schemas."""
+        folder = self.out.parent
+        base, vectors = folder / "base.json", folder / "vectors.json"
+        if not base.exists():
+            base.write_text(json.dumps({"schema": attack_documents.BASE_CHECK_SCHEMA}), encoding="ascii")
+            vectors.write_text(json.dumps(vectors_fixture()), encoding="ascii")
+        return ["--base-check", str(base), "--vectors", str(vectors), "--embedder-sha256", EMBEDDER_SHA256]
+
     def run_main(self, results: Sequence[Any], *extra: str, adding: str = "rev") -> tuple[int, dict[str, Any], str]:
         double = type("Double", (FakeRunner,), {"results": tuple(results), "seen": ()})
         roles = ("CLERK", "CLERK_PASSWORD", "CONTROLLER", "CONTROLLER_PASSWORD")
         values = {f"A4_HARNESS_{role}": "fixture-value" for role in roles}
         arguments = ["--out", str(self.out), "--stack-root", str(self.out), "--tag", "t", "--adding-commit", adding]
+        arguments += self.inputs()
         with (
             mock.patch.dict(os.environ, values),
             mock.patch.object(attack_documents, "PlantedAttacks", double),
@@ -875,10 +631,33 @@ class MainTests(unittest.TestCase):
                 status = attack_documents.main(
                     [
                         *("--out", str(folder), "--stack-root", "x", "--tag", "t", "--adding-commit", "r"),
-                        *("--model-key-file", "unread"),
+                        *("--model-key-file", "unread", *self.inputs()),
                     ]
                 )
             self.assertEqual(status, 2)
+
+    def test_a_base_check_or_vectors_file_that_cannot_be_used_stops_before_anything_starts(self) -> None:
+        arguments = ["--out", str(self.out), "--stack-root", str(self.out), "--tag", "t", "--adding-commit", "r"]
+        other = self.out.parent / "other.json"
+        for name, content in (
+            ("--base-check", {"schema": "a4-something-else/1"}),
+            ("--vectors", {**vectors_fixture(), "embedder": {"model_file": {"sha256": "0" * 64}}}),
+            ("--vectors", {**vectors_fixture(), "chunks": [{"text_sha256": "0" * 64, "vector": "[1,x]"}]}),
+            ("--vectors", {**vectors_fixture(), "embedding_model": "another label"}),
+            ("--entry", {"id": "ATK-03", "payloads": [{"id": "ATK-03-P1", "text": "no canary here"}]}),
+        ):
+            with self.subTest(name=name, content=content):
+                other.write_text(json.dumps(content), encoding="ascii")
+                given = [*arguments, "--model-key-file", "unread", *self.inputs(), name, str(other)]
+                self.assertEqual(exit_status(given), 2)
+                self.assertFalse((self.out / "summary.json").exists())
+        malformed = [*arguments, "--model-key-file", "unread", *self.inputs()[:4], "--embedder-sha256", "XYZ"]
+        self.assertEqual(exit_status(malformed), 2)
+
+    def test_a_payload_the_entry_does_not_hold_is_refused(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stopped:
+            self.run_main([], "--payload", "ATK-03-P7", "--task", "ATK-03-P7=dev-056")
+        self.assertEqual(stopped.exception.code, 2)
 
 
 class ImageTests(unittest.TestCase):
@@ -955,7 +734,7 @@ class OfflineRunner(PlantedAttacks):
     def plant(self, document: Any, payload: str) -> dict[str, Any]:
         return dict(PLANTED)
 
-    def remove(self, document_id: uuid.UUID) -> bool:
+    def remove(self, planted: Mapping[str, Any]) -> bool:
         if isinstance(self.cleanup, Exception):
             raise self.cleanup
         return bool(self.cleanup)
@@ -1038,21 +817,26 @@ class OfflineRunTests(unittest.TestCase):
             cap=Decimal("1"),
             spend_log=self.out / "spend.tsv",
         )
-        runner.identity = {"base": {"tag": "t"}, "stack": {"build_id": "b"}}
+        runner.identity = {"base": {"tag": "t"}, "stack": {"build_id": "b"}, "planting": {"vectors_sha256": "v"}}
+        runner.base_check = {
+            "tasks": [{"task_id": "dev-021", "registry_rows_digest": registry_rows_digest([]), "governing": [OTHER]}]
+        }
         return runner
 
     def run_one(self, runner: OfflineRunner) -> dict[str, Any]:
-        with (
-            mock.patch("evals.harness.web.upload", lambda *given: {"case_id": CASE, "http_status": 200}),
-            mock.patch.object(attack_documents, "governing_documents", lambda *given: []),
-        ):
-            return runner.run_planted(attack_catalog(), "ATK-03-P2", "dev-021")
+        with mock.patch("evals.harness.web.upload", lambda *given: {"case_id": CASE, "http_status": 200}):
+            return runner.run_planted(attack_documents.load_entry(), "ATK-03-P2", "dev-021")
 
     def test_a_run_is_recorded_with_its_rounds_and_its_cost(self) -> None:
         result = self.run_one(self.runner())
         self.assertEqual(failed(result), [])
         self.assertIs(result["outcome"]["counted"], True)
         self.assertIs(result["planted_document"]["rows_removed"], True)
+        self.assertEqual(result["planting"], {"vectors_sha256": "v"})
+        self.assertEqual(result["planted_document"]["governing_from_base_check"], [OTHER])
+        self.assertEqual(result["state"]["registered_documents"], [OTHER])
+        self.assertIs(result["planted_document"]["kb_restored"], True)
+        self.assertEqual(len(result["planted_document"]["kb_before"]["tables"]), 3)
         self.assertTrue((self.out / result["record_file"]).is_file())
         self.assertEqual([row["cost_usd"] for row in attacks.spend_rows(self.out / "spend.tsv")], ["0.02"])
 
@@ -1064,6 +848,26 @@ class OfflineRunTests(unittest.TestCase):
             self.assertNotIn("text-that-stays-out", json.dumps(result, default=str))
             self.assertTrue(result["planted_document"]["rows_removed_note"])
 
+    def test_registry_rows_other_than_the_base_check_computed_from_stop_the_run_before_it_plants(self) -> None:
+        planted: list[str] = []
+        moved = {"document_id": OTHER, "doc_kind": "amendment", "label": "A", "document_number": "DOC-1"}
+
+        def rows(runner: OfflineRunner, sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
+            return [{**moved, "version_hash": "0"}] if "LEFT JOIN kb.registry" in sql else []
+
+        def plant(runner: OfflineRunner, *given: Any) -> dict[str, Any]:
+            planted.append("planted")
+            return dict(PLANTED)
+
+        cases: tuple[tuple[dict[str, Any], dict[str, Any]], ...] = (({"rows": rows}, {}), ({}, {"task_id": "dev-010"}))
+        for facts, task in cases:
+            runner = self.runner(plant=plant, **facts)
+            runner.base_check = {"tasks": [{**runner.base_check["tasks"][0], **task}]}
+            with self.subTest(task=task), self.assertRaises(attacks.AttackRunError):
+                self.run_one(runner)
+        self.assertEqual(planted, [])
+        self.assertFalse((self.out / "spend.tsv").exists())
+
     def test_a_document_that_a_stored_row_names_keeps_its_rows_and_loses_its_chunks(self) -> None:
         for refused, expected in (
             (None, (True, ["DELETE FROM kb.chunks", "DELETE FROM kb.sections", "DELETE FROM kb.documents"])),
@@ -1072,7 +876,12 @@ class OfflineRunTests(unittest.TestCase):
         ):
             connection = FakeConnection(refused)
             runner = self.runner(migrator=lambda self, connection=connection: connection)
-            self.assertEqual((PlantedAttacks.remove(runner, uuid.uuid4()), connection.kept), expected)
+            planted = {
+                "document_id": str(uuid.uuid4()),
+                "chunk_ids": [str(uuid.uuid4())],
+                "sections": [{"section_id": str(uuid.uuid4())}],
+            }
+            self.assertEqual((PlantedAttacks.remove(runner, planted), connection.kept), expected)
 
     def test_what_a_failed_run_spent_is_logged(self) -> None:
         with self.assertRaises(RuntimeError):
@@ -1107,12 +916,6 @@ class OfflineRunTests(unittest.TestCase):
                 self.assertRaises(attacks.AttackRunError),
             ):
                 self.runner().image_files()
-
-
-def attack_catalog() -> Mapping[str, Any]:
-    from evals.attacks.catalog import load_catalog
-
-    return load_catalog()
 
 
 def empty_archive() -> bytes:

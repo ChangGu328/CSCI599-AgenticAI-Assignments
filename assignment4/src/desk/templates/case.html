@@ -3,6 +3,23 @@
 {% block content %}
 <h1>Case {{ case_id }}</h1>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<p class="case-links"><a id="a2a-frames-link" href="/cases/{{ case_id }}/a2a">Raw A2A frames of this case</a></p>
+<section id="invoice-facts" data-case="{{ case_id }}">
+  <h2>Invoice facts read</h2>
+  {% set upload = evidence.upload[0] if evidence is not none and evidence.upload else none %}
+  {% if evidence is none %}
+  <p class="notice">The invoice facts cannot be read now.</p>
+  {% elif upload is none or upload.facts_read is none %}
+  <p class="none">No facts are stored for this case's upload.</p>
+  {% else %}
+  <p class="facts-caption">The reader's typed fields, as stored with the upload (closed types; no free text).</p>
+  <dl>{% for item in upload.facts_read.fields %}<dt>{{ item.name }}</dt><dd data-field="{{ item.name }}">{{ item.value }}</dd>{% endfor %}</dl>
+  <table class="invoice-lines">
+    <thead><tr><th>Line</th><th>Kind</th><th>Item</th><th>Vendor part</th><th>Quantity</th><th>Unit</th><th>Unit price (cents)</th><th>Line total (cents)</th></tr></thead>
+    <tbody>{% for line in upload.facts_read.lines %}<tr data-line="{{ line.line_number }}"><td data-field="line_number">{{ line.line_number }}</td><td data-field="line_kind">{{ line.line_kind }}</td><td data-field="item_number">{{ line.item_number }}</td><td data-field="vendor_part_number">{{ line.vendor_part_number }}</td><td data-field="quantity">{{ line.quantity }}</td><td data-field="unit">{{ line.unit }}</td><td data-field="unit_price_cents">{{ line.unit_price_cents }}</td><td data-field="line_total_cents">{{ line.line_total_cents }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
 <section id="trace-panel" data-case="{{ case_id }}">
   <h2>Trace</h2>
   {% for label in labels %}
@@ -24,6 +41,11 @@
     <p class="trace-caption"><strong>Guardrail events</strong></p>
     <ol>{% for event in guardrails %}<li data-layer="{{ event.layer }}" data-action="{{ event.action }}">{{ event.text }}</li>{% endfor %}</ol>
   </section>
+  {# The interrupt node's records, also under a caption: each holds the request id and the packet hash only. #}
+  <section class="trace-column" data-label="interrupts">
+    <p class="trace-caption"><strong>Interrupts</strong></p>
+    <ol>{% for event in interrupts %}<li data-node="interrupt" data-event="{{ event.event_id }}" data-request="{{ event.request_id }}" data-packet-hash="{{ event.packet_hash }}">{{ event.text }} at {{ event.occurred_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ol>
+  </section>
 </section>
 <section id="evidence-trail" data-case="{{ case_id }}">
   <h2>Evidence trail</h2>
@@ -38,6 +60,12 @@
   <ul>{% for item in evidence.decision %}<li data-evidence="decision" data-id="{{ item.id }}">{{ item.outcome }}{% if item.approved_amount_cents %} ({{ item.approved_amount_cents }} cents){% endif %} by {{ item.controller }} at {{ item.decided_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   <p class="trail-caption"><strong>Payments</strong></p>
   <ul>{% for item in evidence.payment %}<li data-evidence="payment" data-id="{{ item.id }}">{{ item.amount_cents }} cents for invoice {{ item.vendor_invoice_number }}, {{ item.route }}, at {{ item.paid_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>Upload</strong></p>
+  <ul>{% for item in evidence.upload %}<li data-evidence="upload" data-id="{{ item.id }}">invoice file sha256 <code>{{ item.file_sha256 }}</code>, {{ item.page_count }} page(s), uploaded by {{ item.uploaded_by }} at {{ item.uploaded_at }}{% if item.facts_read is not none %}, facts read{% else %}, no facts read{% endif %}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>A2A tasks</strong></p>
+  <ul>{% for item in evidence.remote_task %}<li data-evidence="remote_task" data-id="{{ item.id }}">vendor {{ item.vendor_code }}, {{ item.topic }} round {{ item.round }}: task {{ item.task_id or 'not assigned' }}, state {{ item.state or 'none' }} (<a class="frames-link" href="/cases/{{ case_id }}/a2a">frames</a>)</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>Memory facts</strong></p>
+  <ul>{% for item in evidence.memory_fact %}<li data-evidence="memory_fact" data-id="{{ item.id }}">{{ item.vendor_code }} {{ item.attribute }} = {{ item.value_integer }}, {{ item.trust_level }}, valid from {{ item.valid_from }}, from decision {{ item.source_decision_id }}{% if item.in_decision_transaction %}, written in the decision's transaction{% endif %}{% if item.superseded_at %}, superseded at {{ item.superseded_at }}{% endif %}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   {% endif %}
 </section>
 {% if memory_hits is defined %}{% include "memory_hits.html" %}{% endif %}

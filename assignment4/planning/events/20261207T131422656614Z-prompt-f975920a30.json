@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T131400Z-owner-chooses-to-record-the-video-in-segments.md",
+      "sha256": "b84b6af1a6c022679a6aca348d9a4181213ac87164de43216e4b931aed98e999"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "c3449aacefc84d5ebf7ca1b89c122216a5e919db"
+  },
+  "id": "20261207T131422656614Z-prompt-f975920a30",
+  "kind": "prompt",
+  "previous": [
+    "20261207T130138195330Z-change-ed1bc361b1"
+  ],
+  "recorded_at_utc": "2026-12-07T13:14:22.656614Z",
+  "schema": "a4-ledger/1",
+  "seal": "2f38091ecb86b32fdb010aaaaa1cf53c1a4e447075460a585bcab38ac79e4ee8",
+  "summary": "Owner: 'Segments': the video is recorded in eleven segments, one per storyboard beat, from one deployed run, each cut to its narration audio (T-GATE-84)."
+}

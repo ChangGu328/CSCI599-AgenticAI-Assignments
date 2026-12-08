@@ -11,8 +11,8 @@ VendorPeer makes the calls with the SDK's own client, streaming and polling off,
 blocking (ADR 0038). Its httpx client sends the vendor's bearer token in Authorization, the header
 `A2A-Version: 1.0` on every request (the card fetch included), and on Cloud Run desk's identity token in
 X-Serverless-Authorization, the alternative header Cloud Run reads. Every exchange is kept with its exact
-request and response bytes for the frame capture (desk.vendors.capture). Each call has a timeout inside the
-segment deadline of ADR 0057.
+request and response bytes and the names (never the values) of its request headers for the frame capture
+(desk.vendors.capture). Each call has a timeout inside the segment deadline of ADR 0057.
 """
 
 from __future__ import annotations
@@ -129,6 +129,9 @@ class Exchange:
     request_body: bytes
     response_body: bytes
     elapsed_ms: int
+    # The names (lower case) of the request's headers, never their values: the frame capture keeps the name of each
+    # credential header with a fixed redaction marker (desk.vendors.capture).
+    request_header_names: tuple[str, ...] = ()
 
     @property
     def rpc_method(self) -> str | None:
@@ -164,6 +167,7 @@ class ExchangeLog:
                 request_body=bytes(request.content),
                 response_body=bytes(response.content),
                 elapsed_ms=int((time.monotonic() - started) * 1000),
+                request_header_names=tuple(sorted({name.lower() for name in request.headers})),
             )
         )
 

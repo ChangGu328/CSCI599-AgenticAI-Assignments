@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T021731Z-owner-allows-the-upstream-docs-download-for-t-src-08.md",
+      "sha256": "427276ef90fea4199d4ae6f10ec2af688c4963cf91ecbcdecc2fb062620ccb77"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "1cf156ebc0add73d30b394b985c0bc767aea34c1"
+  },
+  "id": "20261206T021751186528Z-prompt-cbc566e938",
+  "kind": "prompt",
+  "previous": [
+    "20261206T013508594014Z-prompt-85ed3ef2d7"
+  ],
+  "recorded_at_utc": "2026-12-06T02:17:51.186528Z",
+  "schema": "a4-ledger/1",
+  "seal": "55bb558c518408840b4d08ac6acf21e7e39fab9d329e9fde3bda1f85228e9fb3",
+  "summary": "Owner allows the download of 298 upstream docs and example files (14 repositories, pinned commits) for the T-SRC-08 dependency corpus (faithful English translation, agent interpretation)"
+}

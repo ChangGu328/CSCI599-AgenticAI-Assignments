@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-06T012856Z-owner-chooses-the-narrow-redaction-mirror-and-allows-the-corpus-download.md",
+      "sha256": "c35502789f499a88549e12061e66b65f470ba1e000bad4f1457e9d0fc059dfcd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "552d412794f8718a98e192f6093ccb6dc588e3ab"
+  },
+  "id": "20261206T012917740133Z-prompt-0ba0c21540",
+  "kind": "prompt",
+  "previous": [
+    "20261205T214755813161Z-prompt-e6708bc25c"
+  ],
+  "recorded_at_utc": "2026-12-06T01:29:17.740133Z",
+  "schema": "a4-ledger/1",
+  "seal": "07944786a512049a33d8dae936d51b770b0ba321794e1f380a9b9b01c5b4cc46",
+  "summary": "Owner chooses the narrow generated redaction mirror for O3 and allows the 23-file dependency corpus download for T-SRC-08 (faithful English translation, agent interpretation)"
+}

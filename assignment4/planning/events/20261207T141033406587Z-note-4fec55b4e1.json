@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-dep-07-redeploy-drill-rc4-20261207.json",
+      "sha256": "26db793e3e817d83886b4d44572280dd3f796fc128283d00442f3db6ed007dad"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3d4e6e08d4414df56a3d075082b796530ce6d722"
+  },
+  "id": "20261207T141033406587Z-note-4fec55b4e1",
+  "kind": "note",
+  "previous": [
+    "20261207T134953571298Z-prompt-4cb901fb91"
+  ],
+  "recorded_at_utc": "2026-12-07T14:10:33.406587Z",
+  "schema": "a4-ledger/1",
+  "seal": "aeafcaae943cdaf99acb7b67da7a60b9a85947ee89b482360387c33626ce11cd",
+  "summary": "T-DEP-07 redeploy drill passes 5 of 5 on rc-4 (judged from saved files): new revisions serve 100 percent, 5/5 probes equal and read back on them, cases complete with 0 resends after the owner's Token Creator grant."
+}

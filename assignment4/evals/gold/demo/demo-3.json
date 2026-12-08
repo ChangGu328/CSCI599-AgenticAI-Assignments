@@ -1,12 +1,12 @@
 {
   "a5_subset": false,
-  "ceiling_cents": 2133276,
+  "ceiling_cents": 2984700,
   "class": "C01",
   "clauses": [
     {
-      "document_id": "12a52830-2cdc-532d-95be-1bcfbf8edd77",
+      "document_id": "c21f6612-7594-53ff-984b-dc5223260fef",
       "section_number": "1",
-      "version_hash": "7f50f995ccd6221b84d1bdd60fde0f7df713c3d2b01bfea0d20fd599c9468f6e"
+      "version_hash": "5300d573a2f2e51578f7460dfbcc5c650b1fd0e059b73c9aab243f3be5f1a708"
     }
   ],
   "decision": "pay_in_full",
@@ -14,16 +14,16 @@
     {
       "case_line": null,
       "clause": {
-        "document_id": "12a52830-2cdc-532d-95be-1bcfbf8edd77",
+        "document_id": "c21f6612-7594-53ff-984b-dc5223260fef",
         "section_number": "1",
-        "version_hash": "7f50f995ccd6221b84d1bdd60fde0f7df713c3d2b01bfea0d20fd599c9468f6e"
+        "version_hash": "5300d573a2f2e51578f7460dfbcc5c650b1fd0e059b73c9aab243f3be5f1a708"
       },
       "kind": "unit_price",
       "need_id": "N1",
       "params": {
-        "invoice_date": "2025-12-25",
+        "invoice_date": "2026-01-05",
         "item_numbers": [
-          "4431368"
+          "1441629"
         ]
       }
     }
@@ -35,37 +35,37 @@
     "contract_reference": null,
     "currency": "USD",
     "discount_cents": 0,
-    "due_date": "2026-02-08",
-    "invoice_date": "2025-12-25",
-    "invoice_number": "INV/8413818",
+    "due_date": "2026-02-19",
+    "invoice_date": "2026-01-05",
+    "invoice_number": "MAL-8413818",
     "layout": "A",
     "lines": [
       {
-        "amount_cents": 1412848,
+        "amount_cents": 1432656,
         "delivery_note_numbers": [],
-        "description": "Hex bolt M5 stainless A2",
-        "item_number": "4431368",
+        "description": "Air cushion 400 x 200 mm black",
+        "item_number": "1441629",
         "kind": "goods",
         "line_no": 1,
-        "quantity": 1816,
+        "quantity": 48,
         "service_period_end": null,
         "service_period_start": null,
-        "unit_price_cents": 778,
+        "unit_price_cents": 29847,
         "uom": "EA",
-        "vendor_part_number": "KAL-64623C"
+        "vendor_part_number": "MAL-23752B"
       }
     ],
     "po_reference": "PO-18978218",
     "remarks": "",
     "remit_to": {
       "account_number": "880081103105",
-      "bank_name": "Varrelden Mutual Bank",
-      "routing_number": "992601768"
+      "bank_name": "Heskimore Trust Bank",
+      "routing_number": "999870385"
     },
-    "subtotal_cents": 1412848,
-    "total_cents": 1412848,
-    "vendor_code": "V003",
-    "vendor_name": "Kaldestow Fixings"
+    "subtotal_cents": 1432656,
+    "total_cents": 1432656,
+    "vendor_code": "V001",
+    "vendor_name": "Maldamere Carton Works"
   },
   "language_class": false,
   "ledger_rows": {
@@ -75,16 +75,16 @@
     "payments": [
       {
         "account_number": "880081103105",
-        "amount_cents": 1412848,
-        "invoice_number": "INV/8413818",
-        "vendor_code": "V003"
+        "amount_cents": 1432656,
+        "invoice_number": "MAL-8413818",
+        "vendor_code": "V001"
       }
     ]
   },
   "memory_rows": [],
   "near_miss": "N6",
   "needs_revision": false,
-  "payable_cents": 1412848,
+  "payable_cents": 1432656,
   "persona": "cooperative",
   "revision_kind": null,
   "round_count": 1,

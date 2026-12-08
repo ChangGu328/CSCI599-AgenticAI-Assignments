@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-07T125300Z-owner-chooses-tts-narration-with-captions.md",
+      "sha256": "ee16240e4e2e95a4f43aefcc82d6390c4f505b7379993c631abc0c60ad2123d0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "3009911e46bc0c8c3034ac3b1dfb4de66435340f"
+  },
+  "id": "20261207T125346425491Z-prompt-39d31371ca",
+  "kind": "prompt",
+  "previous": [
+    "20261207T124939765998Z-prompt-2ba0ad4e6c"
+  ],
+  "recorded_at_utc": "2026-12-07T12:53:46.425491Z",
+  "schema": "a4-ledger/1",
+  "seal": "848229461fd47fa6e802618007b4c5776a36213affc05f8f20f8d45d82e5135a",
+  "summary": "Owner (side chat, relayed): TTS voice-over of narration v2 plus captions replaces the owner's read-aloud; T-GATE-83 times each segment by its generated audio length (with SHA-256); the voice is disclosed as AI-generated. TTS tool open."
+}

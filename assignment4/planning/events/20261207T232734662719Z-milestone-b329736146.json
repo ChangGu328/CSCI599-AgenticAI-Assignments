@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-acceptance-report-20261207.json",
+      "sha256": "a429497a35e273064433b5c0e31aac9a7f84f7643101dd7acd6c188273711c13"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "b2efbb2d865245cb64004ea030b7469b91d36ad2"
+  },
+  "id": "20261207T232734662719Z-milestone-b329736146",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M10",
+    "status": "complete"
+  },
+  "previous": [
+    "20261207T232722463008Z-note-26bb4cf4ad"
+  ],
+  "recorded_at_utc": "2026-12-07T23:27:34.662719Z",
+  "schema": "a4-ledger/1",
+  "seal": "32bfa7447ebcc57dd102d48b90e5a0602be927546a565dd5289ea08ce5328c26",
+  "summary": "M10 complete: rc-4 (a4-m10-rc-4, b0b9a26d) deployed on Cloud Run; 17 of 18 exit checks pass, GV-01 on its second review; T-DEP-05 waived by ADR 0177 after three attempts (last two 4 of 5)."
+}

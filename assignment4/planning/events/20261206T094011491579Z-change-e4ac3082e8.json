@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-t-gate-81-compose-20261206.json",
+      "sha256": "19e1ad3c20b34dceb20db5575ca0b22e1632ae48afd72ca2cb83551232df7d7d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "4b0c437f3546f7f66ea6dfb367b586cdbc28c77b"
+  },
+  "id": "20261206T094011491579Z-change-e4ac3082e8",
+  "kind": "change",
+  "previous": [
+    "20261206T094011239260Z-decision-61a6fd0d5f"
+  ],
+  "recorded_at_utc": "2026-12-06T09:40:11.491579Z",
+  "schema": "a4-ledger/1",
+  "seal": "03f78f49c8a433b82711ae652df425c1e25c848a451d29f4fd368310eb45c833",
+  "summary": "T-GATE-81 passes on Compose with the RC images: equal reset digests, 11 of 11 beats, 22 of 22 routes"
+}
