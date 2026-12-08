@@ -287,13 +287,25 @@ def export_argv(project: str, refs: Sequence[export.TaskRef]) -> tuple[str, ...]
     return job_argv(project, parts)
 
 
-def usage_argv(project: str, run_id: str, since: str | None = None) -> tuple[str, ...]:
-    """The usage mode of deploy/db_report.py for one run id and, with since, the window since that moment."""
-    if not RUN_ID.fullmatch(run_id):
+def _run_ids(run_id: str | Sequence[str]) -> list[str]:
+    """One run id, or several (the campaign runner gives each task its own run id), each checked."""
+    listed = [run_id] if isinstance(run_id, str) else list(run_id)
+    if not listed or not all(RUN_ID.fullmatch(value) for value in listed):
         raise ValueError("a run id holds letters, digits and _.:/- only")
+    if len(set(listed)) != len(listed):
+        raise ValueError("a run id is given twice")
+    return listed
+
+
+def usage_argv(project: str, run_id: str | Sequence[str], since: str | None = None) -> tuple[str, ...]:
+    """The usage mode of deploy/db_report.py for one run id (or several) and, with since, the window since that
+    moment. One run id is passed as --run ID; several as one --run=ID element each, since gcloud's --args list refuses
+    an element given twice (db_report's --run is repeatable)."""
+    listed = _run_ids(run_id)
     if since is not None and not SINCE.fullmatch(since):
         raise ValueError("a moment is YYYY-MM-DDTHH:MM:SS[.ffffff]Z, in UTC")
-    parts = ["python", "-m", JOB_MODULE, "usage", "--run", run_id]
+    parts = ["python", "-m", JOB_MODULE, "usage"]
+    parts += ["--run", run_id] if isinstance(run_id, str) else [f"--run={value}" for value in listed]
     return job_argv(project, [*parts, "--since", since] if since is not None else parts)
 
 
@@ -471,15 +483,17 @@ class UsageReading:
     reason: str | None = None
 
 
-def usage_of(line: Mapping[str, Any], run_id: str, since: str | None = None) -> UsageReading:
-    """The reading of a usage line for the run id (and, with since, its window), or the reason it cannot be used."""
+def usage_of(line: Mapping[str, Any], run_id: str | Sequence[str], since: str | None = None) -> UsageReading:
+    """The reading of a usage line for the run id or run ids (and, with since, its window), or the reason it cannot be
+    used. With several run ids, run_spent_usd is the sum of their totals."""
     if line.get("ok") is not True:
         reason = line.get("error") or "; ".join(map(str, line.get("problems") or [])) or "the report is not ok"
         return UsageReading(reason=f"the usage report failed: {reason}")
+    wanted = {run_id} if isinstance(run_id, str) else set(run_id)
     cases: dict[str, dict[str, Any]] = {}
     listed = line.get("cases")
     for item in listed if isinstance(listed, list) else []:
-        if not isinstance(item, Mapping) or item.get("run_id") != run_id:
+        if not isinstance(item, Mapping) or item.get("run_id") not in wanted:
             continue
         counts = {name: _whole(item.get(name)) for name in USAGE_FIELDS}
         cost = _amount(item.get("cost_usd"))
@@ -488,8 +502,11 @@ def usage_of(line: Mapping[str, Any], run_id: str, since: str | None = None) -> 
         if isinstance(item.get("case_id"), str):
             cases[str(item["case_id"])] = {**counts, "cost_usd": cost}
     totals = line.get("totals")
-    total = totals.get(run_id) if isinstance(totals, Mapping) else None
-    spent = Decimal(0) if total is None else _amount(total.get("cost_usd")) if isinstance(total, Mapping) else None
+    spent: Decimal | None = Decimal(0)
+    for name in sorted(wanted):
+        total = totals.get(name) if isinstance(totals, Mapping) else None
+        amount = Decimal(0) if total is None else _amount(total.get("cost_usd")) if isinstance(total, Mapping) else None
+        spent = None if amount is None or spent is None else spent + amount
     if spent is None:
         return UsageReading(reason="the usage report holds a malformed total")
     reading = UsageReading(cases=cases, run_spent_usd=spent, since=since)
@@ -512,9 +529,10 @@ def usage_of(line: Mapping[str, Any], run_id: str, since: str | None = None) -> 
 
 
 def read_usage(
-    live: Session, run_id: str, *, since: str | None = None, sleep: Sleep, reads: int = LOG_READS
+    live: Session, run_id: str | Sequence[str], *, since: str | None = None, sleep: Sleep, reads: int = LOG_READS
 ) -> tuple[UsageReading, dict[str, Any]]:
-    """Runs one usage execution for the run id (and the window since the run's start): (the reading, the entry)."""
+    """Runs one usage execution for the run id or run ids (and the window since the run's start): (the reading, the
+    entry)."""
     argv = usage_argv(live.project, run_id, since)
     entry, entries = run_and_read(live, argv, lambda found: usage_line(found) is not None, sleep=sleep, reads=reads)
     line = usage_line(entries)
@@ -850,6 +868,16 @@ class DeployedMode:
         if reading.run_spent_usd is not None:
             self.usage = reading.cases
         self.spend.observe(reading, uploaded)
+
+    def meter_runs(self, run_ids: Sequence[str], uploaded: int) -> UsageReading:
+        """One usage execution for several run ids (the campaign runner's one run id per task) and the window since
+        the run's start; the cases it lists are added to the usage read so far, and the spend guard observes it."""
+        reading, entry = read_usage(self.live, run_ids, since=self.since, sleep=self.sleep, reads=self.reads)
+        self.usage_reads.append({**entry, "error": reading.reason} if reading.reason is not None else entry)
+        if reading.run_spent_usd is not None:
+            self.usage = {**(self.usage or {}), **reading.cases}
+        self.spend.observe(reading, uploaded)
+        return reading
 
     def after_group(self, rows: Sequence[Mapping[str, Any]], run_id: str, uploaded: int) -> None:
         """After a group settles: its snapshots, then the usage for the spend guard (uploaded: cases so far)."""
