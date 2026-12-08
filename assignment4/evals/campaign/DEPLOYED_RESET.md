@@ -1,7 +1,10 @@
 # The full reset on the deployed database: a design
 
-Status: proposal. Nothing here is built, created or run. Each cloud change
-below needs the owner's go-ahead under the cost rule before it happens.
+Status: adopted by ADR 0182 (item 9), under the owner's pre-approval of the
+agent's recommendations for M11 (prompt record 2026-12-08T033305Z). ADR 0182
+changed one point of the proposal: the image carries no copy of a world
+package and reads the migrate image's own copy (below). The record of each
+cloud step is written when the step runs.
 
 ## Why a job
 
@@ -20,42 +23,37 @@ directories.
 
 It is built on the release-candidate migrate image, by digest. That image
 already holds Python, the locked psycopg, `db/` (the schema files and
-`db/apply.py`, whose loader the reset calls) and the launcher. The new
-Dockerfile adds only the reset module and the world package:
+`db/apply.py`, whose loader the reset calls), `evals/__init__.py`, the launcher
+and the world packages it can load, under `/app/src/migrate/worlds/<name>/`.
+The Dockerfile, `evals/campaign/reset.Dockerfile`, adds only the reset module:
 
 ```dockerfile
-# evals/campaign/reset.Dockerfile, created when the owner approves the build.
 ARG MIGRATE_IMAGE
 FROM ${MIGRATE_IMAGE}
-COPY evals/__init__.py /app/src/evals/__init__.py
 COPY evals/campaign/__init__.py evals/campaign/reset.py /app/src/evals/campaign/
-COPY world/manifest.json /app/campaign-world/manifest.json
-COPY world/tables /app/campaign-world/tables
 ```
 
 `MIGRATE_IMAGE` is the rc-4 migrate reference with its digest. Its registry
 path holds the project id, so it is passed at build time and never written
 into a file. The build context is a new directory outside the repository
-that holds exactly `reset.Dockerfile`, `cloudbuild.json` (below), the three
-Python files at their paths under `evals/`, and `world/`, a copy of the world
-package (its `manifest.json` and `tables/`). The reset
-checks every table file against the digest its manifest pins, so a wrong copy
-is refused before any change. The base image keeps its user (uid 10001) and
-its entry point, which runs the job's arguments.
+that holds exactly `reset.Dockerfile`, `cloudbuild.json` (a copy of
+`evals/campaign/reset.cloudbuild.json`) and the two Python files at their
+paths under `evals/campaign/`. The job names the world with
+`--world /app/src/migrate/worlds/<name>`, so no copy of the held-out world
+leaves the migrate image. The reset checks every table file against the
+digest its manifest pins, and the static tables of the database against the
+package, before any change. The base image keeps its user (uid 10001) and its
+entry point, which runs the job's arguments.
 
 ## Cloud changes, exactly
 
 1. Build and push the image with Cloud Build into the existing Artifact
    Registry repository `csci599-a4`. The build argument needs a build
    configuration, as the deploy's own builds use
-   (`deploy/cloud/commands.py` `submit_build`). `CONTEXT_DIR/cloudbuild.json`:
-
-   ```json
-   {"steps": [{"name": "gcr.io/cloud-builders/docker",
-               "args": ["build", "--build-arg", "MIGRATE_IMAGE=${_MIGRATE_IMAGE}",
-                        "-f", "reset.Dockerfile", "-t", "${_IMAGE}", "."]}],
-    "images": ["${_IMAGE}"]}
-   ```
+   (`deploy/cloud/commands.py` `submit_build`). `CONTEXT_DIR/cloudbuild.json`
+   is `evals/campaign/reset.cloudbuild.json`: one docker build step with
+   `--build-arg MIGRATE_IMAGE=${_MIGRATE_IMAGE}`, `--file reset.Dockerfile`
+   and `--tag ${_IMAGE}`, and the image pushed.
 
    ```sh
    gcloud builds submit CONTEXT_DIR --config=CONTEXT_DIR/cloudbuild.json \
@@ -74,7 +72,7 @@ its entry point, which runs the job's arguments.
      --set-cloudsql-instances=PROJECT:us-central1:csci599-a4-sql \
      --set-secrets=A4_DB_MIGRATOR_PASSWORD=csci599-a4-db-migrator:latest \
      --set-env-vars=A4_DB_INSTANCE=PROJECT:us-central1:csci599-a4-sql,A4_DB_NAME=countersign \
-     --args=python,-m,evals.campaign.reset,full,--from-env,--world,/app/campaign-world,--skip-counter-wait \
+     --args=python,-m,evals.campaign.reset,full,--from-env,--world,/app/src/migrate/worlds/sealed,--skip-counter-wait \
      --tasks=1 --max-retries=0 --cpu=1 --memory=512Mi --task-timeout=600s \
      --labels=app=csci599-a4 --region=us-central1 --project=PROJECT
    ```
@@ -127,12 +125,14 @@ One assumption has not been checked: that the services keep no state outside
 PostgreSQL that names a removed case. In the dress rehearsal every case of a
 batch reached its final state before the next batch started.
 
-## Open points for the owner
+## Points to keep in mind
 
-- Whether the rc-4 migrate image carries the sealed world does not matter
-  here: the reset image carries its own copy of the package. The deployed
-  database must already hold the sealed world (static row counts are checked
-  first), loaded by the migration job with `A4_WORLD=sealed`.
+- The reset reads the world from the migrate image, so that image must carry
+  it. The deployed database must already hold the same world (static row
+  counts are checked first), loaded by the migration job with
+  `A4_WORLD=sealed` (ADR 0182 item 8). If the migration job reports the
+  world missing, the fallback of ADR 0182 (a copy in the build context) is
+  recorded before it is used.
 - The reset empties `cases.plan_versions`, `cases.mismatches`, the retrieval
   rounds and the memory tables. Whatever the judges need from them must be
   exported before the next batch's reset. The harness exports each task's
