@@ -44,6 +44,10 @@ deploy/db_report.py (its snapshots and usage modes), so the production migrate i
   by default DEFAULT_CEILING_USD (3.00: the owner's cap is 5 USD on all model spend for the dress rehearsal and the
   rest); a higher ceiling must be passed explicitly. The figures are list prices from the services' meters, not a
   provider bill.
+- memory reads (the M11 sequence runner, evals/harness/campaign_run.py, FULL-S): the recall checks of test-set
+  specification 7.2 need each sequence case's stored plans, trusted facts and memory_recall events. One execution of
+  `deploy.db_report memory --case <case id>` per case (the T-MEM-03 report of deploy/cloud/live_memory.py, restated
+  as memory_argv) prints them as one line, which the harness reads back like the usage line.
 - pacing and budget use (M11's requests for the rehearsal): every HTTP request of each signed-in identity (clerk,
   controller) passes a sliding-window pacer that keeps it at or below --rate-per-minute (default 300, half desk's
   default user rate limit of 600), and the measured peak per identity is recorded. Each result row records, per case,
@@ -84,6 +88,7 @@ import hashlib
 import json
 import re
 import time
+import uuid
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -102,6 +107,8 @@ from evals.oracles import export
 SNAPSHOT_RECORD = "a4-harness-snapshot/1"
 REPORT_RECORD = "a4-db-report/1"
 JOB_MODULE = "deploy.db_report"
+# Restated from deploy/cloud/live_grants.py MEMORY_MODE (the memory report the M11 sequence runner reads per case).
+MEMORY_MODE = "memory"
 MAX_EXPORT_GROUP = 20
 LINE_LIMIT = 100_000
 RUN_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,120}")
@@ -307,6 +314,20 @@ def usage_argv(project: str, run_id: str | Sequence[str], since: str | None = No
     parts = ["python", "-m", JOB_MODULE, "usage"]
     parts += ["--run", run_id] if isinstance(run_id, str) else [f"--run={value}" for value in listed]
     return job_argv(project, [*parts, "--since", since] if since is not None else parts)
+
+
+def memory_argv(project: str, case_id: str) -> tuple[str, ...]:
+    """The memory mode of deploy/db_report.py for one case (deploy/cloud/live_memory.py memory_report, T-MEM-03's
+    read): the case's status, stored plans with each step's memory_refs, trusted facts and memory_recall events. The
+    case id must be a UUID: it goes into gcloud's comma-separated argument list."""
+    case = str(uuid.UUID(case_id))
+    return job_argv(project, ["python", "-m", JOB_MODULE, MEMORY_MODE, "--case", case])
+
+
+def memory_line(entries: Any) -> dict[str, Any] | None:
+    """The last report line of the memory mode among the log entries of one execution."""
+    found = [payload for payload in payloads(entries, REPORT_RECORD) if payload.get("mode") == MEMORY_MODE]
+    return found[-1] if found else None
 
 
 def groups(refs: Sequence[export.TaskRef], size: int) -> list[list[export.TaskRef]]:
@@ -815,6 +836,7 @@ class DeployedMode:
     executions: list[dict[str, Any]] = field(default_factory=list)
     usage: dict[str, dict[str, Any]] | None = None
     usage_reads: list[dict[str, Any]] = field(default_factory=list)
+    memory_reads: list[dict[str, Any]] = field(default_factory=list)
     since: str | None = None
     utc_now: Callable[[], datetime.datetime] = field(default=lambda: datetime.datetime.now(datetime.UTC))
 
@@ -878,6 +900,35 @@ class DeployedMode:
             self.usage = {**(self.usage or {}), **reading.cases}
         self.spend.observe(reading, uploaded)
         return reading
+
+    def read_memory(self, case_ids: Sequence[str]) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+        """One memory execution per case and its report read back: (case -> report, unread case -> reason). A report
+        that failed or names another case is unread."""
+        reports: dict[str, dict[str, Any]] = {}
+        unread: dict[str, str] = {}
+        for case_id in case_ids:
+            try:
+                argv = memory_argv(self.live.project, case_id)
+            except ValueError:
+                unread[case_id] = "the case id is not a UUID"
+                continue
+            entry, entries = run_and_read(
+                self.live, argv, lambda found: memory_line(found) is not None, sleep=self.sleep, reads=self.reads
+            )
+            line = memory_line(entries)
+            if line is None:
+                unread[case_id] = str(entry.get("error") or "no memory line in the log")
+            elif line.get("ok") is not True:
+                unread[case_id] = f"the memory report failed: {line.get('error') or line.get('problems')}"
+            elif line.get("case_id") != str(uuid.UUID(case_id)):
+                unread[case_id] = "the memory report names another case"
+            else:
+                entry.pop("error", None)
+                reports[case_id] = line
+            self.memory_reads.append(
+                {"case_id": case_id, **entry, **({"error": unread[case_id]} if case_id in unread else {})}
+            )
+        return reports, unread
 
     def after_group(self, rows: Sequence[Mapping[str, Any]], run_id: str, uploaded: int) -> None:
         """After a group settles: its snapshots, then the usage for the spend guard (uploaded: cases so far)."""

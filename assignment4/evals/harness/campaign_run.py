@@ -1,5 +1,5 @@
-"""The M11 campaign runner for the task configurations (checks T-EVAL-02, T-GATE-55, T-GATE-57; test-set
-specification 13.3 to 13.8; ADR 0181).
+"""The M11 campaign runner for the task and sequence configurations (checks T-EVAL-02, T-GATE-55, T-GATE-57,
+T-MEM-16; test-set specification 7.2 and 13.3 to 13.8; ADR 0181).
 
     python -m evals.harness.campaign_run manifest --out FILE --campaign-id ID [--kind campaign|rerun] --set-label SET \
         --rc-tag TAG --rc-commit HEX40 --images FILE --primary-model ID --fallback-model ID --seal-event EVENT \
@@ -8,6 +8,7 @@ specification 13.3 to 13.8; ADR 0181).
         [--rerun-decision ADR --rerun-seed SEED --rerun-size N]
     python -m evals.harness.campaign_run run --manifest FILE --configuration ID --pass N --out ROWS.json \
         --desk URL --gate URL --ceiling-usd USD (--reset-command ARGV | --no-reset) [--wiring-label LABEL] \
+        [--counters-reset-command ARGV] [--boundary-command ARGV] \
         [--campaign-spent ROWS.json ...] [--campaign-ceiling-usd USD] [--live-images FILE] [--closing-record FILE] \
         [--export-group N] [--rounds N] [--tick-wait SECONDS] [--rate-per-minute N] \
         (--database-url EVAL_RO_URL | --project ID)
@@ -28,22 +29,25 @@ configuration's images among the release candidate's (--images: a JSON list of s
 service to digest); by default it runs them all. --analysis-plan and --analysis-plan-event take the decision record's
 path or "ADR NNNN" and the ledger event's path or id: only the names are used, nothing under planning/ is read.
 
-run drives one task configuration in one pass on the topology its manifest entry names:
+run drives one configuration in one pass on the topology its manifest entry names:
 
-- deployed (FULL-T, and ABL-HITL with the harness's auto-approving controller, wiring test-only:auto-approve): the
-  Cloud Run services through evals/harness/deployed.py (forced scheduler ticks, pacing, the snapshot export and the
-  usage read in executions of the migration job, the project redaction);
-- compose (BASE, ABL-PLAN, ABL-RAG, ABL-A2A): a stack that someone else brought up with the configuration's test-only
-  wiring; the runner labels the wiring test-only:<--wiring-label> so that R-3 compares it with the manifest, posts the
-  ticks, and exports and meters through the database as eval_ro (--database-url).
+- deployed (FULL-T and FULL-S, and ABL-HITL with the harness's auto-approving controller, wiring
+  test-only:auto-approve): the Cloud Run services through evals/harness/deployed.py (forced scheduler ticks, pacing,
+  the snapshot export, the usage read and, for sequences, the memory reads in executions of the migration job, the
+  project redaction); nothing connects to the database or posts a tick;
+- compose (BASE, ABL-PLAN, ABL-RAG, ABL-A2A, ABL-MEM): a stack that someone else brought up with the configuration's
+  test-only wiring; the runner labels the wiring test-only:<--wiring-label> so that R-3 compares it with the manifest,
+  posts the ticks, and exports, meters and reads memory back through the database as eval_ro (--database-url).
 
 What it does, in order:
 
-- Refusals before anything is sent (exit 2): a manifest that breaks its schema, a sequence configuration (this runner
-  runs tasks only), a batch plan whose digests differ from the manifest's, a run id desk would not keep, a task file or
-  invoice whose digest differs, and the refusals R-1, R-3, R-4 and R-5 of campaign.RunGuard for the run's build: the
-  images (the manifest's, or --live-images, the digests the operator read from the running services) and the wiring
-  label. After the sign-in, a primary model id in desk's /health that differs from the manifest's also refuses.
+- Refusals before anything is sent (exit 2): a manifest that breaks its schema, a batch plan whose digests differ from
+  the manifest's, a run id desk would not keep, a task file, sequence file or invoice whose digest differs, and the
+  refusals R-1, R-3, R-4 and R-5 of campaign.RunGuard for the run's build: the images (the manifest's, or
+  --live-images, the digests the operator read from the running services) and the wiring label. After the sign-in, a
+  primary model id in desk's /health that differs from the manifest's also refuses, and so does, for a sequence
+  configuration, a memory state that contradicts it (ABL-MEM needs desk's /health memory to read ablated, the
+  production wiring needs it on).
 - Spend (exit 3): --ceiling-usd bounds this invocation; --campaign-spent names the rows files of earlier invocations,
   whose cost (desk plus vendor usage of their rows, or the metered window totals their summaries record, whichever is
   larger) counts against the M11 total of M11_CEILING_USD, with the rows file of a restart counted too. The
@@ -82,6 +86,35 @@ What it does, in order:
   <out dir>/traces/<run id>.json through results.write_result, and the row's trace_ids name that file.
 - Summary: <out stem>.summary.json, rewritten after every group and at the end, holds the run ids, the refusals, the
   not-delivered tasks, the resets, the spend and the rows file's digest.
+
+Sequence configurations (unit sequence: FULL-S on the deployed topology, ABL-MEM on Compose; specification 7.2 and
+13.4). The batch plan lists task batches only (evals/world/emit.py batch_document: "sequences run in no batch of this
+plan"), so the configuration's sequences run in the order of its unit_ids in the manifest (the list its file= gave),
+in two batches: batch 1 holds session 1 of every sequence, batch 2 session 2. Every run above applies to each session:
+one run id per configuration, pass, sequence and session (<...>-<sequence id>-s1 and -s2), one row each with session 1
+or 2 and the sequence id as unit_id, the not-delivered rule, the journal and the restart, the concurrency, the spend
+guard and the traces. In addition:
+
+- Resets: before the session-1 batch the full reset (--reset-command), as before a task batch; before the session-2
+  batch the session boundary and then the limit counters only, so that the ledger, case, approval and memory state of
+  session 1 carries over. The limit counters are the admitted ingress rows of the last COUNTER_WINDOW_SECONDS, so the
+  counters' reset is --counters-reset-command (an argv string, such as the counters mode of the campaign's reset
+  command) or, without it, a wait of COUNTER_WAIT_SECONDS. --no-reset skips both resets.
+- The session boundary (7.2), before a session-2 batch that is not resumed part way: when --boundary-command is given
+  (an argv string that forces new revisions or a restart with the same images), it runs and the runner waits until
+  desk's /health names another process start; then the clerk and the controller sign in anew. The summary's
+  boundaries say what happened.
+- A session 2 whose session 1 has no delivered run in this rows file (or its journal) is refused and not uploaded
+  (rule session-1-missing in the summary's refusals); a restart with the same --out delivers it once session 1 is in.
+- Scoring: each session is scored against its own gold in the sequence file (evals/harness/sequences.py
+  session_result). After the last batch the runner reads back the memory rows of every case of the sequences whose
+  sessions are both delivered (Compose: sequences.read_back as eval_ro; deployed: one execution of db_report's memory
+  mode per case, sequences.back_from_reports) and writes <out stem>.sequences.json, schema a4-sequence-result/1, with
+  sequences.score_results: session-1 and session-2 strict success, the S-POS subset, session 2 given session 1 and the
+  recall checks, one entry per sequence whose session_2.case_id is the session-2 row's case, so that
+  scripts/m11_judges.py mem-16 joins it to the rows by case id. The deployed memory report prints no precedent and no
+  left-out entry, so on the deployed topology the S-STALE recall checks with memory on are not evaluable
+  (recall_checks says why).
 
 close writes the campaign's closing record (campaign.closing_record) from every rows file: every delivered run id and
 the SHA-256 of every rows file, summary and trace file, and for a rerun its result (strict success per configuration
@@ -154,6 +187,16 @@ CONTROLLER_RULE_ID = "scripted-controller:" + hashlib.sha256(RULE.encode("ascii"
 COMPOSE_TICK_WAIT_SECONDS = 5.0
 RESET_TIMEOUT_SECONDS = 3600
 DELIVERIES_PER_INVOCATION = 2
+# The limit counters of desk, gate and counterparty are their admitted ingress rows of the last 60 seconds
+# (src/servicekit/ingress.py and src/counterparty/ingress.py, restated: the harness imports nothing under src/); the
+# counters' reset without a command waits the window out with a margin.
+COUNTER_WINDOW_SECONDS = 60
+COUNTER_WAIT_SECONDS = COUNTER_WINDOW_SECONDS + 5
+# After the boundary command: up to BOUNDARY_POLLS reads of desk's /health, BOUNDARY_POLL_SECONDS apart.
+BOUNDARY_POLLS = 60
+BOUNDARY_POLL_SECONDS = 10.0
+SESSION_1_MISSING = "session-1-missing"
+SESSION_BATCHES = {1: 1, 2: 2}  # sequence configurations: batch number -> session
 SPEC_KEYS = frozenset({"id", "topology", "wiring", "concurrency", "unit", "units", "classes", "flag", "file"})
 SPEC_KEYS_ALL = SPEC_KEYS | {"services", "passes"}
 CREDENTIALS = (
@@ -167,6 +210,7 @@ CREDENTIALS = (
 Scorer = Callable[[str, dict[str, Any]], dict[str, Any]]
 Reset = Callable[[int], int]
 Clock = Callable[[], datetime.datetime]
+Sleep = Callable[[float], None]
 
 
 class RefusalError(RuntimeError):
@@ -259,6 +303,17 @@ def resumption_id(run_id: str, number: int) -> str:
     return f"{run_id}-resume-{number}"
 
 
+def item_of(unit: str, session: int | None) -> str:
+    """The runner's key of one unit to deliver: the task id, or <sequence id>#s<session> (a unit id holds no #)."""
+    return unit if session is None else f"{unit}#s{session}"
+
+
+def split_item(item: str) -> tuple[str, int | None]:
+    """The unit id and the session of a runner key (item_of's inverse)."""
+    unit, mark, number = item.rpartition("#s")
+    return (unit, int(number)) if mark else (item, None)
+
+
 def read_images(path: Path) -> frozenset[tuple[str, str]]:
     """Service images by digest from a JSON file: a list of service and digest, or a map from service to digest."""
     try:
@@ -291,6 +346,11 @@ def summary_path(out: Path) -> Path:
 
 def journal_path(out: Path) -> Path:
     return out.with_name(f"{out.stem}.journal.json")
+
+
+def sequence_result_path(out: Path) -> Path:
+    """The a4-sequence-result/1 file of a sequence configuration's pass, beside its rows file."""
+    return out.with_name(f"{out.stem}.sequences.json")
 
 
 def _decimal(value: object) -> Decimal:
@@ -516,6 +576,24 @@ class Stack(Protocol):
     def leaks(self, text: str) -> list[str]: ...
 
     def describe(self) -> dict[str, Any]: ...
+
+
+class SequenceStack(Stack, Protocol):
+    """A stack that also reads back the memory rows of sequence cases, for the recall checks of specification 7.2."""
+
+    def memory_back(self, case_ids: Sequence[str], vendors: Mapping[str, Any]) -> dict[str, Any]: ...
+
+
+# A read-back that read nothing (sequences.read_back's keys).
+EMPTY_BACK: dict[str, Any] = {
+    "facts": [],
+    "all_facts": [],
+    "case_vendors": {},
+    "recalls": [],
+    "precedents": [],
+    "statuses": {},
+    "plans": [],
+}
 
 
 class HttpStack:
@@ -792,6 +870,19 @@ class ComposeStack(HttpStack):
             by_source={name: {**entry, "cost_usd": str(entry["cost_usd"])} for name, entry in by_source.items()},
         )
 
+    def memory_back(self, case_ids: Sequence[str], vendors: Mapping[str, Any]) -> dict[str, Any]:
+        """The sequence cases' memory rows as eval_ro (sequences.read_back), or none when the database cannot be
+        read."""
+        from . import sequences
+
+        method = "evals/harness/sequences.py read_back as eval_ro through --database-url"
+        try:
+            back = sequences.read_back(self.database_url, list(case_ids), connect=self.connect)
+        except Exception as error:  # an unreadable database leaves the recall checks unread; it never stops the run
+            reason = f"{type(error).__name__}: {error}"[:300]
+            return {**EMPTY_BACK, "read_cases": [], "unread": dict.fromkeys(case_ids, reason), "method": method}
+        return {**back, "read_cases": sorted(case_ids), "precedents_read": True, "unread": {}, "method": method}
+
     def prepare(self, value: Any) -> Any:
         return value
 
@@ -868,6 +959,15 @@ class CloudStack(HttpStack):
             )
         return found
 
+    def memory_back(self, case_ids: Sequence[str], vendors: Mapping[str, Any]) -> dict[str, Any]:
+        """The sequence cases' memory rows: one execution of deploy/db_report.py memory per case, read back from
+        Cloud Logging (deployed.DeployedMode.read_memory) and put in read_back's shape (sequences.back_from_reports)."""
+        from . import sequences
+
+        reports, unread = self.mode.read_memory(list(case_ids))
+        method = "deploy/db_report.py memory as eval_ro, one execution of the migration job per case"
+        return {**sequences.back_from_reports(reports, vendors), "unread": unread, "method": method}
+
     def prepare(self, value: Any) -> Any:
         from .deployed import redacted_for_file
 
@@ -894,6 +994,7 @@ class CloudStack(HttpStack):
             "pacing": self.mode.pacer.as_json(),
             "usage_reads": self.mode.usage_reads,
             "export_executions": self.mode.executions,
+            "memory_reads": self.mode.memory_reads,
             "gcloud_reads": self.mode.live.reads,
         }
 
@@ -904,12 +1005,14 @@ class CloudStack(HttpStack):
 
 @dataclass
 class Entry:
-    """A task of the invocation that is being delivered, or delivered and not yet scored (the journal's entries)."""
+    """A task (or a sequence's session) of the invocation that is being delivered, or delivered and not yet scored
+    (the journal's entries)."""
 
     unit_id: str
     batch: int
     run_id: str
     invoice_sha256: str
+    session: int | None = None
     state: str = "submitting"
     resumption: str | None = None
     case_id: str | None = None
@@ -976,7 +1079,8 @@ def command_reset(argv: Sequence[str]) -> Reset:
 
 class CampaignRunner:
     """One configuration in one pass: the refusals, the batches and resets, the uploads, the rounds, the groups'
-    export and usage, the rows, the journal, the traces and the summary."""
+    export and usage, the rows, the journal, the traces and the summary; for a sequence configuration also the
+    session boundary, the counters' reset and the sequence result."""
 
     def __init__(
         self,
@@ -985,11 +1089,20 @@ class CampaignRunner:
         reset: Reset | None = None,
         scorer: Scorer | None = None,
         utc_now: Clock | None = None,
+        counters_reset: Reset | None = None,
+        boundary: Reset | None = None,
+        sleep: Sleep = time.sleep,
     ) -> None:
         self.settings = settings
         self.reset = reset
         self.scorer = scorer
         self.utc_now = utc_now or (lambda: datetime.datetime.now(datetime.UTC))
+        self.counters_reset = counters_reset
+        self.boundary = boundary
+        self.sleep = sleep
+        self.sequences: dict[str, dict[str, Any]] = {}
+        self.boundaries: list[dict[str, Any]] = []
+        self.sequence_result: dict[str, Any] | None = None
         self.manifest = settings.manifest
         self.configuration = settings.configuration
         self.set_label = settings.manifest.set_label
@@ -1019,10 +1132,14 @@ class CampaignRunner:
 
     # -- before the start ----------------------------------------------------------------------------------
 
-    def key(self, unit: str) -> tuple[str, int, str, int | None]:
-        return (self.configuration.id, self.settings.pass_number, unit, None)
+    @property
+    def runs_sequences(self) -> bool:
+        return self.configuration.unit == "sequence"
 
-    def request(self, unit: str) -> RunRequest:
+    def key(self, unit: str, session: int | None = None) -> tuple[str, int, str, int | None]:
+        return (self.configuration.id, self.settings.pass_number, unit, session)
+
+    def request(self, unit: str, session: int | None = None) -> RunRequest:
         return RunRequest(
             self.configuration.id,
             self.settings.pass_number,
@@ -1030,16 +1147,21 @@ class CampaignRunner:
             self.set_label,
             self.settings.images,
             self.settings.wiring,
+            session,
         )
 
-    def run_id(self, unit: str) -> str:
-        return run_id_for(self.manifest, self.configuration.id, self.settings.pass_number, unit)
+    def run_id(self, unit: str, session: int | None = None) -> str:
+        return run_id_for(self.manifest, self.configuration.id, self.settings.pass_number, unit, session)
+
+    def task_id(self, entry: Entry) -> str:
+        """The task id of an entry: the task itself, or the session's task of a sequence."""
+        return str(self.tasks[item_of(entry.unit_id, entry.session)]["task_id"])
 
     def prepare(self) -> None:
         """Every refusal before the start, the state of a restart and the spend; raises RefusalError."""
         settings = self.settings
-        if self.configuration.unit != "task":
-            raise RefusalError(f"{self.configuration.id} runs sequences; this runner runs task configurations only")
+        if self.configuration.unit not in campaign.UNITS:
+            raise RefusalError(f"{self.configuration.id} runs units of kind {self.configuration.unit}")
         if self.manifest.kind == "campaign" and self.set_label == campaign.SEALED and settings.closing_record is None:
             raise RefusalError(
                 "a run of the sealed set names the campaign's closing record (--closing-record), for R-5"
@@ -1054,14 +1176,17 @@ class CampaignRunner:
         ):
             raise RefusalError("the batch plan's digests differ from the manifest's (specification 13.4)")
         try:
-            self.batches = planned_batches(plan, self.configuration.unit_ids)
-            for _, units in self.batches:
-                for unit in units:
-                    self.run_id(unit)
-                    self.tasks[unit] = self._task(unit)
+            if self.runs_sequences:
+                self.batches = self._session_batches()
+            else:
+                self.batches = planned_batches(plan, self.configuration.unit_ids)
+                for _, units in self.batches:
+                    for unit in units:
+                        self.run_id(unit)
+                        self.tasks[unit] = self._task(unit)
         except CampaignError as error:
             raise RefusalError(str(error)) from error
-        probe = self.request(self.batches[0][1][0])
+        probe = self.request(*split_item(self.batches[0][1][0]))
         found = [
             refusal
             for refusal in campaign.refusals(probe, self.manifest, (), self._closed())
@@ -1086,6 +1211,55 @@ class CampaignRunner:
         if task.get("task_id") != unit or hashlib.sha256(pdf).hexdigest() != task["invoice_file"].get("sha256"):
             raise CampaignError(f"the task file or invoice of {unit} does not match its digest")
         return dict(task)
+
+    def _session_batches(self) -> list[tuple[int, list[str]]]:
+        """Batch 1 holds session 1 of every sequence and batch 2 session 2, each in the order of the configuration's
+        unit_ids in the manifest (the batch plan lists no sequence)."""
+        order = self._manifest_order()
+        for unit in order:
+            self.sequences[unit] = self._sequence(unit)
+            for number in SESSION_BATCHES.values():
+                self.run_id(unit, number)
+                self.tasks[item_of(unit, number)] = dict(self._session(unit, number)["task"])
+        return [(batch, [item_of(unit, number) for unit in order]) for batch, number in SESSION_BATCHES.items()]
+
+    def _manifest_order(self) -> list[str]:
+        for item in self.settings.document.get("configurations") or []:
+            if isinstance(item, Mapping) and item.get("id") == self.configuration.id:
+                listed = [str(unit) for unit in item.get("unit_ids") or []]
+                if len(set(listed)) == len(listed) and set(listed) == set(self.configuration.unit_ids):
+                    return listed
+        raise CampaignError(f"the manifest's document lists no unit ids for {self.configuration.id}")
+
+    def _session(self, unit: str, number: int) -> Mapping[str, Any]:
+        found = next(item for item in self.sequences[unit]["sessions"] if int(item["session"]) == number)
+        assert isinstance(found, Mapping)
+        return found
+
+    def _sequence(self, unit: str) -> dict[str, Any]:
+        """The sequence file of a unit, both sessions' tasks and gold present and each invoice matching its digest."""
+        path = self.settings.root / "evals" / "sequences" / self.set_label / f"{unit}.json"
+        try:
+            document = json.loads(path.read_text(encoding="ascii"))
+            sessions = {int(item["session"]): item for item in document["sessions"]}
+            tasks = {number: (sessions[number]["task"], sessions[number]["gold"]) for number in (1, 2)}
+            files = {
+                number: (self.settings.root / task["invoice_file"]["path"]).read_bytes()
+                for number, (task, _) in tasks.items()
+            }
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            raise CampaignError(
+                f"the sequence file or an invoice of {unit} cannot be read: {type(error).__name__}"
+            ) from error
+        if document.get("sequence_id") != unit or set(sessions) != {1, 2}:
+            raise CampaignError(f"the sequence file of {unit} does not hold that sequence with sessions 1 and 2")
+        for number, (task, gold) in tasks.items():
+            task_id = task.get("task_id")
+            if not isinstance(task_id, str) or not campaign.UNIT_ID.fullmatch(task_id) or not isinstance(gold, dict):
+                raise CampaignError(f"session {number} of {unit} names no task id or no gold")
+            if hashlib.sha256(files[number]).hexdigest() != task["invoice_file"].get("sha256"):
+                raise CampaignError(f"the invoice of session {number} of {unit} does not match its digest")
+        return dict(document)
 
     def _load_state(self) -> None:
         """The rows and journal of a restart with the same --out, and the delivered keys of earlier invocations."""
@@ -1116,10 +1290,11 @@ class CampaignRunner:
                 if entry.state == "submitting" or entry.case_id is None:
                     # A crash during the upload: the task did not reach intake as far as the runner knows (13.6).
                     self.rows.append(self._undelivered(entry))
-                    self.not_delivered.append({"unit_id": entry.unit_id, "reason": "the runner stopped during upload"})
+                    lost: dict[str, Any] = {"unit_id": entry.unit_id, "reason": "the runner stopped during upload"}
+                    self.not_delivered.append(lost if entry.session is None else {**lost, "session": entry.session})
                     continue
-                self.pending[entry.unit_id] = entry
-                self.guard.existing.add(self.key(entry.unit_id))
+                self.pending[item_of(entry.unit_id, entry.session)] = entry
+                self.guard.existing.add(self.key(entry.unit_id, entry.session))
         prefix = f"{self.manifest.campaign_id}-{self.manifest.sha256[:8]}-"
         for path in self.settings.campaign_files:
             if path.resolve() == out.resolve():
@@ -1153,8 +1328,8 @@ class CampaignRunner:
             )
 
     def todo(self) -> list[tuple[int, list[str]]]:
-        """The batches' units not yet delivered by this rows file nor waiting in its journal."""
-        delivered = {row.unit_id for row in self.rows if row.delivered} | set(self.pending)
+        """The batches' units (sessions) not yet delivered by this rows file nor waiting in its journal."""
+        delivered = {item_of(row.unit_id, row.session) for row in self.rows if row.delivered} | set(self.pending)
         found = []
         for batch, units in self.batches:
             left = [unit for unit in units if unit not in delivered]
@@ -1168,13 +1343,10 @@ class CampaignRunner:
         """Runs the invocation on the stack; returns the exit status."""
         self.stack = stack
         stack.open()
-        primary = models_of(stack.health)["primary"]
-        expected = (self.settings.document.get("models") or {}).get("primary")
-        if primary is not None and primary != expected:
-            raise RefusalError("desk's /health names another primary model than the manifest")
+        self.check_build()
         stack.mark_start()
         todo = self.todo()
-        self.skipped = [row.unit_id for row in self.rows if row.delivered]
+        self.skipped = [item_of(row.unit_id, row.session) for row in self.rows if row.delivered]
         self.remaining = sum(len(units) for _, units in todo)
         self.write_summary("running")
         self.finish_pending()
@@ -1192,6 +1364,8 @@ class CampaignRunner:
                 self.score_settled()
                 self.write_summary("running")
         self.score_settled()
+        if self.runs_sequences:
+            self.write_sequence_result()
         status = "stopped" if self.stopped is not None else "finished"
         self.save()
         self.write_summary(status)
@@ -1200,6 +1374,23 @@ class CampaignRunner:
         # A refused task (R-2: delivered by another rows file) is left too: this rows file does not hold it.
         left = [unit for _, units in self.todo() for unit in units]
         return 1 if self.stopped is not None or self.pending or left else 0
+
+    def check_build(self) -> None:
+        """What desk's /health shows of the build, against the manifest: the primary model id, and for a sequence
+        configuration the memory state (ABL-MEM runs memory ablated, the production wiring memory on)."""
+        assert self.stack is not None
+        health = self.stack.health
+        primary = models_of(health)["primary"]
+        expected = (self.settings.document.get("models") or {}).get("primary")
+        if primary is not None and primary != expected:
+            raise RefusalError("desk's /health names another primary model than the manifest")
+        if not self.runs_sequences:
+            return
+        memory = health.get("memory")
+        if self.configuration.id == "ABL-MEM" and not str(memory or "").startswith("ablated"):
+            raise RefusalError(f"ABL-MEM runs memory ablated, and desk's /health reads memory {memory!r}")
+        if self.settings.wiring == PRODUCTION_WIRING and memory is not None and memory != "on":
+            raise RefusalError(f"{self.configuration.id} runs memory on, and desk's /health reads memory {memory!r}")
 
     def finish_pending(self) -> None:
         """A restart: the journal's open cases settle, and every delivered task is scored, before any reset."""
@@ -1210,19 +1401,22 @@ class CampaignRunner:
         self.score_settled()
 
     def reset_before(self, batch: int, units: Sequence[str]) -> bool:
-        """The reset before a task batch (13.4); False stops the invocation."""
+        """The reset before a task batch or a session-1 batch (13.4), or the boundary and the counters' reset before
+        a session-2 batch; False stops the invocation."""
+        if self.runs_sequences and SESSION_BATCHES.get(batch) == 2:
+            return self.session_boundary(batch, units)
         resumed = len(units) < len(dict(self.batches)[batch])
         if self.settings.no_reset:
-            self.resets.append({"batch": batch, "reset": "skipped: --no-reset"})
+            self.resets.append(self._reset_record(batch, reset="skipped: --no-reset"))
             return True
         if resumed:
-            self.resets.append({"batch": batch, "reset": "not run: the batch is resumed part way"})
+            self.resets.append(self._reset_record(batch, reset="not run: the batch is resumed part way"))
             return True
         if self.pending:
             self.score_settled()
             if self.pending:
                 self.stopped = "a delivered run is not scored yet; a reset would remove its case"
-                self.resets.append({"batch": batch, "reset": "not run", "reason": self.stopped})
+                self.resets.append(self._reset_record(batch, reset="not run", reason=self.stopped))
                 return False
         if self.reset is None:
             self.stopped = "no reset command"
@@ -1230,10 +1424,96 @@ class CampaignRunner:
         began = time.monotonic()
         status = self.reset(batch)
         self.resets.append(
-            {"batch": batch, "reset": "run", "exit_status": status, "seconds": round(time.monotonic() - began, 3)}
+            self._reset_record(batch, reset="run", exit_status=status, seconds=round(time.monotonic() - began, 3))
         )
         if status != 0:
             self.stopped = f"the reset before batch {batch} exited {status}"
+            return False
+        return True
+
+    def _reset_record(self, batch: int, **values: Any) -> dict[str, Any]:
+        """A reset entry of the summary; a sequence configuration's entries name the kind (full or counters)."""
+        if not self.runs_sequences:
+            return {"batch": batch, **values}
+        kind = "counters" if SESSION_BATCHES.get(batch) == 2 else "full"
+        return {"batch": batch, "session": SESSION_BATCHES.get(batch), "kind": kind, **values}
+
+    def session_boundary(self, batch: int, units: Sequence[str]) -> bool:
+        """Before the session-2 batch (7.2; 13.4): the session boundary unless the batch is resumed part way (the
+        boundary command, the wait for another process start, new sign-ins), then the counters' reset."""
+        assert self.stack is not None
+        record: dict[str, Any] = {"batch": batch, "session": 2}
+        self.boundaries.append(record)
+        if len(units) < len(dict(self.batches)[batch]):
+            record["boundary"] = "not run: the session-2 batch is resumed part way"
+        else:
+            before = self.stack.health.get("process_started_at")
+            record["process_started_at_before"] = before
+            if self.boundary is None:
+                record["boundary_command"] = "not given: no process restart between the sessions"
+                self.stack.open()
+            else:
+                began = time.monotonic()
+                status = self.boundary(batch)
+                record["boundary_command"] = {"exit_status": status, "seconds": round(time.monotonic() - began, 3)}
+                if status != 0:
+                    self.stopped = f"the boundary command before session 2 exited {status}"
+                    return False
+                if not self.reopen_after_restart(before, record):
+                    return False
+            record["sign_in"] = "the clerk and the controller signed in anew"
+            record["process_started_at_after"] = self.stack.health.get("process_started_at")
+            self.check_build()
+        return self.counters_reset_before(batch)
+
+    def reopen_after_restart(self, before: Any, record: dict[str, Any]) -> bool:
+        """After the boundary command: signs in anew until desk's /health names another process start; False (and
+        the invocation stops) when it never does within BOUNDARY_POLLS reads."""
+        assert self.stack is not None
+        reason = "desk's /health names no process start"
+        for attempt in range(BOUNDARY_POLLS):
+            if attempt:
+                self.sleep(BOUNDARY_POLL_SECONDS)
+            try:
+                self.stack.open()
+            except Exception as error:  # the services may still be restarting; the next read tells
+                reason = f"desk did not answer: {type(error).__name__}"
+                continue
+            after = self.stack.health.get("process_started_at")
+            if after is not None and after != before:
+                record["health_reads"] = attempt + 1
+                return True
+            reason = "desk's /health names the same process start"
+        record["health_reads"] = BOUNDARY_POLLS
+        self.stopped = f"after the boundary command, {reason}"
+        return False
+
+    def counters_reset_before(self, batch: int) -> bool:
+        """The limit counters' reset before a session-2 batch: the command, or a wait past the ingress window."""
+        if self.settings.no_reset:
+            self.resets.append(self._reset_record(batch, reset="skipped: --no-reset"))
+            return True
+        began = time.monotonic()
+        if self.counters_reset is None:
+            self.sleep(COUNTER_WAIT_SECONDS)
+            self.resets.append(
+                self._reset_record(
+                    batch, reset="run", method=f"a wait of {COUNTER_WAIT_SECONDS} s past the ingress window"
+                )
+            )
+            return True
+        status = self.counters_reset(batch)
+        self.resets.append(
+            self._reset_record(
+                batch,
+                reset="run",
+                method="--counters-reset-command",
+                exit_status=status,
+                seconds=round(time.monotonic() - began, 3),
+            )
+        )
+        if status != 0:
+            self.stopped = f"the counters' reset before batch {batch} exited {status}"
             return False
         return True
 
@@ -1245,25 +1525,40 @@ class CampaignRunner:
         queue = list(chunk)
         while queue or self.open_entries():
             while queue and len(self.open_entries()) < self.settings.concurrency:
-                unit = queue.pop(0)
+                item = queue.pop(0)
                 self.remaining -= 1
-                self.submit(batch, unit)
+                self.submit(batch, item)
             if self.open_entries():
                 self.round()
 
-    def submit(self, batch: int, unit: str) -> None:
-        """Admits and uploads one task; a task not delivered is recorded and delivered once more (13.6)."""
+    def session_one_delivered(self, unit: str) -> bool:
+        """Whether session 1 of a sequence has a delivered run in this rows file or its journal."""
+        entry = self.pending.get(item_of(unit, 1))
+        if entry is not None and entry.case_id is not None and entry.state != "submitting":
+            return True
+        return any(row.delivered and row.unit_id == unit and row.session == 1 for row in self.rows)
+
+    def submit(self, batch: int, item: str) -> None:
+        """Admits and uploads one task (or a sequence's session); a task not delivered is recorded and delivered once
+        more (13.6). A session 2 whose session 1 has no delivered run is refused and not uploaded."""
         assert self.stack is not None
-        request = self.request(unit)
+        unit, session = split_item(item)
+        request = self.request(unit, session)
+        if session == 2 and not self.session_one_delivered(unit):
+            reason = f"session 1 of {unit} has no delivered run in this rows file; session 2 needs the world it leaves"
+            self.refused.append({"unit_id": unit, "session": 2, "rule": SESSION_1_MISSING, "reason": reason})
+            self.save()
+            return
         try:
             self.guard.admit(request)
         except CampaignRefusalError as refusal:
-            self.refused.append({"unit_id": unit, "rule": refusal.rule, "reason": refusal.reason})
+            refused: dict[str, Any] = {"unit_id": unit, "rule": refusal.rule, "reason": refusal.reason}
+            self.refused.append(refused if session is None else {**refused, "session": session})
             self.save()
             return
-        task = self.tasks[unit]
+        task = self.tasks[item]
         pdf = (self.settings.root / task["invoice_file"]["path"]).read_bytes()
-        run_id = self.run_id(unit)
+        run_id = self.run_id(unit, session)
         earlier = sum(1 for row in self.rows if row.key == request.key and not row.delivered)
         form = {
             "clerk_instruction": str(task["clerk_instruction"]),
@@ -1277,11 +1572,12 @@ class CampaignRunner:
                 batch=batch,
                 run_id=run_id,
                 invoice_sha256=str(task["invoice_file"]["sha256"]),
+                session=session,
                 resumption=resumption_id(run_id, earlier) if earlier else None,
             )
             before = self.stack.statuses()
             entry.started_utc = _stamp(self.utc_now())
-            self.pending[unit] = entry
+            self.pending[item] = entry
             self.save()
             try:
                 answer = self.stack.upload(pdf, form)
@@ -1301,17 +1597,16 @@ class CampaignRunner:
                     self.settle(entry, entry.intake_status, finished=True)
                 self.save()
                 return
-            del self.pending[unit]
+            del self.pending[item]
             self.rows.append(self._undelivered(entry))
-            self.not_delivered.append(
-                {
-                    "unit_id": unit,
-                    "run_id": run_id,
-                    "resumption": entry.resumption,
-                    "http_status": answer.get("http_status"),
-                    "error": answer.get("error"),
-                }
-            )
+            lost: dict[str, Any] = {
+                "unit_id": unit,
+                "run_id": run_id,
+                "resumption": entry.resumption,
+                "http_status": answer.get("http_status"),
+                "error": answer.get("error"),
+            }
+            self.not_delivered.append(lost if session is None else {**lost, "session": session})
             # No run id was taken: the intake did not accept the task, so R-2 admits it once more.
             self.guard.existing.discard(request.key)
             earlier += 1
@@ -1372,6 +1667,7 @@ class CampaignRunner:
                 "configuration": self.configuration.id,
                 "pass_number": self.settings.pass_number,
                 "unit_id": entry.unit_id,
+                **({} if entry.session is None else {"session": entry.session}),
                 "source": "desk /cases/<case>/trace.json as the clerk reads it (the trace panel's columns)",
                 "trace": body,
             }
@@ -1383,31 +1679,50 @@ class CampaignRunner:
         settled = [entry for entry in self.pending.values() if entry.state == "settled"]
         if not settled:
             return
-        snapshots, unread = self.stack.export([(entry.unit_id, entry.invoice_sha256) for entry in settled])
+        snapshots, unread = self.stack.export([(self.task_id(entry), entry.invoice_sha256) for entry in settled])
         usage = self.stack.usage([(entry.run_id, str(entry.case_id)) for entry in settled], self.delivered)
         present = {task: snapshot for task, snapshot in snapshots.items() if isinstance(snapshot.get("case"), dict)}
         scores = self._score(present) if present else {"tasks": {}}
         for entry in settled:
-            score = scores.get("tasks", {}).get(entry.unit_id)
-            if entry.unit_id not in present or score is None:
-                reason = unread.get(entry.unit_id) or (
+            task_id = self.task_id(entry)
+            item = item_of(entry.unit_id, entry.session)
+            score = scores.get("tasks", {}).get(task_id)
+            if task_id not in present or score is None:
+                reason = unread.get(task_id) or (
                     "the snapshot holds no case: the database no longer holds the upload"
-                    if entry.unit_id in snapshots
+                    if task_id in snapshots
                     else "no score"
                 )
-                self.unscored[entry.unit_id] = reason
+                self.unscored[item] = reason
                 continue
-            self.rows.append(self.row_for(entry, present[entry.unit_id], score, usage))
-            del self.pending[entry.unit_id]
-            self.unscored.pop(entry.unit_id, None)
+            self.rows.append(self.row_for(entry, present[task_id], score, usage))
+            del self.pending[item]
+            self.unscored.pop(item, None)
         self.save()
 
     def _score(self, snapshots: dict[str, Any]) -> dict[str, Any]:
         if self.scorer is not None:
             return self.scorer(self.set_label, snapshots)
+        if self.runs_sequences:
+            return self._score_sessions(snapshots)
         from .score import score_snapshots
 
         return score_snapshots(self.set_label, snapshots)
+
+    def _score_sessions(self, snapshots: dict[str, Any]) -> dict[str, Any]:
+        """Each session's snapshot scored against that session's gold in the sequence file (sequences.py)."""
+        from . import sequences
+
+        sessions = {
+            str(self._session(unit, number)["task"]["task_id"]): self._session(unit, number)
+            for unit in self.sequences
+            for number in SESSION_BATCHES.values()
+        }
+        tasks: dict[str, Any] = {}
+        for task_id, snapshot in snapshots.items():
+            item = sessions[task_id]
+            tasks[task_id] = {"class": item["gold"].get("class"), **sequences.session_result(item, snapshot)}
+        return {"tasks": tasks}
 
     def row_for(
         self, entry: Entry, snapshot: Mapping[str, Any], score: Mapping[str, Any], usage: Mapping[str, CaseUsage] | None
@@ -1441,6 +1756,7 @@ class CampaignRunner:
             run_id=entry.run_id,
             delivered=True,
             task_class=score.get("class") if isinstance(score.get("class"), str) else None,
+            session=entry.session,
             resumption=entry.resumption,
             case_id=entry.case_id,
             build_id=health.get("build_id") if isinstance(health.get("build_id"), str) else None,
@@ -1472,6 +1788,7 @@ class CampaignRunner:
             concurrency=self.settings.concurrency,
             run_id=entry.run_id,
             delivered=False,
+            session=entry.session,
             resumption=entry.resumption,
             images=dict(sorted(self.settings.images)),
             wiring=self.settings.wiring,
@@ -1556,7 +1873,13 @@ class CampaignRunner:
             "not_delivered": self.not_delivered,
             "adopted_from_queue": self.adopted,
             "pending": [
-                {"unit_id": entry.unit_id, "run_id": entry.run_id, "state": entry.state, "case_id": entry.case_id}
+                {
+                    "unit_id": entry.unit_id,
+                    **({} if entry.session is None else {"session": entry.session}),
+                    "run_id": entry.run_id,
+                    "state": entry.state,
+                    "case_id": entry.case_id,
+                }
                 for entry in self.pending.values()
             ],
             "unscored": self.unscored,
@@ -1574,7 +1897,94 @@ class CampaignRunner:
             "traces": {"directory": "traces", "files": sum(1 for row in delivered if row.trace_ids)},
             "stack": stack.describe() if stack is not None else None,
         }
+        if self.runs_sequences:
+            value["boundaries"] = self.boundaries
+            value["sequence_result"] = self.sequence_result
         write_result(summary_path(self.out), stack.prepare(value) if stack is not None else value)
+
+    def write_sequence_result(self) -> None:
+        """The pass's a4-sequence-result/1 file (beside the rows file): the scores of specification 7.2 from the
+        sessions' rows, with the memory rows of the cases of every sequence whose sessions are both delivered read
+        back through the stack; scripts/m11_judges.py mem-16 joins it to the rows by the session-2 case id."""
+        from . import sequences
+
+        assert self.stack is not None
+        rows = {item_of(row.unit_id, row.session): row for row in self.rows if row.delivered}
+        case_of: dict[str, str] = {}
+        results: dict[str, dict[str, Any]] = {}
+        run_ids: dict[str, str] = {}
+        for item, task in self.tasks.items():
+            row = rows.get(item)
+            entry = self.pending.get(item)
+            task_id = str(task["task_id"])
+            if row is not None:
+                case_of[task_id] = str(row.case_id)
+                run_ids[task_id] = row.run_id
+                verdict = [{"oracle": name, "passed": passed} for name, passed in sorted(row.oracle_verdict.items())]
+                results[task_id] = {"strict_success": bool(row.strict_success), "fields": verdict}
+            elif entry is not None and entry.case_id is not None:
+                case_of[task_id] = str(entry.case_id)
+                run_ids[task_id] = entry.run_id
+        if not case_of:
+            return
+        both = [
+            unit
+            for unit in self.sequences
+            if all(str(self._session(unit, number)["task"]["task_id"]) in case_of for number in (1, 2))
+        ]
+        wanted = [case_of[str(self._session(unit, number)["task"]["task_id"])] for unit in both for number in (1, 2)]
+        vendors = {
+            case_of[str(self._session(unit, number)["task"]["task_id"])]: (
+                self._session(unit, number)["gold"].get("invoice") or {}
+            ).get("vendor_code")
+            for unit in both
+            for number in (1, 2)
+        }
+        stack: Any = self.stack
+        if wanted and hasattr(stack, "memory_back"):
+            back = stack.memory_back(wanted, vendors)
+        else:
+            reason = "no sequence has both sessions delivered" if not wanted else "the stack reads no memory rows"
+            back = {**EMPTY_BACK, "read_cases": [], "unread": dict.fromkeys(wanted, reason), "method": None}
+        memory = self.stack.health.get("memory")
+        ablated = str(memory or "").startswith("ablated")
+        documents = [self.sequences[unit] for unit in self.sequences]
+        scores = sequences.score_results(documents, results, back, ablated, case_of)
+        value: dict[str, Any] = {
+            "schema": sequences.SCHEMA,
+            "set": self.set_label,
+            "campaign_id": self.manifest.campaign_id,
+            "manifest_sha256": self.manifest.sha256,
+            "configuration": self.configuration.id,
+            "pass_number": self.settings.pass_number,
+            "topology": self.configuration.topology,
+            "wiring": self.settings.wiring,
+            "label": "result of record" if self.settings.wiring == PRODUCTION_WIRING else "test-only wiring",
+            "memory": memory,
+            "ablated": ablated,
+            "models": models_of(self.stack.health),
+            "build_id": self.stack.health.get("build_id"),
+            "controller_rule": CONTROLLER_RULE_ID,
+            "run_ids": dict(sorted(run_ids.items())),
+            "rows_file": self.out.name,
+            "boundaries": self.boundaries,
+            "complete": not scores["unscored_sessions"] and len(both) == len(self.sequences),
+            "read_back": {
+                "method": back.get("method"),
+                "cases_read": len(back.get("read_cases") or []),
+                "precedents_read": back.get("precedents_read") is not False,
+                "unread": dict(sorted((back.get("unread") or {}).items())),
+            },
+            "harness_database_writes": 0,
+            "scores": scores,
+        }
+        path = sequence_result_path(self.out)
+        write_result(path, self.stack.prepare(value))
+        self.sequence_result = {
+            "file": path.name,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "complete": value["complete"],
+        }
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1618,8 +2028,9 @@ def close(
     paths: list[Path] = []
     for path in rows_files:
         paths.append(path.resolve())
-        if summary_path(path).exists():
-            paths.append(summary_path(path).resolve())
+        for beside in (summary_path(path), sequence_result_path(path)):
+            if beside.exists():
+                paths.append(beside.resolve())
         for row in load_rows(path):
             paths += [(path.parent / trace).resolve() for trace in row.trace_ids if (path.parent / trace).exists()]
     paths = sorted(set(paths))
@@ -1680,7 +2091,7 @@ def parser() -> argparse.ArgumentParser:
     build.add_argument("--rerun-seed")
     build.add_argument("--rerun-size", type=int)
 
-    run = commands.add_parser("run", help="run one task configuration in one pass")
+    run = commands.add_parser("run", help="run one task or sequence configuration in one pass")
     run.add_argument("--manifest", required=True, type=Path)
     run.add_argument("--configuration", required=True)
     run.add_argument("--pass", dest="pass_number", required=True, type=int)
@@ -1689,8 +2100,20 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--gate", required=True)
     run.add_argument("--ceiling-usd", required=True, type=_positive_decimal, help="this invocation's spend ceiling")
     resets = run.add_mutually_exclusive_group(required=True)
-    resets.add_argument("--reset-command", help="the full reset before each task batch, as an argv string")
+    resets.add_argument(
+        "--reset-command", help="the full reset before each task batch and session-1 batch, as an argv string"
+    )
     resets.add_argument("--no-reset", action="store_true", help="skip the resets (recorded in the summary)")
+    run.add_argument(
+        "--counters-reset-command",
+        help="sequences: the limit counters' reset before the session-2 batch, as an argv string; without it the"
+        f" runner waits {COUNTER_WAIT_SECONDS} s",
+    )
+    run.add_argument(
+        "--boundary-command",
+        help="sequences: run at the session boundary (such as new revisions with the same images), as an argv"
+        " string; the runner then waits for another process start on desk's /health",
+    )
     run.add_argument("--wiring-label", help="the test-only wiring label of the stack (BASE and the ablations)")
     run.add_argument("--campaign-spent", type=Path, action="append", default=[], help="an earlier rows file")
     run.add_argument("--campaign-ceiling-usd", type=_positive_decimal, default=M11_CEILING_USD)
@@ -1800,6 +2223,11 @@ def settings_from(arguments: argparse.Namespace, root: Path) -> Settings:
         raise RefusalError(f"--rate-per-minute is 1 to {RATE_LIMIT_PER_MINUTE}")
     if arguments.campaign_ceiling_usd > M11_CEILING_USD:
         raise RefusalError(f"--campaign-ceiling-usd may lower the M11 ceiling of {M11_CEILING_USD} USD, never raise it")
+    sequence_options = [arguments.counters_reset_command, arguments.boundary_command]
+    if configuration.unit != "sequence" and any(option is not None for option in sequence_options):
+        raise RefusalError("--counters-reset-command and --boundary-command are for sequence configurations")
+    if arguments.no_reset and arguments.counters_reset_command is not None:
+        raise RefusalError("--no-reset skips the counters' reset too; give no --counters-reset-command")
     images = read_images(arguments.live_images) if arguments.live_images is not None else configuration.images
     return Settings(
         manifest=manifest,
@@ -1828,6 +2256,9 @@ def main(
     reset: Reset | None = None,
     scorer: Scorer | None = None,
     utc_now: Clock | None = None,
+    counters_reset: Reset | None = None,
+    boundary: Reset | None = None,
+    sleep: Sleep | None = None,
 ) -> int:
     top = parser()
     arguments = top.parse_args(argv)
@@ -1850,6 +2281,8 @@ def main(
         return 0
     try:
         settings = settings_from(arguments, root)
+        counters_command = arguments.counters_reset_command
+        boundary_command = arguments.boundary_command
         runner = CampaignRunner(
             settings,
             reset=reset
@@ -1857,6 +2290,13 @@ def main(
             else (None if arguments.no_reset else command_reset(shlex.split(arguments.reset_command))),
             scorer=scorer,
             utc_now=utc_now,
+            counters_reset=counters_reset
+            if counters_reset is not None
+            else (command_reset(shlex.split(counters_command)) if counters_command else None),
+            boundary=boundary
+            if boundary is not None
+            else (command_reset(shlex.split(boundary_command)) if boundary_command else None),
+            sleep=sleep or time.sleep,
         )
         runner.prepare()
         stack = (stack_factory or live_stack)(arguments, settings, runner.effective_ceiling)

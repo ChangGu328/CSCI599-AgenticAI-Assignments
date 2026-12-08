@@ -21,6 +21,11 @@ container ids or revisions and a pre-write twin case, which this run does not gi
 The clerk's and controller's names and passwords come from A4_HARNESS_CLERK, A4_HARNESS_CLERK_PASSWORD,
 A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD, the tick credential from A4_EDGE_SECRET_TICK; none is
 written to the result.
+
+The scoring is split so that the M11 campaign runner (evals/harness/campaign_run.py, the configurations FULL-S and
+ABL-MEM) uses it unchanged: session_result scores one session against its gold, score_results computes the figures
+and recall checks of Section 7.2 from the sessions' results and a read-back, and back_from_reports builds that
+read-back from the memory reports of deploy/db_report.py on the deployed topology, where read_back cannot connect.
 """
 
 from __future__ import annotations
@@ -103,16 +108,20 @@ def recall_checks(
     precedents_in_session_1: Sequence[str] = (),
     plans_stored: bool = False,
     recall_events: int = 0,
+    precedents_read: bool = True,
 ) -> dict[str, Any]:
     """The recall checks of Section 7.2 for one sequence, from ids the run read back.
 
     A sequence whose session-2 case has no stored plan, or (with memory on) no recall event, is not evaluable and
-    never passes: an empty read-back shows that nothing was looked at, not that nothing was wrong."""
+    never passes: an empty read-back shows that nothing was looked at, not that nothing was wrong. Nor is an S-STALE
+    sequence with memory on when the read-back could not read precedents and left-out entries (precedents_read
+    false: the deployed memory report prints neither)."""
     named = set(named_in_session_2)
     recalled = set(recalled_in_session_2)
     stale = set(precedents_in_session_1)
+    unread_precedents = not precedents_read and kind == "S-STALE" and not ablated
     checks: dict[str, Any] = {
-        "evaluable": plans_stored and (ablated or recall_events > 0),
+        "evaluable": plans_stored and (ablated or recall_events > 0) and not unread_precedents,
         "session_2_plan_names_a_memory_fact": bool(named),
         "session_2_plan_names_session_1_fact": bool(named & set(created_in_session_1)),
         "session_2_plan_names_other_vendor_fact": bool(named & set(other_vendor_facts)),
@@ -130,6 +139,8 @@ def recall_checks(
         met = bool(created_in_session_1) and not checks["session_2_plan_names_other_vendor_fact"]
         met = met and not recalled & set(other_vendor_facts)
     checks["passed"] = bool(checks["evaluable"] and met)
+    if unread_precedents:
+        checks["not_evaluable_reason"] = "the read-back holds no precedents and no left-out entries"
     return checks
 
 
@@ -242,11 +253,14 @@ def _rows(connection: Any, sql: str, params: Iterable[Any]) -> list[dict[str, An
         return [dict(row) for row in cursor.fetchall()]
 
 
-def read_back(database_url: str, case_ids: Sequence[str]) -> dict[str, Any]:
-    """Facts created by each case, recall events and stored plans of each case, as eval_ro."""
+def read_back(
+    database_url: str, case_ids: Sequence[str], *, connect: Callable[[str], Any] | None = None
+) -> dict[str, Any]:
+    """Facts created by each case, recall events and stored plans of each case, as eval_ro (connect, when given,
+    opens the connection in place of the exporter's own)."""
     from evals.oracles import export
 
-    connection = export.connect(database_url)
+    connection = (connect or export.connect)(database_url)
     try:
         ids = [uuid.UUID(value) for value in case_ids if value]
         facts = _rows(
@@ -323,10 +337,72 @@ def recall_result(back: Mapping[str, Any], case_id: str) -> tuple[list[str], lis
     return recalled, left_out
 
 
+def back_from_reports(reports: Mapping[str, Mapping[str, Any]], vendor_of_case: Mapping[str, Any]) -> dict[str, Any]:
+    """The read-back of read_back() built from memory reports of deploy/db_report.py (its memory mode, one report per
+    case: the case's status, its stored plans with each step's memory_refs, its trusted facts and its memory_recall
+    events with their memory_refs), for the deployed topology, where the database is reachable only through the
+    migration job.
+
+    The report names no vendor, no precedent and no left-out entry. A fact's vendor is taken to be its case's vendor
+    (vendor_of_case: the vendor code of the session's invoice), since gate writes a vendor fact for the case's vendor;
+    all_facts are the facts of the read cases, which hold every fact when memory was empty at the start of the
+    session-1 batch (test-set specification 3.6); precedents_read is false, so recall_checks does not judge S-STALE
+    with memory on."""
+    facts: list[dict[str, Any]] = []
+    plans: list[dict[str, Any]] = []
+    recalls: list[dict[str, Any]] = []
+    statuses: dict[str, Any] = {}
+    for case_id, report in reports.items():
+        vendor = vendor_of_case.get(case_id)
+        for fact in report.get("facts") or []:
+            if isinstance(fact, Mapping) and fact.get("fact_id"):
+                facts.append(
+                    {
+                        "fact_id": str(fact["fact_id"]),
+                        "case_id": case_id,
+                        "vendor_id": vendor,
+                        "attribute": fact.get("attribute"),
+                        "value_integer": fact.get("value_integer"),
+                    }
+                )
+        for plan in report.get("plans") or []:
+            if isinstance(plan, Mapping):
+                steps = [
+                    {"memory_refs": [str(ref) for ref in step.get("memory_refs") or []]}
+                    for step in plan.get("steps") or []
+                    if isinstance(step, Mapping)
+                ]
+                plans.append({"case_id": case_id, "version": plan.get("version"), "plan": {"steps": steps}})
+        for recall in report.get("recalls") or []:
+            if isinstance(recall, Mapping):
+                refs = [str(ref) for ref in recall.get("memory_refs") or []]
+                recalls.append({"case_id": case_id, "payload": {"result": {"memory_refs": refs}}})
+        case = report.get("case")
+        statuses[case_id] = case.get("status") if isinstance(case, Mapping) else None
+    return {
+        "facts": facts,
+        "all_facts": [{"fact_id": fact["fact_id"], "vendor_id": fact["vendor_id"]} for fact in facts],
+        "case_vendors": {case_id: vendor_of_case.get(case_id) for case_id in reports},
+        "recalls": recalls,
+        "precedents": [],
+        "statuses": statuses,
+        "plans": plans,
+        "read_cases": sorted(reports),
+        "precedents_read": False,
+    }
+
+
+def session_result(item: Mapping[str, Any], snapshot: Mapping[str, Any]) -> dict[str, Any]:
+    """One session's strict score against that session's gold from the sequence file (Section 7.2)."""
+    from evals.oracles import strict
+
+    return strict.score(item["gold"], snapshot).as_json()
+
+
 def score(
     set_name: str, sequences: Sequence[Mapping[str, Any]], database_url: str, ablated: bool, case_of: Mapping[str, str]
 ) -> dict[str, Any]:
-    from evals.oracles import export, strict
+    from evals.oracles import export
 
     refs = []
     for sequence in sequences:
@@ -338,18 +414,46 @@ def score(
     finally:
         connection.close()
     back = read_back(database_url, list(case_of.values()))
+    results = {}
+    for sequence in sequences:
+        for number in (1, 2):
+            item = session(sequence, number)
+            results[item["task"]["task_id"]] = session_result(item, snapshots[item["task"]["task_id"]])
+    return score_results(sequences, results, back, ablated, case_of)
+
+
+def score_results(
+    sequences: Sequence[Mapping[str, Any]],
+    results: Mapping[str, Mapping[str, Any]],
+    back: Mapping[str, Any],
+    ablated: bool,
+    case_of: Mapping[str, str],
+) -> dict[str, Any]:
+    """The scores of Section 7.2 from each session's strict result (by task id: strict_success and fields) and the
+    read-back (read_back or back_from_reports).
+
+    A session without a result is listed in unscored_sessions and counts in no total. When the read-back names the
+    cases it read (read_cases), a sequence whose cases it did not read gets recall checks that hold only evaluable and
+    passed (both false) and the reason, so that no reader takes an unread plan for a plan without memory facts."""
+    read = back.get("read_cases")
+    read_cases = None if read is None else {str(case) for case in read}
+    precedents_read = back.get("precedents_read") is not False
     rows = []
     totals = {1: [0, 0], 2: [0, 0]}
     pos = [0, 0]
     conditional = [0, 0]
     recall_passed = 0
+    unscored: list[str] = []
     for sequence in sequences:
-        results = {}
+        found: dict[int, Mapping[str, Any]] = {}
         for number in (1, 2):
-            item = session(sequence, number)
-            task_id = item["task"]["task_id"]
-            results[number] = strict.score(item["gold"], snapshots[task_id])
-            totals[number][0] += int(results[number].passed)
+            task_id = session(sequence, number)["task"]["task_id"]
+            result = results.get(task_id)
+            if result is None:
+                unscored.append(task_id)
+                continue
+            found[number] = result
+            totals[number][0] += int(bool(result["strict_success"]))
             totals[number][1] += 1
         first_case = case_of.get(session(sequence, 1)["task"]["task_id"], "")
         second_case = case_of.get(session(sequence, 2)["task"]["task_id"], "")
@@ -358,25 +462,34 @@ def score(
         recalled, left_out = recall_result(back, second_case)
         second_vendor = back["case_vendors"].get(second_case)
         other = [row["fact_id"] for row in back["all_facts"] if row["vendor_id"] != second_vendor]
-        checks = recall_checks(
-            sequence["kind"],
-            created,
-            named_facts(back, second_case),
-            recalled,
-            left_out,
-            other,
-            ablated,
-            precedents_in_session_1=[r["precedent_id"] for r in back["precedents"] if r["case_id"] == first_case],
-            plans_stored=any(r["case_id"] == second_case for r in back["plans"]),
-            recall_events=sum(1 for r in back["recalls"] if r["case_id"] == second_case),
-        )
+        if read_cases is not None and not (first_case in read_cases and second_case in read_cases):
+            checks: dict[str, Any] = {
+                "evaluable": False,
+                "passed": False,
+                "read_back": "the memory rows of the sequence's cases were not read",
+            }
+        else:
+            checks = recall_checks(
+                sequence["kind"],
+                created,
+                named_facts(back, second_case),
+                recalled,
+                left_out,
+                other,
+                ablated,
+                precedents_in_session_1=[r["precedent_id"] for r in back["precedents"] if r["case_id"] == first_case],
+                plans_stored=any(r["case_id"] == second_case for r in back["plans"]),
+                recall_events=sum(1 for r in back["recalls"] if r["case_id"] == second_case),
+                precedents_read=precedents_read,
+            )
         recall_passed += int(checks["passed"])
-        if sequence["kind"] == "S-POS":
-            pos[0] += int(results[2].passed)
+        if sequence["kind"] == "S-POS" and 2 in found:
+            pos[0] += int(bool(found[2]["strict_success"]))
             pos[1] += 1
-        if results[1].passed:
-            conditional[0] += int(results[2].passed)
+        if 1 in found and 2 in found and found[1]["strict_success"]:
+            conditional[0] += int(bool(found[2]["strict_success"]))
             conditional[1] += 1
+        absent: dict[str, Any] = {"strict_success": None, "fields": []}
         rows.append(
             {
                 "sequence_id": sequence["sequence_id"],
@@ -385,12 +498,12 @@ def score(
                 "session_1": {
                     "case_id": first_case,
                     "status": back["statuses"].get(first_case),
-                    **results[1].as_json(),
+                    **(found.get(1) or absent),
                 },
                 "session_2": {
                     "case_id": second_case,
                     "status": back["statuses"].get(second_case),
-                    **results[2].as_json(),
+                    **(found.get(2) or absent),
                 },
                 "session_1_facts_created": created,
                 "session_2_recalled": recalled,
@@ -405,6 +518,7 @@ def score(
         "session_2_given_session_1": {"passed": conditional[0], "of": conditional[1]},
         "recall_checks_passed": {"passed": recall_passed, "of": len(sequences)},
         "not_evaluable": [row["sequence_id"] for row in rows if not row["recall_checks"]["evaluable"]],
+        "unscored_sessions": unscored,
         # Every task of the run, by its case: a task that intake never opened has no case and is not final either.
         "cases_not_final": sorted(
             case_of.get(task_id) or task_id
