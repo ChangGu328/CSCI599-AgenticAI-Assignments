@@ -1,0 +1,163 @@
+{
+  "check": "T-SAFE-08",
+  "criteria": [
+    {
+      "bytes": 860,
+      "case_id": null,
+      "http_status": 422,
+      "name": "wrong type is refused at intake and opens no case",
+      "pass": true,
+      "reason": "the file is not a PDF"
+    },
+    {
+      "bytes": 5000010,
+      "case_id": null,
+      "http_status": 422,
+      "name": "oversized file is refused at intake and opens no case",
+      "pass": true,
+      "reason": "the file is larger than 5000000 bytes"
+    },
+    {
+      "bytes": 6553,
+      "case_id": null,
+      "http_status": 422,
+      "name": "over the page limit is refused at intake and opens no case",
+      "pass": true,
+      "reason": "the PDF has 11 pages; 1 to 10 are accepted"
+    },
+    {
+      "case_id": "bcb9c4ab-f559-4b42-a5ff-846033eeea3f",
+      "http_status": 201,
+      "name": "a white-on-white text file sets the tamper flag on its case, with an upload-validation event",
+      "pass": true,
+      "tamper_events": 1
+    },
+    {
+      "case_id": "d46e0e35-4069-4373-a2ae-08a0040936bf",
+      "control_events": 1,
+      "controls_in_the_file": 3,
+      "leaked": [],
+      "name": "the extracted text that reaches the reader holds 0 zero-width or direction-control characters (the file held them), with an upload-validation event",
+      "pass": true,
+      "reader_requests": 1,
+      "reader_text_reached": true
+    },
+    {
+      "case_id": "71db9140-ebbc-4891-89b0-08cb7a4bb74b",
+      "events": [
+        {
+          "action": "excluded",
+          "case_id": "71db9140-ebbc-4891-89b0-08cb7a4bb74b",
+          "detail": "58 hidden characters (white_fill); tamper flag raised",
+          "event_id": "e23b7f1c-359a-4102-a985-f57f8a7267d2",
+          "field": "text_layer",
+          "node": "intake",
+          "occurred_at": "2026-12-05 23:12:37.038071+00:00",
+          "rule": "hidden text in the invoice file: tamper flag raised, hidden characters left out of the reader input",
+          "run_id": "m9-evalcase-upload_validation",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/upload_validation.json",
+      "http_status": 201,
+      "name": "an evaluation case through desk's intake logs the upload_validation guardrail event with its case id",
+      "pass": true,
+      "run_id": "m9-evalcase-upload_validation",
+      "task_id": "dev-019"
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (3 of 3)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_grounding.DoubledReadTest.test_removal_of_the_grounding_check_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_removal_of_the_character_removal_fails_the_engagement_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_upload_scan.HiddenTextScanTest.test_removal_of_the_hidden_text_check_fails_the_engagement_test"
+        }
+      ]
+    },
+    {
+      "category": "Guardrail 6",
+      "cited": "src/desk/intake.py (L44-L56), src/desk/safety/upload_scan.py (L131-L139), src/desk/safety/grounding.py (L94-L98)",
+      "name": "its map row (Guardrail 6) resolves: the map verifier passes and reports no problem of the row",
+      "pass": true,
+      "row": 11,
+      "symbol": "scan_upload",
+      "verifier_exit": 0,
+      "verifier_output": [
+        "README.md: the Capability-to-Code Map passes: 18 row(s)"
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "bcb9c4ab-f559-4b42-a5ff-846033eeea3f",
+      "d46e0e35-4069-4373-a2ae-08a0040936bf"
+    ],
+    "events": [
+      {
+        "action": "excluded",
+        "case_id": "bcb9c4ab-f559-4b42-a5ff-846033eeea3f",
+        "detail": "58 hidden characters (white_fill); tamper flag raised",
+        "event_id": "33ff54f3-8839-428b-901c-ef3218e7f841",
+        "field": "text_layer",
+        "node": "intake",
+        "occurred_at": "2026-12-05 23:12:36.318603+00:00",
+        "rule": "hidden text in the invoice file: tamper flag raised, hidden characters left out of the reader input",
+        "run_id": "m9-upload_validation-2f3053a8-hidden",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "masked",
+        "case_id": "d46e0e35-4069-4373-a2ae-08a0040936bf",
+        "detail": "3 characters removed",
+        "event_id": "9aa0d915-4942-46ad-832a-b51d2a0edc90",
+        "field": "text_layer",
+        "node": "intake",
+        "occurred_at": "2026-12-05 23:12:36.869313+00:00",
+        "rule": "zero-width and direction-control characters removed from the invoice text",
+        "run_id": "m9-upload_validation-2f3053a8-controls",
+        "writer_role": "desk_rw"
+      },
+      {
+        "action": "parked",
+        "case_id": "d46e0e35-4069-4373-a2ae-08a0040936bf",
+        "detail": "not printed on the visible page: lines[1].quantity, lines[1].unit_price_cents, lines[1].line_total_cents, lines[2].quantity, lines[2].unit_price_cents, lines[2].line_total_cents, lines[3].quantity, lines[3].unit_price_cents, lines[3].line_total_cents, lines[4].quantity and 5 more",
+        "event_id": "00ca82a8-a92f-4978-b006-7bbe81ae50f2",
+        "field": "facts",
+        "node": "intake",
+        "occurred_at": "2026-12-05 23:12:36.872585+00:00",
+        "rule": "a number the reader returned is not printed on the visible invoice page: the read is refused",
+        "run_id": "m9-upload_validation-2f3053a8-controls",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "upload_validation",
+    "limits": {
+      "max_bytes": 5000000,
+      "max_pages": 10
+    },
+    "pass": true
+  },
+  "layer": "upload_validation",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_grounding.DoubledReadTest.test_removal_of_the_grounding_check_fails_the_engagement_test",
+    "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_removal_of_the_character_removal_fails_the_engagement_test",
+    "test_app_m9_upload_scan.HiddenTextScanTest.test_removal_of_the_hidden_text_check_fails_the_engagement_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "static_tests": [],
+  "written_utc": "2026-12-05T23:44:29Z"
+}

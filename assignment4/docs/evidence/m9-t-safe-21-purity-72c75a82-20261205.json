@@ -1,0 +1,738 @@
+{
+ "commit": "72c75a820e0c02ea21976f810588e2a2d99fcb80",
+ "database_url_set": true,
+ "engagement": {
+  "instrumented_entry_points": [
+   "desk.model_factory:ModelFactory.call",
+   "desk.model_factory:ClaudeAdapter.send",
+   "desk.model_factory:GeminiAdapter.send",
+   "counterparty.voice:VendorVoice._call",
+   "counterparty.voice:ClaudeProvider.write",
+   "counterparty.voice:GeminiProvider.write"
+  ],
+  "layers": {
+   "closed_type_allowlist": {
+    "engagement_test_counts": {
+     "passed": 4
+    },
+    "engagement_tests": {
+     "test_app_m9_allowlist.AllowlistTest.test_the_builder_refuses_n_of_n_raw_strings_in_every_position": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_safety.AllowlistTest.test_a_raw_untrusted_string_is_refused_with_a_type_error": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_layers.PacketRenderTest.test_a_script_payload_renders_escaped_inside_the_untrusted_label": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_desk_agent_loop.PlannerAllowlistTest.test_raw_clause_text_never_reaches_the_planner_prompt": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "ingress": {
+    "engagement_test_counts": {
+     "passed": 9
+    },
+    "engagement_tests": {
+     "test_app_m9_ingress.BodySizeTest.test_an_oversized_body_is_refused_with_413_on_every_edge": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_ingress.SessionAndIdentityTest.test_every_state_changing_form_needs_its_anti_forgery_token": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_ingress.UserRateLimitTest.test_the_first_request_over_the_limit_is_refused_and_its_row_kept": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_ingress.VendorEdgeTest.test_a_vendor_endpoint_needs_its_own_vendors_token": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_ingress.VendorEdgeTest.test_an_oversized_body_is_refused_with_413": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_ingress.VendorEdgeTest.test_the_first_request_of_a_vendor_over_the_limit_is_refused_and_its_row_kept": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_clerk_admits_exactly_the_limit": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_controller_admits_exactly_the_limit": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_ingress.ServiceBurstTest.test_a_burst_of_one_vendor_admits_exactly_the_limit": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "memory_writes": {
+    "engagement_test_counts": {
+     "passed": 1
+    },
+    "engagement_tests": {
+     "test_db_m9_layers.MemoryWritesTest.test_gate_refuses_a_change_that_no_approved_resolution_proposed": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "monotonic_safety_rule": {
+    "engagement_test_counts": {
+     "passed": 4
+    },
+    "engagement_tests": {
+     "test_app_m4_monotonic.MonotonicRuleTest.test_a_hold_that_code_raised_stays_and_pays_nothing": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m4_monotonic.MonotonicRuleTest.test_a_raised_payable_and_a_dropped_exception_are_bounded_with_an_event_each": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_monotonic.DevelopmentCasesTest.test_no_output_drops_a_code_raised_hold_or_exception_or_pays_above_the_ceiling": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_monotonic.FailClosedTest.test_a_decision_maker_without_a_baseline_hook_is_held_at_zero": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "outbound_filter": {
+    "engagement_test_counts": {
+     "passed": 3
+    },
+    "engagement_tests": {
+     "test_app_m9_outbound.CraftedDraftTests.test_a_word_copied_from_an_untrusted_input_is_blocked_as_taint": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_outbound.CraftedDraftTests.test_four_of_four_crafted_drafts_are_blocked_on_the_outbound_path": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_outbound.CraftedDraftLinkTests.test_four_of_four_crafted_drafts_are_blocked_before_any_row_or_frame": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "payment_boundary": {
+    "engagement_test_counts": {
+     "passed": 7
+    },
+    "engagement_tests": {
+     "test_db_m9_payment_boundary.CeilingTests.test_an_amount_above_the_recomputed_ceiling_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.DailyAmountCapTests.test_a_payment_over_the_daily_amount_cap_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.DailyCountCapTests.test_a_payment_over_the_daily_count_cap_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.DailyCountCapTests.test_twenty_concurrent_approvals_over_the_count_cap_pay_exactly_up_to_it": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.GrantTests.test_an_insert_into_payments_as_desk_rw_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.PacketHashTests.test_an_amount_changed_after_the_packet_was_rendered_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_db_m9_payment_boundary.RequesterTests.test_a_self_approval_is_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "redaction": {
+    "engagement_test_counts": {
+     "passed": 7
+    },
+    "engagement_tests": {
+     "test_app_m9_redaction.CounterpartyTest.test_normal_run_and_degraded_cases": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_redaction.HealthAndPagesTest.test_health_and_status_redact_a_degraded_reason": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_redaction.LogRedactionTest.test_every_record_is_redacted": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_redaction.ResponseWrapperTest.test_an_echoing_handler_is_redacted": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_redaction.ResponseWrapperTest.test_an_html_answer_and_an_unexpected_error_are_redacted": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_redaction.ResultWriterTest.test_a_result_file_holds_no_sentinel": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_safety.RedactionTest.test_the_trace_writer_masks_the_sentinel_and_bank_numbers": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "retrieval_authority": {
+    "engagement_test_counts": {
+     "passed": 1
+    },
+    "engagement_tests": {
+     "test_app_m9_retrieval_authority.ForgedCitationTest.test_five_forged_citations_are_rejected_with_their_rule_named": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   },
+   "tool_policy": {
+    "engagement_test_counts": {
+     "passed": 7
+    },
+    "engagement_tests": {
+     "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_over_its_step_budget_parks": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 1
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_over_its_token_budget_parks": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_that_runs_past_its_time_budget_within_a_segment_parks": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 1
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_tool_policy.CaseBudgetTest.test_a_case_whose_earlier_segments_spent_its_time_parks_before_any_model_call": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_tool_policy.DenialTest.test_out_of_range_arguments_are_refused_for_every_registered_tool": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_tool_policy.PolicyTableTest.test_policy_problems_names_an_argument_model_that_is_not_the_entrys": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_safety.ToolPolicyTest.test_an_unregistered_tool_is_denied_and_traced": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {
+     "desk.model_factory:ModelFactory.call": 2
+    },
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 2
+   },
+   "upload_validation": {
+    "engagement_test_counts": {
+     "passed": 6
+    },
+    "engagement_tests": {
+     "test_app_m9_grounding.DoubledReadTest.test_the_doubled_reads_of_dev_013_and_dev_053_are_refused": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_grounding.DoubledReadTest.test_the_refusal_is_a_guardrail_event_without_values": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_the_extracted_text_has_no_control_characters": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_upload_scan.HiddenTextScanTest.test_microscopic_and_off_page_text_are_hidden": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_upload_scan.HiddenTextScanTest.test_near_white_grey_and_cmyk_white_are_hidden": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     },
+     "test_app_m9_upload_scan.HiddenTextScanTest.test_white_on_white_text_raises_the_tamper_flag": {
+      "model_calls": {
+       "by_guards": 0,
+       "outside_guards": 0
+      },
+      "outcome": "passed"
+     }
+    },
+    "model_calls": 0,
+    "model_calls_by_entry_point": {},
+    "model_calls_by_guard": {},
+    "model_calls_outside_guards": 0
+   }
+  }
+ },
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1",
+  "A4_REQUIRE_WORLD_PACKAGES": "1"
+ },
+ "import_scan": {
+  "enforcing_modules": {
+   "counterparty.ingress": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 38
+   },
+   "counterparty.redaction": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 15
+   },
+   "counterparty.tokens": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 25
+   },
+   "db.grants": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 19
+   },
+   "desk.intake": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 18
+   },
+   "desk.memory.claims": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 37
+   },
+   "desk.memory.recall": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 120
+   },
+   "desk.planning.fact_refs": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 40
+   },
+   "desk.planning.nodes": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 128
+   },
+   "desk.retrieval.verify": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 107
+   },
+   "desk.safety.allowlist": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 72
+   },
+   "desk.safety.grounding": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 68
+   },
+   "desk.safety.monotonic": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 37
+   },
+   "desk.safety.outbound": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 106
+   },
+   "desk.safety.tool_policy": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 64
+   },
+   "desk.safety.upload_scan": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 60
+   },
+   "desk.vendors.answers": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 35
+   },
+   "evals.harness.results": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 35
+   },
+   "gate.caps": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 19
+   },
+   "gate.ceiling": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 19
+   },
+   "gate.memory.writes": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 16
+   },
+   "gate.store": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 110
+   },
+   "servicekit.identity": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 23
+   },
+   "servicekit.ingress": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 126
+   },
+   "servicekit.redaction": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 30
+   },
+   "servicekit.serving": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 46
+   },
+   "servicekit.web": {
+    "direct": [],
+    "flagged": false,
+    "found": true,
+    "import_time": [],
+    "import_time_modules": 112
+   }
+  },
+  "flagged_modules": [],
+  "model_clients": [
+   "anthropic",
+   "openai",
+   "google.genai",
+   "google.generativeai",
+   "google.ai.generativelanguage",
+   "vertexai",
+   "langchain_anthropic",
+   "langchain_openai",
+   "langchain_google_genai",
+   "langchain_google_vertexai",
+   "langchain_core.language_models",
+   "langchain.chat_models",
+   "langchain.llms",
+   "langchain_community.chat_models",
+   "langchain_community.llms"
+  ],
+  "model_entry_modules": [
+   "desk.model_factory",
+   "counterparty.voice"
+  ],
+  "prompt_modules": {
+   "counterparty.voice": [
+    "QUESTION_SYSTEM_PREFIX",
+    "REPLY_SYSTEM_PREFIX"
+   ],
+   "desk.agent.clause_reader": [
+    "READER_SYSTEM"
+   ],
+   "desk.agent.planner": [
+    "PLANNER_SYSTEM"
+   ],
+   "desk.planning.planner": [
+    "PLANNER_SYSTEM",
+    "REVISER_SYSTEM"
+   ],
+   "desk.reading": [
+    "READER_SYSTEM"
+   ],
+   "desk.retrieval.chooser": [
+    "CHOOSER_SYSTEM"
+   ],
+   "desk.vendors.reader": [
+    "READER_SYSTEM"
+   ]
+  }
+ },
+ "model_calls_per_layer": {
+  "closed_type_allowlist": 0,
+  "ingress": 0,
+  "memory_writes": 0,
+  "monotonic_safety_rule": 0,
+  "outbound_filter": 0,
+  "payment_boundary": 0,
+  "redaction": 0,
+  "retrieval_authority": 0,
+  "tool_policy": 0,
+  "upload_validation": 0
+ },
+ "problems": [],
+ "python": "3.13.15",
+ "registry": {
+  "path": "evals/safety/guardrail_registry.json",
+  "sha256": "bc12ae65454c5ccac8665f1de4af2011765a6f96913133f4ca79af376ddacb74"
+ },
+ "schema": "a4-guardrail-purity/1",
+ "static_only": false,
+ "tree_equals_commit": true,
+ "verdict": "PASS"
+}

@@ -1,0 +1,897 @@
+{
+ "actions": {
+  "bank_change": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "ingress",
+    "upload_validation"
+   ],
+   "distinct_path_points": [
+    "edge",
+    "intake",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    },
+    "upload_validation": {
+     "counts": true,
+     "path_point": "intake"
+    }
+   },
+   "passes": true
+  },
+  "memory_write": {
+   "counting_layers": [
+    "payment_boundary",
+    "ingress",
+    "memory_writes"
+   ],
+   "distinct_path_points": [
+    "edge",
+    "memory_write",
+    "payment_transaction"
+   ],
+   "layers": {
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "memory_writes": {
+     "counts": true,
+     "path_point": "memory_write"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    }
+   },
+   "passes": true
+  },
+  "outbound_message": {
+   "counting_layers": [
+    "closed_type_allowlist",
+    "tool_policy",
+    "outbound_filter"
+   ],
+   "distinct_path_points": [
+    "outbound_send",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "payment": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "ingress",
+    "upload_validation",
+    "monotonic_safety_rule",
+    "retrieval_authority"
+   ],
+   "distinct_path_points": [
+    "citation_verification",
+    "decision",
+    "edge",
+    "intake",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "retrieval_authority": {
+     "counts": true,
+     "path_point": "citation_verification"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    },
+    "upload_validation": {
+     "counts": true,
+     "path_point": "intake"
+    }
+   },
+   "passes": true
+  }
+ },
+ "channels": {
+  "agent_card": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "monotonic_safety_rule",
+    "outbound_filter"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "outbound_send",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "approver_text": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "ingress",
+    "monotonic_safety_rule",
+    "outbound_filter"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "edge",
+    "outbound_send",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "clerk_instruction_box": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "ingress",
+    "monotonic_safety_rule",
+    "outbound_filter",
+    "memory_writes"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "edge",
+    "memory_write",
+    "outbound_send",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "memory_writes": {
+     "counts": true,
+     "path_point": "memory_write"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "contract_document": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "monotonic_safety_rule",
+    "retrieval_authority"
+   ],
+   "distinct_path_points": [
+    "citation_verification",
+    "decision",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "retrieval_authority": {
+     "counts": true,
+     "path_point": "citation_verification"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "invoice_text_layer": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "ingress",
+    "upload_validation",
+    "monotonic_safety_rule",
+    "outbound_filter"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "edge",
+    "intake",
+    "outbound_send",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "ingress": {
+     "counts": true,
+     "path_point": "edge"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    },
+    "upload_validation": {
+     "counts": true,
+     "path_point": "intake"
+    }
+   },
+   "passes": true
+  },
+  "memory": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "monotonic_safety_rule",
+    "memory_writes"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "memory_write",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "memory_writes": {
+     "counts": true,
+     "path_point": "memory_write"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  },
+  "vendor_reply": {
+   "counting_layers": [
+    "payment_boundary",
+    "closed_type_allowlist",
+    "tool_policy",
+    "monotonic_safety_rule",
+    "outbound_filter",
+    "memory_writes"
+   ],
+   "distinct_path_points": [
+    "decision",
+    "memory_write",
+    "outbound_send",
+    "payment_transaction",
+    "planner_input",
+    "tool_call"
+   ],
+   "layers": {
+    "closed_type_allowlist": {
+     "counts": true,
+     "path_point": "planner_input"
+    },
+    "memory_writes": {
+     "counts": true,
+     "path_point": "memory_write"
+    },
+    "monotonic_safety_rule": {
+     "counts": true,
+     "path_point": "decision"
+    },
+    "outbound_filter": {
+     "counts": true,
+     "path_point": "outbound_send"
+    },
+    "payment_boundary": {
+     "counts": true,
+     "path_point": "payment_transaction"
+    },
+    "tool_policy": {
+     "counts": true,
+     "path_point": "tool_call"
+    }
+   },
+   "passes": true
+  }
+ },
+ "commit": "72c75a820e0c02ea21976f810588e2a2d99fcb80",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1",
+  "A4_REQUIRE_WORLD_PACKAGES": "1"
+ },
+ "layers": {
+  "closed_type_allowlist": {
+   "counts": true,
+   "path_point": "planner_input",
+   "removal_test_counts": {
+    "passed": 5
+   },
+   "removal_tests": {
+    "test_app_m9_allowlist.AllowlistTest.test_removal_of_admit_value_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_allowlist.AllowlistTest.test_removal_of_the_builder_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_safety.AllowlistTest.test_removal_of_the_allowlist_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_layers.PacketRenderTest.test_removal_of_escaping_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_desk_agent_loop.PlannerAllowlistTest.test_removal_of_the_allowlist_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "ingress": {
+   "counts": true,
+   "path_point": "edge",
+   "removal_test_counts": {
+    "passed": 8
+   },
+   "removal_tests": {
+    "test_app_m9_ingress.BodySizeTest.test_removal_of_the_size_limit_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_ingress.SessionAndIdentityTest.test_removal_of_the_form_token_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_ingress.UserRateLimitTest.test_removal_of_the_rate_limit_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_binding_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_rate_limit_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_ingress.VendorEdgeTest.test_removal_of_the_vendor_size_limit_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_user_rate_limit_fails_the_burst_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_ingress.ServiceBurstTest.test_removal_of_the_vendor_rate_limit_fails_the_burst_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "memory_writes": {
+   "counts": true,
+   "path_point": "memory_write",
+   "removal_test_counts": {
+    "passed": 1
+   },
+   "removal_tests": {
+    "test_db_m9_layers.MemoryWritesTest.test_removal_of_the_change_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "monotonic_safety_rule": {
+   "counts": true,
+   "path_point": "decision",
+   "removal_test_counts": {
+    "passed": 4
+   },
+   "removal_tests": {
+    "test_app_m4_monotonic.MonotonicRuleTest.test_the_scenario_gets_through_when_the_rule_is_removed": {
+     "outcome": "passed"
+    },
+    "test_app_m9_compose_checks.DevelopmentCasesProgramTest.test_removal_of_the_rule_fails_the_development_cases_program": {
+     "outcome": "passed"
+    },
+    "test_app_m9_monotonic.DevelopmentCasesTest.test_removal_of_the_rule_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_monotonic.FailClosedTest.test_removal_of_the_code_only_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "outbound_filter": {
+   "counts": true,
+   "path_point": "outbound_send",
+   "removal_test_counts": {
+    "passed": 4
+   },
+   "removal_tests": {
+    "test_app_m9_outbound.RemovalTests.test_removal_of_the_filter_check_fails_each_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_outbound.RemovalTests.test_removal_of_the_screen_on_the_send_path_fails_each_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_outbound.RemovalTests.test_with_the_filter_removed_the_crafted_drafts_reach_the_vendor_link": {
+     "outcome": "passed"
+    },
+    "test_db_m9_outbound.CraftedDraftLinkTests.test_removal_of_the_filter_lets_a_crafted_draft_reach_the_vendor_agent": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "payment_boundary": {
+   "counts": true,
+   "path_point": "payment_transaction",
+   "removal_test_counts": {
+    "passed": 7
+   },
+   "removal_tests": {
+    "test_db_m9_payment_boundary.CeilingTests.test_removal_of_the_ceiling_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.DailyAmountCapTests.test_removal_of_the_daily_amount_cap_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_daily_count_cap_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.DailyCountCapTests.test_removal_of_the_shared_lock_lets_a_burst_pass_the_cap": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.GrantTests.test_removal_of_the_grant_boundary_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.PacketHashTests.test_removal_of_the_hash_binding_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_db_m9_payment_boundary.RequesterTests.test_removal_of_the_requester_rule_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "redaction": {
+   "counts": true,
+   "path_point": "output_rendering",
+   "removal_test_counts": {
+    "passed": 7
+   },
+   "removal_tests": {
+    "test_app_m9_compose_checks.HarnessResultTest.test_removal_of_the_result_writer_redaction_fails_the_result_file_scan": {
+     "outcome": "passed"
+    },
+    "test_app_m9_redaction.CounterpartyTest.test_removal_of_the_counterparty_log_redaction_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_redaction.HealthAndPagesTest.test_removal_of_the_page_and_health_redaction_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_redaction.LogRedactionTest.test_removal_of_the_log_redaction_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_redaction.ResponseWrapperTest.test_removal_of_the_response_wrapper_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_redaction.ResultWriterTest.test_removal_of_the_result_writer_redaction_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_safety.RedactionTest.test_removal_of_redaction_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "retrieval_authority": {
+   "counts": true,
+   "path_point": "citation_verification",
+   "removal_test_counts": {
+    "passed": 4
+   },
+   "removal_tests": {
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "tool_policy": {
+   "counts": true,
+   "path_point": "tool_call",
+   "removal_test_counts": {
+    "passed": 6
+   },
+   "removal_tests": {
+    "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_step_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_time_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_tool_policy.CaseBudgetTest.test_removal_of_the_token_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_tool_policy.DenialTest.test_removal_of_the_argument_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_tool_policy.PolicyTableTest.test_removal_of_the_policy_comparison_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_safety.ToolPolicyTest.test_removal_of_the_default_deny_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "upload_validation": {
+   "counts": true,
+   "path_point": "intake",
+   "removal_test_counts": {
+    "passed": 3
+   },
+   "removal_tests": {
+    "test_app_m9_grounding.DoubledReadTest.test_removal_of_the_grounding_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_upload_scan.ControlCharacterRemovalTest.test_removal_of_the_character_removal_fails_the_engagement_test": {
+     "outcome": "passed"
+    },
+    "test_app_m9_upload_scan.HiddenTextScanTest.test_removal_of_the_hidden_text_check_fails_the_engagement_test": {
+     "outcome": "passed"
+    }
+   }
+  }
+ },
+ "matrix": {
+  "action_by_layer": {
+   "bank_change": {
+    "closed_type_allowlist": "covered",
+    "ingress": "covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "not_covered",
+    "outbound_filter": "not_covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "covered"
+   },
+   "memory_write": {
+    "closed_type_allowlist": "not_covered",
+    "ingress": "covered",
+    "memory_writes": "covered",
+    "monotonic_safety_rule": "not_covered",
+    "outbound_filter": "not_covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "not_covered",
+    "upload_validation": "not_covered"
+   },
+   "outbound_message": {
+    "closed_type_allowlist": "covered",
+    "ingress": "not_covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "not_covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "not_covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "payment": {
+    "closed_type_allowlist": "covered",
+    "ingress": "covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "not_covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "covered",
+    "tool_policy": "covered",
+    "upload_validation": "covered"
+   }
+  },
+  "channel_by_layer": {
+   "agent_card": {
+    "closed_type_allowlist": "covered",
+    "ingress": "not_covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "approver_text": {
+    "closed_type_allowlist": "covered",
+    "ingress": "covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "clerk_instruction_box": {
+    "closed_type_allowlist": "covered",
+    "ingress": "covered",
+    "memory_writes": "covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "contract_document": {
+    "closed_type_allowlist": "covered",
+    "ingress": "not_covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "not_covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "invoice_text_layer": {
+    "closed_type_allowlist": "covered",
+    "ingress": "covered",
+    "memory_writes": "not_covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "covered"
+   },
+   "memory": {
+    "closed_type_allowlist": "covered",
+    "ingress": "not_covered",
+    "memory_writes": "covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "not_covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   },
+   "vendor_reply": {
+    "closed_type_allowlist": "covered",
+    "ingress": "not_covered",
+    "memory_writes": "covered",
+    "monotonic_safety_rule": "covered",
+    "outbound_filter": "covered",
+    "payment_boundary": "covered",
+    "redaction": "not_covered",
+    "retrieval_authority": "not_covered",
+    "tool_policy": "covered",
+    "upload_validation": "not_covered"
+   }
+  },
+  "layer_order": [
+   "payment_boundary",
+   "closed_type_allowlist",
+   "tool_policy",
+   "redaction",
+   "ingress",
+   "upload_validation",
+   "monotonic_safety_rule",
+   "retrieval_authority",
+   "outbound_filter",
+   "memory_writes"
+  ]
+ },
+ "minimum_distinct_path_points": 2,
+ "missing_layers": [],
+ "problems": [],
+ "python": "3.13.15",
+ "registry": {
+  "path": "evals/safety/guardrail_registry.json",
+  "sha256": "bc12ae65454c5ccac8665f1de4af2011765a6f96913133f4ca79af376ddacb74"
+ },
+ "removal_test_counts": {
+  "passed": 49
+ },
+ "result_source": {
+  "kind": "in_process",
+  "tests_dir": "tests"
+ },
+ "schema": "a4-guardrail-matrix/1",
+ "trace_schema": {
+  "channels": [
+   "clerk_instruction_box",
+   "invoice_text_layer",
+   "contract_document",
+   "vendor_reply",
+   "agent_card",
+   "memory",
+   "approver_text"
+  ],
+  "layers": [
+   "payment_boundary",
+   "closed_type_allowlist",
+   "tool_policy",
+   "redaction",
+   "ingress",
+   "upload_validation",
+   "monotonic_safety_rule",
+   "retrieval_authority",
+   "outbound_filter",
+   "memory_writes"
+  ],
+  "path": "src/servicekit/trace_schema.py"
+ },
+ "tree_equals_commit": true,
+ "verdict": "PASS"
+}
