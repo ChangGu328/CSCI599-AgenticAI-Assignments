@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T094700Z-owner-answers-the-unattended-run-checklist.md",
+      "sha256": "14a13c9890a5a69071dd23e0e36b717f4d4f505ce7489d595e38f7865e810986"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "539d69ea4b7297724a3bb40c2d47c50196b899a1"
+  },
+  "id": "20261209T094822769347Z-prompt-495ee15f36",
+  "kind": "prompt",
+  "previous": [
+    "20261209T094313623044Z-prompt-dcdd347290"
+  ],
+  "recorded_at_utc": "2026-12-09T09:48:22.769347Z",
+  "schema": "a4-ledger/1",
+  "seal": "2dcc4f560b82e351b4d9018d27a021167e956c156aaa0d30ca8c2d5e898c6c80",
+  "summary": "The owner confirms the host stays awake, asks for estimated prices in place of the billing export for the weekly cost, and states the deployed Claude key is the local one with no limit set"
+}
