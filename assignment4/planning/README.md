@@ -186,6 +186,7 @@ record's status cell names the later record and the part it changes.
 | [0184](decisions/0184-attack-round-2-moves-after-the-campaign-passes.md) | Attack round 2 moves after the campaign passes | accepted; the agent's recommendation under the owner's pre-approval |
 | [0185](decisions/0185-rows-run-while-the-campaign-host-slept.md) | Rows run while the campaign host slept | accepted; the agent's recommendation under the owner's pre-approval; ADR 0188 refines item 5 (the failure mode of a flagged full-system row) |
 | [0186](decisions/0186-the-weekly-cost-is-estimated-from-list-prices-and-measured-quantities.md) | The weekly cost is estimated from list prices and measured quantities | accepted; the owner's choice of estimates, the agent's method under the pre-approval |
+| [0187](decisions/0187-t-adv-08-is-waived-because-four-catalog-entries-have-no-counted-round-2-run.md) | T-ADV-08 is waived because four catalog entries have no counted round-2 run | accepted; the agent's recommendation under the owner's pre-approval |
 | [0188](decisions/0188-a-flagged-row-keeps-the-failure-mode-its-trace-shows.md) | A flagged row whose trace shows a system mechanism keeps that mechanism's failure mode | accepted; the agent's recommendation under the owner's pre-approval |
 | [0189](decisions/0189-t-plan-04-is-not-met-in-passes-1-and-3-and-is-waived-with-the-failure-stated.md) | T-PLAN-04 is not met in passes 1 and 3 and is waived with the failure stated | accepted; the agent's recommendation under the owner's pre-approval |
 
