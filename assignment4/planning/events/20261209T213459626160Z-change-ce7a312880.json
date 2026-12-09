@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-campaign-closing-20261209.json",
+      "sha256": "a586dd674ebd7ccad07c10e739c4ca45375d039b160bf410647cb9afa8280f9f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "4a13d09611439214df97fd820a37999450ec80f4"
+  },
+  "id": "20261209T213459626160Z-change-ce7a312880",
+  "kind": "change",
+  "previous": [
+    "20261209T213401824953Z-note-85988950d8"
+  ],
+  "recorded_at_utc": "2026-12-09T21:34:59.626160Z",
+  "schema": "a4-ledger/1",
+  "seal": "b578ecaae6d7fb1bbb92437e7ffa4e166047fd655ec8b6be14f56a5b4f923423",
+  "summary": "M11 campaign closing record: campaign_run close wrote evals/manifests/m11-closing.json after passes 1 to 3 (24 runs in the order that ran, 1410 rows, 1464 result files); its identical copy planning/evidence/m11-campaign-closing-20261209.json is pinned here for the freeze record."
+}
