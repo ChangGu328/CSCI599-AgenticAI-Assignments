@@ -104,6 +104,13 @@ class FlagTests(unittest.TestCase):
         self.assertEqual(self.run_flag(), 2)
         self.assertFalse(self.record.exists())
 
+    def test_a_row_without_a_start_time_writes_nothing(self) -> None:
+        broken = [{key: value for key, value in ROWS[0].items() if key != "started_utc"}, *ROWS[1:]]
+        self.rows_path.write_text(json.dumps({"schema": "a4-campaign-rows/1", "rows": broken}), encoding="utf-8")
+        self.assertEqual(self.run_flag(), 2)
+        self.assertFalse(self.record.exists())
+        self.assertFalse(self.out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -76,13 +76,20 @@ def flag(intervals_path: Path, rows_paths: list[Path], out_dir: Path, record_pat
     except (OSError, ValueError, KeyError) as error:
         print(f"unreadable input: {error}", file=sys.stderr)
         return 2
+    split = []
+    try:
+        for path, document in documents:
+            rows = document.get("rows") or []
+            marks = [flagged(row, intervals) for row in rows]
+            split.append((path, document, rows, marks))
+    except (KeyError, ValueError, TypeError) as error:
+        print(f"unreadable row: {error}", file=sys.stderr)
+        return 2
     groups: dict[str, dict[str, Any]] = {}
     files = []
-    for path, document in documents:
-        rows = document.get("rows") or []
-        kept, dropped = [], []
-        for row in rows:
-            (dropped if flagged(row, intervals) else kept).append(row)
+    for path, document, rows, marks in split:
+        kept = [row for row, mark in zip(rows, marks, strict=True) if not mark]
+        dropped = [row for row, mark in zip(rows, marks, strict=True) if mark]
         target = out_dir / path.parent.name / path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({**document, "rows": kept}, indent=1) + "\n", encoding="utf-8")
