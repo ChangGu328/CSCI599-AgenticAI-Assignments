@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T160500Z-owner-will-reconnect-power-later.md",
+      "sha256": "cd45072dc2e5a0ab5db3f0f9f64c47467aab80567816643de9954be4eb2f7e23"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "ca67166d4a0729a5f7f64728c262090dae7a201c"
+  },
+  "id": "20261209T160654746810Z-prompt-d60dee3285",
+  "kind": "prompt",
+  "previous": [
+    "20261209T095619707454Z-decision-91b0462e7c"
+  ],
+  "recorded_at_utc": "2026-12-09T16:06:54.746810Z",
+  "schema": "a4-ledger/1",
+  "seal": "48d140542f6bc728c8b75964e8025b3f1720908dca579e7d0e7e92ca4d5e58fa",
+  "summary": "The owner will reconnect the campaign host's power later and asks what must keep running."
+}
