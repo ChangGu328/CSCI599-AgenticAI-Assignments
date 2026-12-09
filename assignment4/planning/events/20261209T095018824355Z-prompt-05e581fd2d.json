@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T094900Z-owner-asks-to-continue-m11.md",
+      "sha256": "edaaaa872ac89a78230121942f0057060b4fdd6fcab44a95e1a3690bfeeddcdb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "fffa10c1e590f874598f0b9ae8cf38f8129f540a"
+  },
+  "id": "20261209T095018824355Z-prompt-05e581fd2d",
+  "kind": "prompt",
+  "previous": [
+    "20261209T094822769347Z-prompt-495ee15f36"
+  ],
+  "recorded_at_utc": "2026-12-09T09:50:18.824355Z",
+  "schema": "a4-ledger/1",
+  "seal": "e40f20337e05fe91aad213b0423848329bc741d3d1b8bca2659c7b35750804c6",
+  "summary": "The owner asks to continue M11 and deliver it for acceptance as soon as possible"
+}
