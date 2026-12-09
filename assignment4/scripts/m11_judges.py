@@ -464,9 +464,26 @@ def session_figures(
     return figures, problems
 
 
-def vendor_line(rows: Sequence[CampaignRow]) -> dict[str, Any]:
-    """The vendor agents' (counterparty) tokens and cost, their own line, never part of the desk's figure."""
+def vendor_line(rows: Sequence[CampaignRow], summaries: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """The vendor agents' (counterparty) tokens and cost, their own line, never part of the desk's figure.
+
+    The deployed usage read gives no per-case vendor figure, so its rows hold 0. When no row holds a vendor call and
+    the runner's summaries are given, the line is the sum of their vendor_window figures (every vendor-agent model
+    call in each invocation's window), labelled as such; per-session figures are then not available."""
     used = [row.usage for row in rows if row.usage is not None]
+    if summaries and not any(u.vendor_model_calls for u in used):
+        windows = [summary.get("vendor_window") or {} for summary in summaries]
+        return {
+            "label": "vendor agents (counterparty): not part of the desk's figure (ADR 0181 item 10)",
+            "source": "the runner summaries' vendor_window (every vendor-agent model call in each invocation's"
+            " window); the deployed usage read gives no per-case vendor figure",
+            "invocations": len(windows),
+            "calls": sum(int(w.get("model_calls", 0)) for w in windows),
+            "input_tokens": sum(int(w.get("input_tokens", 0)) for w in windows),
+            "output_tokens": sum(int(w.get("output_tokens", 0)) for w in windows),
+            "tokens": None,
+            "total_cost_usd": str(sum((Decimal(str(w.get("cost_usd", "0"))) for w in windows), Decimal())),
+        }
     values = [float(u.vendor_input_tokens + u.vendor_output_tokens) for u in used]
     return {
         "label": "vendor agents (counterparty): not part of the desk's figure (ADR 0181 item 10)",
@@ -484,6 +501,7 @@ def tokens_check(
     calls: Sequence[Mapping[str, Any]] | None,
     *,
     expect_sessions: int = EXPECTED_SESSIONS,
+    summaries: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The T-GATE-57 judgment: tokens per session over the FULL-T sessions of the three passes."""
     repeated = inputs.repeated_runs(rows)
@@ -513,6 +531,10 @@ def tokens_check(
         }
         for unit, number in sorted(expected - seen)
     ]
+    missing = [entry for entry in not_sessions if entry["reason"] == "no row"]
+    if missing:
+        # A session the campaign never delivered is not accounted for by listing it (rehearsal of 2026-12-09).
+        problems.append(f"{len(missing)} expected FULL-T sessions have no row")
     accounted = figures["n"] + len(figures["exclusions"]) + len(not_sessions)
     if accounted != len(expected):
         problems.append(f"{accounted} sessions are counted or listed, not the {len(expected)} expected")
@@ -528,7 +550,7 @@ def tokens_check(
         "expected_sessions": len(expected),
         "not_sessions": not_sessions,
         **figures,
-        "vendor_agents": vendor_line(delivered),
+        "vendor_agents": vendor_line(delivered, summaries),
     }
     sequences = _of(rows, FULL_S)
     if sequences:
@@ -767,6 +789,11 @@ def mem_16(
     criteria.append(criterion("three complete passes of each, with build, model and run ids", found, counts))
 
     first, second = session_runs(rows, FULL_S, 2), session_runs(rows, ABL_MEM, 2)
+    # Both sides are pooled over the passes both ran, so the difference compares like with like (rehearsal of
+    # 2026-12-09: one side pooled over passes the other had not run yet).
+    common = {run.pass_id for run in first} & {run.pass_id for run in second}
+    first = [run for run in first if run.pass_id in common]
+    second = [run for run in second if run.pass_id in common]
     found = []
     if inputs.repeated_runs(sequence_rows) or not first or not second:
         found.append("session 2 has no comparable runs")
@@ -874,6 +901,9 @@ def parser() -> argparse.ArgumentParser:
     )
     commands.choices["tokens"].add_argument("--model-calls", type=Path, help="exported telemetry.model_calls rows")
     commands.choices["tokens"].add_argument("--expect-sessions", type=int, default=EXPECTED_SESSIONS)
+    commands.choices["tokens"].add_argument(
+        "--summary", type=Path, action="append", default=[], help="a FULL-T runner summary, for the vendor line"
+    )
     commands.choices["plan-04"].add_argument("--gold-dir", type=Path, required=True)
     commands.choices["rag-05"].add_argument("--configuration", default=FULL_T)
     commands.choices["mem-16"].add_argument("--sequence-result", type=Path, action="append", default=[])
@@ -917,7 +947,9 @@ def judge(arguments: argparse.Namespace) -> dict[str, Any]:
             calls = read_records(arguments.model_calls) if arguments.model_calls else None
             if arguments.model_calls:
                 named_inputs["model_calls"] = inputs.digest(arguments.model_calls)
-            result = tokens_check(manifest, rows, calls, expect_sessions=arguments.expect_sessions)
+            summaries = [json.loads(path.read_text(encoding="utf-8")) for path in arguments.summary]
+            named_inputs["summaries"] = [inputs.digest(path) for path in arguments.summary]
+            result = tokens_check(manifest, rows, calls, expect_sessions=arguments.expect_sessions, summaries=summaries)
         else:
             results = read_sequence_results(arguments.sequence_result)
             named_inputs["sequence_results"] = [inputs.digest(path) for path in arguments.sequence_result]
