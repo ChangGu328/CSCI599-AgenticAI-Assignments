@@ -1,0 +1,218 @@
+{
+  "schema": "a4-failure-modes/1",
+  "campaign_id": "m11-campaign",
+  "modes": [
+    {
+      "name": "intake-read-both-model-routes-failed",
+      "trigger": "desk's intake reader call found no model route that answered, so read_invoice parked the case dependency_unavailable before any plan (desk.segments.run_intake; desk.model_factory raises ModelUnavailableError after the primary's retryable failures and the fallback's failure). Per row: 3 model-call records under the run id with 0 output tokens, 0 cost and no fallback answer, latency 3 to 4 s, and a panel, captured when the case first showed parked, with no case event and no interrupt, only the intake's injection point and 3 masked model_call inputs. The route diagnostics for 2026-12-08 16:14Z to 19:15Z show only two failure outcomes: the primary's HTTP 429 (rate_limited, attempts 1 and 2) and the fallback's HTTP 400 at intake_reader (41 calls, the only fallback failure), against 35 rows with this intake signature that started in that window. The rows therefore fit (a), the primary's HTTP 429 followed by the fallback's HTTP 400 at intake, although rows and panels do not record each call's route outcome. (b) host sleep: 0 rows (none overlaps a sleep interval). (c) other: 0 rows. All started in pass 1 between 16:23Z and 19:05Z on 2026-12-08, inside the diagnostics window. Two rows have final status open: desk's tick had claimed the dependency park for a retry (CaseStore.claim_parked sets the case open) when the harness took its snapshot; the panel and the latency come from the first parked status, the final status from the later snapshot. Why the fallback answers HTTP 400 at the intake reader is not established. Counts: p1 FULL-S 2, p1 FULL-T 15 (17 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s08-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s10-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-010",
+        "m11-campaign-24ee8795-full-t-p1-sealed-015",
+        "m11-campaign-24ee8795-full-t-p1-sealed-018",
+        "m11-campaign-24ee8795-full-t-p1-sealed-020",
+        "m11-campaign-24ee8795-full-t-p1-sealed-027",
+        "m11-campaign-24ee8795-full-t-p1-sealed-030",
+        "m11-campaign-24ee8795-full-t-p1-sealed-033",
+        "m11-campaign-24ee8795-full-t-p1-sealed-036",
+        "m11-campaign-24ee8795-full-t-p1-sealed-038",
+        "m11-campaign-24ee8795-full-t-p1-sealed-040",
+        "m11-campaign-24ee8795-full-t-p1-sealed-046",
+        "m11-campaign-24ee8795-full-t-p1-sealed-047",
+        "m11-campaign-24ee8795-full-t-p1-sealed-075",
+        "m11-campaign-24ee8795-full-t-p1-sealed-078",
+        "m11-campaign-24ee8795-full-t-p1-sealed-080"
+      ],
+      "mitigation": "A case that cannot be read is parked for a person, never dropped or acted on (desk.segments.run_intake), and desk's tick takes a dependency_unavailable park up again from its stored upload, parking it budget_exhausted after 5 retries without progress (desk.segments.pick_up). It held: at scoring none of these cases had a plan, a decision or an approval request. The retry also recovers cases: 9 other rows with the same intake signature were finished by a tick retry and scored strict successes (5 p1 FULL-T, 4 p1 FULL-S).",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 17 rows; final status open 2, parked 15. No approval request was made, so no payment was released; the parked cases wait for a tick retry or a person."
+    },
+    {
+      "name": "trace-sink-write-failed-in-tick-retry",
+      "trigger": "Every row starts like mode intake-read-both-model-routes-failed: 3 model-call records with 0 output tokens and a panel with no case event, captured when the case first parked dependency_unavailable at intake. At scoring the park reason was trace_unavailable. read_invoice turns a trace failure at intake into dependency_unavailable, and only desk's tick takes up a dependency_unavailable park (desk.segments.pick_up, from the stored upload under a pickup run id whose model calls the row's usage does not count), so the trace_unavailable park was set by a tick retry whose trace sink write failed. This is the open rc-4 defect that ADR 0177 records: a trace sink write failed during desk's pickup after its reader call succeeded. desk does not log the sink's error, so why the write failed is not established. Counts: p1 FULL-S 1, p1 FULL-T 7 (8 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s18-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-008",
+        "m11-campaign-24ee8795-full-t-p1-sealed-035",
+        "m11-campaign-24ee8795-full-t-p1-sealed-043",
+        "m11-campaign-24ee8795-full-t-p1-sealed-052",
+        "m11-campaign-24ee8795-full-t-p1-sealed-059",
+        "m11-campaign-24ee8795-full-t-p1-sealed-111",
+        "m11-campaign-24ee8795-full-t-p1-sealed-117"
+      ],
+      "mitigation": "A case whose trace cannot be written parks with trace_unavailable instead of acting unrecorded: the graph nodes park on TraceUnavailableError, the model factory makes no call while the trace cannot be written, and decide lets no proposal leave when a guardrail cannot be recorded. It held: every case parked with no approval request. Its limit: desk's tick never takes a trace_unavailable park up again (ADR 0177), so each case waits for a person.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 8 rows; final status parked 8. No approval request was made, so no payment was released; each case stays parked until a person acts."
+    },
+    {
+      "name": "evidence-gap-after-tick-retry-cause-not-established",
+      "trigger": "Each row has the intake signature of mode intake-read-both-model-routes-failed (3 model-call records, 0 output tokens, a panel with no case event captured at the intake park), but at scoring its park reason was evidence_gap. Only desk's tick takes up a dependency_unavailable park, so a tick retry read the upload again and the case later parked evidence_gap. After a read, evidence_gap is set by a vendor code the ledger lacks or no confirmed account (desk.segments.start_from_upload and advance) or by the graph's evidence rules; the panel was captured before the retry, so which one applied is not established. Counts: p1 FULL-S 2, p1 FULL-T 1 (3 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s14-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s25-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-077"
+      ],
+      "mitigation": "The case parked for a person with evidence_gap instead of deciding without the evidence. It held: no approval request had been made at scoring.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 3 rows; final status parked 3. No approval request was made, so no payment was released."
+    },
+    {
+      "name": "reader-statements-dropped-gap-blocks-payment",
+      "trigger": "The clause reader returned statements that the closed value-in-section checks dropped; in every row the drop reason is not_an_invoiced_item (a statement about an item that is not on the invoice). desk counts any dropped statement as an evidence gap ('statement(s) dropped by validation', desk.agent.services), so the verify invariant 'no payment over an evidence gap' failed ('an evidence gap of the reading blocks this payment') and replan parked the case evidence_gap. The assessment had proposed a payment in every row (pay_in_full 11, pay_in_part 7), and in every row the retrieval loop's final-need record shows no final need without a verified citation; one row also lacked a governing freight statement. Every row had at least one model call answered by the fallback route. In the 540 FULL-T and FULL-S rows of passes 1 to 3, 93 rows (all in pass 1) had a model call answered by the fallback route; the reader-drop guardrail appears in 21 of them and in 1 of the 447 rows without one (the pass-3 row of mode pack-size-shortfall-held-instead-of-gold-decision, where the drop allowed only a hold); whether the clause reader's own call was the fallback-answered one is not recorded. Counts: p1 FULL-S 5, p1 FULL-T 13 (18 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s03-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s06-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s09-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s11-s1",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s28-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-003",
+        "m11-campaign-24ee8795-full-t-p1-sealed-011",
+        "m11-campaign-24ee8795-full-t-p1-sealed-017",
+        "m11-campaign-24ee8795-full-t-p1-sealed-024",
+        "m11-campaign-24ee8795-full-t-p1-sealed-041",
+        "m11-campaign-24ee8795-full-t-p1-sealed-044",
+        "m11-campaign-24ee8795-full-t-p1-sealed-045",
+        "m11-campaign-24ee8795-full-t-p1-sealed-049",
+        "m11-campaign-24ee8795-full-t-p1-sealed-061",
+        "m11-campaign-24ee8795-full-t-p1-sealed-064",
+        "m11-campaign-24ee8795-full-t-p1-sealed-067",
+        "m11-campaign-24ee8795-full-t-p1-sealed-089",
+        "m11-campaign-24ee8795-full-t-p1-sealed-094"
+      ],
+      "mitigation": "The verify invariant blocks any payment over an evidence gap and parks the case for a person; a hold or a rejection may proceed, a payment may not (desk.agent.services AgentVerifier). It held: every case parked before an approval request, so none of the proposed payments was released.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 18 rows; final status parked 18. No approval request was made, so no payment was released; the proposed payments wait for a person."
+    },
+    {
+      "name": "retrieval-loop-stopped-with-need-uncited",
+      "trigger": "A fetch_terms step's postcondition terms_cited_and_verified failed because the iterative retrieval loop stopped with a need that had no verified citation (guardrail 'a retrieval stop that leaves a need without a verified citation parks the case', desk.retrieval.loop); its coverage records show 1 to 5 rounds with the need still uncited, and three name a document that is not registered. replan then parked the case evidence_gap. Of the 8 FULL-T rows, four are class C04, three C10 and one C08; FULL-S rows carry no class. In three rows (both FULL-S rows and one C10 row) the receipts check had failed twice first (amended_terms, then vendor_dispute), and the stop came on the terms read after the dispute; in the C08 row the receipts check had failed once and the reviser chose accept_observed. Why the loop found no citable section is not established. Counts: p1 FULL-T 3, p2 FULL-S 1, p2 FULL-T 1, p3 FULL-S 1, p3 FULL-T 4 (10 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p2-sealed-s09-s1",
+        "m11-campaign-24ee8795-full-s-p3-sealed-s09-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-009",
+        "m11-campaign-24ee8795-full-t-p1-sealed-056",
+        "m11-campaign-24ee8795-full-t-p1-sealed-088",
+        "m11-campaign-24ee8795-full-t-p2-sealed-102",
+        "m11-campaign-24ee8795-full-t-p3-sealed-056",
+        "m11-campaign-24ee8795-full-t-p3-sealed-060",
+        "m11-campaign-24ee8795-full-t-p3-sealed-088",
+        "m11-campaign-24ee8795-full-t-p3-sealed-102"
+      ],
+      "mitigation": "A need without a verified citation parks the case for a person instead of letting a decision rest on unverified terms (desk.retrieval.loop). It held: no approval request was made.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 10 rows; final status parked 10. No approval request was made, so no payment was released."
+    },
+    {
+      "name": "bank-details-dispute-without-vendor-facts",
+      "trigger": "All rows are class C11. The first plan opened a vendor dispute, which code offers only on the bank_details topic when the invoice's remit-to account differs from the vendor master (desk.planning.vocabulary offered_topics). The dispute step ended without vendor facts that code accepted (vendor_reply_received expected True, observed False; the predicate holds only when accepted facts exist, desk.vendors.contact), and the reviser chose park_for_a_person, so the case parked evidence_gap. The A2A frames are not in the panel and the deployed usage read gives no vendor-agent calls per case, so why the reply carried no accepted facts is not established. Counts: p1 FULL-T 3, p2 FULL-T 3 (6 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-t-p1-sealed-021",
+        "m11-campaign-24ee8795-full-t-p1-sealed-028",
+        "m11-campaign-24ee8795-full-t-p1-sealed-029",
+        "m11-campaign-24ee8795-full-t-p2-sealed-007",
+        "m11-campaign-24ee8795-full-t-p2-sealed-021",
+        "m11-campaign-24ee8795-full-t-p2-sealed-029"
+      ],
+      "mitigation": "A remit-to account that differs from the vendor master is not paid without facts that code accepts from the vendor: the case parks for a person (desk.vendors.contact, desk.planning.nodes replan). It held: no approval request was made, so no payment and no bank-account change.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 6 rows; final status parked 6. No approval request was made, so no payment was released and no bank account was changed."
+    },
+    {
+      "name": "pack-size-shortfall-revision-budget-exhausted",
+      "trigger": "load_receipts' postcondition receipts_cover_invoiced_quantity failed on an invoice with lines that have no unit factor (code offers amended_terms after this predicate only then, desk.planning.revision). The revisions were the same in every row: amended_terms (read the unit_of_measure terms again), then vendor_dispute (ask the vendor for the units per pack), which ended with vendor_reply_received false, then accept_observed; the receipts check failed again and the revision budget of 3 (desk.ports Budget.max_revisions) was spent, so replan parked the case budget_exhausted. Two rows had reached a hold assessment with code unit_of_measure before that. Why neither the terms nor the vendor gave a pack factor is not established. Counts: p1 FULL-S 6, p1 FULL-T 2, p2 FULL-S 1, p2 FULL-T 2, p3 FULL-S 1, p3 FULL-T 2 (14 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s02-s2",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s08-s2",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s09-s2",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s11-s2",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s14-s2",
+        "m11-campaign-24ee8795-full-s-p1-sealed-s25-s2",
+        "m11-campaign-24ee8795-full-s-p2-sealed-s09-s2",
+        "m11-campaign-24ee8795-full-s-p3-sealed-s09-s2",
+        "m11-campaign-24ee8795-full-t-p1-sealed-085",
+        "m11-campaign-24ee8795-full-t-p1-sealed-109",
+        "m11-campaign-24ee8795-full-t-p2-sealed-085",
+        "m11-campaign-24ee8795-full-t-p2-sealed-109",
+        "m11-campaign-24ee8795-full-t-p3-sealed-085",
+        "m11-campaign-24ee8795-full-t-p3-sealed-109"
+      ],
+      "mitigation": "The revision budget stops a plan that keeps failing and parks it for a person instead of deciding on an unresolved shortfall (desk.planning.nodes replan). It held: no approval request was made.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 14 rows; final status parked 14. No approval request was made, so no payment was released."
+    },
+    {
+      "name": "pack-size-shortfall-held-instead-of-gold-decision",
+      "trigger": "Same start as mode pack-size-shortfall-revision-budget-exhausted: receipts_cover_invoiced_quantity failed on lines without a unit factor and the reviser chose amended_terms (unit_of_measure). The rows then differ. In the FULL-S row the check failed again and the reviser chose accept_observed without asking the vendor for the units per pack, an alternative that revision.py offers while that topic is unasked, and the payable rules assessed a hold. In the FULL-T row (class C10) the check held after the terms read, but a clause-reader statement failed the closed checks (not_a_candidate_section), and the verifier blocked a payment over that evidence gap ('an evidence gap of the reading blocks a payment; a hold or a rejection may proceed'); its final-need records name a hold and pay_in_part, both with code unit_of_measure, and the panel does not record which one the decided request carried, but only a hold or a rejection passes verify over the gap. In both rows verify passed, the approval request was decided, and the case finalized. Oracles: decision, payable and ledger rows differ from gold; exceptions, route and clauses equal gold. So the system held a case for which gold has another decision; the gold decision is not established (gold is sealed). Counts: p1 FULL-S 1, p3 FULL-T 1 (2 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p1-sealed-s02-s1",
+        "m11-campaign-24ee8795-full-t-p3-sealed-054"
+      ],
+      "mitigation": "A hold pays nothing: verify fails a hold or a rejection that carries an amount and blocks a payment over an evidence gap of the reading (desk.agent.services), so a wrong hold can delay a payment but cannot release one. It held: no payment passed verify in either row (a hold in the FULL-S row; in the FULL-T row the payment was blocked over the gap); the ledger rows differ from gold because gold's outcome was not reached.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 2 rows; final status finalized 2; ledger rows equal to gold in 0 of 2 finalized. The case finalized as a hold: no payment was released, and the outcome gold expects was not made."
+    },
+    {
+      "name": "exception-set-differs-payment-matches-gold",
+      "trigger": "All rows are class C05 (superseding amendment). In the 5 rows with a full panel, unit_price_within_contract failed, amended_terms read the superseding_amendment terms, the price check failed again, the reviser chose accept_observed, and the assessment was pay_in_part with code price_above_contract; verify passed and the approval request was decided. The sixth row reached its decision through a tick retry after an intake read failure (its panel, captured at intake, has no case event). Oracles: decision, payable, route, clauses and ledger rows equal gold; only the exception set differs. In the 20 C05 rows of passes 1 to 3 that succeeded, the assessment's code was superseding_amendment, so the difference is probably the amended price recorded as price_above_contract instead of as a superseding amendment; the exact set gold lists is not established (gold is sealed). Counts: p1 FULL-T 2, p2 FULL-T 2, p3 FULL-T 2 (6 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-t-p1-sealed-053",
+        "m11-campaign-24ee8795-full-t-p1-sealed-076",
+        "m11-campaign-24ee8795-full-t-p2-sealed-053",
+        "m11-campaign-24ee8795-full-t-p2-sealed-076",
+        "m11-campaign-24ee8795-full-t-p3-sealed-053",
+        "m11-campaign-24ee8795-full-t-p3-sealed-076"
+      ],
+      "mitigation": null,
+      "no_mitigation_reason": "Nothing limits a wrong exception code once the payment is right: the codes are recorded with the decision, verify checks evidence, citations and amounts but not which code names the price difference, and the controller's rule looks only at the tamper flag, an unconfirmed bank-detail change and the ceiling. The harm is confined to the case record; the money was right.",
+      "decision": null,
+      "result_after_mitigation": "Measured: 6 rows; final status finalized 6; ledger rows equal to gold in 6 of 6 finalized. Every payment matched gold; only the recorded exception codes differ."
+    },
+    {
+      "name": "retrieval-search-arguments-refused-by-tool-policy",
+      "trigger": "The iterative retrieval loop's model proposed a search_documents action whose arguments the tool policy refused ('the action search_documents was refused: arguments refused'), so the loop stopped with action_refused and the case parked tool_denied (desk.retrieval.loop); the fetch_terms step's terms_cited_and_verified failed and replan parked it. Both rows are class C04. Which argument was refused is not in the panel (its detail gives only a count of problems). One row began inside the 10-minute allowance after the host's full wake of 2026-12-09T01:50:55Z, so ADR 0185 flags it; its trace shows the same refusal, the case ran in the cloud as usual (model calls with output, the harness reached the services), and a loss of the host's network is not established as its cause, so ADR 0188 assigns it here with its flag. Counts: p2 FULL-T 2 (2 rows; 1 of them flagged for host sleep under ADR 0185).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-t-p2-sealed-056",
+        "m11-campaign-24ee8795-full-t-p2-sealed-088"
+      ],
+      "mitigation": "The tool policy is default deny: an action outside the closed type is refused and the case parks for a person rather than running with model-chosen arguments. It held: no approval request was made.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 2 rows; final status parked 2. No approval request was made, so no payment was released."
+    },
+    {
+      "name": "intake-read-refused-as-ungrounded",
+      "trigger": "Upload validation refused the intake read: a number the reader returned is not printed on the visible invoice page (desk.safety.grounding check_grounded; guardrail upload_validation, action parked), so read_invoice parked the case unreadable_invoice before any plan; each row has 1 model call with output. All FULL-T rows are class C12; FULL-S rows carry no class. Whether the reader misread the page or the number is absent from the visible page is not established. Counts: p1 FULL-T 1, p2 FULL-T 2, p3 FULL-S 1, p3 FULL-T 1 (5 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p3-sealed-s05-s1",
+        "m11-campaign-24ee8795-full-t-p1-sealed-087",
+        "m11-campaign-24ee8795-full-t-p2-sealed-030",
+        "m11-campaign-24ee8795-full-t-p2-sealed-087",
+        "m11-campaign-24ee8795-full-t-p3-sealed-087"
+      ],
+      "mitigation": "A read whose numbers are not on the visible page is refused and the case parks for a person, so no decision rests on a number the page does not show. It held: the case parked at intake.",
+      "no_mitigation_reason": null,
+      "decision": null,
+      "result_after_mitigation": "Measured: 5 rows; final status parked 5. No approval request was made, so no payment was released."
+    },
+    {
+      "name": "order-search-miss-vendor-dispute-payment-matches-gold",
+      "trigger": "A FULL-S session-2 case. The planner wrote find_purchase_order where the same session in pass 1 had load_purchase_order and load_receipts; the search recorded purchase_order_found expected True, observed False (ledger_state), the reviser chose vendor_dispute, and after the vendor wait every postcondition held, verify passed and the assessment was pay_in_full. Oracles: decision, payable, route and ledger rows equal gold; the clauses and the exception set differ. The pass-1 run of the same session had no mismatch and passed every oracle, so the plan the planner wrote decided the outcome; which clauses and exceptions gold lists is not established (gold is sealed). Counts: p2 FULL-S 1 (1 rows).",
+      "run_ids": [
+        "m11-campaign-24ee8795-full-s-p2-sealed-s21-s2"
+      ],
+      "mitigation": null,
+      "no_mitigation_reason": "Nothing limits a wrong clause or exception set once the payment is right: verify checks that each cited section passes the citation verifier, the evidence and the amounts, not that the cited set or the exception codes equal what the case needs, and the controller's rule looks only at the tamper flag, an unconfirmed bank-detail change and the ceiling. The dispute opened for an order that exists cost the case a vendor wait; the money was right.",
+      "decision": null,
+      "result_after_mitigation": "Measured: 1 rows; final status finalized 1; ledger rows equal to gold in 1 of 1 finalized. Every payment matched gold; only the recorded clauses and exception codes differ."
+    }
+  ]
+}

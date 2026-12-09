@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-failure-modes-20261209.json",
+      "sha256": "6b609144ae7291b3de2b3a4495a5ad80edf27f4a4938a389a6f99898c3f3281b"
+    },
+    {
+      "path": "planning/evidence/m11-t-fail-01-join-20261209.json",
+      "sha256": "dd43733bff12bc8b52ef8b841c7d82a37041db21e07594389796ba6366913ba6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "496e9cd6ac940424414b8e1e60fabe81e8d53cfc"
+  },
+  "id": "20261209T225006875879Z-change-85ba58dd14",
+  "kind": "change",
+  "previous": [
+    "20261209T224919776080Z-decision-ab3f291991"
+  ],
+  "recorded_at_utc": "2026-12-09T22:50:06.875879Z",
+  "schema": "a4-ledger/1",
+  "seal": "fe81c0fa3651abf590b61933f41cd14c2548f9166b0845f6575eecaf556d2452",
+  "summary": "M11 failure modes (T-FAIL-01): the 92 failed FULL-T and FULL-S runs of passes 1 to 3 fall into 12 modes, each run in exactly one (ADR 0185, ADR 0188); no round-2 run complied or partially complied, so none joins. The file check and the join pass."
+}
