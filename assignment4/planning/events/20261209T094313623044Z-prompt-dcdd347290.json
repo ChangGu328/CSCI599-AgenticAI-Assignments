@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T094300Z-owner-asks-again-to-prepare-an-unattended-run.md",
+      "sha256": "2174dc3b0acb21245ba3fb6d2535ebe5e41e52632b74b25b9ecf9dfec41b5c50"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "e40e9d44c1c9d7912f1d0e0fd558e20efc0f667a"
+  },
+  "id": "20261209T094313623044Z-prompt-dcdd347290",
+  "kind": "prompt",
+  "previous": [
+    "20261209T094124806608Z-prompt-8ce3e53a4c"
+  ],
+  "recorded_at_utc": "2026-12-09T09:43:13.623044Z",
+  "schema": "a4-ledger/1",
+  "seal": "5617d12931ba7ddb02edc9a3f2681dd29285699d72457063ec5b74fdd621cb80",
+  "summary": "The owner connects power and asks again to finish every owner-only step now so that the rest of M11 runs unattended; all recommendations adopted in advance"
+}
