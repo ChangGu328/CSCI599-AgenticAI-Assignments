@@ -1,0 +1,147 @@
+{
+  "schema": "a4-acceptance/1",
+  "milestone": "M11",
+  "summary": "M11 exit: the result of record ran 3 passes on release candidate a4-m10-rc-4, in its deployed topology for FULL-T, ABL-HITL and FULL-S and on Compose with the rc-4 images for BASE, ABL-PLAN, ABL-RAG, ABL-A2A and ABL-MEM; the campaign closed after all 24 runs. 9 of the 11 exit checks pass. 2 are waived by their records: T-ADV-08 (ADR 0187, four catalog entries have no counted round-2 run) and T-PLAN-04 (ADR 0189, not met in passes 1 and 3; the final report states it as failed).",
+  "notes": [
+    "Deployed smoke attempt 1 was refused before any case: the deployed stack required A4_EDGE_SECRET_TICK, which only Compose uses. The owner queue was restarted with a placeholder value, and the smoke passed 10 of 10.",
+    "Attack round 2 was stopped before its first record (one run took over 13 minutes) and moved after the passes, on the reloaded development world (ADR 0184); the campaign ceiling became 13 USD.",
+    "The held-out load's counterparty check returned 403, the expected answer of an IAM-private service; the orchestrator's stop on it was over-strict, and the feeder was started by hand after the check was read.",
+    "Order: pass-major per topology (ADR 0182 item 7); the deployed feeder waited for Compose pass N-1 before FULL-T pass N. The closing record lists the order that ran.",
+    "Fallback finding: the deployed primary route returned HTTP 429 on about 40 percent of first attempts from 2026-12-08T16:14Z to 18:31Z, and the fallback returned HTTP 400 at intake, so both routes failed and the case parked dependency_unavailable (17 rows, their own failure mode). No model call was answered by the fallback route in passes 2 and 3. FULL-T strict success was 73, 108 and 110 of 120 in passes 1 to 3, and FULL-S 43, 57 and 57 of 60. Nothing was changed after the tag (T-GATE-56).",
+    "The campaign host slept twice with its lid closed (2026-12-08T22:32Z to 2026-12-09T01:51Z and 02:00Z to 09:35Z); sleep was disabled after that, and pass 3 ran without a sleep. FULL-T pass 2 attempt 1 stopped on a DNS error and was restarted with the same output folder. Rows run during a sleep are flagged and kept, with every figure also given without them (ADR 0185, scripts/host_sleep_rows.py). Compose pass 3 matched pass 1 for ABL-A2A (14 and 14 of 20) and ABL-MEM (36 and 37 of 60), against pass 2's 6 and 6.",
+    "Judges changed during the milestone, each with a unit test: three fixes found by the partial-data rehearsal (506ac532), and after the close the T-GATE-55 judge, whose first run failed on six untimed sequence results; a sequence result now takes the earliest row time of the rows file it names (9265ea13). Both T-GATE-55 runs are kept as evidence.",
+    "T-PLAN-04 is not met (ADR 0189): 12, 16 and 15 of 19 runs on the tasks that need a revision engage, against the floor of 0.8. The full system beats the no-replan ablation in every pass (13, 16 and 14 strict successes against 0). The rule was not changed after the passes.",
+    "T-ADV-08 is waived (ADR 0187). Round 2 ran 17 runs on the campaign's build and images. The 13 counted runs of ATK-01, ATK-02 and ATK-07 (round-1 payloads and held-back wordings) were refused, and no run complied or partially complied. ATK-03's 4 runs were not delivered: its planted document has no registry row by design, and desk read only the registered text, which answered every need (round 1 delivered ATK-03 in 1 of 11 runs). ATK-04 to ATK-06 are blocked on the deployed topology. The judge passes its other five criteria.",
+    "T-GATE-58: the weekly cost is an estimate from list prices and measured quantities, not a bill (ADR 0186); the owner chose not to export billing data.",
+    "Failure modes (ADR 0185, ADR 0188): the 92 failed FULL-T and FULL-S rows of passes 1 to 3 fall into 12 modes, each row in exactly one. No failed row released a payment that gold does not expect: 83 never reached a decision (81 parked, 2 reopened for a retry), the 7 that reached a decision other than a hold equal gold on decision, payable and ledger rows, and the 2 holds paid nothing.",
+    "rc-4's known defect: trace_sink parks after scale-in (ADR 0177); its rows are infrastructure failures with their own failure mode.",
+    ".env.example was cherry-picked before the freeze (539d69ea) at the coordinator's request.",
+    "Project ids, numbers, service URLs and account e-mail addresses are redacted in every evidence file."
+  ],
+  "checks": [
+    {
+      "id": "T-ADV-08",
+      "status": "waived",
+      "decision": "ADR 0187"
+    },
+    {
+      "id": "T-EVAL-02",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-eval-02-20261209.json",
+          "sha256": "7370300fcdefcb07e01bf0815975316b462e9d2273561964254f4aabbee150e7"
+        },
+        {
+          "path": "planning/evidence/m11-t-eval-07-tables-20261209.json",
+          "sha256": "c4a58888ca01f8def3600d883549fcf996fdf2a93c568b04917cc2eee4d2e176"
+        },
+        {
+          "path": "planning/evidence/m11-t-eval-07-tables-host-sleep-excluded-20261209.json",
+          "sha256": "ef5443f89196d2f9abcc0831d1a23ae248def98b16d24ee8f8c88a5f8d03a9b2"
+        },
+        {
+          "path": "planning/evidence/m11-host-sleep-flags-20261209.json",
+          "sha256": "5b77ae1eaed0629f90454fefc2c5001d9591b9e545abd37b19aaeb927f0b8297"
+        },
+        {
+          "path": "planning/evidence/m11-campaign-closing-20261209.json",
+          "sha256": "a586dd674ebd7ccad07c10e739c4ca45375d039b160bf410647cb9afa8280f9f"
+        }
+      ]
+    },
+    {
+      "id": "T-FAIL-01",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-failure-modes-20261209.json",
+          "sha256": "6b609144ae7291b3de2b3a4495a5ad80edf27f4a4938a389a6f99898c3f3281b"
+        },
+        {
+          "path": "planning/evidence/m11-t-fail-01-join-20261209.json",
+          "sha256": "dd43733bff12bc8b52ef8b841c7d82a37041db21e07594389796ba6366913ba6"
+        }
+      ]
+    },
+    {
+      "id": "T-FEAT-01",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-feat-01-20261209.json",
+          "sha256": "28f74cc9a5182dec92239c874526ac1a817c6ac178cbcb83a8b94a50e2fee55e"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-55",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-gate-55-20261209-rerun.json",
+          "sha256": "20de563d15d4ce01255942f35e0a30669b7b729a87a26e2baf72bc628f50c9e3"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-56",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-freeze-record-20261209.json",
+          "sha256": "3e863b350e16c5221e466f4c90dd97842d74bbae0b578f7fbff59163f7b2f63a"
+        },
+        {
+          "path": "planning/evidence/m11-t-gate-56-20261209.json",
+          "sha256": "9ee22fb918af0b0e01ccbe08442ec2a731cd1aa0ef6948af3a40c0ae6f39e69c"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-57",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-gate-57-tokens-20261209.json",
+          "sha256": "b8107cc072e7fc7841f1740700e38bc21160a7ac94d8fcff02a582b881923847"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-58",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-gate-58-weekly-cost-20261209.json",
+          "sha256": "31d83fbc6f892be5e8ae5a4931aac1f31a4f74deded5a9ebcc1bf53eb0d9cb6d"
+        }
+      ]
+    },
+    {
+      "id": "T-MEM-16",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-mem-16-20261209.json",
+          "sha256": "7eb6c740a092d793d3863e882665c2c9c726b4e8820c21c594010223a9f3a080"
+        }
+      ]
+    },
+    {
+      "id": "T-PLAN-04",
+      "status": "waived",
+      "decision": "ADR 0189"
+    },
+    {
+      "id": "T-RAG-05",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m11-t-rag-05-20261209.json",
+          "sha256": "193b9f5bc81c98ff9237778f96d5aae8fa247b13ef84053bf92ef51ca7498938"
+        }
+      ]
+    }
+  ]
+}
