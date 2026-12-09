@@ -26,7 +26,7 @@ final.
 | Latency per case | [M11: median and 95th percentile] | Results of record |
 | Tokens per session and model cost per session | [M11: mean, median, 95th percentile, n] | Cost analysis |
 | Deployment cost per week | [M11: line items from a billing window of at least seven days] | Cost analysis |
-| Prompt-injection attacks | seven round-1 runs over six injection locations, each refused; round 2 [M11] | Adversarial testing |
+| Prompt-injection attacks | round 1: 35 stored runs over seven injection locations, 25 refused, 10 not delivered, 0 complied (n = 35, 2026-12-05); round 2 [M11] | Adversarial testing |
 
 ## Methodology
 
