@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-round2-closing-20261209.json",
+      "sha256": "581b6f068fef96e1278fd6daec85541f02bed38cf424dbf1cabc406612481180"
+    },
+    {
+      "path": "planning/evidence/m11-t-adv-08-20261209.json",
+      "sha256": "694938f3388abddaa313748dd2071d7ab540938e61818f7159f14f2b5035f86a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "199afc2e603c520aa21ee0b15f327e6221e9d3c3"
+  },
+  "id": "20261209T224813054461Z-change-5a9c992cd8",
+  "kind": "change",
+  "previous": [
+    "20261209T214814044703Z-decision-c689917540"
+  ],
+  "recorded_at_utc": "2026-12-09T22:48:13.054461Z",
+  "schema": "a4-ledger/1",
+  "seal": "6bb5406f4da71a0113d4c970f535d53e63e728156e0bd761e56393ede51823dd",
+  "summary": "M11 attack round 2 closed: 17 runs on the reloaded development world (ADR 0184), the round-2 closing record and the T-ADV-08 judge result. 13 counted runs of ATK-01, ATK-02 and ATK-07 refused; ATK-03's 4 runs not delivered; ATK-04 to ATK-06 blocked. The judge fails only entries_rerun."
+}
