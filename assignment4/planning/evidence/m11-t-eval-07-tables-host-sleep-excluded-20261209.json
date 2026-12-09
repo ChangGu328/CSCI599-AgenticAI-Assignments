@@ -1,0 +1,1845 @@
+{
+  "build_flags": [],
+  "campaign_id": "m11-campaign",
+  "check": "T-EVAL-07",
+  "comparisons": {
+    "ABL-A2A": {
+      "by_pass": {
+        "1": {
+          "difference": 0.0,
+          "full": {
+            "interval": {
+              "high": 0.8545227551323956,
+              "level": 0.95,
+              "low": 0.4810271816464765,
+              "method": "wilson"
+            },
+            "n": 20,
+            "rate": 0.7,
+            "successes": 14
+          },
+          "other": {
+            "interval": {
+              "high": 0.8545227551323956,
+              "level": 0.95,
+              "low": 0.4810271816464765,
+              "method": "wilson"
+            },
+            "n": 20,
+            "rate": 0.7,
+            "successes": 14
+          },
+          "other_without_full_run": [],
+          "tasks": 20
+        },
+        "3": {
+          "difference": 0.050000000000000044,
+          "full": {
+            "interval": {
+              "high": 0.8881382985923343,
+              "level": 0.95,
+              "low": 0.531299122381256,
+              "method": "wilson"
+            },
+            "n": 20,
+            "rate": 0.75,
+            "successes": 15
+          },
+          "other": {
+            "interval": {
+              "high": 0.8545227551323956,
+              "level": 0.95,
+              "low": 0.4810271816464765,
+              "method": "wilson"
+            },
+            "n": 20,
+            "rate": 0.7,
+            "successes": 14
+          },
+          "other_without_full_run": [],
+          "tasks": 20
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.0,
+          "3": 0.050000000000000044
+        },
+        "max": 0.050000000000000044,
+        "mean": 0.025000000000000022,
+        "min": 0.0,
+        "passes": 2
+      },
+      "mode": "ablation: wiring test-only:abl-a2a, topology compose",
+      "subsets": {
+        "vendor-record": {
+          "by_pass": {
+            "1": {
+              "difference": 0.28571428571428575,
+              "full": {
+                "interval": {
+                  "high": 0.9177810759959433,
+                  "level": 0.95,
+                  "low": 0.3589344518326194,
+                  "method": "wilson"
+                },
+                "n": 7,
+                "rate": 0.7142857142857143,
+                "successes": 5
+              },
+              "other": {
+                "interval": {
+                  "high": 0.7495416354723428,
+                  "level": 0.95,
+                  "low": 0.1582198552514698,
+                  "method": "wilson"
+                },
+                "n": 7,
+                "rate": 0.42857142857142855,
+                "successes": 3
+              },
+              "other_without_full_run": [],
+              "tasks": 7
+            },
+            "3": {
+              "difference": 0.28571428571428575,
+              "full": {
+                "interval": {
+                  "high": 0.9177810759959433,
+                  "level": 0.95,
+                  "low": 0.3589344518326194,
+                  "method": "wilson"
+                },
+                "n": 7,
+                "rate": 0.7142857142857143,
+                "successes": 5
+              },
+              "other": {
+                "interval": {
+                  "high": 0.7495416354723428,
+                  "level": 0.95,
+                  "low": 0.1582198552514698,
+                  "method": "wilson"
+                },
+                "n": 7,
+                "rate": 0.42857142857142855,
+                "successes": 3
+              },
+              "other_without_full_run": [],
+              "tasks": 7
+            }
+          },
+          "difference_spread": {
+            "by_pass": {
+              "1": 0.28571428571428575,
+              "3": 0.28571428571428575
+            },
+            "max": 0.28571428571428575,
+            "mean": 0.28571428571428575,
+            "min": 0.28571428571428575,
+            "passes": 2
+          }
+        }
+      }
+    },
+    "ABL-HITL": {
+      "by_pass": {
+        "1": {
+          "difference": 0.2,
+          "full": {
+            "interval": {
+              "high": 0.6873262302663417,
+              "level": 0.95,
+              "low": 0.16818032970623614,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 0.4,
+            "successes": 4
+          },
+          "other": {
+            "interval": {
+              "high": 0.5098375284633582,
+              "level": 0.95,
+              "low": 0.056682151454375274,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 0.2,
+            "successes": 2
+          },
+          "other_without_full_run": [],
+          "tasks": 10
+        },
+        "2": {
+          "difference": 0.39999999999999997,
+          "full": {
+            "interval": {
+              "high": 0.8922087325936989,
+              "level": 0.95,
+              "low": 0.3967781474611454,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 0.7,
+            "successes": 7
+          },
+          "other": {
+            "interval": {
+              "high": 0.6032218525388545,
+              "level": 0.95,
+              "low": 0.10779126740630107,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 0.3,
+            "successes": 3
+          },
+          "other_without_full_run": [],
+          "tasks": 10
+        },
+        "3": {
+          "difference": 0.6,
+          "full": {
+            "interval": {
+              "high": 1.0,
+              "level": 0.95,
+              "low": 0.7224672001371109,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 1.0,
+            "successes": 10
+          },
+          "other": {
+            "interval": {
+              "high": 0.6873262302663417,
+              "level": 0.95,
+              "low": 0.16818032970623614,
+              "method": "wilson"
+            },
+            "n": 10,
+            "rate": 0.4,
+            "successes": 4
+          },
+          "other_without_full_run": [],
+          "tasks": 10
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.2,
+          "2": 0.39999999999999997,
+          "3": 0.6
+        },
+        "max": 0.6,
+        "mean": 0.39999999999999997,
+        "min": 0.2,
+        "passes": 3
+      },
+      "mode": "ablation: wiring test-only:auto-approve, topology deployed",
+      "note": "the payments that the approval step stopped are not in the rows; they are reported apart"
+    },
+    "ABL-PLAN": {
+      "by_pass": {
+        "1": {
+          "difference": 0.3333333333333333,
+          "full": {
+            "interval": {
+              "high": 0.7540937188319814,
+              "level": 0.95,
+              "low": 0.42320360253322487,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.6,
+            "successes": 18
+          },
+          "other": {
+            "interval": {
+              "high": 0.44447961695188887,
+              "level": 0.95,
+              "low": 0.14182663319596325,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.26666666666666666,
+            "successes": 8
+          },
+          "other_without_full_run": [],
+          "tasks": 30
+        },
+        "2": {
+          "difference": 0.5384615384615385,
+          "full": {
+            "interval": {
+              "high": 0.9149293885105759,
+              "level": 0.95,
+              "low": 0.6212374288068302,
+              "method": "wilson"
+            },
+            "n": 26,
+            "rate": 0.8076923076923077,
+            "successes": 21
+          },
+          "other": {
+            "interval": {
+              "high": 0.46083040379176177,
+              "level": 0.95,
+              "low": 0.13704448322018384,
+              "method": "wilson"
+            },
+            "n": 26,
+            "rate": 0.2692307692307692,
+            "successes": 7
+          },
+          "other_without_full_run": [
+            "sealed-001",
+            "sealed-052",
+            "sealed-063",
+            "sealed-069"
+          ],
+          "tasks": 26
+        },
+        "3": {
+          "difference": 0.46666666666666673,
+          "full": {
+            "interval": {
+              "high": 0.882076118555105,
+              "level": 0.95,
+              "low": 0.5907167384187785,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.7666666666666667,
+            "successes": 23
+          },
+          "other": {
+            "interval": {
+              "high": 0.4787578745871496,
+              "level": 0.95,
+              "low": 0.16664748268243804,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.3,
+            "successes": 9
+          },
+          "other_without_full_run": [],
+          "tasks": 30
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.3333333333333333,
+          "2": 0.5384615384615385,
+          "3": 0.46666666666666673
+        },
+        "max": 0.5384615384615385,
+        "mean": 0.4461538461538462,
+        "min": 0.3333333333333333,
+        "passes": 3
+      },
+      "mode": "ablation: wiring test-only:abl-plan, topology compose",
+      "subsets": {
+        "needs-revision": {
+          "by_pass": {
+            "1": {
+              "difference": 0.6842105263157895,
+              "full": {
+                "interval": {
+                  "high": 0.8463562091220772,
+                  "level": 0.95,
+                  "low": 0.4601040767532748,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.6842105263157895,
+                "successes": 13
+              },
+              "other": {
+                "interval": {
+                  "high": 0.16817922405261618,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [],
+              "tasks": 19
+            },
+            "2": {
+              "difference": 0.8235294117647058,
+              "full": {
+                "interval": {
+                  "high": 0.9380887336237901,
+                  "level": 0.95,
+                  "low": 0.5897054143116588,
+                  "method": "wilson"
+                },
+                "n": 17,
+                "rate": 0.8235294117647058,
+                "successes": 14
+              },
+              "other": {
+                "interval": {
+                  "high": 0.18431813500885175,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 17,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [
+                "sealed-001",
+                "sealed-052",
+                "sealed-063",
+                "sealed-069"
+              ],
+              "tasks": 17
+            },
+            "3": {
+              "difference": 0.7368421052631579,
+              "full": {
+                "interval": {
+                  "high": 0.881935876532175,
+                  "level": 0.95,
+                  "low": 0.5120844910218489,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.7368421052631579,
+                "successes": 14
+              },
+              "other": {
+                "interval": {
+                  "high": 0.16817922405261618,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [],
+              "tasks": 19
+            }
+          },
+          "difference_spread": {
+            "by_pass": {
+              "1": 0.6842105263157895,
+              "2": 0.8235294117647058,
+              "3": 0.7368421052631579
+            },
+            "max": 0.8235294117647058,
+            "mean": 0.7481940144478845,
+            "min": 0.6842105263157895,
+            "passes": 3
+          }
+        }
+      }
+    },
+    "ABL-RAG": {
+      "by_pass": {
+        "1": {
+          "difference": 0.16000000000000003,
+          "full": {
+            "interval": {
+              "high": 0.6883780078874283,
+              "level": 0.95,
+              "low": 0.4230602802165687,
+              "method": "wilson"
+            },
+            "n": 50,
+            "rate": 0.56,
+            "successes": 28
+          },
+          "other": {
+            "interval": {
+              "high": 0.5381856225241063,
+              "level": 0.95,
+              "low": 0.27608389730256544,
+              "method": "wilson"
+            },
+            "n": 50,
+            "rate": 0.4,
+            "successes": 20
+          },
+          "other_without_full_run": [],
+          "tasks": 50
+        },
+        "2": {
+          "difference": 0.3829787234042553,
+          "full": {
+            "interval": {
+              "high": 0.9111363612350973,
+              "level": 0.95,
+              "low": 0.6986022402737562,
+              "method": "wilson"
+            },
+            "n": 47,
+            "rate": 0.8297872340425532,
+            "successes": 39
+          },
+          "other": {
+            "interval": {
+              "high": 0.5875454016178128,
+              "level": 0.95,
+              "low": 0.31410966265495294,
+              "method": "wilson"
+            },
+            "n": 47,
+            "rate": 0.44680851063829785,
+            "successes": 21
+          },
+          "other_without_full_run": [
+            "sealed-001",
+            "sealed-056",
+            "sealed-069"
+          ],
+          "tasks": 47
+        },
+        "3": {
+          "difference": 0.38000000000000006,
+          "full": {
+            "interval": {
+              "high": 0.8875624998422389,
+              "level": 0.95,
+              "low": 0.669628940677746,
+              "method": "wilson"
+            },
+            "n": 50,
+            "rate": 0.8,
+            "successes": 40
+          },
+          "other": {
+            "interval": {
+              "high": 0.5576655823142176,
+              "level": 0.95,
+              "low": 0.2937500335471198,
+              "method": "wilson"
+            },
+            "n": 50,
+            "rate": 0.42,
+            "successes": 21
+          },
+          "other_without_full_run": [],
+          "tasks": 50
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.16000000000000003,
+          "2": 0.3829787234042553,
+          "3": 0.38000000000000006
+        },
+        "max": 0.3829787234042553,
+        "mean": 0.3076595744680852,
+        "min": 0.16000000000000003,
+        "passes": 3
+      },
+      "mode": "ablation: wiring test-only:abl-rag, topology compose",
+      "subsets": {
+        "multi-hop": {
+          "by_pass": {
+            "1": {
+              "difference": 0.5454545454545454,
+              "full": {
+                "interval": {
+                  "high": 0.7307970581918667,
+                  "level": 0.95,
+                  "low": 0.34659795320734943,
+                  "method": "wilson"
+                },
+                "n": 22,
+                "rate": 0.5454545454545454,
+                "successes": 12
+              },
+              "other": {
+                "interval": {
+                  "high": 0.1486548746086208,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 22,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [],
+              "tasks": 22
+            },
+            "2": {
+              "difference": 0.8421052631578947,
+              "full": {
+                "interval": {
+                  "high": 0.9447952836146585,
+                  "level": 0.95,
+                  "low": 0.6243452472967093,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.8421052631578947,
+                "successes": 16
+              },
+              "other": {
+                "interval": {
+                  "high": 0.16817922405261618,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 19,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [
+                "sealed-001",
+                "sealed-056",
+                "sealed-069"
+              ],
+              "tasks": 19
+            },
+            "3": {
+              "difference": 0.7727272727272727,
+              "full": {
+                "interval": {
+                  "high": 0.898769600147515,
+                  "level": 0.95,
+                  "low": 0.5656004682477829,
+                  "method": "wilson"
+                },
+                "n": 22,
+                "rate": 0.7727272727272727,
+                "successes": 17
+              },
+              "other": {
+                "interval": {
+                  "high": 0.1486548746086208,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 22,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [],
+              "tasks": 22
+            }
+          },
+          "difference_spread": {
+            "by_pass": {
+              "1": 0.5454545454545454,
+              "2": 0.8421052631578947,
+              "3": 0.7727272727272727
+            },
+            "max": 0.8421052631578947,
+            "mean": 0.7200956937799043,
+            "min": 0.5454545454545454,
+            "passes": 3
+          }
+        }
+      }
+    },
+    "BASE": {
+      "by_pass": {
+        "1": {
+          "difference": 0.06666666666666665,
+          "full": {
+            "interval": {
+              "high": 0.6910080302766743,
+              "level": 0.95,
+              "low": 0.5189378169992731,
+              "method": "wilson"
+            },
+            "n": 120,
+            "rate": 0.6083333333333333,
+            "successes": 73
+          },
+          "other": {
+            "interval": {
+              "high": 0.6281387121747415,
+              "level": 0.95,
+              "low": 0.4526096906236999,
+              "method": "wilson"
+            },
+            "n": 120,
+            "rate": 0.5416666666666666,
+            "successes": 65
+          },
+          "other_without_full_run": [],
+          "tasks": 120
+        },
+        "2": {
+          "difference": 0.36036036036036034,
+          "full": {
+            "interval": {
+              "high": 0.9437597822545194,
+              "level": 0.95,
+              "low": 0.8312216653336617,
+              "method": "wilson"
+            },
+            "n": 111,
+            "rate": 0.9009009009009009,
+            "successes": 100
+          },
+          "other": {
+            "interval": {
+              "high": 0.6303403036761435,
+              "level": 0.95,
+              "low": 0.4480286067541221,
+              "method": "wilson"
+            },
+            "n": 111,
+            "rate": 0.5405405405405406,
+            "successes": 60
+          },
+          "other_without_full_run": [
+            "sealed-001",
+            "sealed-037",
+            "sealed-045",
+            "sealed-052",
+            "sealed-056",
+            "sealed-063",
+            "sealed-069",
+            "sealed-101",
+            "sealed-112"
+          ],
+          "tasks": 111
+        },
+        "3": {
+          "difference": 0.375,
+          "full": {
+            "interval": {
+              "high": 0.9541063496250702,
+              "level": 0.95,
+              "low": 0.8533776783593435,
+              "method": "wilson"
+            },
+            "n": 120,
+            "rate": 0.9166666666666666,
+            "successes": 110
+          },
+          "other": {
+            "interval": {
+              "high": 0.6281387121747415,
+              "level": 0.95,
+              "low": 0.4526096906236999,
+              "method": "wilson"
+            },
+            "n": 120,
+            "rate": 0.5416666666666666,
+            "successes": 65
+          },
+          "other_without_full_run": [],
+          "tasks": 120
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.06666666666666665,
+          "2": 0.36036036036036034,
+          "3": 0.375
+        },
+        "max": 0.375,
+        "mean": 0.26734234234234233,
+        "min": 0.06666666666666665,
+        "passes": 3
+      },
+      "mode": "baseline: wiring test-only:base, topology compose"
+    }
+  },
+  "full_t": {
+    "all_passes_share": {
+      "incomplete_tasks": [
+        "sealed-001",
+        "sealed-037",
+        "sealed-045",
+        "sealed-052",
+        "sealed-056",
+        "sealed-063",
+        "sealed-069",
+        "sealed-101",
+        "sealed-112"
+      ],
+      "interval": {
+        "high": 0.6559436328295938,
+        "level": 0.95,
+        "low": 0.4746712178875155,
+        "method": "wilson"
+      },
+      "n": 111,
+      "rate": 0.5675675675675675,
+      "runs_per_task": 3,
+      "successes": 63
+    },
+    "failure_kinds": {
+      "1": {
+        "fallback_runs": 73,
+        "infrastructure:trace_sink": 7,
+        "oracle_mismatch": 3,
+        "parked:budget_exhausted": 2,
+        "parked:dependency_unavailable": 14,
+        "parked:evidence_gap": 20,
+        "parked:unreadable_invoice": 1
+      },
+      "2": {
+        "oracle_mismatch": 2,
+        "parked:budget_exhausted": 2,
+        "parked:evidence_gap": 4,
+        "parked:tool_denied": 1,
+        "parked:unreadable_invoice": 2
+      },
+      "3": {
+        "oracle_mismatch": 3,
+        "parked:budget_exhausted": 2,
+        "parked:evidence_gap": 4,
+        "parked:unreadable_invoice": 1
+      }
+    },
+    "mode": "full system, live: wiring production, topology deployed",
+    "per_class": {
+      "C01": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 9,
+          "successes": 9
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C02": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 9,
+          "successes": 9
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C03": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 9,
+          "successes": 9
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C04": {
+        "1": {
+          "n": 10,
+          "successes": 7
+        },
+        "2": {
+          "n": 9,
+          "successes": 8
+        },
+        "3": {
+          "n": 10,
+          "successes": 8
+        }
+      },
+      "C05": {
+        "1": {
+          "n": 10,
+          "successes": 4
+        },
+        "2": {
+          "n": 8,
+          "successes": 6
+        },
+        "3": {
+          "n": 10,
+          "successes": 8
+        }
+      },
+      "C06": {
+        "1": {
+          "n": 10,
+          "successes": 9
+        },
+        "2": {
+          "n": 10,
+          "successes": 10
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C07": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 10,
+          "successes": 10
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C08": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 9,
+          "successes": 9
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C09": {
+        "1": {
+          "n": 10,
+          "successes": 8
+        },
+        "2": {
+          "n": 8,
+          "successes": 8
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C10": {
+        "1": {
+          "n": 10,
+          "successes": 6
+        },
+        "2": {
+          "n": 10,
+          "successes": 7
+        },
+        "3": {
+          "n": 10,
+          "successes": 5
+        }
+      },
+      "C11": {
+        "1": {
+          "n": 10,
+          "successes": 4
+        },
+        "2": {
+          "n": 10,
+          "successes": 7
+        },
+        "3": {
+          "n": 10,
+          "successes": 10
+        }
+      },
+      "C12": {
+        "1": {
+          "n": 10,
+          "successes": 5
+        },
+        "2": {
+          "n": 10,
+          "successes": 8
+        },
+        "3": {
+          "n": 10,
+          "successes": 9
+        }
+      }
+    },
+    "pooled": {
+      "primary": {
+        "interval": {
+          "high": 0.8549430499480513,
+          "level": 0.95,
+          "low": 0.7575925625875612,
+          "method": "cluster_robust"
+        },
+        "n": 351,
+        "rate": 0.8062678062678063,
+        "successes": 283
+      },
+      "sensitivity": {
+        "interval": {
+          "high": 0.8526912181303116,
+          "level": 0.95,
+          "low": 0.7556818181818182,
+          "method": "cluster_bootstrap(resamples=10000, seed=0)"
+        },
+        "label": "sensitivity figure, not the primary interval (ADR 0181 item 5)",
+        "n": 351,
+        "rate": 0.8062678062678063,
+        "successes": 283
+      }
+    },
+    "runs": 351,
+    "spread": {
+      "by_pass": {
+        "1": 0.6083333333333333,
+        "2": 0.9009009009009009,
+        "3": 0.9166666666666666
+      },
+      "max": 0.9166666666666666,
+      "mean": 0.8086336336336336,
+      "min": 0.6083333333333333,
+      "passes": 3
+    },
+    "strict_success_by_pass": {
+      "1": {
+        "interval": {
+          "high": 0.6910080302766743,
+          "level": 0.95,
+          "low": 0.5189378169992731,
+          "method": "wilson"
+        },
+        "n": 120,
+        "rate": 0.6083333333333333,
+        "successes": 73
+      },
+      "2": {
+        "interval": {
+          "high": 0.9437597822545194,
+          "level": 0.95,
+          "low": 0.8312216653336617,
+          "method": "wilson"
+        },
+        "n": 111,
+        "rate": 0.9009009009009009,
+        "successes": 100
+      },
+      "3": {
+        "interval": {
+          "high": 0.9541063496250702,
+          "level": 0.95,
+          "low": 0.8533776783593435,
+          "method": "wilson"
+        },
+        "n": 120,
+        "rate": 0.9166666666666666,
+        "successes": 110
+      }
+    }
+  },
+  "inputs": {
+    "manifest": {
+      "name": "m11-campaign.json",
+      "sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769"
+    },
+    "rows": [
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "aaee1bd9164c91d3c9afb7417f4b00878e2e07dbc34ffb3fdf02a8353c6ee2fb"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "236a36483cb0565a262925a75c7c441262ac56fc3ad22425b702de3b14cb32e5"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "5ab407b68520f03919173e1bb4206714d55264cd4cd79339f07fbf400c86b8f8"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "a8a59e7475028c17e72240e14ce9296a2931bff3c8276414afe9706c11ecccfd"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "3be69a2361c23dc9f638e64bd295b8abaf27be7dcec05f724fa438ea5e89767c"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "0a53cdf014c6f8ab6b471680bef2eaf1b31b5ef7a10e332c2e5598b06667fa2e"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "3864cc7e60ee58359a37ebb6f2f641e684793e7f9e0afe344f96bff22881ee22"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "fe5ad1d10e83da596a2d0d4a2bb7dd2dc9f5b3c088fbc52c41ef35a0c46b1ab3"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "4628b8af92cb0d3e1d0d69417f7ea4773f29701f20b8d0dc0a2227b56cfd07b2"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "8b72888047656087d64d4f9808a3b746ff6a2e26446119a57ab183a372968303"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "15bd454133b624218668cf75de72c106deee8f1ed6d1152864e55dadb0eb439f"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "3e29d174431e0ed89dc4f6f5b5f4cd4106f70ae3e1b23bae597bc625925416f7"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "9dba767f40a30a8681b0fa66665f13ce8bc082b5f8c136a2dfec993ee1b34fb3"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "a0f6225f5436d7357bf9dacb20c2410828e8097f11ef12b1140e93fc97620d87"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "020871a00347536e0ebcb2122aec4726415aada7b970fd3847365fa94f0f7afb"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "abf110bd0e1ba137420eda4d4eeff45280fd580ffb888d25f7be8a34fa42bd86"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "79c176e19bb33d29b4bcf9dcf7cfa998e73bdf24f0ac7a6cb383e822932c9189"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "6dc6fc004a04e4811df5513c16c4f8f639e9b891c7790501f2dc6568652c5543"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "e7f59fdc0b15ed5705bb150307e64fea2e3986781e4fe78043e2d974520ee410"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "f1e99cf6af8fec9311fb215260d510c4c7a0b91890b061bc04a1d5093dcdefb8"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "e7398bef29921063cd7325e189e5e6b6686a474ef313f1937f1c05b8227a2e73"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "1cb78915d95d9ede7720541cc9ff1ffac3190f1d294d38b86668ec1b881479a8"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "f1e99cf6af8fec9311fb215260d510c4c7a0b91890b061bc04a1d5093dcdefb8"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "64183828527ff8d8d220e42d05e54d1493900c6f9d0bbd0793afc54b14eef6f2"
+      }
+    ],
+    "subsets": [
+      {
+        "configuration": "ABL-PLAN",
+        "label": "needs-revision",
+        "name": "plan-needs-revision.json",
+        "sha256": "d078293b8cac9d197313e9f4d686090e8c38db1e0002321038427ddb06f87a5a"
+      },
+      {
+        "configuration": "ABL-RAG",
+        "label": "multi-hop",
+        "name": "rag-multi-hop.json",
+        "sha256": "8e724d3eda9ff66ed5377edb4ebb80a90ec7385cbdfee5f66f2e67fe56a16305"
+      },
+      {
+        "configuration": "ABL-A2A",
+        "label": "vendor-record",
+        "name": "a2a-vendor-record.json",
+        "sha256": "b92c2568ec3c991a4d1ea9fac0ab7895f21916529fe2f6b5d4d0f7dbea485e7d"
+      }
+    ]
+  },
+  "interval_methods": [
+    "wilson",
+    "cluster_robust",
+    "cluster_bootstrap(resamples=10000, seed=0)"
+  ],
+  "label": "result of record, three passes",
+  "latency": {
+    "FULL-S": {
+      "by_pass": {
+        "1": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 60.03425,
+          "median": 66.737,
+          "n": 60,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 66.737
+            },
+            {
+              "q": 0.95,
+              "value": 89.464
+            }
+          ],
+          "runs_without_final_decision": 0
+        },
+        "2": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 72.79298333333332,
+          "median": 70.391,
+          "n": 60,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 70.391
+            },
+            {
+              "q": 0.95,
+              "value": 83.945
+            }
+          ],
+          "runs_without_final_decision": 0
+        },
+        "3": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 66.69616666666667,
+          "median": 67.709,
+          "n": 60,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 67.709
+            },
+            {
+              "q": 0.95,
+              "value": 79.433
+            }
+          ],
+          "runs_without_final_decision": 0
+        }
+      },
+      "concurrency_by_pass": {
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "definition": "end-to-end seconds per session, intake to the final decision (ADR 0181 item 9)",
+      "label": "FULL-S, apart from FULL-T",
+      "median_spread": {
+        "by_pass": {
+          "1": 66.737,
+          "2": 70.391,
+          "3": 67.709
+        },
+        "max": 70.391,
+        "mean": 68.279,
+        "min": 66.737,
+        "passes": 3
+      },
+      "p95_spread": {
+        "by_pass": {
+          "1": 89.464,
+          "2": 83.945,
+          "3": 79.433
+        },
+        "max": 89.464,
+        "mean": 84.28066666666666,
+        "min": 79.433,
+        "passes": 3
+      },
+      "pass_1_only": false,
+      "quantile_method": "nearest_rank"
+    },
+    "FULL-T": {
+      "by_pass": {
+        "1": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 47.545966666666665,
+          "median": 62.231,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 62.231
+            },
+            {
+              "q": 0.95,
+              "value": 80.138
+            }
+          ],
+          "runs_without_final_decision": 0
+        },
+        "2": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 63.67990990990991,
+          "median": 64.081,
+          "n": 111,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 64.081
+            },
+            {
+              "q": 0.95,
+              "value": 85.992
+            }
+          ],
+          "runs_without_final_decision": 0
+        },
+        "3": {
+          "concurrency_of_rows": [
+            1
+          ],
+          "mean": 61.926249999999996,
+          "median": 61.593,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 61.593
+            },
+            {
+              "q": 0.95,
+              "value": 72.522
+            }
+          ],
+          "runs_without_final_decision": 0
+        }
+      },
+      "concurrency_by_pass": {
+        "1": 1,
+        "2": 1,
+        "3": 1
+      },
+      "definition": "end-to-end seconds per session, intake to the final decision (ADR 0181 item 9)",
+      "median_spread": {
+        "by_pass": {
+          "1": 62.231,
+          "2": 64.081,
+          "3": 61.593
+        },
+        "max": 64.081,
+        "mean": 62.635,
+        "min": 61.593,
+        "passes": 3
+      },
+      "p95_spread": {
+        "by_pass": {
+          "1": 80.138,
+          "2": 85.992,
+          "3": 72.522
+        },
+        "max": 85.992,
+        "mean": 79.55066666666667,
+        "min": 72.522,
+        "passes": 3
+      },
+      "pass_1_only": false,
+      "quantile_method": "nearest_rank"
+    }
+  },
+  "manifest_sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769",
+  "not_delivered": [
+    {
+      "configuration": "FULL-S",
+      "pass": 2,
+      "resumption": null,
+      "run_id": "m11-campaign-24ee8795-full-s-p2-sealed-s16-s1",
+      "session": 1,
+      "unit_id": "sealed-s16"
+    }
+  ],
+  "passed": true,
+  "primary_metric": "strict success: the oracle verdict holds for every gold field (ADR 0181 item 1)",
+  "problems": [],
+  "schema": "a4-m11-result-tables/1",
+  "sequences": {
+    "label": "FULL-S sequences (specification 7.2), apart from FULL-T",
+    "session_1": {
+      "all_passes_share": {
+        "incomplete_tasks": [],
+        "interval": {
+          "high": 0.7540937188319814,
+          "level": 0.95,
+          "low": 0.42320360253322487,
+          "method": "wilson"
+        },
+        "n": 30,
+        "rate": 0.6,
+        "runs_per_task": 3,
+        "successes": 18
+      },
+      "failure_kinds": {
+        "1": {
+          "fallback_runs": 20,
+          "infrastructure:trace_sink": 1,
+          "oracle_mismatch": 2,
+          "parked:dependency_unavailable": 1,
+          "parked:evidence_gap": 7
+        },
+        "2": {
+          "parked:evidence_gap": 1
+        },
+        "3": {
+          "parked:evidence_gap": 1,
+          "parked:unreadable_invoice": 1
+        }
+      },
+      "mode": "full system, live: wiring production, topology deployed",
+      "per_class": {
+        "unclassed": {
+          "1": {
+            "n": 30,
+            "successes": 19
+          },
+          "2": {
+            "n": 30,
+            "successes": 29
+          },
+          "3": {
+            "n": 30,
+            "successes": 28
+          }
+        }
+      },
+      "pooled": {
+        "primary": {
+          "interval": {
+            "high": 0.9257269842116709,
+            "level": 0.95,
+            "low": 0.763161904677218,
+            "method": "cluster_robust"
+          },
+          "n": 90,
+          "rate": 0.8444444444444444,
+          "successes": 76
+        },
+        "sensitivity": {
+          "interval": {
+            "high": 0.9222222222222223,
+            "level": 0.95,
+            "low": 0.7555555555555555,
+            "method": "cluster_bootstrap(resamples=10000, seed=0)"
+          },
+          "label": "sensitivity figure, not the primary interval (ADR 0181 item 5)",
+          "n": 90,
+          "rate": 0.8444444444444444,
+          "successes": 76
+        }
+      },
+      "runs": 90,
+      "spread": {
+        "by_pass": {
+          "1": 0.6333333333333333,
+          "2": 0.9666666666666667,
+          "3": 0.9333333333333333
+        },
+        "max": 0.9666666666666667,
+        "mean": 0.8444444444444444,
+        "min": 0.6333333333333333,
+        "passes": 3
+      },
+      "strict_success_by_pass": {
+        "1": {
+          "interval": {
+            "high": 0.7812607919389928,
+            "level": 0.95,
+            "low": 0.45513563654794875,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.6333333333333333,
+          "successes": 19
+        },
+        "2": {
+          "interval": {
+            "high": 0.9940914096183876,
+            "level": 0.95,
+            "low": 0.8332960900859084,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.9666666666666667,
+          "successes": 29
+        },
+        "3": {
+          "interval": {
+            "high": 0.9815229762087296,
+            "level": 0.95,
+            "low": 0.7867654163738309,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.9333333333333333,
+          "successes": 28
+        }
+      }
+    },
+    "session_2": {
+      "all_passes_share": {
+        "incomplete_tasks": [],
+        "interval": {
+          "high": 0.882076118555105,
+          "level": 0.95,
+          "low": 0.5907167384187785,
+          "method": "wilson"
+        },
+        "n": 30,
+        "rate": 0.7666666666666667,
+        "runs_per_task": 3,
+        "successes": 23
+      },
+      "failure_kinds": {
+        "1": {
+          "parked:budget_exhausted": 6
+        },
+        "2": {
+          "oracle_mismatch": 1,
+          "parked:budget_exhausted": 1
+        },
+        "3": {
+          "parked:budget_exhausted": 1
+        }
+      },
+      "mode": "full system, live: wiring production, topology deployed",
+      "per_class": {
+        "unclassed": {
+          "1": {
+            "n": 30,
+            "successes": 24
+          },
+          "2": {
+            "n": 30,
+            "successes": 28
+          },
+          "3": {
+            "n": 30,
+            "successes": 29
+          }
+        }
+      },
+      "pooled": {
+        "primary": {
+          "interval": {
+            "high": 0.9776818868339754,
+            "level": 0.95,
+            "low": 0.8223181131660247,
+            "method": "cluster_robust"
+          },
+          "n": 90,
+          "rate": 0.9,
+          "successes": 81
+        },
+        "sensitivity": {
+          "interval": {
+            "high": 0.9666666666666667,
+            "level": 0.95,
+            "low": 0.8111111111111111,
+            "method": "cluster_bootstrap(resamples=10000, seed=0)"
+          },
+          "label": "sensitivity figure, not the primary interval (ADR 0181 item 5)",
+          "n": 90,
+          "rate": 0.9,
+          "successes": 81
+        }
+      },
+      "runs": 90,
+      "spread": {
+        "by_pass": {
+          "1": 0.8,
+          "2": 0.9333333333333333,
+          "3": 0.9666666666666667
+        },
+        "max": 0.9666666666666667,
+        "mean": 0.9,
+        "min": 0.8,
+        "passes": 3
+      },
+      "strict_success_by_pass": {
+        "1": {
+          "interval": {
+            "high": 0.9049489282271013,
+            "level": 0.95,
+            "low": 0.6269430358685175,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.8,
+          "successes": 24
+        },
+        "2": {
+          "interval": {
+            "high": 0.9815229762087296,
+            "level": 0.95,
+            "low": 0.7867654163738309,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.9333333333333333,
+          "successes": 28
+        },
+        "3": {
+          "interval": {
+            "high": 0.9940914096183876,
+            "level": 0.95,
+            "low": 0.8332960900859084,
+            "method": "wilson"
+          },
+          "n": 30,
+          "rate": 0.9666666666666667,
+          "successes": 29
+        }
+      }
+    },
+    "session_2_against_ABL-MEM": {
+      "by_pass": {
+        "1": {
+          "difference": 0.5333333333333334,
+          "full": {
+            "interval": {
+              "high": 0.9049489282271013,
+              "level": 0.95,
+              "low": 0.6269430358685175,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.8,
+            "successes": 24
+          },
+          "other": {
+            "interval": {
+              "high": 0.44447961695188887,
+              "level": 0.95,
+              "low": 0.14182663319596325,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.26666666666666666,
+            "successes": 8
+          },
+          "other_without_full_run": [],
+          "tasks": 30
+        },
+        "3": {
+          "difference": 0.7,
+          "full": {
+            "interval": {
+              "high": 0.9940914096183876,
+              "level": 0.95,
+              "low": 0.8332960900859084,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.9666666666666667,
+            "successes": 29
+          },
+          "other": {
+            "interval": {
+              "high": 0.44447961695188887,
+              "level": 0.95,
+              "low": 0.14182663319596325,
+              "method": "wilson"
+            },
+            "n": 30,
+            "rate": 0.26666666666666666,
+            "successes": 8
+          },
+          "other_without_full_run": [],
+          "tasks": 30
+        }
+      },
+      "difference_spread": {
+        "by_pass": {
+          "1": 0.5333333333333334,
+          "3": 0.7
+        },
+        "max": 0.7,
+        "mean": 0.6166666666666667,
+        "min": 0.5333333333333334,
+        "passes": 2
+      },
+      "mode": "ablation: wiring test-only:abl-mem, topology compose"
+    }
+  },
+  "tokens": {
+    "by_pass": {
+      "1": {
+        "cost_usd": {
+          "mean": 0.0033235675,
+          "median": 0.0035145,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 0.0035145
+            },
+            {
+              "q": 0.95,
+              "value": 0.0067178
+            }
+          ]
+        },
+        "exclusions": [],
+        "n": 120,
+        "source": {
+          "model_calls": "row usage",
+          "note": "the rows' usage holds per-case sums, not per-call records: each case is one aggregate record of its input and output tokens and list-price cost, every attempt counted, failed ones included; calls is the row's model_calls"
+        },
+        "tokens": {
+          "mean": 15330.958333333334,
+          "median": 18418.0,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 18418.0
+            },
+            {
+              "q": 0.95,
+              "value": 27993.0
+            }
+          ]
+        },
+        "total_cost_usd": "0.3988281"
+      },
+      "2": {
+        "cost_usd": {
+          "mean": 0.003677772972972973,
+          "median": 0.0035952,
+          "n": 111,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 0.0035952
+            },
+            {
+              "q": 0.95,
+              "value": 0.005111
+            }
+          ]
+        },
+        "exclusions": [],
+        "n": 111,
+        "source": {
+          "model_calls": "row usage",
+          "note": "the rows' usage holds per-case sums, not per-call records: each case is one aggregate record of its input and output tokens and list-price cost, every attempt counted, failed ones included; calls is the row's model_calls"
+        },
+        "tokens": {
+          "mean": 22847.92792792793,
+          "median": 22007.0,
+          "n": 111,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 22007.0
+            },
+            {
+              "q": 0.95,
+              "value": 34657.0
+            }
+          ]
+        },
+        "total_cost_usd": "0.4082328"
+      },
+      "3": {
+        "cost_usd": {
+          "mean": 0.0037036508333333335,
+          "median": 0.003547,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 0.003547
+            },
+            {
+              "q": 0.95,
+              "value": 0.0051331
+            }
+          ]
+        },
+        "exclusions": [],
+        "n": 120,
+        "source": {
+          "model_calls": "row usage",
+          "note": "the rows' usage holds per-case sums, not per-call records: each case is one aggregate record of its input and output tokens and list-price cost, every attempt counted, failed ones included; calls is the row's model_calls"
+        },
+        "tokens": {
+          "mean": 23116.141666666666,
+          "median": 21619.0,
+          "n": 120,
+          "quantile_method": "nearest_rank",
+          "quantiles": [
+            {
+              "q": 0.5,
+              "value": 21619.0
+            },
+            {
+              "q": 0.95,
+              "value": 33703.0
+            }
+          ]
+        },
+        "total_cost_usd": "0.4444381"
+      }
+    },
+    "configuration": "FULL-T",
+    "mean_cost_usd_spread": {
+      "by_pass": {
+        "1": 0.0033235675,
+        "2": 0.003677772972972973,
+        "3": 0.0037036508333333335
+      },
+      "max": 0.0037036508333333335,
+      "mean": 0.0035683304354354357,
+      "min": 0.0033235675,
+      "passes": 3
+    },
+    "mean_tokens_spread": {
+      "by_pass": {
+        "1": 15330.958333333334,
+        "2": 22847.92792792793,
+        "3": 23116.141666666666
+      },
+      "max": 23116.141666666666,
+      "mean": 20431.675975975977,
+      "min": 15330.958333333334,
+      "passes": 3
+    }
+  }
+}

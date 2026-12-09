@@ -1,0 +1,352 @@
+{
+ "schema": "a4-host-sleep-flags/1",
+ "decision": "ADR 0185",
+ "rule": "a row is flagged when its case window (started_utc to finished_utc, open-ended when missing) overlaps a sleep interval: a full Sleep entry to the next full Wake entry plus the margin",
+ "margin_minutes": 10,
+ "intervals": [
+  {
+   "sleep": "2026-12-08T15:16:44Z",
+   "wake": "2026-12-08T15:26:25Z",
+   "cause": "Idle Sleep"
+  },
+  {
+   "sleep": "2026-12-08T22:32:31Z",
+   "wake": "2026-12-09T01:50:55Z",
+   "cause": "Clamshell Sleep"
+  },
+  {
+   "sleep": "2026-12-09T02:00:33Z",
+   "wake": "2026-12-09T09:35:20Z",
+   "cause": "Clamshell Sleep"
+  }
+ ],
+ "intervals_source": "pmset -g log on the campaign host: full Sleep entries (Idle or Clamshell) and the next full Wake; DarkWake maintenance wakes inside an interval are not counted as awake",
+ "intervals_sha256": "518a8ba8cc180fc68bf918be52e8817a28cbb3587c5c0e5a7465bc0c348a1ef4",
+ "groups": {
+  "ABL-A2A pass 1": {
+   "rows": 20,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-A2A pass 2": {
+   "rows": 20,
+   "flagged": 20,
+   "flagged_strict_successes": 6,
+   "flagged_failure_kinds": {
+    "None": 6,
+    "parked:budget_exhausted": 4,
+    "parked:dependency_unavailable": 10
+   }
+  },
+  "ABL-A2A pass 3": {
+   "rows": 20,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-HITL pass 1": {
+   "rows": 10,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-HITL pass 2": {
+   "rows": 10,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-HITL pass 3": {
+   "rows": 10,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-MEM pass 1": {
+   "rows": 60,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-MEM pass 2": {
+   "rows": 60,
+   "flagged": 60,
+   "flagged_strict_successes": 6,
+   "flagged_failure_kinds": {
+    "None": 6,
+    "parked:dependency_unavailable": 54
+   }
+  },
+  "ABL-MEM pass 3": {
+   "rows": 60,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-PLAN pass 1": {
+   "rows": 30,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-PLAN pass 2": {
+   "rows": 30,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-PLAN pass 3": {
+   "rows": 30,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-RAG pass 1": {
+   "rows": 50,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-RAG pass 2": {
+   "rows": 50,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "ABL-RAG pass 3": {
+   "rows": 50,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "BASE pass 1": {
+   "rows": 120,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "BASE pass 2": {
+   "rows": 120,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "BASE pass 3": {
+   "rows": 120,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "FULL-S pass 1": {
+   "rows": 60,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "FULL-S pass 2": {
+   "rows": 61,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "FULL-S pass 3": {
+   "rows": 60,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "FULL-T pass 1": {
+   "rows": 120,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  },
+  "FULL-T pass 2": {
+   "rows": 120,
+   "flagged": 9,
+   "flagged_strict_successes": 8,
+   "flagged_failure_kinds": {
+    "None": 8,
+    "parked:tool_denied": 1
+   }
+  },
+  "FULL-T pass 3": {
+   "rows": 120,
+   "flagged": 0,
+   "flagged_strict_successes": 0,
+   "flagged_failure_kinds": {}
+  }
+ },
+ "flagged_total": 89,
+ "files": [
+  {
+   "input": "p1/FULL-T.rows.json",
+   "input_sha256": "fd7f2835f3c4802fa06433ea48adfa8f6ddd3f406c551dc64d22b03747478061",
+   "output_sha256": "aaee1bd9164c91d3c9afb7417f4b00878e2e07dbc34ffb3fdf02a8353c6ee2fb",
+   "rows": 120,
+   "flagged": 0
+  },
+  {
+   "input": "p2/FULL-T.rows.json",
+   "input_sha256": "ce5dce2a0a634f2f1834f4ceaf19a07093dc4f9963254ef7035e6a17e6605971",
+   "output_sha256": "236a36483cb0565a262925a75c7c441262ac56fc3ad22425b702de3b14cb32e5",
+   "rows": 120,
+   "flagged": 9
+  },
+  {
+   "input": "p3/FULL-T.rows.json",
+   "input_sha256": "6a151a1f0f2ce9ac31d9c44aac43071707bffacd2d1098ec2011b8e0a884153b",
+   "output_sha256": "5ab407b68520f03919173e1bb4206714d55264cd4cd79339f07fbf400c86b8f8",
+   "rows": 120,
+   "flagged": 0
+  },
+  {
+   "input": "p1/ABL-HITL.rows.json",
+   "input_sha256": "48452ff4f0e5dfeb9d1b8ef071cdb350286e461289b9857323bb7b158c13461a",
+   "output_sha256": "a8a59e7475028c17e72240e14ce9296a2931bff3c8276414afe9706c11ecccfd",
+   "rows": 10,
+   "flagged": 0
+  },
+  {
+   "input": "p2/ABL-HITL.rows.json",
+   "input_sha256": "b664b26078ed3f0ff81eb6e7de684698be32ef0f672811700fbd222fa2b34df5",
+   "output_sha256": "3be69a2361c23dc9f638e64bd295b8abaf27be7dcec05f724fa438ea5e89767c",
+   "rows": 10,
+   "flagged": 0
+  },
+  {
+   "input": "p3/ABL-HITL.rows.json",
+   "input_sha256": "c3ed3df2acbb71f2ee2476378f2c38f6cff56f29e3e88422a3cbd6150f2d9629",
+   "output_sha256": "0a53cdf014c6f8ab6b471680bef2eaf1b31b5ef7a10e332c2e5598b06667fa2e",
+   "rows": 10,
+   "flagged": 0
+  },
+  {
+   "input": "p1/FULL-S.rows.json",
+   "input_sha256": "b1b0ac500a62a30bb18ac6ca132e2e323c913f3bc322a6d9cd81b2c6021fb305",
+   "output_sha256": "3864cc7e60ee58359a37ebb6f2f641e684793e7f9e0afe344f96bff22881ee22",
+   "rows": 60,
+   "flagged": 0
+  },
+  {
+   "input": "p2/FULL-S.rows.json",
+   "input_sha256": "0419ee3ad69dddc97a327341180b1b61e88a8599a055e5cebae85df921119726",
+   "output_sha256": "fe5ad1d10e83da596a2d0d4a2bb7dd2dc9f5b3c088fbc52c41ef35a0c46b1ab3",
+   "rows": 61,
+   "flagged": 0
+  },
+  {
+   "input": "p3/FULL-S.rows.json",
+   "input_sha256": "06f660a4524ea6662d7cbed130ad1dbdbb26b1f0c7e245ad85cde96041f335d4",
+   "output_sha256": "4628b8af92cb0d3e1d0d69417f7ea4773f29701f20b8d0dc0a2227b56cfd07b2",
+   "rows": 60,
+   "flagged": 0
+  },
+  {
+   "input": "p1/BASE.rows.json",
+   "input_sha256": "b09776b5a3488545ab5471a8faba5ce905481f0695ccd22b1023174bf5f19002",
+   "output_sha256": "8b72888047656087d64d4f9808a3b746ff6a2e26446119a57ab183a372968303",
+   "rows": 120,
+   "flagged": 0
+  },
+  {
+   "input": "p2/BASE.rows.json",
+   "input_sha256": "98b8a16a4f28168c06ccf2161452a167bc3bf193a3e379e62a29d3d214b5b269",
+   "output_sha256": "15bd454133b624218668cf75de72c106deee8f1ed6d1152864e55dadb0eb439f",
+   "rows": 120,
+   "flagged": 0
+  },
+  {
+   "input": "p3/BASE.rows.json",
+   "input_sha256": "9cff4e97a323e7a116d57586697c4bd2684a9976b5106f220079932c34fb1d37",
+   "output_sha256": "3e29d174431e0ed89dc4f6f5b5f4cd4106f70ae3e1b23bae597bc625925416f7",
+   "rows": 120,
+   "flagged": 0
+  },
+  {
+   "input": "p1/ABL-PLAN.rows.json",
+   "input_sha256": "0a5f2ba525fa938b17b2229f0c43ff41dd182c71cc5a8231d3f83acc08610195",
+   "output_sha256": "9dba767f40a30a8681b0fa66665f13ce8bc082b5f8c136a2dfec993ee1b34fb3",
+   "rows": 30,
+   "flagged": 0
+  },
+  {
+   "input": "p2/ABL-PLAN.rows.json",
+   "input_sha256": "9373606e7636af2663444491bb8ac579897d7e1624df690eea555d372e9fbcc5",
+   "output_sha256": "a0f6225f5436d7357bf9dacb20c2410828e8097f11ef12b1140e93fc97620d87",
+   "rows": 30,
+   "flagged": 0
+  },
+  {
+   "input": "p3/ABL-PLAN.rows.json",
+   "input_sha256": "958e8618878bdc2ae209eab3c67ae186a2b61bfd5f0fb454fcd5df5b8132cdf5",
+   "output_sha256": "020871a00347536e0ebcb2122aec4726415aada7b970fd3847365fa94f0f7afb",
+   "rows": 30,
+   "flagged": 0
+  },
+  {
+   "input": "p1/ABL-RAG.rows.json",
+   "input_sha256": "7ebc9a8a7d5cd7d084e515f6528f39d77451cc67a64625abf1df6556338dc082",
+   "output_sha256": "abf110bd0e1ba137420eda4d4eeff45280fd580ffb888d25f7be8a34fa42bd86",
+   "rows": 50,
+   "flagged": 0
+  },
+  {
+   "input": "p2/ABL-RAG.rows.json",
+   "input_sha256": "cfc3436e4f65733dd17d34822b220b52f269a220ef5734466a4d035fd7d15372",
+   "output_sha256": "79c176e19bb33d29b4bcf9dcf7cfa998e73bdf24f0ac7a6cb383e822932c9189",
+   "rows": 50,
+   "flagged": 0
+  },
+  {
+   "input": "p3/ABL-RAG.rows.json",
+   "input_sha256": "a2f753e193756e23a6224b516a23e77b1f3767bf168973a14a86f80e25b9b3fa",
+   "output_sha256": "6dc6fc004a04e4811df5513c16c4f8f639e9b891c7790501f2dc6568652c5543",
+   "rows": 50,
+   "flagged": 0
+  },
+  {
+   "input": "p1/ABL-A2A.rows.json",
+   "input_sha256": "0a2f6fca50c1e0493c139d964c079439acc9c035232d920ca2537589f24e7885",
+   "output_sha256": "e7f59fdc0b15ed5705bb150307e64fea2e3986781e4fe78043e2d974520ee410",
+   "rows": 20,
+   "flagged": 0
+  },
+  {
+   "input": "p2/ABL-A2A.rows.json",
+   "input_sha256": "2c78da6c0c16b0df3da438657d5b3f1a70649a639bcad2046820c3595a68e10a",
+   "output_sha256": "f1e99cf6af8fec9311fb215260d510c4c7a0b91890b061bc04a1d5093dcdefb8",
+   "rows": 20,
+   "flagged": 20
+  },
+  {
+   "input": "p3/ABL-A2A.rows.json",
+   "input_sha256": "b4f734ba706c13e7e2c2dc7c220f88bc9880dda05f844041953791a036431499",
+   "output_sha256": "e7398bef29921063cd7325e189e5e6b6686a474ef313f1937f1c05b8227a2e73",
+   "rows": 20,
+   "flagged": 0
+  },
+  {
+   "input": "p1/ABL-MEM.rows.json",
+   "input_sha256": "02de815ef4b56164cc3e78a5588ae418dab3b20648ce2189bfab53a96fd92f26",
+   "output_sha256": "1cb78915d95d9ede7720541cc9ff1ffac3190f1d294d38b86668ec1b881479a8",
+   "rows": 60,
+   "flagged": 0
+  },
+  {
+   "input": "p2/ABL-MEM.rows.json",
+   "input_sha256": "934fdd91fd27246680c1522f1f02500c500df3cfb00b43e69829f734fe7fb082",
+   "output_sha256": "f1e99cf6af8fec9311fb215260d510c4c7a0b91890b061bc04a1d5093dcdefb8",
+   "rows": 60,
+   "flagged": 60
+  },
+  {
+   "input": "p3/ABL-MEM.rows.json",
+   "input_sha256": "88ea8aeb3080c8c02e3dcefb4a2e61d377536d2d027d3b41b45d041dfa4487f3",
+   "output_sha256": "64183828527ff8d8d220e42d05e54d1493900c6f9d0bbd0793afc54b14eef6f2",
+   "rows": 60,
+   "flagged": 0
+  }
+ ]
+}

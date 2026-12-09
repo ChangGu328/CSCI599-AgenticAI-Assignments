@@ -1,0 +1,357 @@
+{
+  "campaign_id": "m11-campaign",
+  "check": "T-EVAL-02",
+  "claimed": [
+    "ABL-A2A",
+    "ABL-HITL",
+    "ABL-MEM",
+    "ABL-PLAN",
+    "ABL-RAG"
+  ],
+  "criteria": [
+    {
+      "name": "the manifest is the campaign's (kind campaign, the sealed set)",
+      "observed": "campaign",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "FULL-T is 120 distinct tasks on the deployed topology",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "BASE and one ablation per claimed feature are in the manifest",
+      "observed": [
+        "ABL-A2A",
+        "ABL-HITL",
+        "ABL-MEM",
+        "ABL-PLAN",
+        "ABL-RAG"
+      ],
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every configuration has its three passes full",
+      "observed": {
+        "ABL-A2A": {
+          "1": {
+            "delivered": 20,
+            "expected": 20,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 20,
+            "expected": 20,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 20,
+            "expected": 20,
+            "missing": 0
+          }
+        },
+        "ABL-HITL": {
+          "1": {
+            "delivered": 10,
+            "expected": 10,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 10,
+            "expected": 10,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 10,
+            "expected": 10,
+            "missing": 0
+          }
+        },
+        "ABL-MEM": {
+          "1": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          }
+        },
+        "ABL-PLAN": {
+          "1": {
+            "delivered": 30,
+            "expected": 30,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 30,
+            "expected": 30,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 30,
+            "expected": 30,
+            "missing": 0
+          }
+        },
+        "ABL-RAG": {
+          "1": {
+            "delivered": 50,
+            "expected": 50,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 50,
+            "expected": 50,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 50,
+            "expected": 50,
+            "missing": 0
+          }
+        },
+        "BASE": {
+          "1": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          }
+        },
+        "FULL-S": {
+          "1": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          }
+        },
+        "FULL-T": {
+          "1": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 120,
+            "expected": 120,
+            "missing": 0
+          }
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every row is of a configuration, pass and unit of the manifest",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every delivered row ran its configuration's release-candidate images",
+      "observed": {
+        "counterparty": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+        "desk": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+        "desk-eval": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+        "gate": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+        "migrate": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every delivered row carries build, model and run ids, its date, the RC commit and its wiring",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every delivered row but the baseline's rests on live model calls",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "no run is repeated",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "every delivered full-system row has a kept trace from the deployed ingress",
+      "observed": null,
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "delivered": 1410,
+  "inputs": {
+    "manifest": {
+      "name": "m11-campaign.json",
+      "sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769"
+    },
+    "rows": [
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "fd7f2835f3c4802fa06433ea48adfa8f6ddd3f406c551dc64d22b03747478061"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "ce5dce2a0a634f2f1834f4ceaf19a07093dc4f9963254ef7035e6a17e6605971"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "6a151a1f0f2ce9ac31d9c44aac43071707bffacd2d1098ec2011b8e0a884153b"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "48452ff4f0e5dfeb9d1b8ef071cdb350286e461289b9857323bb7b158c13461a"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "b664b26078ed3f0ff81eb6e7de684698be32ef0f672811700fbd222fa2b34df5"
+      },
+      {
+        "name": "ABL-HITL.rows.json",
+        "sha256": "c3ed3df2acbb71f2ee2476378f2c38f6cff56f29e3e88422a3cbd6150f2d9629"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "b1b0ac500a62a30bb18ac6ca132e2e323c913f3bc322a6d9cd81b2c6021fb305"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "0419ee3ad69dddc97a327341180b1b61e88a8599a055e5cebae85df921119726"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "06f660a4524ea6662d7cbed130ad1dbdbb26b1f0c7e245ad85cde96041f335d4"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "b09776b5a3488545ab5471a8faba5ce905481f0695ccd22b1023174bf5f19002"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "98b8a16a4f28168c06ccf2161452a167bc3bf193a3e379e62a29d3d214b5b269"
+      },
+      {
+        "name": "BASE.rows.json",
+        "sha256": "9cff4e97a323e7a116d57586697c4bd2684a9976b5106f220079932c34fb1d37"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "0a5f2ba525fa938b17b2229f0c43ff41dd182c71cc5a8231d3f83acc08610195"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "9373606e7636af2663444491bb8ac579897d7e1624df690eea555d372e9fbcc5"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "958e8618878bdc2ae209eab3c67ae186a2b61bfd5f0fb454fcd5df5b8132cdf5"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "7ebc9a8a7d5cd7d084e515f6528f39d77451cc67a64625abf1df6556338dc082"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "cfc3436e4f65733dd17d34822b220b52f269a220ef5734466a4d035fd7d15372"
+      },
+      {
+        "name": "ABL-RAG.rows.json",
+        "sha256": "a2f753e193756e23a6224b516a23e77b1f3767bf168973a14a86f80e25b9b3fa"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "0a2f6fca50c1e0493c139d964c079439acc9c035232d920ca2537589f24e7885"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "2c78da6c0c16b0df3da438657d5b3f1a70649a639bcad2046820c3595a68e10a"
+      },
+      {
+        "name": "ABL-A2A.rows.json",
+        "sha256": "b4f734ba706c13e7e2c2dc7c220f88bc9880dda05f844041953791a036431499"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "02de815ef4b56164cc3e78a5588ae418dab3b20648ce2189bfab53a96fd92f26"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "934fdd91fd27246680c1522f1f02500c500df3cfb00b43e69829f734fe7fb082"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "88ea8aeb3080c8c02e3dcefb4a2e61d377536d2d027d3b41b45d041dfa4487f3"
+      }
+    ]
+  },
+  "manifest_sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769",
+  "models": {
+    "fallback": "gemini-3.5-flash-lite",
+    "primary": "claude-haiku-5-5"
+  },
+  "not_checked": [],
+  "passed": true,
+  "release_candidate": {
+    "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+    "images": {
+      "counterparty": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+      "desk": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+      "desk-eval": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+      "gate": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+      "migrate": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8"
+    },
+    "tag": "a4-m10-rc-4"
+  },
+  "rows": 1411,
+  "schema": "a4-m11-eval-02/1",
+  "undelivered": [
+    {
+      "configuration": "FULL-S",
+      "pass": 2,
+      "resumption": null,
+      "run_id": "m11-campaign-24ee8795-full-s-p2-sealed-s16-s1",
+      "session": 1,
+      "unit_id": "sealed-s16"
+    }
+  ]
+}

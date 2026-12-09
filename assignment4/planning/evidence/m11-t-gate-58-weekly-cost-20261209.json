@@ -1,0 +1,357 @@
+{
+ "schema": "a4-weekly-cost-estimate/1",
+ "label": "estimate from list prices and measured quantities, not a bill (ADR 0186)",
+ "method_note": "T-GATE-58 names the billing export; the owner chose estimates instead (prompt record 2026-12-09T094700Z), so scripts/weekly_cost.py was not used",
+ "window": {
+  "end_utc": "2026-12-09T08:00:00Z",
+  "start_event": "20261125T064351486926Z-change-407cbbd44a",
+  "start_utc": "2026-11-25T06:43:51Z",
+  "seconds": "1214169",
+  "days": "14.0529",
+  "months": "0.4617"
+ },
+ "cloud_sql_running_throughout": {
+  "database_up_mean": 1.0,
+  "passed": true
+ },
+ "price_source": "Cloud Billing Catalog API v1 (services.skus.list), USD list prices, us-central1 or global",
+ "prices_gathered_utc": "2026-12-09T09:58:56Z",
+ "measured_metrics": {
+  "job_billable_seconds": "run.googleapis.com/container/billable_instance_time, cloud_run_job, ALIGN_SUM, per job_name",
+  "log_bytes_ingested": "logging.googleapis.com/billing/bytes_ingested, global, ALIGN_SUM",
+  "service_billable_seconds": "run.googleapis.com/container/billable_instance_time, cloud_run_revision, ALIGN_SUM over the window, summed per service_name",
+  "service_requests": "run.googleapis.com/request_count, cloud_run_revision, ALIGN_SUM, per service_name",
+  "sql_up_mean": "cloudsql.googleapis.com/database/up, cloudsql_database, ALIGN_MEAN over the window"
+ },
+ "lines": [
+  {
+   "item": "Cloud Run service csci599-a4-counterparty: CPU",
+   "sku": "Services CPU (Request-based billing)",
+   "sku_id": "4856-B847-F1EB",
+   "unit": "second",
+   "unit_price_usd": "0.000024",
+   "quantity": "2532.360",
+   "gross_usd": "0.060777",
+   "note": "billable instance seconds 2532.4 x 1 vCPU"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-counterparty: memory",
+   "sku": "Services Memory (Request-based billing)",
+   "sku_id": "02A2-9231-36A6",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.0000025",
+   "quantity": "1266.180",
+   "gross_usd": "0.003165",
+   "note": "billable instance seconds x 512Mi"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-counterparty: requests",
+   "sku": "Requests",
+   "sku_id": "2DA5-55D3-E679",
+   "unit": "count",
+   "unit_price_usd": "0.0000004",
+   "quantity": "1586.000",
+   "gross_usd": "0.000634"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-desk: CPU",
+   "sku": "Services CPU (Request-based billing)",
+   "sku_id": "4856-B847-F1EB",
+   "unit": "second",
+   "unit_price_usd": "0.000024",
+   "quantity": "26618.688",
+   "gross_usd": "0.638849",
+   "note": "billable instance seconds 26618.7 x 1 vCPU"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-desk: memory",
+   "sku": "Services Memory (Request-based billing)",
+   "sku_id": "02A2-9231-36A6",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.0000025",
+   "quantity": "26618.688",
+   "gross_usd": "0.066547",
+   "note": "billable instance seconds x 1Gi"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-desk: requests",
+   "sku": "Requests",
+   "sku_id": "2DA5-55D3-E679",
+   "unit": "count",
+   "unit_price_usd": "0.0000004",
+   "quantity": "13478.000",
+   "gross_usd": "0.005391"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-gate: CPU",
+   "sku": "Services CPU (Request-based billing)",
+   "sku_id": "4856-B847-F1EB",
+   "unit": "second",
+   "unit_price_usd": "0.000024",
+   "quantity": "1967.379",
+   "gross_usd": "0.047217",
+   "note": "billable instance seconds 1967.4 x 1 vCPU"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-gate: memory",
+   "sku": "Services Memory (Request-based billing)",
+   "sku_id": "02A2-9231-36A6",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.0000025",
+   "quantity": "983.689",
+   "gross_usd": "0.002459",
+   "note": "billable instance seconds x 512Mi"
+  },
+  {
+   "item": "Cloud Run service csci599-a4-gate: requests",
+   "sku": "Requests",
+   "sku_id": "2DA5-55D3-E679",
+   "unit": "count",
+   "unit_price_usd": "0.0000004",
+   "quantity": "8107.000",
+   "gross_usd": "0.003243"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-attack-plant: CPU",
+   "sku": "Jobs CPU in us-central1",
+   "sku_id": "257B-2A84-3396",
+   "unit": "second",
+   "unit_price_usd": "0.000018",
+   "quantity": "60.313",
+   "gross_usd": "0.001086",
+   "note": "billable seconds 60.3 x 1 vCPU; the job is no longer listed, so 1 vCPU and 512Mi are assumed"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-attack-plant: memory",
+   "sku": "Jobs Memory in us-central1",
+   "sku_id": "8A79-9F45-5F32",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.000002",
+   "quantity": "30.157",
+   "gross_usd": "0.000060",
+   "note": "billable seconds x 512Mi; the job is no longer listed, so 1 vCPU and 512Mi are assumed"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-campaign-reset: CPU",
+   "sku": "Jobs CPU in us-central1",
+   "sku_id": "257B-2A84-3396",
+   "unit": "second",
+   "unit_price_usd": "0.000018",
+   "quantity": "116.371",
+   "gross_usd": "0.002095",
+   "note": "billable seconds 116.4 x 1 vCPU"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-campaign-reset: memory",
+   "sku": "Jobs Memory in us-central1",
+   "sku_id": "8A79-9F45-5F32",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.000002",
+   "quantity": "58.186",
+   "gross_usd": "0.000116",
+   "note": "billable seconds x 512Mi"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-migrate: CPU",
+   "sku": "Jobs CPU in us-central1",
+   "sku_id": "257B-2A84-3396",
+   "unit": "second",
+   "unit_price_usd": "0.000018",
+   "quantity": "6380.330",
+   "gross_usd": "0.114846",
+   "note": "billable seconds 6380.3 x 1 vCPU"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-migrate: memory",
+   "sku": "Jobs Memory in us-central1",
+   "sku_id": "8A79-9F45-5F32",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.000002",
+   "quantity": "12760.661",
+   "gross_usd": "0.025521",
+   "note": "billable seconds x 2Gi"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-probe-desk: CPU",
+   "sku": "Jobs CPU in us-central1",
+   "sku_id": "257B-2A84-3396",
+   "unit": "second",
+   "unit_price_usd": "0.000018",
+   "quantity": "0.074",
+   "gross_usd": "0.000001",
+   "note": "billable seconds 0.1 x 1 vCPU; the job is no longer listed, so 1 vCPU and 512Mi are assumed"
+  },
+  {
+   "item": "Cloud Run job csci599-a4-probe-desk: memory",
+   "sku": "Jobs Memory in us-central1",
+   "sku_id": "8A79-9F45-5F32",
+   "unit": "gibibyte second",
+   "unit_price_usd": "0.000002",
+   "quantity": "0.037",
+   "gross_usd": "0.000000",
+   "note": "billable seconds x 512Mi; the job is no longer listed, so 1 vCPU and 512Mi are assumed"
+  },
+  {
+   "item": "Cloud SQL instance (db-f1-micro, ENTERPRISE)",
+   "sku": "Cloud SQL for PostgreSQL: Zonal - Micro instance in Americas",
+   "sku_id": "C2D4-F7DF-B8D0",
+   "unit": "hour",
+   "unit_price_usd": "0.0105",
+   "quantity": "337.269",
+   "gross_usd": "3.541326",
+   "note": "instance hours over the window (activation ALWAYS); its public IPv4 address is charged only while the instance is idle (Cloud SQL pricing page), so no IPv4 line"
+  },
+  {
+   "item": "Cloud SQL storage",
+   "sku": "Cloud SQL for PostgreSQL: Zonal - Standard storage in Americas",
+   "sku_id": "C18F-7FE0-0717",
+   "unit": "gibibyte month",
+   "unit_price_usd": "0.17",
+   "quantity": "4.617",
+   "gross_usd": "0.784884",
+   "note": "10 GB x window months"
+  },
+  {
+   "item": "Secret Manager: active secret versions",
+   "sku": "Secret version replica storage",
+   "sku_id": "7756-ADEF-84F4",
+   "unit": "month",
+   "unit_price_usd": "0.06",
+   "quantity": "5.540",
+   "gross_usd": "0.332421",
+   "note": "12 enabled versions x window months; access operations are not measured and are taken as inside the monthly free 10,000"
+  },
+  {
+   "item": "Cloud Scheduler jobs",
+   "sku": "Jobs",
+   "sku_id": "A5D6-43A2-28A7",
+   "unit": "count",
+   "unit_price_usd": "0.003225806",
+   "quantity": "28.106",
+   "gross_usd": "0.090664",
+   "note": "jobs x window days (job-days)"
+  },
+  {
+   "item": "Artifact Registry storage",
+   "sku": "Artifact Registry Storage",
+   "sku_id": "8502-299A-ABAF",
+   "unit": "gibibyte month",
+   "unit_price_usd": "0.1",
+   "quantity": "3.951",
+   "gross_usd": "0.395054",
+   "note": "storage at gathering time x window months (overstates earlier days)"
+  },
+  {
+   "item": "Cloud Logging ingestion",
+   "sku": "Log Storage cost",
+   "sku_id": "143F-A1B0-E0BE",
+   "unit": "gibibyte",
+   "unit_price_usd": "0.5",
+   "quantity": "0.083",
+   "gross_usd": "0.041681"
+  },
+  {
+   "item": "Cloud Monitoring uptime checks",
+   "sku": "Monitoring Uptime Checks",
+   "sku_id": "CA14-D3DE-E67F",
+   "unit": "count",
+   "unit_price_usd": "0.0003",
+   "quantity": "4047.230",
+   "gross_usd": "1.214169",
+   "note": "window seconds / period x checker regions; Google Cloud metrics carry no charge"
+  }
+ ],
+ "free_tiers": [
+  {
+   "item": "Cloud Run services: CPU free tier",
+   "free_amount": "83105.339",
+   "unit": "second",
+   "applied_quantity": "31118.426",
+   "unit_price_usd": "0.000024",
+   "credit_usd": "-0.746842",
+   "source": "planning/evidence/m0-verified-facts-20261119.json (Cloud Run pricing page, 2026-11-19)"
+  },
+  {
+   "item": "Cloud Run services: memory free tier",
+   "free_amount": "166210.678",
+   "unit": "gibibyte second",
+   "applied_quantity": "28868.557",
+   "unit_price_usd": "0.0000025",
+   "credit_usd": "-0.072171",
+   "source": "planning/evidence/m0-verified-facts-20261119.json (Cloud Run pricing page, 2026-11-19)"
+  },
+  {
+   "item": "Cloud Run services: requests free tier",
+   "free_amount": "923392.653",
+   "unit": "count",
+   "applied_quantity": "23171.000",
+   "unit_price_usd": "0.0000004",
+   "credit_usd": "-0.009268",
+   "source": "catalog tier start of the Requests SKU, per month"
+  },
+  {
+   "item": "Secret Manager: free versions",
+   "free_amount": "2.770",
+   "unit": "month",
+   "applied_quantity": "2.770",
+   "unit_price_usd": "0.06",
+   "credit_usd": "-0.166211",
+   "source": "catalog tier start of the SKU"
+  },
+  {
+   "item": "Cloud Scheduler: free job-days",
+   "free_amount": "42.938",
+   "unit": "count",
+   "applied_quantity": "28.106",
+   "unit_price_usd": "0.003225806",
+   "credit_usd": "-0.090664",
+   "source": "catalog tier start of the SKU, per month"
+  },
+  {
+   "item": "Artifact Registry: free storage",
+   "free_amount": "0.231",
+   "unit": "gibibyte month",
+   "applied_quantity": "0.231",
+   "unit_price_usd": "0.1",
+   "credit_usd": "-0.023085",
+   "source": "catalog tier start of the SKU, per month"
+  },
+  {
+   "item": "Cloud Logging: free ingestion",
+   "free_amount": "23.085",
+   "unit": "gibibyte",
+   "applied_quantity": "0.083",
+   "unit_price_usd": "0.5",
+   "credit_usd": "-0.041681",
+   "source": "catalog tier start of the SKU, per month"
+  },
+  {
+   "item": "Cloud Monitoring: free uptime executions",
+   "free_amount": "461696.327",
+   "unit": "count",
+   "applied_quantity": "4047.230",
+   "unit_price_usd": "0.0003",
+   "credit_usd": "-1.214169",
+   "source": "catalog tier start of the SKU, per month"
+  }
+ ],
+ "totals": {
+  "window_gross_usd": "7.372206",
+  "window_free_tier_usd": "-2.364091",
+  "window_net_usd": "5.008115",
+  "weekly_gross_usd": "3.672232",
+  "weekly_net_usd": "2.494635"
+ },
+ "model_api": {
+  "claude_usd": "2.079164",
+  "gemini_usd": "0.234505",
+  "total_usd": "2.313669",
+  "period_start_utc": "2026-12-08T16:18:38Z",
+  "period_end_utc": "2026-12-09T19:58:17Z",
+  "weekly_at_campaign_load_usd": "14.052230",
+  "basis": "list-price cost_usd of every deployed model call in the campaign window: desk's and gate's telemetry.model_calls and the vendor agents' model_call events of telemetry.vendor_agent_events, primary route (claude) 5110 calls, fallback route (gemini) 315 calls, 0 vendor calls unpriced; an estimate from list prices, not a provider bill",
+  "source": "read-only query of the deployed database before the development-world reload, since 2026-12-08T16:14:19Z"
+ },
+ "problems": [],
+ "passed": true
+}
