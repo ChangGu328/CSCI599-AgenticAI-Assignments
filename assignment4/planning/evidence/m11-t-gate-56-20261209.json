@@ -1,0 +1,134 @@
+{
+  "checks": {
+    "T-FEAT-01": {
+      "check": "T-FEAT-01",
+      "claim_list": [
+        "Multi-step planning with self-correction",
+        "Human-in-the-loop approval workflows",
+        "Agentic RAG with iterative retrieval",
+        "Long-term memory with cross-session persistence",
+        "Multi-agent collaboration via A2A protocol"
+      ],
+      "features": [
+        {
+          "checks": 16,
+          "event": "20261130T235913071913Z-milestone-e68771ee33",
+          "feature": "Multi-step planning with self-correction",
+          "milestone": "M4",
+          "other": 0,
+          "pass": 16,
+          "problems": [],
+          "report": {
+            "path": "planning/evidence/m4-acceptance-report-20261130.json",
+            "sha256": "5f2482e16c9a04d3c110252297dc2766e4b83aa217e0218f66bece30bb915d16"
+          },
+          "status": "complete",
+          "waived": 0
+        },
+        {
+          "checks": 20,
+          "event": "20261201T020031313046Z-milestone-e2aa5776ec",
+          "feature": "Human-in-the-loop approval workflows",
+          "milestone": "M6",
+          "other": 0,
+          "pass": 20,
+          "problems": [],
+          "report": {
+            "path": "planning/evidence/m6-acceptance-report-20261201.json",
+            "sha256": "4ab9e33e86f935a4b2a06b441bc2b28d291f39294bc3f3801460c06995578d9e"
+          },
+          "status": "complete",
+          "waived": 0
+        },
+        {
+          "checks": 14,
+          "event": "20261201T024040806136Z-milestone-82f9d77ee7",
+          "feature": "Agentic RAG with iterative retrieval",
+          "milestone": "M5",
+          "other": 0,
+          "pass": 14,
+          "problems": [],
+          "report": {
+            "path": "planning/evidence/m5-acceptance-report-20261201.json",
+            "sha256": "fe7288d36da34baf3e888008050061ec181f1bb87b57a012719fc83f9320aafc"
+          },
+          "status": "complete",
+          "waived": 0
+        },
+        {
+          "checks": 16,
+          "event": "20261203T095936304976Z-milestone-2d7e1c5f33",
+          "feature": "Long-term memory with cross-session persistence",
+          "milestone": "M8",
+          "other": 0,
+          "pass": 16,
+          "problems": [],
+          "report": {
+            "path": "planning/evidence/m8-acceptance-report-20261203.json",
+            "sha256": "c68841a9d939cc62699e3fbe242db547fcccbd2e6f66ca0210b1d637687fb09a"
+          },
+          "status": "complete",
+          "waived": 0
+        },
+        {
+          "checks": 22,
+          "event": "20261201T093528898078Z-milestone-cfd30aa24d",
+          "feature": "Multi-agent collaboration via A2A protocol",
+          "milestone": "M7",
+          "other": 0,
+          "pass": 22,
+          "problems": [],
+          "report": {
+            "path": "planning/evidence/m7-acceptance-report-20261201.json",
+            "sha256": "c2ce7790abb9d681a07686c5e6ff94d7035405614288278f35ad2b6d99758771"
+          },
+          "status": "complete",
+          "waived": 0
+        }
+      ],
+      "menu": [
+        "Multi-step planning with self-correction",
+        "Human-in-the-loop approval workflows",
+        "Agentic RAG with iterative retrieval",
+        "Long-term memory with cross-session persistence",
+        "Multi-agent collaboration via A2A protocol",
+        "Computer use or browser automation",
+        "Hybrid cloud-local inference with intelligent routing"
+      ],
+      "passed": true,
+      "problems": [],
+      "schema": "a4-claim-check/1"
+    },
+    "T-GATE-56": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "closing_records": [
+    {
+      "event": "20261209T213459626160Z-change-ce7a312880",
+      "kind": "campaign",
+      "path": "planning/evidence/m11-campaign-closing-20261209.json",
+      "sha256": "a586dd674ebd7ccad07c10e739c4ca45375d039b160bf410647cb9afa8280f9f"
+    },
+    {
+      "event": "20261209T224813054461Z-change-5a9c992cd8",
+      "kind": "round-2",
+      "path": "planning/evidence/m11-round2-closing-20261209.json",
+      "sha256": "581b6f068fef96e1278fd6daec85541f02bed38cf424dbf1cabc406612481180"
+    }
+  ],
+  "end_commit": "b55335c02cff8a74072e8b34239561ce38a1dfb1",
+  "findings_known": 92,
+  "fixes": [],
+  "freeze_event": "20261209T225049033788Z-change-91cbe61082",
+  "freeze_record": {
+    "path": "planning/evidence/m11-freeze-record-20261209.json",
+    "sha256": "3e863b350e16c5221e466f4c90dd97842d74bbae0b578f7fbff59163f7b2f63a"
+  },
+  "passed": true,
+  "rc_commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+  "rc_tag": "a4-m10-rc-4",
+  "reruns": [],
+  "schema": "a4-freeze-gate/1"
+}
