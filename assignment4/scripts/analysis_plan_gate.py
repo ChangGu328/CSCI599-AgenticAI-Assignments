@@ -20,9 +20,12 @@ A run record is defined by its schema, never by where it lies: a JSON object who
 row of a campaign rows file (``a4-campaign-rows/1`` of evals.harness.campaign_rows, the M11 runner's rows: each row is
 a run record of its own), a ledger event of kind ``run``, or an exported ``evaluation_runs`` row. Its time is the
 first of ``TIME_KEYS`` it holds; a campaign row's time is its ``started_utc`` (the intake request), else its
-``finished_utc``, so an undelivered row without either cannot be ordered. The seal evidence holds sealed task ids by
-design and is not a run record: the files named in ``SEAL_EVIDENCE`` and the seal event ``SEAL_EVENT`` are listed as
-exempt when a scan meets them. A record that holds a sealed id but no time cannot be ordered and fails the check.
+``finished_utc``, so an undelivered row without either cannot be ordered. A sequence result that holds none of
+``TIME_KEYS`` takes the earliest row time of the rows file it names beside it (``rows_file``, a bare file name: the M11
+campaign runner writes ``<stem>.sequences.json`` next to ``<stem>.json``), since it scores those rows' runs. The seal
+evidence holds sealed task ids by design and is not a run record: the files named in ``SEAL_EVIDENCE`` and the seal
+event ``SEAL_EVENT`` are listed as exempt when a scan meets them. A record that holds a sealed id but no time cannot
+be ordered and fails the check.
 
 The sealed task ids are an input (a JSON array of strings, extracted by the caller after the campaign); nothing here
 reads the sealed set. Commands (from the assignment directory)::
@@ -70,6 +73,7 @@ RUN_RECORD_SCHEMAS = (
     "a4-memory-attack-record/1",
     ROWS_SCHEMA,
 )
+SEQUENCE_SCHEMA = "a4-sequence-result/1"
 ROW_TIME_KEYS = ("started_utc", "finished_utc")
 TIME_KEYS = ("started_at_utc", "started_at", "created_at", "recorded_at_utc", "occurred_at", "finished_at")
 SEAL_EVIDENCE = ("seal-checks", "seal-conformance", "m9-seal-record", "m9-t-gate-52")
@@ -148,6 +152,28 @@ def row_time(row: Mapping[str, Any]) -> datetime | None:
     return None
 
 
+def sequence_time(path: Path, document: Mapping[str, Any]) -> datetime | None:
+    """A sequence result's time from its rows file: the earliest row time of the rows file named by ``rows_file``.
+
+    The name must be a bare file name in the sequence result's own folder, holding a rows document; otherwise, or when
+    no row has a time, the sequence result has no time.
+    """
+    name = document.get("rows_file")
+    if not isinstance(name, str) or not name or Path(name).name != name:
+        return None
+    rows_path = path.parent / name
+    try:
+        rows_document = json.loads(rows_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(rows_document, Mapping) or rows_document.get("schema") != ROWS_SCHEMA:
+        return None
+    rows = rows_document.get("rows")
+    moments = [row_time(row) for row in rows if isinstance(row, Mapping)] if isinstance(rows, list) else []
+    known = [moment for moment in moments if moment is not None]
+    return min(known) if known else None
+
+
 def _strings(value: object) -> Iterator[str]:
     if isinstance(value, str):
         yield value
@@ -219,7 +245,10 @@ def scan_results(
                             source = f"{name}#{index}.rows[{number}]"
                             records.append(RunRecord(source, row_time(row), held_ids(row, matcher)))
                     continue
-                records.append(RunRecord(f"{name}#{index}", record_time(document), held_ids(document, matcher)))
+                at = record_time(document)
+                if at is None and document.get("schema") == SEQUENCE_SCHEMA:
+                    at = sequence_time(path, document)
+                records.append(RunRecord(f"{name}#{index}", at, held_ids(document, matcher)))
     return records, exempt
 
 

@@ -151,6 +151,42 @@ class JudgeTests(unittest.TestCase):
         ]
         self.assertIn("run record evals/results/untimed.json#0 holds a sealed task id and no time", problems)
 
+    def test_a_sequence_result_takes_the_earliest_time_of_its_rows_file(self) -> None:
+        ledger, campaign = standard(self.base)
+        rows = {
+            "schema": "a4-campaign-rows/1",
+            "rows": [
+                {"run_id": "r-2", "started_utc": "2026-12-10T00:00:07Z", "unit": "syn-0002"},
+                {"run_id": "r-1", "started_utc": "2026-12-10T00:00:05Z", "unit": "syn-0001"},
+                {"run_id": "r-0", "delivered": False},
+            ],
+        }
+        ledger.result("FULL-S.rows.json", rows)
+        sequence = {"schema": "a4-sequence-result/1", "rows_file": "FULL-S.rows.json", "set": "syn-seq-01"}
+        ledger.result("FULL-S.rows.sequences.json", sequence)
+        records = {record.source: record for record in ledger.records()}
+        timed = records["evals/results/FULL-S.rows.sequences.json#0"]
+        self.assertEqual(timed.at, gate.parse_time("2026-12-10T00:00:05Z"))
+        self.assertEqual(timed.sealed_ids, {"syn-seq-01"})
+        result = gate.judge(ledger.root, "ADR 0999", ledger.records(), campaign_event=campaign, refusal=PASSED)
+        self.assertEqual(result["problems"], [])
+
+    def test_a_sequence_result_without_a_readable_rows_file_stays_untimed(self) -> None:
+        ledger, campaign = standard(self.base)
+        ledger.result("other.json", {"schema": "a4-harness-result/1", "started_at": "2026-12-10T00:00:05Z"})
+        for name, rows_file in (
+            ("a.json", "missing.rows.json"),
+            ("b.json", "../results/other.json"),
+            ("c.json", "other.json"),
+            ("d.json", 7),
+        ):
+            ledger.result(name, {"schema": "a4-sequence-result/1", "rows_file": rows_file, "set": "syn-seq-01"})
+        problems = gate.judge(ledger.root, "ADR 0999", ledger.records(), campaign_event=campaign, refusal=PASSED)[
+            "problems"
+        ]
+        for name in ("a.json", "b.json", "c.json", "d.json"):
+            self.assertIn(f"run record evals/results/{name}#0 holds a sealed task id and no time", problems)
+
     def test_schema_defines_a_run_record_and_seal_evidence_is_exempt(self) -> None:
         ledger, campaign = standard(self.base)
         ledger.result("notes.json", {"schema": "a4-other/1", "created_at": "2026-12-10T00:00:01Z", "t": "syn-0001"})
