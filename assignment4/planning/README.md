@@ -185,6 +185,7 @@ record's status cell names the later record and the part it changes.
 | [0183](decisions/0183-attack-round-2-runs-before-the-held-out-world-load.md) | Attack round 2 runs before the held-out world load | accepted; the agent's recommendation under the owner's pre-approval |
 | [0184](decisions/0184-attack-round-2-moves-after-the-campaign-passes.md) | Attack round 2 moves after the campaign passes | accepted; the agent's recommendation under the owner's pre-approval |
 | [0185](decisions/0185-rows-run-while-the-campaign-host-slept.md) | Rows run while the campaign host slept | accepted; the agent's recommendation under the owner's pre-approval |
+| [0186](decisions/0186-the-weekly-cost-is-estimated-from-list-prices-and-measured-quantities.md) | The weekly cost is estimated from list prices and measured quantities | accepted; the owner's choice of estimates, the agent's method under the pre-approval |
 
 ## Routine commands
 

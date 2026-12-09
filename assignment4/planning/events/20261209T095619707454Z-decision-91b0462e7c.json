@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0186-the-weekly-cost-is-estimated-from-list-prices-and-measured-quantities.md",
+      "sha256": "f551461bf0659d6e6001a1e79b319c3202290fedff4cd162262c50c804f49c77"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "6bf9a4e7a4a0a3a2cebd3265eed9eb4c1ce6f271"
+  },
+  "id": "20261209T095619707454Z-decision-91b0462e7c",
+  "kind": "decision",
+  "previous": [
+    "20261209T095018824355Z-prompt-05e581fd2d"
+  ],
+  "recorded_at_utc": "2026-12-09T09:56:19.707454Z",
+  "schema": "a4-ledger/1",
+  "seal": "f5cf09f7fdb54e8a77c15470b4366fae83f1bf25fbec50d296d51b7a8e8644b9",
+  "summary": "ADR 0186: the weekly cost of T-GATE-58 is estimated from catalog list prices and quantities measured over the window from the M3 deployment, with free tiers and the model line apart, labelled an estimate"
+}
