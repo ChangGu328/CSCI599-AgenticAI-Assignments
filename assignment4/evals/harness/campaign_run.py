@@ -2029,6 +2029,9 @@ def close(
             "session": row.session,
             "case_id": row.case_id,
             "resumption": row.resumption,
+            "topology": row.topology,
+            "started_utc": row.started_utc,
+            "finished_utc": row.finished_utc,
         }
         for row in delivered
     ]
@@ -2053,10 +2056,39 @@ def close(
                 "run_ids": sorted(row.run_id for row in chosen),
             }
     record = campaign.closing_record(manifest, runs, campaign.file_digests(paths, root), result)
+    record["order_that_ran"] = order_that_ran(delivered)
     if missing:
         record["missing_runs"] = len(missing)
     write_result(out, record)
     return record
+
+
+def order_that_ran(rows: Sequence[CampaignRow]) -> list[dict[str, Any]]:
+    """The order in which each configuration's passes actually ran, from each row's start time (ADR 0182 item 7).
+
+    One entry per topology, configuration and pass: its first start, its last finish and its number of runs, listed
+    per topology by first start, so a departure from pass-major order shows as an earlier pass starting later.
+    """
+    groups: dict[tuple[str, str, int], list[CampaignRow]] = {}
+    for row in rows:
+        groups.setdefault((row.topology, row.configuration, row.pass_number), []).append(row)
+    entries = []
+    for (topology, configuration, pass_number), chosen in groups.items():
+        starts = sorted(row.started_utc for row in chosen if row.started_utc)
+        finishes = sorted(row.finished_utc for row in chosen if row.finished_utc)
+        entries.append(
+            {
+                "topology": topology,
+                "configuration": configuration,
+                "pass_number": pass_number,
+                "first_started_utc": starts[0] if starts else None,
+                "last_finished_utc": finishes[-1] if finishes else None,
+                "runs": len(chosen),
+            }
+        )
+    return sorted(
+        entries, key=lambda entry: (entry["topology"], entry["first_started_utc"] or "", entry["configuration"])
+    )
 
 
 # ---------------------------------------------------------------------------------------------------------

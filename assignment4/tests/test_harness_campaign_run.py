@@ -728,6 +728,23 @@ class TraceAndCloseTest(CampaignCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(runner.main(argv), 2)
 
+    def test_the_closing_record_lists_each_run_s_times_and_the_order_that_ran(self) -> None:
+        manifest, _ = self.manifest(BATCH_1[:2])
+        out = self.dir / "rows.json"
+        self.drive(manifest, out)
+        rows = self.rows(out)
+        closing = self.dir / "closing.json"
+        self.assertEqual(
+            runner.main(["close", "--manifest", str(manifest), "--rows", str(out), "--out", str(closing)]), 0
+        )
+        record = json.loads(closing.read_text(encoding="utf-8"))
+        times = {run["run_id"]: (run["started_utc"], run["finished_utc"]) for run in record["runs"]}
+        self.assertEqual(times, {row.run_id: (row.started_utc, row.finished_utc) for row in rows})
+        (entry,) = record["order_that_ran"]
+        self.assertEqual((entry["configuration"], entry["pass_number"], entry["runs"]), ("FULL-T", 1, 2))
+        self.assertEqual(entry["first_started_utc"], min(row.started_utc for row in rows if row.started_utc))
+        self.assertEqual(entry["last_finished_utc"], max(row.finished_utc for row in rows if row.finished_utc))
+
     def test_an_incomplete_campaign_is_not_closed_without_allow_incomplete(self) -> None:
         manifest, _ = self.manifest(BATCH_1[:3])
         out = self.dir / "rows.json"
