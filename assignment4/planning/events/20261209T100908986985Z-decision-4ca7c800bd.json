@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0211-m12-early-start-deliverable-wording-and-evidence-copies.md",
+      "sha256": "b74ac83efbb0e208e1429b931c7d35e180c58d2d0e7c98fea7a96211247fd400"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "4b8f9ffe57156a4aadfafa3a3fae92dd8f384ef2"
+  },
+  "id": "20261209T100908986985Z-decision-4ca7c800bd",
+  "kind": "decision",
+  "previous": [
+    "20261209T015840086478Z-prompt-0b2f6f23f4"
+  ],
+  "recorded_at_utc": "2026-12-09T10:09:08.986985Z",
+  "schema": "a4-ledger/1",
+  "seal": "4c3f767df84546c5c99a481dd111b03a5bc548eff0333af53ece9d408017cb81",
+  "summary": "ADR 0211: M12 early start, deliverable wording (beat 1 caption, beat 10 recall wording, README per ADR 0016), evidence copies under docs/evidence, .env.example for the freeze, storyboard form and the T-GATE-83 row; proposed, the owner confirms in M12"
+}

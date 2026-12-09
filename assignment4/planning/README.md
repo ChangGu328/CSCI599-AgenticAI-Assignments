@@ -181,6 +181,7 @@ record's status cell names the later record and the part it changes.
 | [0176](decisions/0176-the-memory-beat-judge-counts-new-instances-from-the-redeploy-start.md) | The memory-beat judge counts new instances from the redeploy's start | accepted; agent decision under the owner's pre-approval |
 | [0177](decisions/0177-t-dep-05-is-waived-after-three-attempts.md) | T-DEP-05 is waived after three attempts on release candidate 4 | accepted; owner decision |
 | [0181](decisions/0181-the-analysis-plan-of-the-result-of-record.md) | The analysis plan of the result of record | accepted; the owner chose the quantile method, the pooled interval and the token definition; the agent proposed the rest |
+| [0211](decisions/0211-m12-early-start-deliverable-wording-and-evidence-copies.md) | M12 early start: deliverable wording and evidence copies | proposed; the agent applied the recommended forms under the coordinating brief; the owner confirms in M12 |
 
 ## Routine commands
 
