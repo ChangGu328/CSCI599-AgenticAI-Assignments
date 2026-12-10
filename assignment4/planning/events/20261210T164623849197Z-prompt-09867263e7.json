@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T164623Z-owner-reports-the-upload-and-asks-for-a-check.md",
+      "sha256": "4f49cc60401f5de1b28ca409fdce97b5a2e77790dc049dac931f0c07d970b728"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "195e1aafd2840fe7c8a83aa6f6288dabcad99a83"
+  },
+  "id": "20261210T164623849197Z-prompt-09867263e7",
+  "kind": "prompt",
+  "previous": [
+    "20261210T163753547670Z-change-c08dd1633c"
+  ],
+  "recorded_at_utc": "2026-12-10T16:46:23.849197Z",
+  "schema": "a4-ledger/1",
+  "seal": "09829d748f53fe91826e2abc8c4701e6e4c66512d57c11232ea8ffe9d366c545",
+  "summary": "The owner, in the M12 session: uploaded the five m12-submit-v2 files under new names; asks for a check of the submission history (sign-in by the owner)"
+}

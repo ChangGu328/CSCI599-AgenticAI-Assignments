@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m12-upload-check-20261210.md",
+      "sha256": "00fd193206436bdc726f8d2ba69392a752cf789a614ad0ce4476f7ab24daf9fd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "195e1aafd2840fe7c8a83aa6f6288dabcad99a83"
+  },
+  "id": "20261210T165040064753Z-change-90fccc4a19",
+  "kind": "change",
+  "previous": [
+    "20261210T164623849197Z-prompt-09867263e7"
+  ],
+  "recorded_at_utc": "2026-12-10T16:50:40.064753Z",
+  "schema": "a4-ledger/1",
+  "seal": "b9edbed1347b1f1cc1e804b84328b528d058d128483c0548b278a43bae0475ca",
+  "summary": "Upload check: the latest submission holds five files whose byte counts equal m12-submit-v2 exactly (archive of f1445627, owner's 304-word log); the video was renamed demo.mp4"
+}
