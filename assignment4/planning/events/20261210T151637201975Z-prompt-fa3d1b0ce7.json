@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T151636Z-owner-asks-for-a-more-concise-process-log-with-fuller-sections-4-and-5.md",
+      "sha256": "1ef71ac2adcd22f79b6fd2bc6b85691c51e07b1f411b1e4bf79cca93b8a68909"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "a81c90e6bb7f7470369ed4b19c1558460967fe4e"
+  },
+  "id": "20261210T151637201975Z-prompt-fa3d1b0ce7",
+  "kind": "prompt",
+  "previous": [
+    "20261210T073729924136Z-prompt-d52446b497"
+  ],
+  "recorded_at_utc": "2026-12-10T15:16:37.201975Z",
+  "schema": "a4-ledger/1",
+  "seal": "0494c4f40fd9386b21aa4958c6b58defe294b2df294d56b21452159ca060a0c4",
+  "summary": "The owner, in the M12 session: make the process log more concise and natural and give sections 4 and 5 more content; read as allowing a narrative under 200 words in a file of 200 to 300"
+}

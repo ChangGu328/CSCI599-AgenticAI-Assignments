@@ -195,6 +195,7 @@ record's status cell names the later record and the part it changes.
 | [0214](decisions/0214-the-demo-video-is-assembled-from-frames-of-the-deployed-run.md) | The demo video is assembled from frames of a deployed run | proposed; fallback MP4 from run m10-g82-01 built, live runner ready; the owner chooses which MP4 is uploaded |
 | [0215](decisions/0215-adapted-from-lines-that-are-not-outside-attributions.md) | Adapted-from lines that are not outside attributions | proposed; six deploy/cloud docstrings name the project's own M1 spike, and the checker's pattern text and fixtures are not attributions; no release file changes |
 | [0216](decisions/0216-m12-audit-findings-left-as-literal-failures.md) | M12 audit findings left as literal failures | proposed; T-ADV-16/17 (no response id, milestone builds), T-SRC-03 (archive-only copy), Guardrail 6 key, T-SRC-07/16 owner steps, macOS say inventory |
+| [0217](decisions/0217-process-log-narrative-shorter-than-200-words-at-the-owners-request.md) | Process log narrative shorter than 200 words at the owner's request | proposed; narrative about 125 words, sections 4 and 5 fuller, file within 200 to 300; T-LOG-10 narrative count fails literally |
 
 ## Routine commands
 

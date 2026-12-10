@@ -1,14 +1,12 @@
 ## 1. AI tools used
 
-Claude Code (Claude Fable 5.2, Opus 5.5, Opus 5, Fable 5), web fetch, macOS say.
+Claude Code (Claude Fable 5.2, Claude Opus 5.5, Claude Opus 5, Claude Fable 5) with web fetch; macOS say (video voice).
 
 ## 2. Development narrative
 
-On 2026-11-19 I told Claude Code "I want full marks, and code quality and traceability must be guaranteed" (translated). It proposed Countersign, an accounts-payable exception desk, which I adopted. Desk runs the LangGraph agent but cannot pay; gate runs no model and holds the only payment insert; counterparty hosts vendor agents over A2A. All run on Cloud Run and Cloud SQL.
+On 2026-11-19 I told Claude Code "I want full marks, and code quality and traceability must be guaranteed" (translated). I adopted its proposal, Countersign, an accounts-payable exception desk. Its agent cannot pay; only a separate, model-free service can record a payment.
 
-Claude Fable 5.2 wrote the first ledger tool and secret-scan tests; then Claude Opus 5.5 wrote the rest in thirteen milestones, each on its own branch and pull request. Killing the process between two nodes exposed an overpayment defect: the resumed case lost what its steps had established and proposed 712595 cents in full instead of 711483 in part. Now a resumed case re-observes its completed steps first.
-
-Seven prompt-injection attacks went through the real interfaces; the agent complied in none of 52 runs. On 120 sealed tasks it passed 73, 108 and 110 in three passes, against 65 for a rules-only baseline; a model-route outage hit pass 1. The replanning check failed in two passes and a trace-write defect stays open; the report states both. Claude assembled the video from a deployed demo run, voiced by macOS say.
+Claude Fable 5.2 wrote the first day's ledger tool and tests; Claude Opus 5.5 wrote the rest across thirteen milestones, each on its own pull request. The worst bug: after a crash, a resumed case forgot its earlier findings and proposed paying an invoice in full instead of in part. Resumed cases now re-check their finished steps first. A model outage hurt the first evaluation pass, the replanning check failed, and one trace defect is still open. Claude also assembled the demo video.
 
 ## 3. AI-generated code attribution
 
@@ -21,8 +19,8 @@ tests/ — tests by Claude Opus 5.5 and Claude Fable 5.2, extended
 
 ## 4. Verification narrative
 
-Tests, CI, drills.
+Every merge passed CI's offline tests (5,094 at the end), and each guardrail has a test that fails without it. Live drills tested crashes and redeploys. The agent obeyed none of seven prompt-injection attacks in 52 runs, and passed 73, 108 and 110 of 120 sealed tasks in three passes (baseline: 65).
 
 ## 5. What you learned
 
-Claude needed my sign-ins. Trade-offs were mine.
+Claude could not sign in, create accounts or approve cloud spending, so I did those steps. Choosing which failed checks to waive was also my call.
