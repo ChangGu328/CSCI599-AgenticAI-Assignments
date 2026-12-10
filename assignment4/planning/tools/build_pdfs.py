@@ -65,11 +65,22 @@ $endfor$
 """
 
 # Runs in the page before Chrome prints it. It splits "Slide N:" off each slide title into a smaller line,
-# marks the slides that flow over several pages, and fits the font size of every other slide to one page.
+# marks the slides that flow over several pages, fits the font size of every other slide to one page, and fits
+# each drawing (the architecture diagram and the topology drawing) to a page of its own.
 SLIDE_SCRIPT = """<script>
 (function () {
   var PX_PER_IN = 96;
   var PAGE_HEIGHT = (7.5 - 0.4 - 0.5) * PX_PER_IN - 6;
+  // Lowers the font size of box from start by step until measure() fits one page or the floor is reached.
+  function fit(box, measure, start, floor, step) {
+    var size = start;
+    box.style.fontSize = size + "pt";
+    while (measure() > PAGE_HEIGHT && size > floor) {
+      size -= step;
+      box.style.fontSize = size + "pt";
+    }
+    return size;
+  }
   var sections = document.querySelectorAll("section.level2");
   sections.forEach(function (section) {
     var heading = section.querySelector("h2");
@@ -88,14 +99,37 @@ SLIDE_SCRIPT = """<script>
     if (/Prior art$/.test(title)) { section.classList.add("prior-art"); }
     if (/Relation to Assignment 3$/.test(title)) { section.classList.add("relation"); }
     if (section.querySelector(".topology")) { section.classList.add("topology-slide"); }
-    if (section.querySelector("table")) { section.classList.add("flow"); return; }
-    var size = 22;
-    section.style.fontSize = size + "pt";
-    while (section.getBoundingClientRect().height > PAGE_HEIGHT && size > 12) {
-      size -= 0.5;
-      section.style.fontSize = size + "pt";
+    if (section.querySelector(":scope > table")) { section.classList.add("flow"); return; }
+    // A drawing has a page of its own: the slide's text is fitted to its first page without it.
+    var drawings = section.querySelectorAll(".topology, .arch-page");
+    drawings.forEach(function (drawing) { drawing.style.display = "none"; });
+    var size = fit(section, function () { return section.getBoundingClientRect().height; }, 22, 16, 0.5);
+    // When the slide does not fit one page at 16 pt, its list of reasons gets a page of its own.
+    var reasons = Array.prototype.filter.call(section.querySelectorAll(":scope > ul > li"), function (item) {
+      return /^Why each choice/.test(item.textContent.trim());
+    })[0];
+    if (section.getBoundingClientRect().height > PAGE_HEIGHT && reasons) {
+      reasons.style.display = "none";
+      size = fit(section, function () { return section.getBoundingClientRect().height; }, 22, 12, 0.5);
+      reasons.style.display = "";
+      reasons.style.breakBefore = "page";
+      var own = fit(reasons, function () { return reasons.getBoundingClientRect().height; }, 22, 12, 0.5);
+      reasons.setAttribute("data-font-pt", String(own));
+    } else if (section.getBoundingClientRect().height > PAGE_HEIGHT) {
+      size = fit(section, function () { return section.getBoundingClientRect().height; }, size, 12, 0.5);
     }
     section.setAttribute("data-font-pt", String(size));
+    drawings.forEach(function (drawing) { drawing.style.display = ""; });
+  });
+  document.querySelectorAll(".arch-page").forEach(function (page) {
+    var body = page.querySelector(".arch");
+    var size = 12;
+    body.style.fontSize = size + "pt";
+    while (page.getBoundingClientRect().height > PAGE_HEIGHT && size > 6) {
+      size -= 0.25;
+      body.style.fontSize = size + "pt";
+    }
+    page.setAttribute("data-font-pt", String(size));
   });
   document.querySelectorAll(".topology").forEach(function (drawing) {
     var size = 13;

@@ -16,6 +16,7 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 - An invoice that does not match its order, receipt or contract is
   investigated by an agent; a controller approves the payment in a second
   service that runs no model.
+- Users: a clerk uploads invoices and follows each case's live trace on desk; a controller approves, rejects, lowers the amount or asks for more evidence on gate's form; an auditor reads a case's evidence trail on desk's case page (with a desk sign-in; there is no separate auditor role). Vendors are counterparties, each represented by its own agent.
 
 ## Slide 2: Architecture and design decisions: three services and one store
 
@@ -29,6 +30,102 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 - Models: `claude-haiku-5-5` on the Claude API, `gemini-3.5-flash-lite` on the
   Gemini API as fallback; with neither answering, a case parks as
   dependency_unavailable instead of guessing.
+- Why each choice fits accounts payable:
+  - Three services: invoice fraud arrives in the text the agent must read, so
+    the process that reads it holds no way to move money.
+  - One A2A agent per vendor: a vendor is another organization with its own
+    agent, so the honest interface is a wire protocol.
+  - PostgreSQL with pgvector as the one store: payments need transactions,
+    the boundary needs role grants, and the ledger, cases, approvals, memory,
+    contract vectors and checkpoints must all outlive every process.
+  - Database grants as the boundary: they hold when the model is fully
+    hijacked, because the database itself refuses desk_rw's payment insert.
+  - The models: an investigation step must end in a schema-valid tool call or
+    structured output, which both models gave in every bake-off case on the
+    project's schemas; the primary cost least per case, and the faster Gemini
+    candidate serves only while the primary's provider is unavailable.
+  - Cloud Run services: approvals and disputes wait hours or days, so compute
+    is released between events and all state is external.
+  - Cloud Scheduler ticks: the work is request-driven, so a scheduled tick
+    moves open vendor tasks and resends undelivered resumes without a user.
+  - Secret Manager: each credential is readable only by the service account
+    that needs it, so the service that reads invoices never holds gate's
+    database password.
+
+<div class="arch-page">
+<div class="arch-heading"><span class="slide-number">Slide 2 (continued)</span>Architecture and design decisions: three services and one store</div>
+<div class="arch">
+<div class="arch-main">
+<div class="arch-cloud">
+<div class="arch-cloud-label">Google Cloud, region us-central1: three Cloud Run services, Cloud SQL, Cloud Scheduler, Secret Manager</div>
+<div class="arch-strip">
+<div class="arch-box"><b>Cloud Scheduler</b>: jobs csci599-a4-tick-desk and csci599-a4-tick-gate call POST /internal/tick every 5 minutes</div>
+<div class="arch-box"><b>Secret Manager</b>: one secret per credential, readable only by the service account that needs it</div>
+</div>
+<div class="arch-services">
+<div class="arch-svc arch-cp">
+<div class="arch-svc-name">counterparty</div>
+<div class="arch-svc-id">Cloud Run service csci599-a4-counterparty, role vendor_rw</div>
+<div class="arch-item">One A2A agent per vendor: an Agent Card and a JSON-RPC endpoint; its own model (its own model_routes.json) words the replies; its tools read only its vendor's shipments and credit memos <span class="tag f">A2A</span></div>
+<div class="arch-item">A bearer token per vendor (VendorBinding); body size and per-vendor rate limits (VendorIngress) <span class="tag g">G5</span></div>
+<div class="arch-item">The SDK's task store on vendor.a2a_tasks <span class="tag f">A2A</span></div>
+</div>
+<div class="arch-link">
+<div class="arch-hline arch-left"></div><div>desk calls counterparty: A2A protocol 1.0</div>
+</div>
+<div class="arch-svc arch-desk">
+<div class="arch-svc-name">desk</div>
+<div class="arch-svc-id">Cloud Run service csci599-a4-desk, role desk_rw; runs the models, cannot pay</div>
+<div class="arch-item">Clerk's upload <span class="arr">-></span> intake, before the graph: validating the upload, parsing it and reading its untrusted text into closed types <span class="tag g">G6</span></div>
+<div class="arch-graph">
+<div class="arch-graph-label">Case graph: LangGraph StateGraph, checkpointed to PostgreSQL (LeasedSaver)</div>
+<div class="arch-item"><span class="node">memory_recall</span> <span class="tag f">Memory: recall</span> <span class="arr">-></span> <span class="node">draft</span> <span class="tag f">Planning</span> <span class="tag g">G2</span> <span class="arr">-></span> <span class="node">dispatch</span> <span class="tag f">Planning</span> <span class="tag g">G3</span> <span class="arr">-></span> <span class="node">check</span> <span class="tag f">Planning</span> <span class="arr">-></span> on a recorded mismatch <span class="node">replan</span> <span class="tag f">Planning</span> <span class="tag g">G2</span></div>
+<div class="arch-item">dispatch <span class="arr">-></span> <span class="node">retrieval</span> (choose_action, cover_needs, run_action) over contract sections in pgvector <span class="tag f">RAG</span> <span class="tag g">G3</span> <span class="tag g">G8</span></div>
+<div class="arch-item">dispatch <span class="arr">-></span> <span class="node">vendor_contact_and_wait</span> <span class="tag f">A2A</span> <span class="tag g">G9</span>; a vendor's statement is kept only as an unverified claim <span class="tag g">G10</span></div>
+<div class="arch-item"><span class="node">verify</span> <span class="tag f">Planning</span> <span class="arr">-></span> <span class="node">decide</span> <span class="tag g">G7</span> <span class="tag g">G8</span> <span class="arr">-></span> <span class="node">approval_request</span> <span class="arr">-></span> <span class="node">interrupt</span> <span class="tag f">HITL</span> ... <span class="node">decision_read</span> <span class="tag f">HITL</span> <span class="arr">-></span> <span class="node">finalize</span></div>
+</div>
+<div class="arch-item">Boundary probe (run_boundary_probe) at every tick and on the status page: the grant refuses desk_rw's insert into payments <span class="tag g">G1</span></div>
+<div class="arch-route"><b>Model route</b> (ModelFactory): Claude API claude-haiku-5-5, primary <span class="arr">-></span> Gemini API gemini-3.5-flash-lite, fallback <span class="arr">-></span> neither answers: the case parks as dependency_unavailable</div>
+</div>
+<div class="arch-link">
+<div class="arch-hline arch-right"></div><div>desk inserts the approval request row; gate reads it</div>
+<div class="arch-hline arch-left"></div><div>gate calls desk: POST /internal/resume</div>
+</div>
+<div class="arch-svc arch-gate">
+<div class="arch-svc-name">gate</div>
+<div class="arch-svc-id">Cloud Run service csci599-a4-gate, role gate_rw; runs no model</div>
+<div class="arch-item">Controller's form: approve, reject, a lower amount, more evidence <span class="tag f">HITL</span></div>
+<div class="arch-item">Decision transaction (GateStore.decide): guarded update, decision, payment <span class="tag g">G1</span>, trusted memory rows <span class="tag f">Memory: write</span> <span class="tag g">G10</span>, outbox row <span class="tag f">HITL</span></div>
+<div class="arch-item">Daily count and amount caps (enforce_daily_caps) <span class="tag g">G1</span></div>
+<div class="arch-item">Outbox relay: the resume, sent again by the tick until delivered <span class="tag f">HITL</span></div>
+</div>
+</div>
+<div class="arch-box arch-edges">On every edge of the three services: sessions, identities, vendor tokens, body size and rate limits <span class="tag g">G5</span>. Redaction of traces, logs, pages and health answers: Redactor in desk and gate, counterparty's own redaction module <span class="tag g">G4</span></div>
+<div class="arch-box arch-store"><b>Cloud SQL for PostgreSQL with pgvector</b>, instance csci599-a4-sql, database countersign: schemas erp (the ledger and payments), cases (cases, plan versions, approval requests), approvals (decisions, outbox), memory (trusted rows and unverified claims), kb (contract sections and their vectors), checkpoint (the LangGraph checkpointer), vendor (vendor records and the A2A task store), telemetry (traces, model and tool calls); role grants in db/grants.sql <span class="tag g">G1</span> <span class="tag g">G10</span></div>
+</div>
+<div class="arch-box arch-harness"><b>Evaluation harness</b> (evals/harness, on Compose or the deployed services): run() uploads each task through desk's intake; ScriptedController decides every packet on gate's form by a fixed rule and never reads gold; the oracles (evals/oracles) score each task's snapshot, exported as eval_ro, and alone read gold; the runners write each run as a row of the rows files (evals/harness/campaign_rows.py) that the judges read (scripts/m11_judges.py); result files redacted by a generated copy of Redactor <span class="tag g">G4</span></div>
+</div>
+<div class="arch-legend">
+<div class="arch-legend-title">Claimed features</div>
+<div class="arch-legend-item"><span class="tag f">Planning</span> Multi-step planning with self-correction</div>
+<div class="arch-legend-item"><span class="tag f">RAG</span> Agentic RAG with iterative retrieval</div>
+<div class="arch-legend-item"><span class="tag f">Memory</span> Long-term memory with cross-session persistence</div>
+<div class="arch-legend-item"><span class="tag f">HITL</span> Human-in-the-loop approval workflows</div>
+<div class="arch-legend-item"><span class="tag f">A2A</span> Multi-agent collaboration via A2A protocol</div>
+<div class="arch-legend-title">Guardrail layers (README map) and where each is enforced</div>
+<div class="arch-legend-item"><span class="tag g">G1</span> Payment boundary (permission scoping): only gate's role pays, inside its decision transaction <span class="where">db/grants.sql; gate's decision transaction (src/gate/store.py, src/gate/caps.py); desk's boundary probe (src/desk/probe.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G2</span> Closed-type allowlist for untrusted text <span class="where">desk, draft and replan: the planner prompt builder (src/desk/safety/allowlist.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G3</span> Tool policy: typed ledger operations, default deny, budgets <span class="where">desk, dispatch and retrieval (src/desk/safety/tool_policy.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G4</span> Redaction of traces, logs, pages, health answers and result files <span class="where">desk and gate; the harness result files (src/servicekit/redaction.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G5</span> Ingress: sessions, identities, vendor tokens, body size and rate limits on every edge <span class="where">every edge of desk, gate and counterparty (src/servicekit/ingress.py, src/counterparty/ingress.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G6</span> Upload validation: type, size and pages; hidden text; the reader's numbers must be on the page <span class="where">desk, intake (src/desk/intake.py, src/desk/safety/upload_scan.py, src/desk/safety/grounding.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G7</span> Monotonic safety rule on the decision <span class="where">desk, decide (src/desk/safety/monotonic.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G8</span> Retrieval authority: only registered, verbatim, in-force citations count <span class="where">desk, retrieval and decide (src/desk/retrieval/verify.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G9</span> Outbound filter on messages to vendor agents <span class="where">desk, vendor_contact_and_wait (src/desk/safety/outbound.py)</span></div>
+<div class="arch-legend-item"><span class="tag g">G10</span> Memory writes: trusted rows only from gate's approved decisions, with provenance <span class="where">gate's decision transaction; desk's unverified claims at the vendor contact (src/gate/memory/writes.py, src/desk/memory/claims.py)</span></div>
+</div>
+</div>
+</div>
 
 ## Slide 3: Architecture and design decisions: the case graph
 
@@ -40,6 +137,19 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
   mismatch enters the replan node.
 - The PostgreSQL checkpointer holds a waiting case across restarts and
   redeploys.
+- Why each choice fits accounts payable:
+  - LangGraph with interrupt() and the official PostgreSQL checkpointer: a
+    case waits days for a controller or a vendor, and the checkpointer, which
+    approvals depend on, keeps it across restarts and redeploys in the same
+    store and roles.
+  - Typed plans over a closed vocabulary: each exception needs its own
+    investigation, so a fixed chain cannot do it, yet code, not a model,
+    judges every step against the ledger.
+  - Replan only on a recorded mismatch: the evidence changes while a case
+    waits, and each revision is a stored version with its parent, trigger
+    and diff, linked from the approval packet.
+  - Decide only through verify: no payable is proposed before the
+    reconciliation invariants that code checks hold.
 
 ## Slide 4: Architecture and design decisions: the approval seam
 
@@ -50,6 +160,17 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
   id only, and the node after it routes on the decision row.
 - A transactional outbox with a polling relay and an idempotent consumer
   delivers the resume.
+- Why each choice fits accounts payable:
+  - The request row in its own node: LangGraph runs an interrupted node again
+    on resume, so a write there could set a decided request back to pending.
+  - Only the request id and the packet hash cross the interrupt: nothing the
+    controller sees comes from the process that runs the model.
+  - One gate transaction for the decision and the payment: no payment exists
+    without a controller's decision, and a resume value is never taken as a
+    decision.
+  - The transactional outbox: the resume row commits with the decision and
+    gate's tick sends it again until it is delivered, so delivery is at least
+    once and a second resume is harmless.
 
 ## Slide 5: Prior art
 
@@ -164,6 +285,7 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
   measure other platforms, task domains or tool sets; LangSmith and AgentOps
   cannot compute strict success from traces alone, because it needs gold and
   the database state.
+- The baseline: a rules-only system written to win, the shape public accounts-payable samples build: deterministic match (`Rules.compare` in `src/desk/baseline.py`), tolerances (`tolerance_cents`), a threshold route (`RulesDecisionMaker.propose` in `tests/wiring/baseline.py`) and registry lookups (`Registry.governing`).
 - A seeded synthetic company with gold by construction; 120 development and
   120 sealed tasks, 10 per class over 12 classes; a scripted controller
   decides every packet by a fixed rule and never reads gold.
@@ -179,7 +301,8 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 - Against the rules-only baseline (65 of 120 in each pass, Compose): +8, +43
   and +45 tasks; spread 0.067 to 0.375.
 - Pass 1 ran through a model-route outage; 89 rows run while the campaign
-  host slept are flagged, and the report gives every figure without them too.
+  host slept are flagged, and the report gives strict success, the 3-of-3
+  share, the pooled rate and the memory and A2A ablations also without them.
 - Per class, passes 1 to 3, of 10: C01 6, 10, 10; C02 6, 10, 10; C03 6, 10,
   10; C04 7, 8, 8; C05 4, 8, 8; C06 9, 10, 10; C07 6, 10, 10; C08 6, 10, 10;
   C09 8, 10, 10; C10 6, 7, 5; C11 4, 7, 10; C12 5, 8, 9.
@@ -233,6 +356,14 @@ Why not the four named paths:
 | Approvals and disputes wait hours or days | Cloud Run releases compute between events; Cloud Scheduler calls desk's and gate's tick endpoints so waiting work advances without a user |
 | Each service reads only its own secrets | Secret Manager, one secret per credential, readable only by the service account that needs it |
 | Operations are observable | Structured logs in Cloud Logging; the uptime check and alert policy of `deploy/monitoring/` |
+
+How it is deployed: `uv run --no-sync python -m deploy.cloud.deploy --project
+PROJECT --live --record deploy-record.json`, run from a clean checkout, builds
+the images from `deploy/Dockerfile` with Cloud Build and deploys the migration
+job, the three services and the two scheduler jobs;
+`uv run --no-sync python -m deploy.cloud.redeploy --project PROJECT --suffix
+SUFFIX --live` makes a new revision of each service from the deployed images.
+Without `--live` both print their commands and change nothing.
 
 How state persists: under Docker Compose the three application containers run
 with a read-only root file system and no volume, and PostgreSQL keeps its data
