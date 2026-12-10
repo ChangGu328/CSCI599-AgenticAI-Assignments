@@ -17,5 +17,5 @@ not evidence: the evidence is linked from the status event.
 | M8 | Long-term memory with cross-session persistence | complete | 20261203T095936304976Z-milestone-2d7e1c5f33 |
 | M9 | Safety subsystem and mitigations | complete | 20261206T013615757334Z-milestone-f09bca6266 |
 | M10 | Deployment hardening and release candidate | complete | 20261207T232734662719Z-milestone-b329736146 |
-| M11 | Sealed evaluation, attack round 2 and freeze | pending | none |
+| M11 | Sealed evaluation, attack round 2 and freeze | complete | 20261209T225213676280Z-milestone-449e70a0be |
 | M12 | Deliverables, final audit, archive and submission | pending | none |

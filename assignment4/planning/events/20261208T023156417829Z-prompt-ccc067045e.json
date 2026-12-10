@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T023140Z-owner-approves-the-m10-merge.md",
+      "sha256": "dacb32b78cd12f297ac327fa0b76757209738c0110ce1e95ea2db28a1446b6a2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "c871894c5eb65b28929d3dbf7653250dff6f4dd2"
+  },
+  "id": "20261208T023156417829Z-prompt-ccc067045e",
+  "kind": "prompt",
+  "previous": [
+    "20261208T001915530045Z-change-34b1f4d123"
+  ],
+  "recorded_at_utc": "2026-12-08T02:31:56.417829Z",
+  "schema": "a4-ledger/1",
+  "seal": "cfd673bac369fd27c4eea91f868f348d9c7885d30e18833515dcc016b210fdbe",
+  "summary": "Owner: CI green, merge. Approves merging pull request 89 (M10) at head c871894c"
+}

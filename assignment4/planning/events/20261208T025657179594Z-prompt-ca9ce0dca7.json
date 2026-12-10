@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T025645Z-owner-asks-the-agent-to-remove-the-grants-and-restore-ipv6.md",
+      "sha256": "f54026c19ff643734e8a5d932f39fb4fc7ce52357527b2d075de214c3fce0ee3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "46938456c1577bc2dff1f7ca75963f3b9beb6a58"
+  },
+  "id": "20261208T025657179594Z-prompt-ca9ce0dca7",
+  "kind": "prompt",
+  "previous": [
+    "20261208T023200974561Z-note-d7f22bfff4"
+  ],
+  "recorded_at_utc": "2026-12-08T02:56:57.179594Z",
+  "schema": "a4-ledger/1",
+  "seal": "b02b0b9742ef5b3806b4b75badd10b44f17ac82812028ef1c119891b44f48d82",
+  "summary": "Owner asks the agent to run the two clean-up commands itself: remove the Token Creator grants on the sched, desk and counterparty service accounts, and restore IPv6 on Wi-Fi"
+}

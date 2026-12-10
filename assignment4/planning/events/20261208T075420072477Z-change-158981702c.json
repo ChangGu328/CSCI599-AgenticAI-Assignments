@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-campaign-manifest-record-20261208.json",
+      "sha256": "ceca15c340824b35f94716206ab6b94713518ccd1d8066e778702a453acc1d70"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "790e6c72558d3400f82e15978ef0180d7e504a24"
+  },
+  "id": "20261208T075420072477Z-change-158981702c",
+  "kind": "change",
+  "previous": [
+    "20261208T075342242066Z-prompt-859c719fdd"
+  ],
+  "recorded_at_utc": "2026-12-08T07:54:20.072477Z",
+  "schema": "a4-ledger/1",
+  "seal": "a1d9564542f40e699ac81b7ce1d43749fe8044a0fb781579db8205ab6e20c087",
+  "summary": "M11 campaign start: the campaign manifest evals/manifests/m11-campaign.json is recorded before the first run, SHA-256 24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769 (harness 790e6c72, release candidate 4, ADR 0181 and ADR 0182)."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-campaign-manifest-record-20261208.json",
+      "sha256": "ceca15c340824b35f94716206ab6b94713518ccd1d8066e778702a453acc1d70"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": false,
+    "revision": "ee331f5188ff498450e2e1cfc4d7645e505fb85e"
+  },
+  "id": "20261209T213401824953Z-note-85988950d8",
+  "kind": "note",
+  "previous": [
+    "20261209T165201139031Z-prompt-9ab5a11023"
+  ],
+  "recorded_at_utc": "2026-12-09T21:34:01.824953Z",
+  "schema": "a4-ledger/1",
+  "seal": "f017f29771d37f4482f5da171ba15a29f9afb6739b08750feb802a20b0ef03c0",
+  "summary": "M11 campaign close: passes 1 to 3 of all eight configurations are complete (precheck passed, 24 of 24 runs finished). The agent writes the closing record next. This is irreversible: rule R-5 then refuses every held-out unit, so no campaign run can start again."
+}

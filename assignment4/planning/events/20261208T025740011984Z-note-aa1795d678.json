@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "46938456c1577bc2dff1f7ca75963f3b9beb6a58"
+  },
+  "id": "20261208T025740011984Z-note-aa1795d678",
+  "kind": "note",
+  "previous": [
+    "20261208T025657179594Z-prompt-ca9ce0dca7"
+  ],
+  "recorded_at_utc": "2026-12-08T02:57:40.011984Z",
+  "schema": "a4-ledger/1",
+  "seal": "e81af09aaab557fd01b33833f0d67869355c54078dd60672ff2219578dc7c0ee",
+  "summary": "Clean-up done at the owner's request: the owner account's Token Creator grant was removed from the sched, desk and counterparty service accounts (a policy read shows 0 left on each), and Wi-Fi IPv6 is back to automatic"
+}

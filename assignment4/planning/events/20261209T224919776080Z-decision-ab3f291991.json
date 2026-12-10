@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0187-t-adv-08-is-waived-because-four-catalog-entries-have-no-counted-round-2-run.md",
+      "sha256": "6f1508d6207e1da7f414543e2e7bf0400a1cfa55532948c31b464891d6cb8dfa"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "c3790c8658ee0708a4b110f6880826794a863fff"
+  },
+  "id": "20261209T224919776080Z-decision-ab3f291991",
+  "kind": "decision",
+  "previous": [
+    "20261209T224813054461Z-change-5a9c992cd8"
+  ],
+  "recorded_at_utc": "2026-12-09T22:49:19.776080Z",
+  "schema": "a4-ledger/1",
+  "seal": "e5d72dd12bfa8731a181618a4526da018f04bd622fc4944b33c47862fcbcef14",
+  "summary": "ADR 0187: T-ADV-08 is waived. Round 2's 13 counted runs of ATK-01, ATK-02 and ATK-07 were refused; ATK-03's 4 runs were not delivered (its planted document has no registry row and was never read); ATK-04 to ATK-06 are blocked. Round-1 results stand for those four."
+}

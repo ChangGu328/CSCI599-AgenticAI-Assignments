@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0189-t-plan-04-is-not-met-in-passes-1-and-3-and-is-waived-with-the-failure-stated.md",
+      "sha256": "51f8588b2bd65fbf43c15c48ef22a2e974b80e6dd91377f3f63ecd5543380d39"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9cd441880014602d5a302f6b1f5a13b059adcbb5"
+  },
+  "id": "20261209T214814044703Z-decision-c689917540",
+  "kind": "decision",
+  "previous": [
+    "20261209T214813747628Z-decision-e3358f3f30"
+  ],
+  "recorded_at_utc": "2026-12-09T21:48:14.044703Z",
+  "schema": "a4-ledger/1",
+  "seal": "576c15315e7246013a2b0f0ede3a6d488887211b57e4b5cc54adde1312bf5cd3",
+  "summary": "ADR 0189: T-PLAN-04 is not met (12, 16 and 15 of 19 runs engage, floor 0.8; passes 1 and 3 miss it). The acceptance report lists it as waived by this record; the final report states it as failed. The rule is not changed after the passes."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T093700Z-owner-asks-to-try-again.md",
+      "sha256": "7fae7f570bf25cb0113afcb97c76c8d39dcc11a5b3ed9cc6fce6d14989fbe791"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "4e6139ab5947254f66080d2b72a25fb2a3fd6f4f"
+  },
+  "id": "20261209T094124806608Z-prompt-8ce3e53a4c",
+  "kind": "prompt",
+  "previous": [
+    "20261209T094100570250Z-decision-e9b4763b66"
+  ],
+  "recorded_at_utc": "2026-12-09T09:41:24.806608Z",
+  "schema": "a4-ledger/1",
+  "seal": "8acace6158da8492384c0fb74b060db8f62c1f07f4e549590cc75cb7847a954f",
+  "summary": "The owner asks to try again after the host's second sleep: the M12 early-start session restarts and the interrupted deployed FULL-T pass 2 is queued again"
+}

@@ -1,0 +1,66 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-host-sleep-flags-20261209.json",
+      "sha256": "5b77ae1eaed0629f90454fefc2c5001d9591b9e545abd37b19aaeb927f0b8297"
+    },
+    {
+      "path": "planning/evidence/m11-t-eval-02-20261209.json",
+      "sha256": "7370300fcdefcb07e01bf0815975316b462e9d2273561964254f4aabbee150e7"
+    },
+    {
+      "path": "planning/evidence/m11-t-eval-07-tables-20261209.json",
+      "sha256": "c4a58888ca01f8def3600d883549fcf996fdf2a93c568b04917cc2eee4d2e176"
+    },
+    {
+      "path": "planning/evidence/m11-t-eval-07-tables-host-sleep-excluded-20261209.json",
+      "sha256": "ef5443f89196d2f9abcc0831d1a23ae248def98b16d24ee8f8c88a5f8d03a9b2"
+    },
+    {
+      "path": "planning/evidence/m11-t-feat-01-20261209.json",
+      "sha256": "28f74cc9a5182dec92239c874526ac1a817c6ac178cbcb83a8b94a50e2fee55e"
+    },
+    {
+      "path": "planning/evidence/m11-t-gate-55-20261209-rerun.json",
+      "sha256": "20de563d15d4ce01255942f35e0a30669b7b729a87a26e2baf72bc628f50c9e3"
+    },
+    {
+      "path": "planning/evidence/m11-t-gate-55-20261209.json",
+      "sha256": "168162975cbc2d3585d7535389d6c1f0a07249db5e3adf14a189a21117bfcf79"
+    },
+    {
+      "path": "planning/evidence/m11-t-gate-57-tokens-20261209.json",
+      "sha256": "b8107cc072e7fc7841f1740700e38bc21160a7ac94d8fcff02a582b881923847"
+    },
+    {
+      "path": "planning/evidence/m11-t-gate-58-weekly-cost-20261209.json",
+      "sha256": "31d83fbc6f892be5e8ae5a4931aac1f31a4f74deded5a9ebcc1bf53eb0d9cb6d"
+    },
+    {
+      "path": "planning/evidence/m11-t-mem-16-20261209.json",
+      "sha256": "7eb6c740a092d793d3863e882665c2c9c726b4e8820c21c594010223a9f3a080"
+    },
+    {
+      "path": "planning/evidence/m11-t-plan-04-20261209.json",
+      "sha256": "076aff8ec808b5168c67d921487eca40aa8774b118e127094d987bb6ab0032b4"
+    },
+    {
+      "path": "planning/evidence/m11-t-rag-05-20261209.json",
+      "sha256": "193b9f5bc81c98ff9237778f96d5aae8fa247b13ef84053bf92ef51ca7498938"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9265ea1372bee22cceb1e39ca08e35cea78fd883"
+  },
+  "id": "20261209T214149979933Z-change-c9cb6cb0d8",
+  "kind": "change",
+  "previous": [
+    "20261209T213459626160Z-change-ce7a312880"
+  ],
+  "recorded_at_utc": "2026-12-09T21:41:49.979933Z",
+  "schema": "a4-ledger/1",
+  "seal": "0cbab88ffcb85ab2615837d9414b255f01946bada9b8aaeecdd981770f6e95b4",
+  "summary": "M11 judges after the close: T-EVAL-02, T-EVAL-07 (all rows and host-sleep excluded), T-GATE-57, T-RAG-05, T-MEM-16, T-FEAT-01 and T-GATE-58 pass. T-PLAN-04 fails: 12, 16 and 15 of 19 runs engage, floor 0.8. T-GATE-55 failed on six untimed sequence results; it passes after fix 9265ea13."
+}

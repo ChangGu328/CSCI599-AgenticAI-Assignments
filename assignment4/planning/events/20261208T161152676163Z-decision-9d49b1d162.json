@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0184-attack-round-2-moves-after-the-campaign-passes.md",
+      "sha256": "9f541af56e69166841bad157afefedc0b51dd803771519848674578eb28107c0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "3609e14674bf5c679fc8bc097d1ac6cbd6acf49c"
+  },
+  "id": "20261208T161152676163Z-decision-9d49b1d162",
+  "kind": "decision",
+  "previous": [
+    "20261208T080354478983Z-decision-f78703dd3e"
+  ],
+  "recorded_at_utc": "2026-12-08T16:11:52.676163Z",
+  "schema": "a4-ledger/1",
+  "seal": "9c34371ea235fdcac75e9eccf27836de1049e0e8cd4b998c0bf4e25d5ab90acf",
+  "summary": "ADR 0184: attack round 2 is stopped before its first record and moves after the campaign passes on a reloaded development world; campaign runs use a 13 USD campaign ceiling"
+}

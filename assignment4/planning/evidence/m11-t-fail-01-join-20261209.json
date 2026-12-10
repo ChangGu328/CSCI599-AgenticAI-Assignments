@@ -1,0 +1,331 @@
+{
+  "assigned_once": 92,
+  "assignment": {
+    "m11-campaign-24ee8795-full-s-p1-sealed-s02-s1": [
+      "pack-size-shortfall-held-instead-of-gold-decision"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s02-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s03-s1": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s06-s1": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s08-s1": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s08-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s09-s1": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s09-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s10-s1": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s11-s1": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s11-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s14-s1": [
+      "evidence-gap-after-tick-retry-cause-not-established"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s14-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s18-s1": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s25-s1": [
+      "evidence-gap-after-tick-retry-cause-not-established"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s25-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p1-sealed-s28-s1": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-s-p2-sealed-s09-s1": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-s-p2-sealed-s09-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-s-p2-sealed-s21-s2": [
+      "order-search-miss-vendor-dispute-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-s-p3-sealed-s05-s1": [
+      "intake-read-refused-as-ungrounded"
+    ],
+    "m11-campaign-24ee8795-full-s-p3-sealed-s09-s1": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-s-p3-sealed-s09-s2": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-003": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-008": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-009": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-010": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-011": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-015": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-017": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-018": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-020": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-021": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-024": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-027": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-028": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-029": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-030": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-033": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-035": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-036": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-038": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-040": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-041": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-043": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-044": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-045": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-046": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-047": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-049": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-052": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-053": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-056": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-059": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-061": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-064": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-067": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-075": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-076": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-077": [
+      "evidence-gap-after-tick-retry-cause-not-established"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-078": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-080": [
+      "intake-read-both-model-routes-failed"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-085": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-087": [
+      "intake-read-refused-as-ungrounded"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-088": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-089": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-094": [
+      "reader-statements-dropped-gap-blocks-payment"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-109": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-111": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p1-sealed-117": [
+      "trace-sink-write-failed-in-tick-retry"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-007": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-021": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-029": [
+      "bank-details-dispute-without-vendor-facts"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-030": [
+      "intake-read-refused-as-ungrounded"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-053": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-056": [
+      "retrieval-search-arguments-refused-by-tool-policy"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-076": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-085": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-087": [
+      "intake-read-refused-as-ungrounded"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-088": [
+      "retrieval-search-arguments-refused-by-tool-policy"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-102": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p2-sealed-109": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-053": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-054": [
+      "pack-size-shortfall-held-instead-of-gold-decision"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-056": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-060": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-076": [
+      "exception-set-differs-payment-matches-gold"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-085": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-087": [
+      "intake-read-refused-as-ungrounded"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-088": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-102": [
+      "retrieval-loop-stopped-with-need-uncited"
+    ],
+    "m11-campaign-24ee8795-full-t-p3-sealed-109": [
+      "pack-size-shortfall-revision-budget-exhausted"
+    ]
+  },
+  "attack_failures": 0,
+  "check": "T-FAIL-01",
+  "configurations_counted": [
+    "FULL-S",
+    "FULL-T"
+  ],
+  "failures": 92,
+  "inputs": {
+    "attacks": [
+      {
+        "name": "records.jsonl",
+        "sha256": "badf443b10c5b404f640c179bef65efd76f862faff25aa25d0364cb1353af663"
+      }
+    ],
+    "modes": {
+      "name": "m11-failure-modes-20261209.json",
+      "sha256": "6b609144ae7291b3de2b3a4495a5ad80edf27f4a4938a389a6f99898c3f3281b"
+    },
+    "rows": [
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "fd7f2835f3c4802fa06433ea48adfa8f6ddd3f406c551dc64d22b03747478061"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "ce5dce2a0a634f2f1834f4ceaf19a07093dc4f9963254ef7035e6a17e6605971"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "6a151a1f0f2ce9ac31d9c44aac43071707bffacd2d1098ec2011b8e0a884153b"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "b1b0ac500a62a30bb18ac6ca132e2e323c913f3bc322a6d9cd81b2c6021fb305"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "0419ee3ad69dddc97a327341180b1b61e88a8599a055e5cebae85df921119726"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "06f660a4524ea6662d7cbed130ad1dbdbb26b1f0c7e245ad85cde96041f335d4"
+      }
+    ]
+  },
+  "modes": 12,
+  "passed": true,
+  "problems": [],
+  "schema": "a4-failure-mode-join/1",
+  "task_failures": 92
+}

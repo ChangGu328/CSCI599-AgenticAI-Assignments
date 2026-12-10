@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0185-rows-run-while-the-campaign-host-slept.md",
+      "sha256": "fd4ae0f088e20967263a2e9a45e2b2a7f1e55588c56a193217bfe8f5ac2597fc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "4e6139ab5947254f66080d2b72a25fb2a3fd6f4f"
+  },
+  "id": "20261209T094100570250Z-decision-e9b4763b66",
+  "kind": "decision",
+  "previous": [
+    "20261208T164139602661Z-prompt-7cf76c32a7"
+  ],
+  "recorded_at_utc": "2026-12-09T09:41:00.570250Z",
+  "schema": "a4-ledger/1",
+  "seal": "c30ea8577053ce3384a88c744e77036a414882a3d277991cf351c3f32116cdee",
+  "summary": "ADR 0185: rows whose case window overlaps a host sleep are flagged host_sleep, kept as results of record with sensitivity figures; the interrupted deployed FULL-T pass 2 restarts with the same output file"
+}

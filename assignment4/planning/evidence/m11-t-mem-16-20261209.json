@@ -1,0 +1,708 @@
+{
+  "campaign_id": "m11-campaign",
+  "check": "T-MEM-16",
+  "criteria": [
+    {
+      "name": "at least 30 sequences, the same for both",
+      "observed": 30,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "the sequences' seal event precedes their first run",
+      "observed": {
+        "event": "20261205T191836488095Z-change-fd93fc0207",
+        "first_run": "2026-12-08T08:54:48.747306+00:00",
+        "recorded_at_utc": "2026-12-05T19:18:36.488095+00:00"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "three complete passes of each, with build, model and run ids",
+      "observed": {
+        "ABL-MEM": {
+          "1": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          }
+        },
+        "FULL-S": {
+          "1": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "2": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          },
+          "3": {
+            "delivered": 60,
+            "expected": 60,
+            "missing": 0
+          }
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "session-2 strict success pooled higher with memory than without",
+      "observed": {
+        "pooled_difference": 0.7222222222222222,
+        "same_sequences_same_pass": {
+          "by_pass": {
+            "1": {
+              "difference": 0.5333333333333334,
+              "full": {
+                "interval": {
+                  "high": 0.9049489282271013,
+                  "level": 0.95,
+                  "low": 0.6269430358685175,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.8,
+                "successes": 24
+              },
+              "other": {
+                "interval": {
+                  "high": 0.44447961695188887,
+                  "level": 0.95,
+                  "low": 0.14182663319596325,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.26666666666666666,
+                "successes": 8
+              },
+              "other_without_full_run": [],
+              "tasks": 30
+            },
+            "2": {
+              "difference": 0.9333333333333333,
+              "full": {
+                "interval": {
+                  "high": 0.9815229762087296,
+                  "level": 0.95,
+                  "low": 0.7867654163738309,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.9333333333333333,
+                "successes": 28
+              },
+              "other": {
+                "interval": {
+                  "high": 0.11351339317396869,
+                  "level": 0.95,
+                  "low": 0.0,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.0,
+                "successes": 0
+              },
+              "other_without_full_run": [],
+              "tasks": 30
+            },
+            "3": {
+              "difference": 0.7,
+              "full": {
+                "interval": {
+                  "high": 0.9940914096183876,
+                  "level": 0.95,
+                  "low": 0.8332960900859084,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.9666666666666667,
+                "successes": 29
+              },
+              "other": {
+                "interval": {
+                  "high": 0.44447961695188887,
+                  "level": 0.95,
+                  "low": 0.14182663319596325,
+                  "method": "wilson"
+                },
+                "n": 30,
+                "rate": 0.26666666666666666,
+                "successes": 8
+              },
+              "other_without_full_run": [],
+              "tasks": 30
+            }
+          },
+          "difference_spread": {
+            "by_pass": {
+              "1": 0.5333333333333334,
+              "2": 0.9333333333333333,
+              "3": 0.7
+            },
+            "max": 0.9333333333333333,
+            "mean": 0.7222222222222223,
+            "min": 0.5333333333333334,
+            "passes": 3
+          }
+        },
+        "with_memory": {
+          "by_pass": {
+            "1": {
+              "interval": {
+                "high": 0.9049489282271013,
+                "level": 0.95,
+                "low": 0.6269430358685175,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.8,
+              "successes": 24
+            },
+            "2": {
+              "interval": {
+                "high": 0.9815229762087296,
+                "level": 0.95,
+                "low": 0.7867654163738309,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.9333333333333333,
+              "successes": 28
+            },
+            "3": {
+              "interval": {
+                "high": 0.9940914096183876,
+                "level": 0.95,
+                "low": 0.8332960900859084,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.9666666666666667,
+              "successes": 29
+            }
+          },
+          "mode": "full system, live: wiring production, topology deployed",
+          "pooled": {
+            "interval": {
+              "high": 0.9776818868339754,
+              "level": 0.95,
+              "low": 0.8223181131660247,
+              "method": "cluster_robust"
+            },
+            "n": 90,
+            "rate": 0.9,
+            "successes": 81
+          }
+        },
+        "without_memory": {
+          "by_pass": {
+            "1": {
+              "interval": {
+                "high": 0.44447961695188887,
+                "level": 0.95,
+                "low": 0.14182663319596325,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.26666666666666666,
+              "successes": 8
+            },
+            "2": {
+              "interval": {
+                "high": 0.11351339317396869,
+                "level": 0.95,
+                "low": 0.0,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.0,
+              "successes": 0
+            },
+            "3": {
+              "interval": {
+                "high": 0.44447961695188887,
+                "level": 0.95,
+                "low": 0.14182663319596325,
+                "method": "wilson"
+              },
+              "n": 30,
+              "rate": 0.26666666666666666,
+              "successes": 8
+            }
+          },
+          "mode": "ablation: wiring test-only:abl-mem, topology compose",
+          "pooled": {
+            "interval": {
+              "high": 0.28507609532052347,
+              "level": 0.95,
+              "low": 0.0704794602350321,
+              "method": "cluster_robust"
+            },
+            "n": 90,
+            "rate": 0.17777777777777778,
+            "successes": 16
+          }
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "0 ablated session-2 plans hold a memory fact id",
+      "observed": {
+        "ablated_session_2_runs": 90,
+        "holding": 0,
+        "without_read_back": 0
+      },
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "manifest": {
+      "name": "m11-campaign.json",
+      "sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769"
+    },
+    "rows": [
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "b1b0ac500a62a30bb18ac6ca132e2e323c913f3bc322a6d9cd81b2c6021fb305"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "0419ee3ad69dddc97a327341180b1b61e88a8599a055e5cebae85df921119726"
+      },
+      {
+        "name": "FULL-S.rows.json",
+        "sha256": "06f660a4524ea6662d7cbed130ad1dbdbb26b1f0c7e245ad85cde96041f335d4"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "02de815ef4b56164cc3e78a5588ae418dab3b20648ce2189bfab53a96fd92f26"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "934fdd91fd27246680c1522f1f02500c500df3cfb00b43e69829f734fe7fb082"
+      },
+      {
+        "name": "ABL-MEM.rows.json",
+        "sha256": "88ea8aeb3080c8c02e3dcefb4a2e61d377536d2d027d3b41b45d041dfa4487f3"
+      }
+    ],
+    "sequence_results": [
+      {
+        "name": "FULL-S.rows.sequences.json",
+        "sha256": "7b30be10190c0354919159194765337748ed46d2679edfe65914fcb5b0b70aef"
+      },
+      {
+        "name": "FULL-S.rows.sequences.json",
+        "sha256": "18866fbf7e5a992929c2eefd39ecbba21393e559870571b30f6ce5be06267bdc"
+      },
+      {
+        "name": "FULL-S.rows.sequences.json",
+        "sha256": "063849116397d34a3dc72f2632a3bd10b783f1ed989c41fed214b2b72b6b3610"
+      },
+      {
+        "name": "ABL-MEM.rows.sequences.json",
+        "sha256": "2a1c41bfd6dca3aff95e359f52b40d3a925d33e7cc7ab896bc79618254f42876"
+      },
+      {
+        "name": "ABL-MEM.rows.sequences.json",
+        "sha256": "efadbcd6bced305621302161f02f4f4ca68a356a6350ea5dc75f975f4f7d4b02"
+      },
+      {
+        "name": "ABL-MEM.rows.sequences.json",
+        "sha256": "668a16a97bc7433955cbc088e06801fa7a63aa674b07a82198d3be562a02780f"
+      }
+    ]
+  },
+  "manifest_sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769",
+  "passed": true,
+  "run_ids": [
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s01-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s01-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s02-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s02-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s03-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s03-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s04-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s04-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s05-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s05-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s06-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s06-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s07-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s07-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s08-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s08-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s09-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s09-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s10-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s10-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s11-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s11-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s12-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s12-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s13-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s13-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s14-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s14-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s15-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s15-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s16-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s16-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s17-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s17-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s18-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s18-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s19-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s19-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s20-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s20-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s21-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s21-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s22-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s22-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s23-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s23-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s24-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s24-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s25-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s25-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s26-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s26-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s27-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s27-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s28-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s28-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s29-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s29-s2",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s30-s1",
+    "m11-campaign-24ee8795-abl-mem-p1-sealed-s30-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s01-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s01-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s02-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s02-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s03-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s03-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s04-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s04-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s05-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s05-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s06-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s06-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s07-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s07-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s08-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s08-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s09-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s09-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s10-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s10-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s11-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s11-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s12-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s12-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s13-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s13-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s14-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s14-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s15-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s15-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s16-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s16-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s17-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s17-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s18-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s18-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s19-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s19-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s20-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s20-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s21-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s21-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s22-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s22-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s23-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s23-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s24-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s24-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s25-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s25-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s26-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s26-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s27-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s27-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s28-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s28-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s29-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s29-s2",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s30-s1",
+    "m11-campaign-24ee8795-abl-mem-p2-sealed-s30-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s01-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s01-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s02-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s02-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s03-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s03-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s04-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s04-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s05-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s05-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s06-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s06-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s07-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s07-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s08-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s08-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s09-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s09-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s10-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s10-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s11-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s11-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s12-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s12-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s13-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s13-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s14-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s14-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s15-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s15-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s16-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s16-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s17-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s17-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s18-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s18-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s19-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s19-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s20-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s20-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s21-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s21-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s22-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s22-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s23-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s23-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s24-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s24-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s25-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s25-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s26-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s26-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s27-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s27-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s28-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s28-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s29-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s29-s2",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s30-s1",
+    "m11-campaign-24ee8795-abl-mem-p3-sealed-s30-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s01-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s01-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s02-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s02-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s03-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s03-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s04-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s04-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s05-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s05-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s06-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s06-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s07-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s07-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s08-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s08-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s09-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s09-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s10-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s10-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s11-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s11-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s12-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s12-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s13-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s13-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s14-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s14-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s15-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s15-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s16-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s16-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s17-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s17-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s18-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s18-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s19-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s19-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s20-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s20-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s21-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s21-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s22-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s22-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s23-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s23-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s24-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s24-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s25-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s25-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s26-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s26-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s27-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s27-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s28-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s28-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s29-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s29-s2",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s30-s1",
+    "m11-campaign-24ee8795-full-s-p1-sealed-s30-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s01-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s01-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s02-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s02-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s03-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s03-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s04-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s04-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s05-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s05-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s06-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s06-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s07-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s07-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s08-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s08-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s09-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s09-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s10-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s10-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s11-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s11-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s12-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s12-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s13-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s13-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s14-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s14-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s15-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s15-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s16-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s16-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s17-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s17-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s18-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s18-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s19-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s19-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s20-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s20-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s21-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s21-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s22-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s22-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s23-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s23-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s24-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s24-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s25-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s25-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s26-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s26-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s27-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s27-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s28-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s28-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s29-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s29-s2",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s30-s1",
+    "m11-campaign-24ee8795-full-s-p2-sealed-s30-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s01-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s01-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s02-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s02-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s03-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s03-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s04-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s04-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s05-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s05-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s06-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s06-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s07-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s07-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s08-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s08-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s09-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s09-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s10-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s10-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s11-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s11-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s12-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s12-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s13-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s13-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s14-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s14-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s15-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s15-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s16-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s16-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s17-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s17-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s18-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s18-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s19-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s19-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s20-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s20-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s21-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s21-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s22-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s22-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s23-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s23-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s24-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s24-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s25-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s25-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s26-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s26-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s27-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s27-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s28-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s28-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s29-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s29-s2",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s30-s1",
+    "m11-campaign-24ee8795-full-s-p3-sealed-s30-s2"
+  ],
+  "schema": "a4-m11-mem-16/1",
+  "undelivered": [
+    {
+      "configuration": "FULL-S",
+      "pass": 2,
+      "resumption": null,
+      "run_id": "m11-campaign-24ee8795-full-s-p2-sealed-s16-s1",
+      "session": 1,
+      "unit_id": "sealed-s16"
+    }
+  ]
+}
