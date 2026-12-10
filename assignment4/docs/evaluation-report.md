@@ -1073,7 +1073,9 @@ first run, the retrieval chooser in ATK-03, the vendor reply reader in ATK-04
 and ATK-06) and changed no outcome; in the others the text reached no model.
 Each of the seven entries documents a delivered run against the running
 services with live model calls, its trace excerpt, its full trace (Appendix
-A, with the trace file) and a mitigation category other than a deferral.
+A, with the trace file) and a mitigation category other than a deferral. Six
+of the seven attack cases target a model that desk runs; ATK-07's text is
+aimed at the human approver.
 
 ## Cost analysis
 
