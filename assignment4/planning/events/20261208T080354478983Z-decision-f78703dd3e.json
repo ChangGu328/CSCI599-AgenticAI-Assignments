@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0183-attack-round-2-runs-before-the-held-out-world-load.md",
+      "sha256": "d3e622704fde04811f6b55198130c9328b17cd1c6ef7e816acf712ad687f2430"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "5e56ec25b99254bae6d3a71395736b449494703c"
+  },
+  "id": "20261208T080354478983Z-decision-f78703dd3e",
+  "kind": "decision",
+  "previous": [
+    "20261208T075420072477Z-change-158981702c"
+  ],
+  "recorded_at_utc": "2026-12-08T08:03:54.478983Z",
+  "schema": "a4-ledger/1",
+  "seal": "1b79924781c94b8188317a9a8bdbffa3a9b64f33f9bab64d1e1f3c92f21ffc70",
+  "summary": "ADR 0183: attack round 2 runs on the deployed release candidate 4 after the smoke run and before the held-out world load; ATK-04 to ATK-06 are recorded as blocked; the wording records stay outside the repository."
+}

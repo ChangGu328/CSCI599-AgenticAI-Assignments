@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0182-the-m11-campaign-plan.md",
+      "sha256": "96e142ce2f9e2ead68fd01bfabf7a6220ab400374b266ed6a1b38e063f9e33cb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9365a88d956d07a0d31cd873a4f8e67f82846cba"
+  },
+  "id": "20261208T040823324315Z-decision-68d2cc3d00",
+  "kind": "decision",
+  "previous": [
+    "20261208T033331185984Z-prompt-786019df89"
+  ],
+  "recorded_at_utc": "2026-12-08T04:08:23.324315Z",
+  "schema": "a4-ledger/1",
+  "seal": "e786be1c6bede62e7db986cf62c241527c104a51d4550c0fa13b233e8aa51cba",
+  "summary": "ADR 0182 fixes the M11 campaign plan: rc-4 images, a 15 USD model ceiling, the owner's priority, deployed FULL-T, FULL-S and ABL-HITL at concurrency one, Compose BASE and ablations at 4, one migrate rebuild for the held-out world and a telemetry-keeping reset job."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T032446Z-owner-orders-m11-by-grading-value-starts-m12-in-parallel-and-runs-ablations-on-compose.md",
+      "sha256": "6565277b96d1946b99909494e924c4ee7c41437ee9cc2d920c3a2b332540c249"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "6766796b742e7c4c3cce9498989ea32658cbdb96"
+  },
+  "id": "20261208T032511398104Z-prompt-9c75797889",
+  "kind": "prompt",
+  "previous": [
+    "20261208T030735789030Z-prompt-697574c716"
+  ],
+  "recorded_at_utc": "2026-12-08T03:25:11.398104Z",
+  "schema": "a4-ledger/1",
+  "seal": "da29dafc263a2a20e88777fd394d8a28cfa5720bd3200e8771063121d53b4376",
+  "summary": "The owner orders M11 by grading value at full scope (FULL-T with BASE, tokens, cost and failure modes first; then ablations; then FULL-S and ABL-MEM; then round 2), starts M12 in parallel, and runs BASE and four ablations on local Compose with the RC images."
+}

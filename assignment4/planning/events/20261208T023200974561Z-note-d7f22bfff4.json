@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "c871894c5eb65b28929d3dbf7653250dff6f4dd2"
+  },
+  "id": "20261208T023200974561Z-note-d7f22bfff4",
+  "kind": "note",
+  "previous": [
+    "20261208T023156417829Z-prompt-ccc067045e"
+  ],
+  "recorded_at_utc": "2026-12-08T02:32:00.974561Z",
+  "schema": "a4-ledger/1",
+  "seal": "67c90ab7ad58a5238e74802867332a521fae25e49b559b59073da65becbcd59f",
+  "summary": "Pull request 89 (M10 release candidate) merged into main as e8a8e538 at 2026-12-08T02:31:28Z after the offline verification workflow passed all three jobs on head c871894c; the prompt record holds the checks"
+}

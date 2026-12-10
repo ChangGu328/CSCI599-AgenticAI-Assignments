@@ -1,0 +1,47 @@
+{
+  "campaign_event": "20261208T075420072477Z-change-158981702c",
+  "campaign_start": "2026-12-08T07:54:20.072477+00:00",
+  "check": "T-GATE-55",
+  "decision": "ADR 0181",
+  "exempt_seal_evidence": [],
+  "first_sealed_run": {
+    "at": "2026-12-08T08:00:12.355235+00:00",
+    "source": "BASE.rows.json#0.rows[0]"
+  },
+  "passed": false,
+  "problems": [
+    "run record ABL-MEM.rows.sequences.json#0 holds a sealed task id and no time",
+    "run record ABL-MEM.rows.sequences.json#0 holds a sealed task id and no time",
+    "run record ABL-MEM.rows.sequences.json#0 holds a sealed task id and no time",
+    "run record FULL-S.rows.sequences.json#0 holds a sealed task id and no time",
+    "run record FULL-S.rows.sequences.json#0 holds a sealed task id and no time",
+    "run record FULL-S.rows.sequences.json#0 holds a sealed task id and no time"
+  ],
+  "record": "planning/decisions/0181-the-analysis-plan-of-the-result-of-record.md",
+  "record_event": "20261206T051928648613Z-decision-c2c5557cfe",
+  "record_event_at": "2026-12-06T05:19:28.648613+00:00",
+  "refusal_test": {
+    "passed": true,
+    "returncode": 0,
+    "summary": [
+      "Ran 12 tests in 0.005s",
+      "OK"
+    ],
+    "test": "tests.test_harness_campaign"
+  },
+  "run_records": 1601,
+  "schema": "a4-analysis-plan-gate/1",
+  "sealed_before_start": 0,
+  "sealed_run_records": 1417,
+  "statements": {
+    "3-of-3 share": true,
+    "class groups": true,
+    "infrastructure-failure rule": true,
+    "interval of each pass": true,
+    "interval of the pooled rate": true,
+    "latency quantile method": true,
+    "not-delivered rule": true,
+    "per-class counts": true,
+    "primary metric": true
+  }
+}

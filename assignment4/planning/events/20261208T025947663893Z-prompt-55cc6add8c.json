@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T025937Z-owner-hands-over-to-m11-and-asks-for-fast-m11-delivery.md",
+      "sha256": "9e387e313d1ac878e38ec8d82d79a5f338a479f0794207a737e8b22901c5ca7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m10-release-candidate",
+    "dirty": true,
+    "revision": "abc88b5faae1ae24fee5a521a56502f94bb3f8ac"
+  },
+  "id": "20261208T025947663893Z-prompt-55cc6add8c",
+  "kind": "prompt",
+  "previous": [
+    "20261208T025740011984Z-note-aa1795d678"
+  ],
+  "recorded_at_utc": "2026-12-08T02:59:47.663893Z",
+  "schema": "a4-ledger/1",
+  "seal": "cf4b949dccc22da5a5ee8801383e40e73378903dde007bfb3f438585686aebcc",
+  "summary": "Owner asks the M10 session to hand over to the M11 session and tell it to start, pushing M11 delivery and acceptance forward as fast as possible"
+}

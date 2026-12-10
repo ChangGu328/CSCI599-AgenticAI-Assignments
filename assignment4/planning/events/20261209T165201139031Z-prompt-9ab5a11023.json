@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T165000Z-owner-asks-to-deliver-m11-overnight.md",
+      "sha256": "b2a0f75c358c0464210ed84d02362a67f64cd2a4e2a1fed7ec67983c4860985c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "719e70761dc06581d68a6fa9841a0303bc1873b9"
+  },
+  "id": "20261209T165201139031Z-prompt-9ab5a11023",
+  "kind": "prompt",
+  "previous": [
+    "20261209T160654746810Z-prompt-d60dee3285"
+  ],
+  "recorded_at_utc": "2026-12-09T16:52:01.139031Z",
+  "schema": "a4-ledger/1",
+  "seal": "6184f7b8fcd90e664fe8a45f5e5064866e04cca0df9cd117f7b7e95403131692",
+  "summary": "The owner reconnected power and asks the agent to carry M11 to delivery and acceptance overnight."
+}

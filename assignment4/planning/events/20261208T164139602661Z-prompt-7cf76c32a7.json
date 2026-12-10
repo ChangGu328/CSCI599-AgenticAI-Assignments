@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T164000Z-owner-asks-to-prepare-an-unattended-overnight-run.md",
+      "sha256": "2561a21554eb1da0575515626c0ec35b9d9aa7353d607603994c2297a8529190"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "b0575e98206a75f2fac009d800ec00a5c72b528a"
+  },
+  "id": "20261208T164139602661Z-prompt-7cf76c32a7",
+  "kind": "prompt",
+  "previous": [
+    "20261208T161152676163Z-decision-9d49b1d162"
+  ],
+  "recorded_at_utc": "2026-12-08T16:41:39.602661Z",
+  "schema": "a4-ledger/1",
+  "seal": "dae8da4a68694f5a80190ca2c172700cedb3136055026f54a9dd5ff942022750",
+  "summary": "The owner pre-approves the agent's recommendations again and asks to finish the owner-only steps now so that the night can run unattended"
+}

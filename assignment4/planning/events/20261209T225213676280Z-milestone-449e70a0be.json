@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-acceptance-report-20261209.json",
+      "sha256": "3a70e43fb97fad6990dd3a78060d8b8463ce0e124e9c687825847cf581ddb2f2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "3b9b54b64a797a215be6f89a958c1eabd14c1f1e"
+  },
+  "id": "20261209T225213676280Z-milestone-449e70a0be",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M11",
+    "status": "complete"
+  },
+  "previous": [
+    "20261209T225103637240Z-change-91e97055a0"
+  ],
+  "recorded_at_utc": "2026-12-09T22:52:13.676280Z",
+  "schema": "a4-ledger/1",
+  "seal": "a46a4ccbdd8b2a131204632f4001ea15db4d2bbaa3ce86ebbea893e5a1668146",
+  "summary": "M11 complete: three passes of the held-out set on release candidate a4-m10-rc-4, attack round 2 and the freeze. The acceptance report settles all 11 exit checks: 9 pass; T-ADV-08 is waived by ADR 0187 and T-PLAN-04 by ADR 0189, which states it as failed."
+}

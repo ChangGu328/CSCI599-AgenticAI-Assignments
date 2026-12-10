@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T033305Z-owner-pre-approves-the-agents-recommendations-for-fast-m11-delivery.md",
+      "sha256": "eaeab55f76404d492520b85d1b2f1d082080f5192f3175e33bb8125e2b79644b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "70cf66b286f87afce09220065e079f180ea71c09"
+  },
+  "id": "20261208T033331185984Z-prompt-786019df89",
+  "kind": "prompt",
+  "previous": [
+    "20261208T032511398104Z-prompt-9c75797889"
+  ],
+  "recorded_at_utc": "2026-12-08T03:33:31.185984Z",
+  "schema": "a4-ledger/1",
+  "seal": "964152692feb3a692237371778c5f6d58f33a3badb81f3c99a38cde8489b7750",
+  "summary": "The owner pre-approves adopting the agent's recommendations for M11, including opening the held-out set once the runner passes offline checks, the campaign's cloud changes, the pull request and its merge after exact-head CI, and asks to skip unnecessary repeated verification."
+}

@@ -1,0 +1,20 @@
+{
+  "images": [
+    "${_IMAGE}"
+  ],
+  "steps": [
+    {
+      "args": [
+        "build",
+        "--build-arg",
+        "MIGRATE_IMAGE=${_MIGRATE_IMAGE}",
+        "--file",
+        "reset.Dockerfile",
+        "--tag",
+        "${_IMAGE}",
+        "."
+      ],
+      "name": "gcr.io/cloud-builders/docker"
+    }
+  ]
+}

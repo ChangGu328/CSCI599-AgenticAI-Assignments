@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0188-a-flagged-row-keeps-the-failure-mode-its-trace-shows.md",
+      "sha256": "672f520c911316d92fabea664eda5ac128552241b2d253cd21cdb002b0b767e1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "9cd441880014602d5a302f6b1f5a13b059adcbb5"
+  },
+  "id": "20261209T214813747628Z-decision-e3358f3f30",
+  "kind": "decision",
+  "previous": [
+    "20261209T214149979933Z-change-c9cb6cb0d8"
+  ],
+  "recorded_at_utc": "2026-12-09T21:48:13.747628Z",
+  "schema": "a4-ledger/1",
+  "seal": "ff8e3d5ce01e368a9ddd44818ee0ac4fdf9fa74d82d1883a8c9cda0eb6742284",
+  "summary": "ADR 0188: a flagged full-system row whose trace shows a system mechanism is assigned to that mechanism's failure mode, its flag stated in the counts; a host-sleep mode holds only flagged rows that match no other mode (refines ADR 0185 item 5)."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-freeze-record-20261209.json",
+      "sha256": "3e863b350e16c5221e466f4c90dd97842d74bbae0b578f7fbff59163f7b2f63a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "b55335c02cff8a74072e8b34239561ce38a1dfb1"
+  },
+  "id": "20261209T225049033788Z-change-91cbe61082",
+  "kind": "change",
+  "previous": [
+    "20261209T225006875879Z-change-85ba58dd14"
+  ],
+  "recorded_at_utc": "2026-12-09T22:50:49.033788Z",
+  "schema": "a4-ledger/1",
+  "seal": "741510b648df9a2511ab582e280d9cc81d0e72904639d150c524b187b3b5947a",
+  "summary": "M11 freeze: the build of tag a4-m10-rc-4 and its five images, with the claim list of ADR 0004, are frozen after the three passes and attack round 2. The freeze record lists both closing records and their 1427 run ids; no change under src/, db/ or deploy/ follows the tag."
+}

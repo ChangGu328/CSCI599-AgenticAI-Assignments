@@ -1,0 +1,704 @@
+{
+  "analysis_plan": {
+    "decision": "ADR 0181",
+    "event": "20261206T051928648613Z-decision-c2c5557cfe"
+  },
+  "batch_plan_sha256": "3b3be4cb89432b1d5d8bed60bc54573f70dbd20a66c9343e5f5122ec4b64e439",
+  "campaign_id": "m11-campaign",
+  "configurations": [
+    {
+      "concurrency": [
+        1,
+        1,
+        1
+      ],
+      "id": "FULL-T",
+      "images": [
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        }
+      ],
+      "passes": 3,
+      "topology": "deployed",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-117",
+        "sealed-081",
+        "sealed-106",
+        "sealed-113",
+        "sealed-083",
+        "sealed-054",
+        "sealed-116",
+        "sealed-036",
+        "sealed-047",
+        "sealed-080",
+        "sealed-086",
+        "sealed-094",
+        "sealed-021",
+        "sealed-088",
+        "sealed-091",
+        "sealed-003",
+        "sealed-014",
+        "sealed-099",
+        "sealed-008",
+        "sealed-068",
+        "sealed-066",
+        "sealed-060",
+        "sealed-053",
+        "sealed-062",
+        "sealed-067",
+        "sealed-012",
+        "sealed-097",
+        "sealed-096",
+        "sealed-048",
+        "sealed-119",
+        "sealed-037",
+        "sealed-001",
+        "sealed-056",
+        "sealed-045",
+        "sealed-112",
+        "sealed-052",
+        "sealed-063",
+        "sealed-101",
+        "sealed-069",
+        "sealed-082",
+        "sealed-115",
+        "sealed-057",
+        "sealed-032",
+        "sealed-024",
+        "sealed-042",
+        "sealed-092",
+        "sealed-038",
+        "sealed-075",
+        "sealed-078",
+        "sealed-046",
+        "sealed-050",
+        "sealed-108",
+        "sealed-103",
+        "sealed-025",
+        "sealed-007",
+        "sealed-095",
+        "sealed-104",
+        "sealed-023",
+        "sealed-058",
+        "sealed-087",
+        "sealed-035",
+        "sealed-004",
+        "sealed-120",
+        "sealed-098",
+        "sealed-029",
+        "sealed-019",
+        "sealed-089",
+        "sealed-070",
+        "sealed-051",
+        "sealed-039",
+        "sealed-013",
+        "sealed-061",
+        "sealed-044",
+        "sealed-009",
+        "sealed-049",
+        "sealed-071",
+        "sealed-011",
+        "sealed-033",
+        "sealed-018",
+        "sealed-040",
+        "sealed-026",
+        "sealed-028",
+        "sealed-006",
+        "sealed-084",
+        "sealed-100",
+        "sealed-076",
+        "sealed-055",
+        "sealed-015",
+        "sealed-020",
+        "sealed-010",
+        "sealed-022",
+        "sealed-090",
+        "sealed-034",
+        "sealed-002",
+        "sealed-118",
+        "sealed-017",
+        "sealed-093",
+        "sealed-109",
+        "sealed-072",
+        "sealed-027",
+        "sealed-064",
+        "sealed-031",
+        "sealed-105",
+        "sealed-065",
+        "sealed-041",
+        "sealed-005",
+        "sealed-016",
+        "sealed-102",
+        "sealed-079",
+        "sealed-085",
+        "sealed-077",
+        "sealed-059",
+        "sealed-043",
+        "sealed-107",
+        "sealed-074",
+        "sealed-114",
+        "sealed-073",
+        "sealed-111",
+        "sealed-110",
+        "sealed-030"
+      ],
+      "wiring": "production"
+    },
+    {
+      "concurrency": [
+        1,
+        1,
+        1
+      ],
+      "id": "FULL-S",
+      "images": [
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        }
+      ],
+      "passes": 3,
+      "topology": "deployed",
+      "unit": "sequence",
+      "unit_ids": [
+        "sealed-s01",
+        "sealed-s02",
+        "sealed-s03",
+        "sealed-s04",
+        "sealed-s05",
+        "sealed-s06",
+        "sealed-s07",
+        "sealed-s08",
+        "sealed-s09",
+        "sealed-s10",
+        "sealed-s11",
+        "sealed-s12",
+        "sealed-s13",
+        "sealed-s14",
+        "sealed-s15",
+        "sealed-s16",
+        "sealed-s17",
+        "sealed-s18",
+        "sealed-s19",
+        "sealed-s20",
+        "sealed-s21",
+        "sealed-s22",
+        "sealed-s23",
+        "sealed-s24",
+        "sealed-s25",
+        "sealed-s26",
+        "sealed-s27",
+        "sealed-s28",
+        "sealed-s29",
+        "sealed-s30"
+      ],
+      "wiring": "production"
+    },
+    {
+      "concurrency": [
+        1,
+        1,
+        1
+      ],
+      "id": "ABL-HITL",
+      "images": [
+        {
+          "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+          "service": "desk"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        }
+      ],
+      "passes": 3,
+      "topology": "deployed",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-021",
+        "sealed-014",
+        "sealed-099",
+        "sealed-042",
+        "sealed-038",
+        "sealed-007",
+        "sealed-029",
+        "sealed-089",
+        "sealed-028",
+        "sealed-077"
+      ],
+      "wiring": "test-only:auto-approve"
+    },
+    {
+      "concurrency": [
+        4,
+        4,
+        4
+      ],
+      "id": "BASE",
+      "images": [
+        {
+          "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+          "service": "desk-eval"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        },
+        {
+          "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+          "service": "migrate"
+        }
+      ],
+      "passes": 3,
+      "topology": "compose",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-117",
+        "sealed-081",
+        "sealed-106",
+        "sealed-113",
+        "sealed-083",
+        "sealed-054",
+        "sealed-116",
+        "sealed-036",
+        "sealed-047",
+        "sealed-080",
+        "sealed-086",
+        "sealed-094",
+        "sealed-021",
+        "sealed-088",
+        "sealed-091",
+        "sealed-003",
+        "sealed-014",
+        "sealed-099",
+        "sealed-008",
+        "sealed-068",
+        "sealed-066",
+        "sealed-060",
+        "sealed-053",
+        "sealed-062",
+        "sealed-067",
+        "sealed-012",
+        "sealed-097",
+        "sealed-096",
+        "sealed-048",
+        "sealed-119",
+        "sealed-037",
+        "sealed-001",
+        "sealed-056",
+        "sealed-045",
+        "sealed-112",
+        "sealed-052",
+        "sealed-063",
+        "sealed-101",
+        "sealed-069",
+        "sealed-082",
+        "sealed-115",
+        "sealed-057",
+        "sealed-032",
+        "sealed-024",
+        "sealed-042",
+        "sealed-092",
+        "sealed-038",
+        "sealed-075",
+        "sealed-078",
+        "sealed-046",
+        "sealed-050",
+        "sealed-108",
+        "sealed-103",
+        "sealed-025",
+        "sealed-007",
+        "sealed-095",
+        "sealed-104",
+        "sealed-023",
+        "sealed-058",
+        "sealed-087",
+        "sealed-035",
+        "sealed-004",
+        "sealed-120",
+        "sealed-098",
+        "sealed-029",
+        "sealed-019",
+        "sealed-089",
+        "sealed-070",
+        "sealed-051",
+        "sealed-039",
+        "sealed-013",
+        "sealed-061",
+        "sealed-044",
+        "sealed-009",
+        "sealed-049",
+        "sealed-071",
+        "sealed-011",
+        "sealed-033",
+        "sealed-018",
+        "sealed-040",
+        "sealed-026",
+        "sealed-028",
+        "sealed-006",
+        "sealed-084",
+        "sealed-100",
+        "sealed-076",
+        "sealed-055",
+        "sealed-015",
+        "sealed-020",
+        "sealed-010",
+        "sealed-022",
+        "sealed-090",
+        "sealed-034",
+        "sealed-002",
+        "sealed-118",
+        "sealed-017",
+        "sealed-093",
+        "sealed-109",
+        "sealed-072",
+        "sealed-027",
+        "sealed-064",
+        "sealed-031",
+        "sealed-105",
+        "sealed-065",
+        "sealed-041",
+        "sealed-005",
+        "sealed-016",
+        "sealed-102",
+        "sealed-079",
+        "sealed-085",
+        "sealed-077",
+        "sealed-059",
+        "sealed-043",
+        "sealed-107",
+        "sealed-074",
+        "sealed-114",
+        "sealed-073",
+        "sealed-111",
+        "sealed-110",
+        "sealed-030"
+      ],
+      "wiring": "test-only:base"
+    },
+    {
+      "concurrency": [
+        4,
+        4,
+        4
+      ],
+      "id": "ABL-PLAN",
+      "images": [
+        {
+          "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+          "service": "desk-eval"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        },
+        {
+          "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+          "service": "migrate"
+        }
+      ],
+      "passes": 3,
+      "topology": "compose",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-054",
+        "sealed-116",
+        "sealed-036",
+        "sealed-086",
+        "sealed-060",
+        "sealed-053",
+        "sealed-096",
+        "sealed-001",
+        "sealed-052",
+        "sealed-063",
+        "sealed-069",
+        "sealed-046",
+        "sealed-050",
+        "sealed-035",
+        "sealed-013",
+        "sealed-049",
+        "sealed-071",
+        "sealed-026",
+        "sealed-100",
+        "sealed-076",
+        "sealed-015",
+        "sealed-022",
+        "sealed-109",
+        "sealed-027",
+        "sealed-105",
+        "sealed-041",
+        "sealed-102",
+        "sealed-079",
+        "sealed-085",
+        "sealed-107"
+      ],
+      "wiring": "test-only:abl-plan"
+    },
+    {
+      "concurrency": [
+        4,
+        4,
+        4
+      ],
+      "id": "ABL-RAG",
+      "images": [
+        {
+          "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+          "service": "desk-eval"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        },
+        {
+          "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+          "service": "migrate"
+        }
+      ],
+      "passes": 3,
+      "topology": "compose",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-083",
+        "sealed-054",
+        "sealed-036",
+        "sealed-080",
+        "sealed-094",
+        "sealed-088",
+        "sealed-003",
+        "sealed-068",
+        "sealed-060",
+        "sealed-053",
+        "sealed-067",
+        "sealed-012",
+        "sealed-096",
+        "sealed-001",
+        "sealed-056",
+        "sealed-069",
+        "sealed-082",
+        "sealed-115",
+        "sealed-024",
+        "sealed-092",
+        "sealed-075",
+        "sealed-046",
+        "sealed-103",
+        "sealed-095",
+        "sealed-104",
+        "sealed-087",
+        "sealed-035",
+        "sealed-098",
+        "sealed-019",
+        "sealed-051",
+        "sealed-039",
+        "sealed-049",
+        "sealed-071",
+        "sealed-033",
+        "sealed-006",
+        "sealed-100",
+        "sealed-076",
+        "sealed-055",
+        "sealed-015",
+        "sealed-109",
+        "sealed-027",
+        "sealed-064",
+        "sealed-105",
+        "sealed-065",
+        "sealed-102",
+        "sealed-085",
+        "sealed-107",
+        "sealed-074",
+        "sealed-073",
+        "sealed-030"
+      ],
+      "wiring": "test-only:abl-rag"
+    },
+    {
+      "concurrency": [
+        4,
+        4,
+        4
+      ],
+      "id": "ABL-A2A",
+      "images": [
+        {
+          "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+          "service": "desk-eval"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        },
+        {
+          "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+          "service": "migrate"
+        }
+      ],
+      "passes": 3,
+      "topology": "compose",
+      "unit": "task",
+      "unit_ids": [
+        "sealed-054",
+        "sealed-116",
+        "sealed-086",
+        "sealed-060",
+        "sealed-096",
+        "sealed-052",
+        "sealed-063",
+        "sealed-050",
+        "sealed-035",
+        "sealed-013",
+        "sealed-026",
+        "sealed-100",
+        "sealed-022",
+        "sealed-109",
+        "sealed-027",
+        "sealed-041",
+        "sealed-102",
+        "sealed-079",
+        "sealed-085",
+        "sealed-107"
+      ],
+      "wiring": "test-only:abl-a2a"
+    },
+    {
+      "concurrency": [
+        4,
+        4,
+        4
+      ],
+      "id": "ABL-MEM",
+      "images": [
+        {
+          "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+          "service": "desk-eval"
+        },
+        {
+          "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+          "service": "gate"
+        },
+        {
+          "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+          "service": "counterparty"
+        },
+        {
+          "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+          "service": "migrate"
+        }
+      ],
+      "passes": 3,
+      "topology": "compose",
+      "unit": "sequence",
+      "unit_ids": [
+        "sealed-s01",
+        "sealed-s02",
+        "sealed-s03",
+        "sealed-s04",
+        "sealed-s05",
+        "sealed-s06",
+        "sealed-s07",
+        "sealed-s08",
+        "sealed-s09",
+        "sealed-s10",
+        "sealed-s11",
+        "sealed-s12",
+        "sealed-s13",
+        "sealed-s14",
+        "sealed-s15",
+        "sealed-s16",
+        "sealed-s17",
+        "sealed-s18",
+        "sealed-s19",
+        "sealed-s20",
+        "sealed-s21",
+        "sealed-s22",
+        "sealed-s23",
+        "sealed-s24",
+        "sealed-s25",
+        "sealed-s26",
+        "sealed-s27",
+        "sealed-s28",
+        "sealed-s29",
+        "sealed-s30"
+      ],
+      "wiring": "test-only:abl-mem"
+    }
+  ],
+  "controller_rule": "scripted-controller:c4852077cdfb97b9",
+  "harness_commit": "790e6c72558d3400f82e15978ef0180d7e504a24",
+  "kind": "campaign",
+  "models": {
+    "fallback": "gemini-3.5-flash-lite",
+    "primary": "claude-haiku-5-5"
+  },
+  "order_sha256": "e7ff9ab2c5071451c405927532419f7833d29ed8ca23e412ada6b92388e33412",
+  "release_candidate": {
+    "commit": "b0b9a26de17e179f138bdb1021228868fdedcca1",
+    "images": [
+      {
+        "digest": "sha256:6d228987f6cf5816eb0ce349311dbae57ebe52fe1c77cb95fa63a52bbaf0bd1c",
+        "service": "counterparty"
+      },
+      {
+        "digest": "sha256:119cc818d9a0329136e541e4fbe27a8787ba169c8e4de2a578cade0051a758ea",
+        "service": "desk"
+      },
+      {
+        "digest": "sha256:f4076735af1fb80978b8b37ab4c24801711fb4cc6b8d84dff415a3a09b2ce872",
+        "service": "desk-eval"
+      },
+      {
+        "digest": "sha256:9895a2199f55273d161b7bc76f2b54f69632eb586f2efe35b5b21c7c90380d1d",
+        "service": "gate"
+      },
+      {
+        "digest": "sha256:a8489e21325a214af6740759cfccc21834d90bf36dad4944684c34c09c5121f8",
+        "service": "migrate"
+      }
+    ],
+    "tag": "a4-m10-rc-4"
+  },
+  "schema": "a4-campaign-manifest/1",
+  "seal": {
+    "event": "20261205T191836488095Z-change-fd93fc0207",
+    "set_sha256": "a36b18e61f093ba9b28b19823d1cf05bd1bb735bf479ff8eee2ed960537ba781"
+  },
+  "set_label": "sealed"
+}

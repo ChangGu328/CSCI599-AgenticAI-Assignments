@@ -12,6 +12,11 @@ rewritten: ``observe`` applies it to a case's exported rows and trace events, in
 the only evidence these functions are checked against before the campaign. The tasks counted are the single-session
 tasks the caller passes (specification 13.9: T-PLAN-04 counts the 120 single-session tasks only).
 
+``panel_case`` and ``panel_revisions`` read the case trace that the M11 campaign keeps per delivered case: desk's
+trace panel as ``/cases/<id>/trace.json`` serves it (``desk.tracepanel.panel_columns``). The panel keeps each column's
+case events in time order but holds no time per event, so ``panel_case`` rebuilds the order that T-PLAN-03's rule
+reads from plan versions (its docstring states the rule) and hands ``observe`` the rows and events it expects.
+
 Pure functions: no database, model, network or file access. ``deploy.m4_checks`` imports only the standard library
 and ``evals``/``deploy`` helpers at module level, and nothing under src/.
 """
@@ -122,6 +127,87 @@ def t_plan_04(
         "passes": by_pass,
         "passed": passed,
     }
+
+
+PANEL_LABELS = ("Plan", "Expectation", "Verification", "Revision")
+PLAN_PHASES = ("plan_created", "plan_revised")
+DECISION_READ = "decision_read"
+
+
+def panel_problems(panel: object) -> list[str]:
+    """What keeps a case trace from being read as desk's trace panel; empty when it can be read."""
+    if not isinstance(panel, Mapping):
+        return ["the trace is not a JSON object"]
+    found: list[str] = []
+    columns = panel.get("columns")
+    if not isinstance(columns, Mapping):
+        found.append("the trace has no columns object")
+    else:
+        for label in PANEL_LABELS:
+            entries = columns.get(label)
+            if not isinstance(entries, list) or not all(isinstance(entry, Mapping) for entry in entries):
+                found.append(f"column {label} is not a list of objects")
+    for name in ("guardrails", "interrupts"):
+        entries = panel.get(name)
+        if not isinstance(entries, list) or not all(isinstance(entry, Mapping) for entry in entries):
+            found.append(f"{name} is not a list of objects")
+    return found
+
+
+def _version(entry: Mapping[str, Any]) -> int:
+    value = entry.get("plan_version")
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def panel_case(panel: Mapping[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """The rows and events that ``observe`` reads (the shapes of deploy.m4_checks), rebuilt from a trace panel.
+
+    Fields read: ``columns.<label>[].phase``, ``.plan_version`` and ``.node`` of the four columns, and the number of
+    ``interrupts``. The order across columns is rebuilt from plan versions: a plan_created or plan_revised event of
+    version v comes before every other event recorded at version v, which comes before version v + 1; within that,
+    each column keeps its own order. desk records a mismatch at the version in force and a revision at the new
+    version (desk.planning.nodes), so a mismatch of version v precedes the revision to v + 1. The decision is the
+    first approval request: none when the panel lists no interrupt (the interrupt node records each request), else
+    at the first mismatch that the decision_read node recorded (the controller asked for more evidence, which only a
+    request allows), or after every event when there is none.
+    """
+    columns = panel["columns"]
+    entries: list[tuple[int, int, int, int, Mapping[str, Any]]] = []
+    for column, label in enumerate(PANEL_LABELS):
+        for position, entry in enumerate(columns.get(label) or []):
+            stage = 0 if entry.get("phase") in PLAN_PHASES else 1
+            entries.append((_version(entry), stage, column, position, entry))
+    entries.sort(key=lambda item: item[:4])
+    events: list[dict[str, Any]] = [
+        {
+            "occurred_at": index,
+            "source": "trace_events",
+            "payload": {
+                "kind": "case_event",
+                "phase": entry.get("phase"),
+                "plan_version": entry.get("plan_version"),
+                "node": entry.get("node"),
+            },
+        }
+        for index, (_v, _s, _c, _p, entry) in enumerate(entries)
+    ]
+    requests: list[dict[str, Any]] = []
+    if panel.get("interrupts"):
+        decided = next(
+            (
+                event["occurred_at"]
+                for event in events
+                if event["payload"]["phase"] == "mismatch_recorded" and event["payload"]["node"] == DECISION_READ
+            ),
+            len(events),
+        )
+        requests.append({"created_at": decided})
+    return {"requests": requests}, events
+
+
+def panel_revisions(panel: Mapping[str, Any]) -> int:
+    """The plan_revised events of a trace panel, wherever they stand (the ablation must hold none)."""
+    return sum(1 for entry in panel["columns"].get("Revision") or [] if entry.get("phase") == "plan_revised")
 
 
 def from_m4_pass(report: Mapping[str, Any], run_id: str | None = None) -> list[PlanRun]:

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m11-t-gate-56-20261209.json",
+      "sha256": "9ee22fb918af0b0e01ccbe08442ec2a731cd1aa0ef6948af3a40c0ae6f39e69c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "b55335c02cff8a74072e8b34239561ce38a1dfb1"
+  },
+  "id": "20261209T225103637240Z-change-91e97055a0",
+  "kind": "change",
+  "previous": [
+    "20261209T225049033788Z-change-91cbe61082"
+  ],
+  "recorded_at_utc": "2026-12-09T22:51:03.637240Z",
+  "schema": "a4-ledger/1",
+  "seal": "62236a4b0a6bd6560ba41157da26ead0f242aa5fe6dc95a328d988c5409aa47e",
+  "summary": "M11 T-GATE-56 passes: freeze_gate gate over the commits from tag a4-m10-rc-4 to the freeze finds no change under src/, db/ or deploy/, and the freeze event follows the passes, round 2 and both closing records."
+}

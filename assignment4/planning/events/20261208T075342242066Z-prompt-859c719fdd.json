@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-08T075300Z-owner-asks-to-keep-pushing-m11-delivery.md",
+      "sha256": "80fd16781ae7d448c6f7606b992ff327005d00b9f25b77fe863a48c15d4214f8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "790e6c72558d3400f82e15978ef0180d7e504a24"
+  },
+  "id": "20261208T075342242066Z-prompt-859c719fdd",
+  "kind": "prompt",
+  "previous": [
+    "20261208T040823324315Z-decision-68d2cc3d00"
+  ],
+  "recorded_at_utc": "2026-12-08T07:53:42.242066Z",
+  "schema": "a4-ledger/1",
+  "seal": "2299ca2d01a25b373240a8c6b6360608b1ad1c3ad399ccf4e1b574be3c37fc5a",
+  "summary": "The owner asks to keep pushing M11 delivery; the agent records the campaign manifest and starts the Compose track while the deployed sign-ins wait."
+}

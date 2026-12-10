@@ -3,7 +3,7 @@
     python -m evals.harness.run --set dev --desk URL --gate URL --run-id ID --out FILE \
         [--database-url EVAL_RO_URL] [--limit N] [--task ID ...] [--case-set a5] [--controller auto-approve] \
         [--ceiling-usd USD] [--configuration ID] [--pass N] [--manifest FILE] [--closing-record FILE] \
-        [--image SERVICE=sha256:HEX ...]
+        [--image SERVICE=sha256:HEX ...] [--wiring production|test-only:LABEL]
     python -m evals.harness.run --deployed --project ID --set dev --desk URL --gate URL --run-id ID --out FILE \
         [--ceiling-usd USD] [--export-group N] [--rounds N] [--tick-wait SECONDS] [--rate-per-minute N] \
         [--dry-run] ...
@@ -29,10 +29,11 @@ reports, the case wiring, the run id, the date and one row per task.
 Refusals (checks T-EVAL-02, T-GATE-55): every task is admitted by evals/harness/campaign.py RunGuard before it is
 submitted, as a RunRequest of the run's configuration (--configuration, default "unrecorded"), pass (--pass, default
 1), unit (the task id), set label (the set), images (--image) and wiring ("production", or "test-only:auto-approve"
-for the approvals ablation). With --manifest the manifest in force is read (never from planning/); with
---closing-record the campaign's closing record is looked for. A development task is admitted; a unit of a protected
-set (sealed) that no manifest in force names is refused by R-1, and so on for R-2 to R-5. A refused task is not
-uploaded; the result's admission section lists it with its rule.
+for the approvals ablation, or the label --wiring gives: a Compose stack brought up with the test-only wiring of the
+baseline or an ablation is labelled test-only:<label> so that R-3 compares it with the manifest). With --manifest the
+manifest in force is read (never from planning/); with --closing-record the campaign's closing record is looked for.
+A development task is admitted; a unit of a protected set (sealed) that no manifest in force names is refused by R-1,
+and so on for R-2 to R-5. A refused task is not uploaded; the result's admission section lists it with its rule.
 
 Deployed mode (check T-GATE-54): with --deployed --project ID the harness drives the Cloud Run services over their
 public URLs in groups of tasks, forces the Cloud Scheduler tick jobs instead of posting ticks, paces each identity,
@@ -63,7 +64,7 @@ from typing import Any
 
 import httpx
 
-from .campaign import CampaignError, CampaignRefusalError, RunGuard, RunRequest, load_manifest
+from .campaign import TEST_ONLY, CampaignError, CampaignRefusalError, RunGuard, RunRequest, load_manifest
 from .controller import RULE, AutoApproveController, ScriptedController
 from .dataset import world_identity
 from .deployed import (
@@ -96,6 +97,8 @@ ASSIGNMENT = Path(__file__).resolve().parents[2]
 EDGE_TOKEN_HEADER = "x-a4-edge-token"
 MAX_ROUNDS = 6
 UNRECORDED = "unrecorded"
+PRODUCTION_WIRING = "production"
+AUTO_APPROVE_WIRING = "test-only:auto-approve"
 
 Scorer = Callable[[list[dict[str, Any]]], dict[str, Any]]
 
@@ -134,10 +137,14 @@ def run(
     pass_number: int = 1,
     images: frozenset[tuple[str, str]] = frozenset(),
     deployed: DeployedMode | None = None,
+    wiring: str | None = None,
 ) -> dict[str, Any]:
     started = datetime.datetime.now(datetime.UTC)
     admission = run_guard if run_guard is not None else RunGuard(manifest=None)
-    wiring = "test-only:auto-approve" if controller_kind == "auto-approve" else "production"
+    if wiring is None:
+        wiring = AUTO_APPROVE_WIRING if controller_kind == "auto-approve" else PRODUCTION_WIRING
+    elif not wiring_label_ok(wiring, controller_kind):
+        raise ValueError(f"the wiring label {wiring!r} is not production or test-only:<label> for this controller")
     refused: list[dict[str, Any]] = []
     world = world_identity(ASSIGNMENT / "evals" / "worlds" / set_name / "manifest.json")
     health = httpx.get(f"{desk_url.rstrip('/')}/health", timeout=30).json()
@@ -244,6 +251,8 @@ def run(
         "controller": controller_kind,
         "label": "single run; test-only wiring (approvals ablation: auto-approve)"
         if controller_kind == "auto-approve"
+        else f"single run; test-only wiring ({wiring})"
+        if wiring != PRODUCTION_WIRING
         else "single run",
         "case_set": case_set or ("named tasks" if only else "all"),
         "tasks": rows,
@@ -331,6 +340,13 @@ def _deployed_outcomes(result: dict[str, Any]) -> None:
         result["harness_errors"].append({"task_id": task_id, "error": f"no snapshot: {reason}"})
 
 
+def wiring_label_ok(wiring: str, controller_kind: str = "scripted") -> bool:
+    """A wiring label is production or test-only:<label>; the auto-approve controller is test-only:auto-approve."""
+    if controller_kind == "auto-approve":
+        return wiring == AUTO_APPROVE_WIRING
+    return wiring == PRODUCTION_WIRING or TEST_ONLY.fullmatch(wiring) is not None
+
+
 def image_argument(text: str) -> tuple[str, str]:
     """An image given as SERVICE=sha256:HEX on the command line."""
     service, _, digest = text.partition("=")
@@ -368,6 +384,12 @@ def parse_arguments(argv: list[str] | None) -> tuple[argparse.ArgumentParser, ar
     campaign.add_argument("--manifest", type=Path, help="the campaign or rerun manifest in force")
     campaign.add_argument("--closing-record", type=Path, help="the campaign's closing record, if it exists")
     campaign.add_argument("--image", type=image_argument, action="append", default=[], help="SERVICE=sha256:HEX")
+    campaign.add_argument(
+        "--wiring",
+        help="the wiring label of the stack (production, or test-only:<label> for a Compose stack brought up with the"
+        " test-only wiring of the baseline or an ablation); by default production, or test-only:auto-approve with"
+        " --controller auto-approve",
+    )
     cloud = parser.add_argument_group("deployed mode (evals/harness/deployed.py)")
     cloud.add_argument("--deployed", action="store_true", help="drive the Cloud Run services of the project")
     cloud.add_argument("--project", help="id of the Assignment 4 project (never written to a file)")
@@ -377,6 +399,10 @@ def parse_arguments(argv: list[str] | None) -> tuple[argparse.ArgumentParser, ar
     cloud.add_argument("--rate-per-minute", type=int, default=RATE_LIMIT_PER_MINUTE, help="requests per identity")
     cloud.add_argument("--dry-run", action="store_true", help="print the gcloud commands and send nothing")
     arguments = parser.parse_args(argv)
+    if arguments.wiring is not None and not wiring_label_ok(arguments.wiring, arguments.controller):
+        parser.error(
+            "--wiring is production or test-only:<label>, and test-only:auto-approve with --controller auto-approve"
+        )
     if arguments.ceiling_usd is not None and (not arguments.ceiling_usd.is_finite() or arguments.ceiling_usd <= 0):
         parser.error("--ceiling-usd is a positive amount")
     if arguments.ceiling_usd is not None and not arguments.database_url and not arguments.deployed:
@@ -490,6 +516,7 @@ def main(argv: list[str] | None = None, *, deployed: DeployedMode | None = None)
         pass_number=arguments.pass_number,
         images=frozenset(arguments.image),
         deployed=deployed if arguments.deployed else None,
+        wiring=arguments.wiring,
     )
     write_result(arguments.out, prepare(result))
     unscored.unlink(missing_ok=True)
