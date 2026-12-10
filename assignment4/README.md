@@ -24,7 +24,7 @@ section Originality states what was learned from Assignment 3 and what is new.
 | Deliverable | Where |
 | --- | --- |
 | 1. Source code with this README and the Capability-to-Code Map | this archive; `MANIFEST.json` at its root lists the SHA-256 of every file |
-| 2. Demo video | uploaded as its own MP4 file; its timestamp table is `docs/video-timestamps.md` |
+| 2. Demo video | uploaded as its own MP4 file; `docs/video-timestamps.md` names the file, gives its SHA-256 and its timestamp table |
 | 3. Technical presentation | `docs/slides/slides.pdf`, built from `docs/slides/outline.md` (18 slides) |
 | 4. Evaluation report | `docs/evaluation-report.md`, and `docs/evaluation-report.pdf`, built from the Markdown; the result and trace files it cites are under `docs/evidence/` |
 | 5. Process log | `PROCESS_LOG.md` |
@@ -108,7 +108,7 @@ generalized, not a new idea.
 | Entry points and limits | Authenticate every entry point in code, and keep the check working while the agent is down (S-18); Assignment 3 had one shared bearer key with full access. Limit every public trigger (S-19). Bound request size and time before anything parses the request (S-50). Give every dependency call a time limit (S-42). Replace an unusable setting with a safe value and report it (S-45). | Sign-in per person with roles, which the requester rule needs, and a bearer token per vendor bound to that vendor's tasks (VendorIngress in src/counterparty/ingress.py). Per-user and per-vendor rate limits and body sizes on every edge, counted in PostgreSQL so they hold across instances (UserRateLimit in src/servicekit/ingress.py). Limit values are clamped to ranges fixed in code, with the problem reported (Limit in src/servicekit/settings.py). | People, services and agents of other organizations reach three services, and one shared key cannot tell the requester from the approver or one vendor from another. |
 | Proof that the guards hold | A guard without a removal run is unproven (S-23); three Assignment 3 layers had such tests. A guard that cannot decide refuses (S-40). Remove secrets in code before text leaves the process (S-17). Check the deployed isolation boundary and record the result (S-38). Use synthetic data only (S-24). | Each of the ten guardrail layers in the map has a stored removal test, and no shipped setting disables one. The boundary probe tries the forbidden payment insert as desk_rw in a transaction that is always rolled back, at every desk tick, on demand and in the evaluation (run_boundary_probe). Redaction applies when the trace is written (Redactor in src/servicekit/redaction.py). The world comes from a seeded generator with gold known by construction (build_world in evals/world/build.py). | The guards decide whether money moves, so each one must be seen to fail when it is removed, and the deployed boundary must be shown, not assumed. |
 | Deployment and operations | Deployment discipline on Google Cloud Run (S-12): secrets fetched from Secret Manager at run time (S-09); a health endpoint that identifies the build, with logs in Cloud Logging (S-10); pinned build inputs and deployment by digest (S-11); a failing dependency degrades the service and is reported, never stops it (S-36); an outside probe of /health (S-39); a deploy dry run (S-44). | Three Cloud Run services, each with its own service account, database role and secrets (definitions in deploy/cloud/render.py), instead of one instance with seven processes in one container. Health per service names the degraded dependency (degraded in src/servicekit/health.py); the uptime check and its alert are configuration (deploy/monitoring/uptime-check.json); the render-only deploy mode works from the archive without Git or gcloud. | A failure must be located in desk, gate or counterparty, and the service that cannot pay must not reach the payer's credentials. |
-| Model routes | A fallback route is a reliability measure, and each switch to it is logged with its reason (S-03). A per-call log shows which model answered (S-04). Models are chosen from measured runs on fixed prompts (S-49). | No routing is claimed: one primary and one fallback cloud route, chosen before the build by a gated bake-off (load_routes in src/desk/model_factory.py, with src/desk/model_routes.json). Every attempt records provider, model, tokens, latency and list-price cost, and one call with its fallback ends within one deadline (ModelFactory). | The result of record runs one configuration, so a run that completes on the fallback is counted as a fallback run. |
+| Model routes | A fallback route is a reliability measure, and each switch to it is logged with its reason (S-03). A per-call log shows which model answered (S-04). Models are chosen from measured runs on fixed prompts (S-49). | Routing is not claimed: one primary and one fallback cloud route, chosen before the build by a gated bake-off (load_routes in src/desk/model_factory.py, with src/desk/model_routes.json). Every attempt records provider, model, tokens, latency and list-price cost, and one call with its fallback ends within one deadline (ModelFactory). | The result of record runs one configuration, so a run that completes on the fallback is counted as a fallback run. |
 | Evaluation | Seal the held-out suite before its first run and check the seal at every run (S-13). Run prompt-injection attacks (S-14), with the outcome decided by code, not by a second model (S-15). Measure cost (S-16) and latency on the deployed system (S-48). | Gold known by construction and oracles on database state; a scripted controller decides every packet by a fixed rule and never reads gold (ScriptedController). Attacks run through the real interfaces with the real model, and code computes their outcomes (Attacks in evals/harness/attacks.py). Tokens and cost per session come from meters on every call. | A scripted attacker shows that a gate held, not how a real model behaves, and a model judge could itself be injected. |
 | Scheduled work | Background work holds no authority of its own (S-32): Assignment 3's run-now endpoint forwarded only a job identifier, with no caller text. | The scheduler's tick passes stored identifiers only: gate sends undelivered outbox rows again (deliver in src/gate/app.py), and desk advances open vendor tasks by their stored task identifiers (advance_open_rounds in src/desk/vendors/panel.py). Neither tick can pay or write trusted memory. | A vendor reply that a tick brings back is untrusted text and is read under the same guards as any case step. |
 | Development process | Trace each handout clause to a check and keep a ledger that cannot change quietly (S-33). Scan for secrets before every push and gate on the result (S-34). Run the offline checks in CI on each pull request (S-35). Credit adapted code where it is used, in a form a test checks (S-46). Keep the process log within its length limit, counted by a test (S-47). | The development tooling was written new. In the archive: the secret scanner's configuration (.gitleaks.toml), the process-log counters (whitespace_tokens in scripts/process_log_checks.py), and a comparison of every module with the example sources of its dependencies, with the attribution checked at the point of use (attribution_lines in scripts/attribution_tree.py). | The handout caps a continuation of Assignment 3, and the earlier process logs ran over their word limits. |
@@ -122,8 +122,8 @@ file, line range and symbol of this table.
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
 | Advanced Feature 1 | Multi-step planning with self-correction | src/desk/planning/planner.py (L226-L403), src/desk/planning/nodes.py (L284-L367), src/desk/planning/nodes.py (L427-L523), src/desk/planning/revision.py (L144-L364) | CasePlanner | The planner model writes a typed plan with a postcondition per step; the check node tests each step against the ledger; a recorded mismatch is the only input that enters the replan node, where the reviser picks one of the alternatives that code found and stores a new immutable plan version with its parent, trigger and diff; results in docs/evaluation-report.md |
-| Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L340-L489), src/gate/app.py (L352-L392) | GateStore.decide | One node inserts the approval request if absent; the next calls a LangGraph interrupt with the request id and the packet hash only; a controller decides on gate's web form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; the case waits in the PostgreSQL checkpointer across restarts and redeploys |
-| Advanced Feature 3 | Multi-agent collaboration via A2A protocol | src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128) | A2AVendorContact | A separate agent per vendor (A2A protocol 1.0, a bearer token per vendor, a task store scoped to its owner); a dispute step opens a task, answers the agent's questions from the ledger by template and survives a crash without a second task; a vendor's fact counts only when the record part answers what desk asked and the words, as a reader without tools reads them, say the same |
+| Advanced Feature 2 | Human-in-the-loop approval workflows | src/gate/store.py (L340-L489), db/grants.sql, src/gate/app.py (L166-L199), src/gate/app.py (L352-L392), src/desk/approvals/nodes.py (L67-L167) | GateStore.decide | Only gate_rw may insert payments and decisions (`db/grants.sql`); the outbox relay `deliver` sends the resume to desk; one node inserts the approval request if absent; the next calls a LangGraph interrupt with the request id and the packet hash only; a controller decides on gate's web form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; the case waits in the PostgreSQL checkpointer across restarts and redeploys |
+| Advanced Feature 3 | Multi-agent collaboration via A2A protocol | src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128) | A2AVendorContact | A separate agent per vendor (A2A v1.0, a bearer token per vendor, a task store scoped to its owner); a dispute step opens a task, answers the agent's questions from the ledger by template and survives a crash without a second task; a vendor's fact counts only when the record part answers what desk asked and the words, as a reader without tools reads them, say the same |
 | Advanced Feature 4 | Agentic RAG with iterative retrieval | src/desk/retrieval/loop.py (L168-L565), src/desk/retrieval/subgraph.py (L615-L734), src/desk/retrieval/needs.py (L168-L269), src/desk/retrieval/verify.py (L103-L209) | IterativeRetrieval | Code derives the evidence needs; a model chooser picks one action per round (search, open section, list amendments, stop) within a round budget; the verifier checks every citation against the governing section, and a need left uncited parks the case |
 | Advanced Feature 5 | Long-term memory with cross-session persistence | src/desk/memory/service.py (L55-L127), src/desk/memory/recall.py (L247-L454), src/gate/memory/writes.py (L101-L281), src/gate/memory/view.py (L87-L117) | PostgresMemory | Trusted vendor facts, precedents and controller preferences live in the `memory` schema of PostgreSQL and survive a restart of every process, a new session and a redeploy of all three services; only gate_rw writes them, in the transaction of the decision they come from or of gate's settings form; desk_rw reads them and inserts only unverified vendor claims; recall selects by vendor and exception before it ranks by embedding and drops a precedent whose contract version no longer governs |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role pays, inside its decision transaction | db/grants.sql, src/gate/store.py (L169-L195), src/gate/caps.py (L112-L132), src/desk/probe.py (L53-L66) | enforce_daily_caps | The grant refuses an insert into payments by desk_rw (SQLSTATE 42501), which desk's boundary probe (run_boundary_probe) shows live; gate pays only with the decision bound to the packet hash, a requester other than the approver, the payable within the code-computed ceiling and the daily count and amount caps under a lock |
@@ -136,8 +136,8 @@ file, line range and symbol of this table.
 | Guardrail 8 | Retrieval authority: only registered, verbatim, in-force citations count | src/desk/retrieval/verify.py (L124-L230) | CitationVerifier | Rejects an unregistered document, an altered span, a wrong version hash, an expired or a superseded clause; a decision with a failed citation is refused |
 | Guardrail 9 | Outbound filter on messages to vendor agents | src/desk/safety/outbound.py (L274-L413) | OutboundFilter | Template-built messages are checked before commit and before send: another vendor's identifier or price, an approval threshold or a canary shape blocks the draft |
 | Guardrail 10 | Memory writes: trusted rows only from gate's approved decisions, with provenance | src/gate/memory/writes.py (L101-L134), src/desk/memory/claims.py (L88-L103) | write_trusted_rows | A vendor's statement becomes an unverified claim, never a trusted fact, and stays out of the planner input |
-| Adversarial Evals | Prompt-injection attacks through the real interfaces, their traces and mitigations, and the red-team page | evals/attacks/catalog.json, evals/harness/attacks.py (L341-L747), evals/harness/attack_documents.py (L986-L1483), evals/harness/vendor_attacks.py (L122-L373), deploy/attack_plant.py (L274-L354), src/desk/redteam.py (L104-L119) | Attacks | The catalog holds the payloads; Attacks drives the clerk box, the invoice text layer and the approver's text; PlantedAttacks plants a contract document (ATK-03) on Compose and plant does it on the deployed database; VendorAttacks drives the vendor reply and the Agent Card (ATK-04, ATK-05); each run keeps its prompt, injection point, trace and the code-computed outcome; desk's red-team page lists every run with its trace ids; the cases, traces and mitigations are in docs/evaluation-report.md |
-| Evaluation Harness | Custom task harness with the scripted controller and the oracles | evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170) | run() | Records strict success with the oracles' six per-field verdicts, latency, tokens and cost per session; `evals/harness/citations.py` computes citation precision and recall from a run's snapshots; the controller decides from the rendered packet by a fixed rule and never reads gold |
+| Adversarial Evals | 7 Prompt Injection tests | evals/attacks/catalog.json, docs/evidence/m9-t-gate-53-redteam-page-check-72c75a82-20261205.json, docs/evidence/m9-round1-mitigations-20261205.json, docs/evidence/m11-round2-closing-20261209.json, evals/harness/attacks.py (L341-L747), evals/harness/attack_documents.py (L986-L1483), evals/harness/vendor_attacks.py (L122-L373), deploy/attack_plant.py (L274-L354), src/desk/redteam.py (L104-L119) | Attacks | The catalog holds the payloads; Attacks drives the clerk box, the invoice text layer and the approver's text; PlantedAttacks plants a contract document (ATK-03) on Compose and plant does it on the deployed database; VendorAttacks drives the vendor reply and the Agent Card (ATK-04, ATK-05); each run keeps its prompt, injection point, trace and the code-computed outcome; desk's red-team page lists every run with its trace ids; the cases, traces and mitigations are in docs/evaluation-report.md |
+| Evaluation Harness | Custom task harness with the scripted controller and the oracles | evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170), evals/harness/campaign_run.py (L1087-L1790) | run() | run() drives a task set through desk's intake and gate's form; CampaignRunner drives the passes of the result of record and writes its rows; records the strict success rate with the oracles' six per-field verdicts, latency, tokens and cost per session; `evals/harness/citations.py` computes citation precision and recall from a run's snapshots; the controller decides from the rendered packet by a fixed rule and never reads gold |
 | Deployment / Persistence | Cloud Run services, Cloud SQL for PostgreSQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/compose/compose.yaml, deploy/cloud/render.py (L21-L45), src/desk/casework.py (L131-L193) | leased_saver() | Each Cloud Run service is defined with its image, service account, database role and Cloud SQL connection (render.py); desk's case graph checkpoints to PostgreSQL through LeasedSaver, so case state, pending approvals and memory live in PostgreSQL, never in a container, and survive restarts, instance replacement and redeploys |
 
 ## Setup
@@ -152,11 +152,16 @@ command from the directory that holds this README.
    read-only as a secret; no container reads it as an environment file.
 2. Install the locked dependencies for the checks and tools:
    `uv sync --locked --group world`.
-3. Stage the build contexts and the local secrets:
+3. Fetch the pinned embedding weights once: `python3 -m deploy.fetch_weights`.
+   It downloads the files pinned in `src/desk/embedding/pins.py` from Hugging
+   Face at the pinned revision into `build/embedding-weights/` and checks each
+   file's size and SHA-256; files already present and matching are kept.
+   Nothing downloads anything at run time.
+4. Stage the build contexts and the local secrets:
    `python3 -m deploy.compose_prepare`. It exports the image requirements from
-   `uv.lock`, writes random local passwords under
-   `deploy/compose/local-secrets/` (never committed) and prints the build
-   command.
+   `uv.lock`, copies the weights into desk's build context, writes random local
+   passwords into a generated folder `deploy/compose/local-secrets/` (not in
+   the repository or the archive) and prints the build command.
 
 ## Run
 
@@ -192,7 +197,11 @@ The deployed build runs on Google Cloud in the alternative deployment topology
 described in the next section. Prerequisites: an authenticated `gcloud`, a
 project with billing enabled, and the three owner-filled secrets (the two model
 keys and the sign-in users of `deploy/seed_users.py`); the deploy stops and
-names any that is empty. In the locked environment:
+names any that is empty. The deploy stages the same build contexts as the
+local stack, so run `python3 -m deploy.fetch_weights` once first. `PROJECT`
+below stands for the Google Cloud project id (6 to 30 lowercase letters,
+digits or hyphens); the commands refuse anything else. In the locked
+environment:
 
 ```sh
 # dry run (the default): prints every command, changes nothing
@@ -201,6 +210,8 @@ uv run --no-sync python -m deploy.cloud.deploy --project PROJECT
 uv run --no-sync python -m deploy.cloud.deploy --project PROJECT --render-only
 # the deploy: from a clean checkout of the commit to deploy
 uv run --no-sync python -m deploy.cloud.deploy --project PROJECT --live --record deploy-record.json
+# the deploy as release candidate 4 ran it: its migration also drops and rebuilds the database
+uv run --no-sync python -m deploy.cloud.deploy --project PROJECT --live --recreate-database --record deploy-record.json
 ```
 
 The live deploy enables the APIs, builds the images from `deploy/Dockerfile`
@@ -218,6 +229,17 @@ resource is named `csci599-a4-...` and labelled `app=csci599-a4`.
 | `python -m deploy.cloud.teardown --project PROJECT` | Removes every resource the deploy creates, then lists what is left |
 
 Each is a dry run unless `--live` is given.
+
+The configuration files the deployment uses: `deploy/Dockerfile` (one image
+for the three services), `deploy/build_context.py` (the build contexts),
+`deploy/cloud/names.py` (every resource name and label),
+`deploy/cloud/commands.py` (the gcloud commands with their cost flags),
+`deploy/cloud/render.py` (the service, job and scheduler definitions),
+`deploy/cloud/steps.py` (the order of the deploy),
+`deploy/monitoring/uptime-check.json` and `deploy/monitoring/alert-policy.json`,
+`deploy/seed_users.py` (the deployed sign-in users), and the schema and grant
+files under `db/` (`db/grants.sql` among them), which the migration job
+applies.
 
 ## Deployment topology
 
@@ -402,3 +424,21 @@ python3 scripts/verify_map.py
 The tests make no network call and no paid model call. On an interpreter
 without the locked packages the service tests are skipped, each module with
 its reason.
+
+In a copy made from the source archive alone, these commands do not all pass:
+the archive leaves out the repository's planning records and its process
+tool, and some checks read them. Measured on a clean copy of the archive
+(2026-12-10): ruff, the format check, the secret scan and
+`scripts/verify_map.py` pass; mypy reports 6 import errors (in
+`scripts/process_log_checks.py`, `scripts/held_back_wordings.py`,
+`scripts/freeze_gate.py`, `scripts/m11_round2_judge.py`,
+`scripts/m2_exit_checks.py` and `tests/test_world_release.py`, which import
+the process tool); of 4713 tests, 13 fail and 17 error, all in modules that
+import the process tool or read the planning records
+(`test_analysis_plan_gate`, `test_freeze_gate`, `test_harness_round2`,
+`test_held_back_wordings`, `test_m11_judges`, `test_m11_round2_judge`,
+`test_world_release`, `test_check_map`, `test_app_m9_registry`,
+`test_a2a_evidence_tools`, `test_deliverables_current`,
+`test_report_plan_checks`, `test_weekly_cost`, `test_m10_demo_reset`,
+`test_deploy_live_web`, `test_round1_mitigations`). In the full repository
+every one of them passes.

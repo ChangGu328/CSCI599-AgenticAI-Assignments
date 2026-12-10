@@ -14,7 +14,7 @@ the second table gives those measured lengths, which add up to 548.91 s
 (9:09). The narration is text-to-speech audio (macOS `say`, Samantha voice)
 with on-screen captions, and a caption states that the voice is AI-generated.
 A cut that removes a model wait or the redeploy is labelled on screen with
-what it removes. A caption bar in every segment names case 1 by its vendor
+what it removes and its length as the run log measured it. A caption bar in every segment names case 1 by its vendor
 invoice number and the first eight characters of its case id. The five claimed
 feature names appear, in the handout's words, as a silent caption over beat
 1's opening hold.
