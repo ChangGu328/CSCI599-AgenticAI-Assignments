@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T013500Z-owner-says-merge-main-into-m12-and-fill-the-m11-results.md",
+      "sha256": "29aefb4110065ee4111c8cce51b5c0d89f801eaaee3e065b1230568c8d239e9d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "17051120b97017f4e142cfc5514e63e5a84d95e5"
+  },
+  "id": "20261210T013507323674Z-prompt-acf95ff398",
+  "kind": "prompt",
+  "previous": [
+    "20261209T100908986985Z-decision-4ca7c800bd"
+  ],
+  "recorded_at_utc": "2026-12-10T01:35:07.323674Z",
+  "schema": "a4-ledger/1",
+  "seal": "24198cf262c7d8a9f6344bd3fa4dd643fe52de3e13e84715cae36097b0ad53fb",
+  "summary": "Relayed by the coordinator: the owner's 'Yes, tell M12' (about 2026-12-10T00:55Z): merge main and the M11 record into a4/m12-early-start and fill the [M11] placeholders; local work only, no push, PR or merge"
+}
