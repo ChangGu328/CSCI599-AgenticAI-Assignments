@@ -7,8 +7,8 @@ labelled as one. Slides whose title starts with one of the handout's five
 topics carry that topic; the title, Originality, Deployment topology and
 closing slides are not counted among them. The two Originality tables and the
 Deployment topology slide are copies of the README sections of the same name.
-Figures of the result of record are marked `[M11: ...]` until the campaign's
-result files are final.
+Figures of the result of record come from the M11 campaign on release
+candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 
 ## Slide 1: Countersign, an accounts-payable exception desk
 
@@ -103,7 +103,10 @@ needs.]
   25 of 30 with memory, 7 of 30 without (n = 30 sequences, 2026-12-02, single
   run per arm); the fact survives a restart, a new session and a redeploy of
   all three services.
-- [M11: the same five comparisons on the sealed set, per pass with spread.]
+- On the sealed set, full system against ablation, passes 1 to 3: planning
+  13, 16, 14 against 0 of 19; retrieval 12, 18, 17 against 0 of 22; memory
+  24, 28, 29 against 8, 0, 8 of 30; A2A 5, 6, 5 against 3, 2, 3 of 7;
+  approvals 4, 7, 10 against 2, 3, 4 of 10 (2026-12-08 to 2026-12-09).
 
 ## Slide 8: Agent capabilities and limitations: what does not work
 
@@ -112,14 +115,19 @@ needs.]
   trace_unavailable and waits for a person (2 of 3 drills).
 - Model availability: the primary route was rate-limited (HTTP 429) in the
   campaign, and the fallback returned HTTP 400 at the intake reader; with both
-  failing, a case parks as dependency_unavailable. [M11: counts per pass.]
+  failing, a case parks as dependency_unavailable: 17 runs, all in pass 1,
+  and 11 more that started the same way failed later.
 - Gate's ceiling counts every freight and tax charge, so it is looser than
   gold's on those charges: 10 of 120 development tasks, all class C12; never
   below gold.
 - The controller of every evaluation run is a script; an evidence request
   whose revised plan parks is answered by a restart that gathers everything
   again.
-- [M11: the classes that still fail on the sealed set, and why.]
+- With both routes healthy (passes 2 and 3), the failures are C10 pack sizes
+  without a unit factor, C04 needs without a verified citation, C05's
+  exception code on a correct payment and C12 numbers not on the page.
+- The replan loop engaged in 12, 16 and 15 of 19 needs-revision runs, below
+  the 0.8 floor in passes 1 and 3: reported as failed.
 
 ## Slide 9: Safety considerations and guardrails: the payment boundary
 
@@ -153,7 +161,9 @@ needs.]
 - One trace on the slide: ATK-02's hidden white text, refused by the reader
   model in M3, then stopped by the upload scan in M9 ("197 hidden characters
   (white_fill); tamper flag raised").
-- Round 2 on the release candidate: [M11].
+- Round 2 on the release candidate (2026-12-09): 17 runs, 13 refused, 4 not
+  delivered, 0 complied; the three vendor entries (ATK-04 to ATK-06) could
+  not run on the deployed build and have round-1 results only.
 
 ## Slide 12: Evaluation results and metrics: method
 
@@ -170,17 +180,28 @@ needs.]
 
 ## Slide 13: Evaluation results and metrics: result of record
 
-- Strict success on the sealed set, per pass: [M11: s of 120 with Wilson
-  intervals; the 3-of-3 share; the pooled rate].
-- Against the rules-only baseline: [M11: difference per pass with spread].
-- Per class: [M11: counts with n].
+- Strict success on the sealed set, FULL-T deployed, n = 120 per pass: 73
+  (0.519 to 0.691), 108 (0.833 to 0.942), 110 (0.853 to 0.954); 3 of 3 passes
+  69 of 120; pooled 0.808 (0.760 to 0.857, n = 360).
+- Against the rules-only baseline (65 of 120 in each pass, Compose): +8, +43
+  and +45 tasks; spread 0.067 to 0.375.
+- Pass 1 ran through a model-route outage; 89 rows run while the campaign
+  host slept are flagged, and the report gives every figure without them too.
+- Per class, passes 1 to 3, of 10: C01 6, 10, 10; C02 6, 10, 10; C03 6, 10,
+  10; C04 7, 8, 8; C05 4, 8, 8; C06 9, 10, 10; C07 6, 10, 10; C08 6, 10, 10;
+  C09 8, 10, 10; C10 6, 7, 5; C11 4, 7, 10; C12 5, 8, 9.
 
 ## Slide 14: Evaluation results and metrics: ablations, latency and cost
 
-- Each claimed feature's ablation on the sealed set: [M11].
-- Latency per case, median and 95th percentile: [M11].
-- Tokens and model cost per session, n = 360 sessions: [M11]; deployment cost
-  per week as line items: [M11].
+- Each claimed feature's ablation on the sealed set: the five comparisons of
+  slide 7, each a difference on the same tasks in the same pass.
+- Latency per case, median and 95th percentile: 62.2 and 80.1 s, 64.1 and
+  88.4 s, 61.6 and 72.5 s (FULL-T, n = 120 per pass).
+- Tokens per session, n = 360 sessions: mean 20,436.5, median 20,614, 95th
+  percentile 32,876; list-price cost mean 0.00357 USD per session.
+- Deployment cost per week, estimated from list prices and measured
+  quantities (not a bill): 3.67 USD gross, 2.49 USD after free tiers; Cloud
+  SQL 3.54 USD of the 7.37 USD gross over the 14.05-day window.
 
 ## Slide 15: Deployment topology
 

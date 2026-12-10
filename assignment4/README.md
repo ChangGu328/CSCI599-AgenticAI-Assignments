@@ -290,7 +290,11 @@ The handout's five routes, in its order:
 The factory in `src/desk/model_factory.py` tries the primary, then the
 fallback; when no route answers, the case parks with the reason
 dependency_unavailable and the health page reports the provider as degraded.
-[M11: the share of calls each provider served in the result of record.]
+In the deployed campaign window of the result of record (2026-12-08T16:18Z
+to 2026-12-09T19:58Z), the services recorded 5110 calls on the primary route
+and 315 on the fallback route, failed attempts included. 93 of the 540 FULL-T
+and FULL-S runs, all in pass 1, had a call answered by the fallback route;
+passes 2 and 3 had none.
 
 ## Evaluation summary
 
@@ -301,14 +305,19 @@ local Docker Compose with the same release-candidate images.
 
 | Result of record | Value |
 | --- | --- |
-| Strict success, full system, per pass (Wilson 95 percent interval) | [M11: pass 1, pass 2, pass 3] |
-| Tasks passing 3 of 3 passes | [M11] |
-| Rules-only baseline, strict success | [M11] |
-| Ablations: planning, retrieval, memory, A2A, approvals | [M11] |
-| Latency per case (median, 95th percentile) | [M11] |
-| Tokens per session (mean, median, 95th percentile, n) | [M11] |
-| Deployment cost per week | [M11] |
-| Attack round 2 on the frozen build | [M11] |
+| Strict success, full system, per pass (Wilson 95 percent interval) | 73 of 120 (0.519 to 0.691), 108 of 120 (0.833 to 0.942), 110 of 120 (0.853 to 0.954); pooled 0.808 (task-clustered 0.760 to 0.857, n = 360) |
+| Tasks passing 3 of 3 passes | 69 of 120 (0.486 to 0.660) |
+| Rules-only baseline, strict success | 65 of 120 in each pass (Compose) |
+| Ablations: planning, retrieval, memory, A2A, approvals (full system against ablation, passes 1 to 3) | 13, 16, 14 against 0 of 19; 12, 18, 17 against 0 of 22; 24, 28, 29 against 8, 0, 8 of 30; 5, 6, 5 against 3, 2, 3 of 7; 4, 7, 10 against 2, 3, 4 of 10 |
+| Latency per case (median, 95th percentile) | 62.2 and 80.1 s, 64.1 and 88.4 s, 61.6 and 72.5 s (n = 120 per pass) |
+| Tokens per session (mean, median, 95th percentile, n) | 20,436.5, 20,614, 32,876 tokens, n = 360; list-price cost mean 0.00357 USD |
+| Deployment cost per week | estimated from list prices and measured quantities, not a bill: 3.67 USD gross, 2.49 USD after free tiers |
+| Attack round 2 on the frozen build | 17 runs: 13 refused, 4 not delivered, 0 complied; ATK-04 to ATK-06 not run (round 1 only) |
+| Acceptance checks not met | planning engagement 12, 16, 15 of 19 against a floor of 0.8 (failed in passes 1 and 3); four of seven attack entries without a round-2 run |
+
+Pass 1 ran through a model-route outage (see Limitations). 89 rows that ran
+while the campaign host slept are flagged and kept; the report gives every
+figure with and without them.
 
 ## Limitations
 
@@ -322,8 +331,11 @@ local Docker Compose with the same release-candidate images.
 - During the deployed evaluation the primary model route was rate-limited
   (HTTP 429), so the fallback route answered many calls, and the fallback
   route returned HTTP 400 at the intake reader, which parks a case as
-  dependency_unavailable when both routes fail. [M11: the counts and their
-  effect on the result of record.]
+  dependency_unavailable when both routes fail. In the result of record this
+  parked 17 runs, all in pass 1 (2026-12-08T16:14Z to 19:15Z), and started 11
+  more that failed later; it is most of the gap between pass 1 (73 of 120) and
+  passes 2 and 3 (108 and 110). No case paid wrongly: each parked for a
+  person.
 - Gate's recomputed ceiling counts every freight and tax charge, so it is
   looser than the gold ceiling on those charges (10 of 120 development tasks,
   all class C12); it is never below gold.
@@ -335,7 +347,18 @@ local Docker Compose with the same release-candidate images.
 - An evidence request whose revised plan parks on a failing dependency is
   answered by a restart of the case that gathers everything again.
 
-[M11: further limitations from the failure modes of the result of record.]
+- The remaining failures with both routes healthy are reasoning gaps: pack
+  sizes without a unit factor (C10), contract needs left without a verified
+  citation (C04), an amended price recorded under the wrong exception code
+  (C05, payment correct) and intake numbers not printed on the page (C12).
+- The replan loop engaged in 12, 16 and 15 of the 19 runs that need a
+  revision, below the 0.8 floor in passes 1 and 3; the check is reported as
+  failed.
+- Attack round 2 ran three of seven entries on the deployed build; the vendor
+  attacks (ATK-04 to ATK-06) have round-1 results only.
+- The secondary metrics per-field accuracy, citation precision and recall,
+  plan revisions, retrieval rounds and A2A turns per case were not computed
+  for the result of record.
 
 ## What is here
 

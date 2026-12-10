@@ -5,6 +5,8 @@ Byte-identical copies of the result files, attack records and trace files that
 attack run named in its file name, which also carries the commit or build it
 ran on and its date. Nothing here was edited after the run; the report quotes
 these files, and the archive's MANIFEST.json lists the SHA-256 of each one.
+The files whose names start with `m11-` are the result of record, run on
+release candidate 4; each names its build and inputs inside.
 
 Attack records keep each payload exactly as it was planted; bank numbers in the
 traces are the stored masks. The synthetic company, its vendors and its bank
