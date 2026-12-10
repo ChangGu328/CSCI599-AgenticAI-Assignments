@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T162950Z-owner-keeps-the-304-word-log-and-asks-for-the-p0-p3-plan.md",
+      "sha256": "3f06e5b413f23417f56d82ac2b1f87ba008cad9cd8a4b9cb6caabc641c0c0dd1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "7ece4932dc4b80c57d056fbcdac0a855f31a990d"
+  },
+  "id": "20261210T162950878687Z-prompt-ecf91024fd",
+  "kind": "prompt",
+  "previous": [
+    "20261210T162833186221Z-prompt-13cd3498e2"
+  ],
+  "recorded_at_utc": "2026-12-10T16:29:50.878687Z",
+  "schema": "a4-ledger/1",
+  "seal": "86b648f89ac9a78fab4719a54fea06d8e3fc99d23ebc407f0984c92188c42dc2",
+  "summary": "The owner, in the M12 session: keep the 304-word process log (SHA-256 c0a3c9563c14e7caddf017d08b514eab72893a4af405d1f930e2b69ea9530ced, approved; over the 300 cap by the owner's decision) and carry out the pasted pre-submission plan P0-P3"
+}

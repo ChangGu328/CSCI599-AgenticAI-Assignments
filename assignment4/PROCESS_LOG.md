@@ -23,4 +23,4 @@ Every merge passed CI's offline tests (5,094 at the end), and each guardrail has
 
 ## 5. What you learned
 
-Claude could not sign in, create accounts or approve cloud spending, so I did those steps. Choosing which failed checks to waive was also my call.
+I should retain control over important decisions, including design choices, implementation steps, and which failed checks to waive. Security-related decisions, account creation, and approval of cloud spending should also remain my responsibility.

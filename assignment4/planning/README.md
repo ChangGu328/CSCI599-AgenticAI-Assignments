@@ -199,6 +199,7 @@ record's status cell names the later record and the part it changes.
 | [0218](decisions/0218-owner-accepts-adr-0217-with-the-process-log-approval.md) | The owner accepts ADR 0217 with the process log approval | accepted; PROCESS_LOG.md SHA-256 78611ede approved (T-LOG-06); narrative 124 words by the owner's decision |
 | [0219](decisions/0219-macos-say-stays-in-the-tool-list-with-an-inventory-addendum.md) | macOS say stays in the tool list with an inventory addendum | accepted; owner decision; pinned inventory file names macOS say (late, T-LOG-07 literal fail for it); settles ADR 0216 item 5 |
 | [0220](decisions/0220-owner-accepts-adr-0211-0212-0214-0215-0216.md) | The owner accepts ADR 0211, 0212, 0214, 0215 and 0216 | accepted; owner decision; the fallback MP4 is the upload unless a live one is recorded |
+| [0221](decisions/0221-process-log-at-304-words-by-the-owners-decision.md) | Process log at 304 words by the owner's decision | accepted; owner's own section 5; 304 of 300 whitespace tokens, T-LOG-01 and T-LOG-10 fail on the whole-file count |
 
 ## Routine commands
 

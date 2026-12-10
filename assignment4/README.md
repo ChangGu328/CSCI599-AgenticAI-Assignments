@@ -389,9 +389,12 @@ also without them.
   build (ATK-01, ATK-02 and ATK-07); ATK-03's four round-2 runs were not
   delivered, and the vendor attacks (ATK-04 to ATK-06) have round-1 results
   only.
-- The secondary metrics per-field accuracy, citation precision and recall,
-  plan revisions, retrieval rounds and A2A turns per case were not computed
-  for the result of record.
+- Not computed for the result of record: citation precision and recall
+  against gold, and plan revisions, retrieval rounds and A2A turns per case.
+  The per-field match rates were computed (evaluation report, Latency and
+  secondary metrics): of the 360 FULL-T runs, decision and payable matched
+  gold in 297, exception codes in 292, route and cited clauses in 298, and
+  ledger rows in 297.
 
 ## What is here
 

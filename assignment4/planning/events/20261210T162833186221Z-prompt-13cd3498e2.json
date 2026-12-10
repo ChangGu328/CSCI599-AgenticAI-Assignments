@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T162833Z-owner-supplies-a-new-learning-section-for-the-process-log.md",
+      "sha256": "a85c4675187adb5493a71f5f5c5b6b09e509c9a7fa4bbbedfb2927d7946dc644"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "7ece4932dc4b80c57d056fbcdac0a855f31a990d"
+  },
+  "id": "20261210T162833186221Z-prompt-13cd3498e2",
+  "kind": "prompt",
+  "previous": [
+    "20261210T155615895383Z-prompt-4cb76b23d2"
+  ],
+  "recorded_at_utc": "2026-12-10T16:28:33.186221Z",
+  "schema": "a4-ledger/1",
+  "seal": "d7bc85de9a9104662480d8973078e5aecdeda71b4de9597b58356685829b53e1",
+  "summary": "The owner, in the M12 session: replace the process log's learning section with the owner's own text (file 304 words, over 300); pasted pre-submission plan P0-P3 summarized, to be confirmed"
+}
