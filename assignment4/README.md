@@ -24,7 +24,7 @@ section Originality states what was learned from Assignment 3 and what is new.
 | Deliverable | Where |
 | --- | --- |
 | 1. Source code with this README and the Capability-to-Code Map | this archive; `MANIFEST.json` at its root lists the SHA-256 of every file |
-| 2. Demo video | uploaded as its own MP4 file; its timestamp table is `docs/video-timestamps.md` [M12: written after the recording] |
+| 2. Demo video | uploaded as its own MP4 file; its timestamp table is `docs/video-timestamps.md` |
 | 3. Technical presentation | `docs/slides/slides.pdf`, built from `docs/slides/outline.md` (18 slides) |
 | 4. Evaluation report | `docs/evaluation-report.md`, and `docs/evaluation-report.pdf`, built from the Markdown; the result and trace files it cites are under `docs/evidence/` |
 | 5. Process log | `PROCESS_LOG.md` |

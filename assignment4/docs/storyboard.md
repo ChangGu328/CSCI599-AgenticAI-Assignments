@@ -78,5 +78,5 @@ what is specific here.
   ask for more evidence (a need from a closed list tied to an invoice line).
   No terminal is involved.
 
-[M12: after the recording, the timestamp table of the final MP4 is written to
-`docs/video-timestamps.md` and confirmed from frames.]
+The timestamp table of the uploaded MP4, measured on the file, is
+`docs/video-timestamps.md`.

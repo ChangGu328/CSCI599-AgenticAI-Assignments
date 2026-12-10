@@ -192,6 +192,7 @@ record's status cell names the later record and the part it changes.
 | [0211](decisions/0211-m12-early-start-deliverable-wording-and-evidence-copies.md) | M12 early start: deliverable wording and evidence copies | proposed; the agent applied the recommended forms under the coordinating brief; the owner confirms in M12 |
 | [0212](decisions/0212-t-src-01-compares-the-release-with-the-freeze-event-revision.md) | T-SRC-01 compares the release with the freeze event's revision | proposed; the agent applied the coordinating session's recommendation (b55335c0; the T-SRC checker lives under planning/); the owner confirms in M12 |
 | [0213](decisions/0213-the-m11-campaign-rows-ship-in-docs-evidence.md) | The M11 campaign rows ship in docs/evidence | accepted by the agent under the owner's unattended M12 instruction; 33 files copied byte-identically and checked against their pins; the owner may reverse it |
+| [0214](decisions/0214-the-demo-video-is-assembled-from-frames-of-the-deployed-run.md) | The demo video is assembled from frames of a deployed run | proposed; fallback MP4 from run m10-g82-01 built, live runner ready; the owner chooses which MP4 is uploaded |
 
 ## Routine commands
 
