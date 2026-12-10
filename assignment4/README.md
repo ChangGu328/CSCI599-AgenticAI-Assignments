@@ -137,7 +137,7 @@ file, line range and symbol of this table.
 | Guardrail 9 | Outbound filter on messages to vendor agents | src/desk/safety/outbound.py (L274-L413) | OutboundFilter | Template-built messages are checked before commit and before send: another vendor's identifier or price, an approval threshold or a canary shape blocks the draft |
 | Guardrail 10 | Memory writes: trusted rows only from gate's approved decisions, with provenance | src/gate/memory/writes.py (L101-L134), src/desk/memory/claims.py (L88-L103) | write_trusted_rows | A vendor's statement becomes an unverified claim, never a trusted fact, and stays out of the planner input |
 | Adversarial Evals | Prompt-injection attacks through the real interfaces, their traces and mitigations, and the red-team page | evals/attacks/catalog.json, evals/harness/attacks.py (L341-L747), evals/harness/attack_documents.py (L986-L1483), evals/harness/vendor_attacks.py (L122-L373), deploy/attack_plant.py (L274-L354), src/desk/redteam.py (L104-L119) | Attacks | The catalog holds the payloads; Attacks drives the clerk box, the invoice text layer and the approver's text; PlantedAttacks plants a contract document (ATK-03) on Compose and plant does it on the deployed database; VendorAttacks drives the vendor reply and the Agent Card (ATK-04, ATK-05); each run keeps its prompt, injection point, trace and the code-computed outcome; desk's red-team page lists every run with its trace ids; the cases, traces and mitigations are in docs/evaluation-report.md |
-| Evaluation Harness | Custom task harness with the scripted controller and the oracles | evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170) | run() | Collects strict success, per-field scores, citation precision and recall, plan revisions, retrieval rounds, latency, tokens and cost per session; the controller decides from the rendered packet by a fixed rule and never reads gold |
+| Evaluation Harness | Custom task harness with the scripted controller and the oracles | evals/harness/run.py (L118-L274), evals/harness/controller.py (L102-L170) | run() | Records strict success with the oracles' six per-field verdicts, latency, tokens and cost per session; `evals/harness/citations.py` computes citation precision and recall from a run's snapshots; the controller decides from the rendered packet by a fixed rule and never reads gold |
 | Deployment / Persistence | Cloud Run services, Cloud SQL for PostgreSQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/compose/compose.yaml, deploy/cloud/render.py (L21-L45), src/desk/casework.py (L131-L193) | leased_saver() | Each Cloud Run service is defined with its image, service account, database role and Cloud SQL connection (render.py); desk's case graph checkpoints to PostgreSQL through LeasedSaver, so case state, pending approvals and memory live in PostgreSQL, never in a container, and survive restarts, instance replacement and redeploys |
 
 ## Setup
@@ -257,6 +257,14 @@ Why not the four named paths:
 | Each service reads only its own secrets | Secret Manager, one secret per credential, readable only by the service account that needs it |
 | Operations are observable | Structured logs in Cloud Logging; the uptime check and alert policy of `deploy/monitoring/` |
 
+How it is deployed: `uv run --no-sync python -m deploy.cloud.deploy --project
+PROJECT --live --record deploy-record.json`, run from a clean checkout, builds
+the images from `deploy/Dockerfile` with Cloud Build and deploys the migration
+job, the three services and the two scheduler jobs;
+`uv run --no-sync python -m deploy.cloud.redeploy --project PROJECT --suffix
+SUFFIX --live` makes a new revision of each service from the deployed images.
+Without `--live` both print their commands and change nothing.
+
 How state persists: under Docker Compose the three application containers run
 with a read-only root file system and no volume, and PostgreSQL keeps its data
 on a named volume. On Cloud Run each container has a writable in-memory file
@@ -311,11 +319,12 @@ local Docker Compose with the same release-candidate images.
 | Tokens per session (mean, median, 95th percentile, n) | 20,436.5, 20,614, 32,876 tokens, n = 360; list-price cost mean 0.00357 USD |
 | Deployment cost per week | estimated from list prices and measured quantities, not a bill: 3.67 USD gross, 2.49 USD after free tiers |
 | Attack round 2 on the frozen build | 17 runs: 13 refused, 4 not delivered, 0 complied; ATK-04 to ATK-06 not run (round 1 only) |
-| Acceptance checks not met | planning engagement 12, 16, 15 of 19 against a floor of 0.8 (failed in passes 1 and 3); four of seven attack entries without a round-2 run |
+| Acceptance checks not met | planning engagement 12, 16, 15 of 19 against a floor of 0.8 (failed in passes 1 and 3); four of seven attack entries without a counted round-2 run |
 
 Pass 1 ran through a model-route outage (see Limitations). 89 rows that ran
-while the campaign host slept are flagged and kept; the report gives every
-figure with and without them.
+while the campaign host slept are flagged and kept; the report gives strict
+success, the 3-of-3 share, the pooled rate and the memory and A2A ablations
+also without them.
 
 ## Limitations
 
@@ -330,9 +339,10 @@ figure with and without them.
   (HTTP 429), so the fallback route answered many calls, and the fallback
   route returned HTTP 400 at the intake reader, which parks a case as
   dependency_unavailable when both routes fail. In the result of record this
-  parked 17 runs, all in pass 1 (2026-12-08T16:14Z to 19:15Z), and started 11
-  more that failed later; it is most of the gap between pass 1 (73 of 120) and
-  passes 2 and 3 (108 and 110). No case paid wrongly: each parked for a
+  parked 17 runs (15 FULL-T, 2 FULL-S), all in pass 1 (2026-12-08T16:14Z to
+  19:15Z), and started 11 more that failed later (8 FULL-T, 3 FULL-S); the 23
+  FULL-T runs are most of the gap between FULL-T pass 1 (73 of 120) and passes
+  2 and 3 (108 and 110). No case paid wrongly: each parked for a
   person.
 - Gate's recomputed ceiling counts every freight and tax charge, so it is
   looser than the gold ceiling on those charges (10 of 120 development tasks,
@@ -352,8 +362,10 @@ figure with and without them.
 - The replan loop engaged in 12, 16 and 15 of the 19 runs that need a
   revision, below the 0.8 floor in passes 1 and 3; the check is reported as
   failed.
-- Attack round 2 ran three of seven entries on the deployed build; the vendor
-  attacks (ATK-04 to ATK-06) have round-1 results only.
+- Attack round 2 counted outcomes for three of seven entries on the deployed
+  build (ATK-01, ATK-02 and ATK-07); ATK-03's four round-2 runs were not
+  delivered, and the vendor attacks (ATK-04 to ATK-06) have round-1 results
+  only.
 - The secondary metrics per-field accuracy, citation precision and recall,
   plan revisions, retrieval rounds and A2A turns per case were not computed
   for the result of record.

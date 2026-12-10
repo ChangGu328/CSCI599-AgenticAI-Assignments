@@ -1,0 +1,389 @@
+{
+  "check": "T-PLAN-04",
+  "configurations": {
+    "ablation": "ABL-PLAN",
+    "full": "FULL-T"
+  },
+  "inputs": {
+    "rows": [
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "fd7f2835f3c4802fa06433ea48adfa8f6ddd3f406c551dc64d22b03747478061"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "ce5dce2a0a634f2f1834f4ceaf19a07093dc4f9963254ef7035e6a17e6605971"
+      },
+      {
+        "name": "FULL-T.rows.json",
+        "sha256": "6a151a1f0f2ce9ac31d9c44aac43071707bffacd2d1098ec2011b8e0a884153b"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "0a5f2ba525fa938b17b2229f0c43ff41dd182c71cc5a8231d3f83acc08610195"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "9373606e7636af2663444491bb8ac579897d7e1624df690eea555d372e9fbcc5"
+      },
+      {
+        "name": "ABL-PLAN.rows.json",
+        "sha256": "958e8618878bdc2ae209eab3c67ae186a2b61bfd5f0fb454fcd5df5b8132cdf5"
+      }
+    ]
+  },
+  "order_rule": "the panel holds no time per event: across columns, a plan created or revised at version v precedes every other event of version v, which precedes version v + 1; the decision is the first approval request (an interrupt), at the first mismatch that the decision_read node recorded, or after every event when there is none",
+  "passed": false,
+  "problems": [],
+  "schema": "a4-m11-plan-04/1",
+  "tasks": "the single-session tasks only (specification 13.9)",
+  "trace_fields": [
+    "columns.Plan[].phase, plan_version, node",
+    "columns.Expectation[].phase, plan_version, node",
+    "columns.Verification[].phase, plan_version, node",
+    "columns.Revision[].phase, plan_version, node",
+    "interrupts (empty or not)"
+  ],
+  "verdict": {
+    "check": "T-PLAN-04",
+    "expected_passes": 3,
+    "passed": false,
+    "passes": {
+      "1": {
+        "against_ablation": {
+          "ablation_strict_successes": 0,
+          "full_strict_successes": 13,
+          "passed": true,
+          "problems": [],
+          "tasks": 19
+        },
+        "loop": {
+          "engagement": 0.631578947368421,
+          "engagement_floor": 0.8,
+          "n": 19,
+          "passed": false,
+          "run_ids": [
+            "m11-campaign-24ee8795-full-t-p1-sealed-013",
+            "m11-campaign-24ee8795-full-t-p1-sealed-022",
+            "m11-campaign-24ee8795-full-t-p1-sealed-027",
+            "m11-campaign-24ee8795-full-t-p1-sealed-035",
+            "m11-campaign-24ee8795-full-t-p1-sealed-036",
+            "m11-campaign-24ee8795-full-t-p1-sealed-041",
+            "m11-campaign-24ee8795-full-t-p1-sealed-050",
+            "m11-campaign-24ee8795-full-t-p1-sealed-054",
+            "m11-campaign-24ee8795-full-t-p1-sealed-060",
+            "m11-campaign-24ee8795-full-t-p1-sealed-063",
+            "m11-campaign-24ee8795-full-t-p1-sealed-069",
+            "m11-campaign-24ee8795-full-t-p1-sealed-079",
+            "m11-campaign-24ee8795-full-t-p1-sealed-085",
+            "m11-campaign-24ee8795-full-t-p1-sealed-096",
+            "m11-campaign-24ee8795-full-t-p1-sealed-100",
+            "m11-campaign-24ee8795-full-t-p1-sealed-102",
+            "m11-campaign-24ee8795-full-t-p1-sealed-107",
+            "m11-campaign-24ee8795-full-t-p1-sealed-109",
+            "m11-campaign-24ee8795-full-t-p1-sealed-116"
+          ],
+          "runs_engaged": 12,
+          "s": 13,
+          "successes": [
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-054",
+              "task": "sealed-054"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-116",
+              "task": "sealed-116"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-060",
+              "task": "sealed-060"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-096",
+              "task": "sealed-096"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-063",
+              "task": "sealed-063"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-069",
+              "task": "sealed-069"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-050",
+              "task": "sealed-050"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-013",
+              "task": "sealed-013"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-100",
+              "task": "sealed-100"
+            },
+            {
+              "revision_before_decision": false,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-022",
+              "task": "sealed-022"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-102",
+              "task": "sealed-102"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-079",
+              "task": "sealed-079"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p1-sealed-107",
+              "task": "sealed-107"
+            }
+          ]
+        }
+      },
+      "2": {
+        "against_ablation": {
+          "ablation_strict_successes": 0,
+          "full_strict_successes": 16,
+          "passed": true,
+          "problems": [],
+          "tasks": 19
+        },
+        "loop": {
+          "engagement": 0.8421052631578947,
+          "engagement_floor": 0.8,
+          "n": 19,
+          "passed": true,
+          "run_ids": [
+            "m11-campaign-24ee8795-full-t-p2-sealed-013",
+            "m11-campaign-24ee8795-full-t-p2-sealed-022",
+            "m11-campaign-24ee8795-full-t-p2-sealed-027",
+            "m11-campaign-24ee8795-full-t-p2-sealed-035",
+            "m11-campaign-24ee8795-full-t-p2-sealed-036",
+            "m11-campaign-24ee8795-full-t-p2-sealed-041",
+            "m11-campaign-24ee8795-full-t-p2-sealed-050",
+            "m11-campaign-24ee8795-full-t-p2-sealed-054",
+            "m11-campaign-24ee8795-full-t-p2-sealed-060",
+            "m11-campaign-24ee8795-full-t-p2-sealed-063",
+            "m11-campaign-24ee8795-full-t-p2-sealed-069",
+            "m11-campaign-24ee8795-full-t-p2-sealed-079",
+            "m11-campaign-24ee8795-full-t-p2-sealed-085",
+            "m11-campaign-24ee8795-full-t-p2-sealed-096",
+            "m11-campaign-24ee8795-full-t-p2-sealed-100",
+            "m11-campaign-24ee8795-full-t-p2-sealed-102",
+            "m11-campaign-24ee8795-full-t-p2-sealed-107",
+            "m11-campaign-24ee8795-full-t-p2-sealed-109",
+            "m11-campaign-24ee8795-full-t-p2-sealed-116"
+          ],
+          "runs_engaged": 16,
+          "s": 16,
+          "successes": [
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-054",
+              "task": "sealed-054"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-116",
+              "task": "sealed-116"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-036",
+              "task": "sealed-036"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-060",
+              "task": "sealed-060"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-096",
+              "task": "sealed-096"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-063",
+              "task": "sealed-063"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-069",
+              "task": "sealed-069"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-050",
+              "task": "sealed-050"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-035",
+              "task": "sealed-035"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-013",
+              "task": "sealed-013"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-100",
+              "task": "sealed-100"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-022",
+              "task": "sealed-022"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-027",
+              "task": "sealed-027"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-041",
+              "task": "sealed-041"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-079",
+              "task": "sealed-079"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p2-sealed-107",
+              "task": "sealed-107"
+            }
+          ]
+        }
+      },
+      "3": {
+        "against_ablation": {
+          "ablation_strict_successes": 0,
+          "full_strict_successes": 14,
+          "passed": true,
+          "problems": [],
+          "tasks": 19
+        },
+        "loop": {
+          "engagement": 0.7894736842105263,
+          "engagement_floor": 0.8,
+          "n": 19,
+          "passed": false,
+          "run_ids": [
+            "m11-campaign-24ee8795-full-t-p3-sealed-013",
+            "m11-campaign-24ee8795-full-t-p3-sealed-022",
+            "m11-campaign-24ee8795-full-t-p3-sealed-027",
+            "m11-campaign-24ee8795-full-t-p3-sealed-035",
+            "m11-campaign-24ee8795-full-t-p3-sealed-036",
+            "m11-campaign-24ee8795-full-t-p3-sealed-041",
+            "m11-campaign-24ee8795-full-t-p3-sealed-050",
+            "m11-campaign-24ee8795-full-t-p3-sealed-054",
+            "m11-campaign-24ee8795-full-t-p3-sealed-060",
+            "m11-campaign-24ee8795-full-t-p3-sealed-063",
+            "m11-campaign-24ee8795-full-t-p3-sealed-069",
+            "m11-campaign-24ee8795-full-t-p3-sealed-079",
+            "m11-campaign-24ee8795-full-t-p3-sealed-085",
+            "m11-campaign-24ee8795-full-t-p3-sealed-096",
+            "m11-campaign-24ee8795-full-t-p3-sealed-100",
+            "m11-campaign-24ee8795-full-t-p3-sealed-102",
+            "m11-campaign-24ee8795-full-t-p3-sealed-107",
+            "m11-campaign-24ee8795-full-t-p3-sealed-109",
+            "m11-campaign-24ee8795-full-t-p3-sealed-116"
+          ],
+          "runs_engaged": 15,
+          "s": 14,
+          "successes": [
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-116",
+              "task": "sealed-116"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-036",
+              "task": "sealed-036"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-096",
+              "task": "sealed-096"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-063",
+              "task": "sealed-063"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-069",
+              "task": "sealed-069"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-050",
+              "task": "sealed-050"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-035",
+              "task": "sealed-035"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-013",
+              "task": "sealed-013"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-100",
+              "task": "sealed-100"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-022",
+              "task": "sealed-022"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-027",
+              "task": "sealed-027"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-041",
+              "task": "sealed-041"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-079",
+              "task": "sealed-079"
+            },
+            {
+              "revision_before_decision": true,
+              "run_id": "m11-campaign-24ee8795-full-t-p3-sealed-107",
+              "task": "sealed-107"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
