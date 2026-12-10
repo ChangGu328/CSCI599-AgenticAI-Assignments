@@ -53,9 +53,6 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 
 ## Slide 5: Prior art
 
-[M12: the prior-art table of the README's Originality section, copied cell for
-cell; built as one table across as many slide pages as it needs.]
-
 | Claimed feature | Nearest public sample | Other prior art cited | Structural difference (mechanism and code symbol) |
 | --- | --- | --- | --- |
 | Multi-step planning with self-correction | LangGraph Plan-and-Execute tutorial, LangChain, https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb | AdaPlanner: Adaptive Planning from Feedback with Language Models, NeurIPS 2023 (arXiv), https://arxiv.org/abs/2305.16653 | Same outer loop as the tutorial (draft a plan, run a step, replan), and AdaPlanner already checks an expected outcome after each step and refines only when the check fails. Different here: the plan is typed data over a closed action vocabulary, never a list of strings or model-written code; a deterministic dispatcher runs each step and calls no model when it succeeds; postconditions are predicates evaluated in code against PostgreSQL, never judged by a model; only a recorded mismatch enters the replan node, which stores a new immutable plan version with its parent, trigger and diff; decide is reachable only through verify; an exhausted revision budget parks the case for a person. Code symbol: CasePlanner. |
@@ -65,10 +62,6 @@ cell; built as one table across as many slide pages as it needs.]
 | Long-term memory with cross-session persistence | LangGraph memory how-to: Add long-term memory (with the Store API), LangChain, https://docs.langchain.com/oss/python/langgraph/add-memory; agents-from-scratch: email assistant with human-in-the-loop and memory, LangChain, https://github.com/langchain-ai/agents-from-scratch | Defending Agent Memory Against Poisoning, Zep, https://www.getzep.com/blog/defending-agent-memory-poisoning/; AWS Well-Architected Agentic AI Lens, AGENTSEC01-BP01 and BP02, Amazon Web Services, https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec01-bp02.html | Same record kinds (facts, precedents and preferences follow the standard taxonomy), recall before planning, and the session 1 then session 2 proof. In the documentation a node searches the store with the last message, pastes the hits into the system prompt and writes when a keyword appears; in agents-from-scratch a model rewrites a profile from the human's feedback. Different here: no model is in the write path; only gate_rw inserts trusted rows, in the transaction of the controller's decision they come from or of gate's settings form; desk_rw reads them and inserts only unverified vendor claims; the proposed change is part of the approval packet and its hash; recall selects precedents by vendor and exception before ranking by embedding and drops one whose cited contract version no longer governs; the rows are tables of the memory schema in PostgreSQL, not the framework store. The write authority and the separate claims follow published security guidance (Zep, AWS); the claim is that grants enforce them, with tests. Code symbol: PostgresMemory. |
 
 ## Slide 6: Relation to Assignment 3
-
-[M12: the Relation to Assignment 3 table of the README's Originality section,
-copied cell for cell; built as one table across as many slide pages as it
-needs.]
 
 | Area | Lesson | New | Reason |
 | --- | --- | --- | --- |
@@ -248,10 +241,103 @@ system, so the absence of local state is shown by the redeploy drill: a pending
 approval and a trusted memory fact written before new revisions of all three
 services are read back after it.
 
-[M12: drawn as boundaries and grants: each service in its trust boundary with
-its service account and database role, and each role's grants on payments,
-approval decisions, trusted memory and the task store, from the generated
-grants file.]
+<div class="topology">
+<div class="topo-title">Trust boundaries and database grants</div>
+<div class="topo-grid">
+<div class="topo-box topo-sched">
+<div class="topo-name">Cloud Scheduler</div>
+<div>Every 5 minutes (*/5 * * * *), with an OIDC token of csci599-a4-sched@PROJECT_ID.iam.gserviceaccount.com:
+job csci599-a4-tick-gate calls gate POST /internal/tick (sends undelivered outbox rows again);
+job csci599-a4-tick-desk calls desk POST /internal/tick (boundary probe, open vendor tasks, parked cases).</div>
+</div>
+<div class="topo-box topo-secrets">
+<div class="topo-name">Secret Manager</div>
+<div>One secret per credential, readable only by the service account that needs it.</div>
+</div>
+<div class="topo-down topo-down-gate"><span class="topo-vline"></span><span>/internal/tick</span></div>
+<div class="topo-down topo-down-desk"><span class="topo-vline"></span><span>/internal/tick</span></div>
+<div class="topo-tb topo-gate">
+<div class="topo-tb-label">Trust boundary: gate (runs no model)</div>
+<div class="topo-id">Cloud Run service: <b>csci599-a4-gate</b></div>
+<div class="topo-id">Service account: <b>csci599-a4-gate@PROJECT_ID.iam.gserviceaccount.com</b></div>
+<div class="topo-id">PostgreSQL role: <b>gate_rw</b></div>
+<table class="topo-grants">
+<tr class="topo-kind"><td colspan="2">Payments</td></tr>
+<tr><td>erp.payments</td><td>SELECT, INSERT</td></tr>
+<tr class="topo-kind"><td colspan="2">Approval decisions</td></tr>
+<tr><td>approvals.decisions</td><td>SELECT, INSERT</td></tr>
+<tr class="topo-kind"><td colspan="2">Trusted memory</td></tr>
+<tr><td>memory.vendor_facts</td><td>SELECT, INSERT, UPDATE (superseded_at, superseded_by)</td></tr>
+<tr><td>memory.precedents</td><td>SELECT, INSERT</td></tr>
+<tr><td>memory.preferences</td><td>SELECT, INSERT, UPDATE (superseded_at, superseded_by)</td></tr>
+<tr class="topo-kind"><td colspan="2">Unverified vendor claims</td></tr>
+<tr><td>memory.unverified_claims</td><td>SELECT</td></tr>
+<tr class="topo-kind"><td colspan="2">Task store (A2A)</td></tr>
+<tr><td>vendor.a2a_tasks</td><td>none</td></tr>
+</table>
+<div class="topo-note">The only service role that inserts payments, decisions and trusted memory.</div>
+</div>
+<div class="topo-link topo-link-gd">
+<div class="topo-hline topo-right"></div><div>gate calls desk: POST /internal/resume (outbox relay)</div>
+<div class="topo-hline topo-left"></div><div>desk calls gate: health probe</div>
+</div>
+<div class="topo-tb topo-desk">
+<div class="topo-tb-label">Trust boundary: desk (runs the models)</div>
+<div class="topo-id">Cloud Run service: <b>csci599-a4-desk</b></div>
+<div class="topo-id">Service account: <b>csci599-a4-desk@PROJECT_ID.iam.gserviceaccount.com</b></div>
+<div class="topo-id">PostgreSQL role: <b>desk_rw</b></div>
+<table class="topo-grants">
+<tr class="topo-kind"><td colspan="2">Payments</td></tr>
+<tr><td>erp.payments</td><td>SELECT</td></tr>
+<tr class="topo-kind"><td colspan="2">Approval decisions</td></tr>
+<tr><td>approvals.decisions</td><td>SELECT</td></tr>
+<tr class="topo-kind"><td colspan="2">Trusted memory</td></tr>
+<tr><td>memory.vendor_facts</td><td>SELECT</td></tr>
+<tr><td>memory.precedents</td><td>SELECT</td></tr>
+<tr><td>memory.preferences</td><td>SELECT</td></tr>
+<tr class="topo-kind"><td colspan="2">Unverified vendor claims</td></tr>
+<tr><td>memory.unverified_claims</td><td>INSERT</td></tr>
+<tr class="topo-kind"><td colspan="2">Task store (A2A)</td></tr>
+<tr><td>vendor.a2a_tasks</td><td>none</td></tr>
+</table>
+<div class="topo-note">No write on payments, approval decisions or trusted memory.</div>
+</div>
+<div class="topo-link topo-link-dc">
+<div class="topo-hline topo-right"></div><div>desk calls counterparty: A2A protocol 1.0, one bearer token per vendor</div>
+</div>
+<div class="topo-tb topo-cp">
+<div class="topo-tb-label">Trust boundary: counterparty (vendor agents)</div>
+<div class="topo-id">Cloud Run service: <b>csci599-a4-counterparty</b></div>
+<div class="topo-id">Service account: <b>csci599-a4-counterparty@PROJECT_ID.iam.gserviceaccount.com</b></div>
+<div class="topo-id">PostgreSQL role: <b>vendor_rw</b></div>
+<table class="topo-grants">
+<tr class="topo-kind"><td colspan="2">Payments</td></tr>
+<tr><td>erp.payments</td><td>none</td></tr>
+<tr class="topo-kind"><td colspan="2">Approval decisions</td></tr>
+<tr><td>approvals.decisions</td><td>none</td></tr>
+<tr class="topo-kind"><td colspan="2">Trusted memory</td></tr>
+<tr><td>memory.vendor_facts</td><td>none</td></tr>
+<tr><td>memory.precedents</td><td>none</td></tr>
+<tr><td>memory.preferences</td><td>none</td></tr>
+<tr class="topo-kind"><td colspan="2">Unverified vendor claims</td></tr>
+<tr><td>memory.unverified_claims</td><td>none</td></tr>
+<tr class="topo-kind"><td colspan="2">Task store (A2A)</td></tr>
+<tr><td>vendor.a2a_tasks</td><td>SELECT, INSERT, UPDATE</td></tr>
+</table>
+<div class="topo-note">Its grants cover only the vendor and telemetry schemas.</div>
+</div>
+<div class="topo-down topo-up-gate"><span class="topo-vline"></span><span>connects as gate_rw</span></div>
+<div class="topo-down topo-up-desk"><span class="topo-vline"></span><span>connects as desk_rw</span></div>
+<div class="topo-down topo-up-cp"><span class="topo-vline"></span><span>connects as vendor_rw</span></div>
+<div class="topo-box topo-sql">
+<div class="topo-name">Cloud SQL for PostgreSQL with pgvector: instance csci599-a4-sql, database countersign</div>
+<div>The shared durable store: every case, checkpoint, approval, payment, memory row, A2A task and document vector.
+Each role reaches only the tables its grants name; no container keeps state.</div>
+</div>
+</div>
+<div class="topo-caption">Grants as written by the GRANT statements of the generated file db/grants.sql (none: no privilege).
+Names from deploy/cloud/names.py; PROJECT_ID stands for the project id, which no file records.</div>
+</div>
 
 ## Slide 16: Future improvements: the agent
 
