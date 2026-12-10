@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T153431Z-owner-approves-the-slides-and-the-report.md",
+      "sha256": "7e5a45a7fa0e69f853dec176771a88e5e40378885048deeccf448934999f0814"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "596b1a1de8ed3cfb56680b82a1b5c15ab5498c59"
+  },
+  "id": "20261210T153431762212Z-prompt-fa476af7fa",
+  "kind": "prompt",
+  "previous": [
+    "20261210T153040378392Z-decision-d1807ae69e"
+  ],
+  "recorded_at_utc": "2026-12-10T15:34:31.762212Z",
+  "schema": "a4-ledger/1",
+  "seal": "1cabc85a1c85ad1c3b06bd0db412fe1b4bed88ac923542f476a9ce2c65d5fce2",
+  "summary": "The owner, in the M12 session: approved the slides (slides.pdf a1f2298d) and the evaluation report (evaluation-report.pdf 8d3852b4), as in the release archive (T-GATE-89)"
+}
