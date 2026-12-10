@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T015200Z-owner-asks-to-drive-m12-to-the-final-submission-unattended.md",
+      "sha256": "74ae5fc560e14288227a1c386a53a955978fa4a899fba54cc5bbc0baf66f3cf4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "ca1dfad8564ae7b89a869170635827466ac6fd98"
+  },
+  "id": "20261210T015204522552Z-prompt-4363f68218",
+  "kind": "prompt",
+  "previous": [
+    "20261210T014735476323Z-decision-913c21d4ea"
+  ],
+  "recorded_at_utc": "2026-12-10T01:52:04.522552Z",
+  "schema": "a4-ledger/1",
+  "seal": "43e7b583b0d9910315f8706303694577071340a2b3cf32c8a0c04c2616daeff6",
+  "summary": "The owner, in the M12 session: M11 passed; drive M12 delivery acceptance forward unattended and prepare the final submission; push and PR of the working branch, no merge without the owner's word"
+}
