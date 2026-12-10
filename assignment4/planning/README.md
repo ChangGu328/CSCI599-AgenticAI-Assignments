@@ -194,6 +194,7 @@ record's status cell names the later record and the part it changes.
 | [0213](decisions/0213-the-m11-campaign-rows-ship-in-docs-evidence.md) | The M11 campaign rows ship in docs/evidence | accepted by the agent under the owner's unattended M12 instruction; 33 files copied byte-identically and checked against their pins; the owner may reverse it |
 | [0214](decisions/0214-the-demo-video-is-assembled-from-frames-of-the-deployed-run.md) | The demo video is assembled from frames of a deployed run | proposed; fallback MP4 from run m10-g82-01 built, live runner ready; the owner chooses which MP4 is uploaded |
 | [0215](decisions/0215-adapted-from-lines-that-are-not-outside-attributions.md) | Adapted-from lines that are not outside attributions | proposed; six deploy/cloud docstrings name the project's own M1 spike, and the checker's pattern text and fixtures are not attributions; no release file changes |
+| [0216](decisions/0216-m12-audit-findings-left-as-literal-failures.md) | M12 audit findings left as literal failures | proposed; T-ADV-16/17 (no response id, milestone builds), T-SRC-03 (archive-only copy), Guardrail 6 key, T-SRC-07/16 owner steps, macOS say inventory |
 
 ## Routine commands
 

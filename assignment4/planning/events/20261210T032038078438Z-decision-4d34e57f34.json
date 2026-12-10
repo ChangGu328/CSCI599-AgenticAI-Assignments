@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0216-m12-audit-findings-left-as-literal-failures.md",
+      "sha256": "89370ce061925ff893022bbaa0341a948cdd69fe62618913ba663616937384b0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "0a64901a933ee0d7fbac5c87c24c3f0606797897"
+  },
+  "id": "20261210T032038078438Z-decision-4d34e57f34",
+  "kind": "decision",
+  "previous": [
+    "20261210T024420672416Z-decision-c19675fff2"
+  ],
+  "recorded_at_utc": "2026-12-10T03:20:38.078438Z",
+  "schema": "a4-ledger/1",
+  "seal": "6aa2bfe299e080480b008ede880294dfdd061bd1f53d30074955932c53be1a30",
+  "summary": "ADR 0216 proposed: M12 audit findings left as literal failures, with the owner's items"
+}
