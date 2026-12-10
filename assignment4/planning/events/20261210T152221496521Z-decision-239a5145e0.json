@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0218-owner-accepts-adr-0217-with-the-process-log-approval.md",
+      "sha256": "d9cd5208ede15933b70eb8078eeebe55ee061fb23825245ad94a81b4355e39a7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "c6281b3058215ec8c1555741b121bb99490b3c0b"
+  },
+  "id": "20261210T152221496521Z-decision-239a5145e0",
+  "kind": "decision",
+  "previous": [
+    "20261210T152210032578Z-prompt-76e70081e7"
+  ],
+  "recorded_at_utc": "2026-12-10T15:22:21.496521Z",
+  "schema": "a4-ledger/1",
+  "seal": "a03391bdee4867cef10d17329c892792c44c9f8f82aeb249ee1eda44e694033a",
+  "summary": "ADR 0218 accepted: the owner's approval of PROCESS_LOG.md (SHA-256 78611ede) accepts ADR 0217's length split"
+}

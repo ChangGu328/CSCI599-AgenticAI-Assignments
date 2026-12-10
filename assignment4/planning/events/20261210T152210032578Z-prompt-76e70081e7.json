@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T152209Z-owner-approves-the-revised-process-log.md",
+      "sha256": "f4d79327cd1b5b8ce8698ada4e564f95ae81464cdb6dd0feb4c30a0c9b8a0202"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "c6281b3058215ec8c1555741b121bb99490b3c0b"
+  },
+  "id": "20261210T152210032578Z-prompt-76e70081e7",
+  "kind": "prompt",
+  "previous": [
+    "20261210T151912591627Z-decision-17c094b750"
+  ],
+  "recorded_at_utc": "2026-12-10T15:22:10.032578Z",
+  "schema": "a4-ledger/1",
+  "seal": "5d8fdf75bea679658d10f55b362c7783038f8d12d8b5247a5ce129d0e840d5f4",
+  "summary": "The owner, in the M12 session: approved the revised PROCESS_LOG.md, SHA-256 78611ede9ab92ec18bc2181d6852fe4eb0716f1f4e12716e4f2bc511cab54b39 (T-LOG-06); accepts the length split of ADR 0217"
+}
