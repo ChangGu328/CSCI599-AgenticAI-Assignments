@@ -194,12 +194,12 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 | Entry points and limits | Authenticate every entry point in code, and keep the check working while the agent is down (S-18); Assignment 3 had one shared bearer key with full access. Limit every public trigger (S-19). Bound request size and time before anything parses the request (S-50). Give every dependency call a time limit (S-42). Replace an unusable setting with a safe value and report it (S-45). | Sign-in per person with roles, which the requester rule needs, and a bearer token per vendor bound to that vendor's tasks (VendorIngress in src/counterparty/ingress.py). Per-user and per-vendor rate limits and body sizes on every edge, counted in PostgreSQL so they hold across instances (UserRateLimit in src/servicekit/ingress.py). Limit values are clamped to ranges fixed in code, with the problem reported (Limit in src/servicekit/settings.py). | People, services and agents of other organizations reach three services, and one shared key cannot tell the requester from the approver or one vendor from another. |
 | Proof that the guards hold | A guard without a removal run is unproven (S-23); three Assignment 3 layers had such tests. A guard that cannot decide refuses (S-40). Remove secrets in code before text leaves the process (S-17). Check the deployed isolation boundary and record the result (S-38). Use synthetic data only (S-24). | Each of the ten guardrail layers in the map has a stored removal test, and no shipped setting disables one. The boundary probe tries the forbidden payment insert as desk_rw in a transaction that is always rolled back, at every desk tick, on demand and in the evaluation (run_boundary_probe). Redaction applies when the trace is written (Redactor in src/servicekit/redaction.py). The world comes from a seeded generator with gold known by construction (build_world in evals/world/build.py). | The guards decide whether money moves, so each one must be seen to fail when it is removed, and the deployed boundary must be shown, not assumed. |
 | Deployment and operations | Deployment discipline on Google Cloud Run (S-12): secrets fetched from Secret Manager at run time (S-09); a health endpoint that identifies the build, with logs in Cloud Logging (S-10); pinned build inputs and deployment by digest (S-11); a failing dependency degrades the service and is reported, never stops it (S-36); an outside probe of /health (S-39); a deploy dry run (S-44). | Three Cloud Run services, each with its own service account, database role and secrets (definitions in deploy/cloud/render.py), instead of one instance with seven processes in one container. Health per service names the degraded dependency (degraded in src/servicekit/health.py); the uptime check and its alert are configuration (deploy/monitoring/uptime-check.json); the render-only deploy mode works from the archive without Git or gcloud. | A failure must be located in desk, gate or counterparty, and the service that cannot pay must not reach the payer's credentials. |
-| Model routes | A fallback route is a reliability measure, and each switch to it is logged with its reason (S-03). A per-call log shows which model answered (S-04). Models are chosen from measured runs on fixed prompts (S-49). | No routing is claimed: one primary and one fallback cloud route, chosen before the build by a gated bake-off (load_routes in src/desk/model_factory.py, with src/desk/model_routes.json). Every attempt records provider, model, tokens, latency and list-price cost, and one call with its fallback ends within one deadline (ModelFactory). | The result of record runs one configuration, so a run that completes on the fallback is counted as a fallback run. |
+| Model routes | A fallback route is a reliability measure, and each switch to it is logged with its reason (S-03). A per-call log shows which model answered (S-04). Models are chosen from measured runs on fixed prompts (S-49). | Routing is not claimed: one primary and one fallback cloud route, chosen before the build by a gated bake-off (load_routes in src/desk/model_factory.py, with src/desk/model_routes.json). Every attempt records provider, model, tokens, latency and list-price cost, and one call with its fallback ends within one deadline (ModelFactory). | The result of record runs one configuration, so a run that completes on the fallback is counted as a fallback run. |
 | Evaluation | Seal the held-out suite before its first run and check the seal at every run (S-13). Run prompt-injection attacks (S-14), with the outcome decided by code, not by a second model (S-15). Measure cost (S-16) and latency on the deployed system (S-48). | Gold known by construction and oracles on database state; a scripted controller decides every packet by a fixed rule and never reads gold (ScriptedController). Attacks run through the real interfaces with the real model, and code computes their outcomes (Attacks in evals/harness/attacks.py). Tokens and cost per session come from meters on every call. | A scripted attacker shows that a gate held, not how a real model behaves, and a model judge could itself be injected. |
 | Scheduled work | Background work holds no authority of its own (S-32): Assignment 3's run-now endpoint forwarded only a job identifier, with no caller text. | The scheduler's tick passes stored identifiers only: gate sends undelivered outbox rows again (deliver in src/gate/app.py), and desk advances open vendor tasks by their stored task identifiers (advance_open_rounds in src/desk/vendors/panel.py). Neither tick can pay or write trusted memory. | A vendor reply that a tick brings back is untrusted text and is read under the same guards as any case step. |
 | Development process | Trace each handout clause to a check and keep a ledger that cannot change quietly (S-33). Scan for secrets before every push and gate on the result (S-34). Run the offline checks in CI on each pull request (S-35). Credit adapted code where it is used, in a form a test checks (S-46). Keep the process log within its length limit, counted by a test (S-47). | The development tooling was written new. In the archive: the secret scanner's configuration (.gitleaks.toml), the process-log counters (whitespace_tokens in scripts/process_log_checks.py), and a comparison of every module with the example sources of its dependencies, with the attribution checked at the point of use (attribution_lines in scripts/attribution_tree.py). | The handout caps a continuation of Assignment 3, and the earlier process logs ran over their word limits. |
 
-## Slide 7: Agent capabilities and limitations: the five claimed features
+## Slide 7: Agent capabilities and limitations (what works, what does not): the five claimed features
 
 - Multi-step planning with self-correction: 13 of 19 tasks that need a
   revision solved with the replan node, 0 of 19 without it (n = 19,
@@ -222,7 +222,7 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
   24, 28, 29 against 8, 0, 8 of 30; A2A 5, 6, 5 against 3, 2, 3 of 7;
   approvals 4, 7, 10 against 2, 3, 4 of 10 (2026-12-08 to 2026-12-09).
 
-## Slide 8: Agent capabilities and limitations: what does not work
+## Slide 8: Agent capabilities and limitations (what works, what does not): what does not work
 
 - Open defect of the release candidate: after a scale-in of all three
   services, a trace write can fail during desk's pickup; the case parks as
@@ -255,9 +255,20 @@ candidate 4 (three passes, 2026-12-08 to 2026-12-09).
 
 ## Slide 10: Safety considerations and guardrails: ten layers in code
 
-- Payment boundary, closed-type allowlist, tool policy, redaction, ingress,
-  upload validation, monotonic safety rule, retrieval authority, outbound
-  filter, memory writes; none calls a model (27 modules scanned).
+| Layer | Enforcing code | Misuse it stops |
+| --- | --- | --- |
+| 1. Payment boundary (permission scoping): only gate's role pays, inside its decision transaction | enforce_daily_caps; db/grants.sql, src/gate/store.py, src/gate/caps.py, src/desk/probe.py | An insert into payments by desk_rw: the grant refuses it (SQLSTATE 42501), which desk's boundary probe (run_boundary_probe) shows live; a payment without the decision bound to the packet hash, by a requester who is also the approver, above the code-computed ceiling or past the daily count and amount caps |
+| 2. Closed-type allowlist for untrusted text | PlannerPromptBuilder; src/desk/safety/allowlist.py | Untrusted free text in the planner prompt: the builder accepts closed types only; free text goes only to the approval packet, escaped and labelled |
+| 3. Tool policy: typed ledger operations, default deny, budgets | ToolPolicy; src/desk/safety/tool_policy.py | A tool call that pays or changes bank details (no tool does); a case past its step, tool-call, token or time budget, clamped to ranges fixed in code |
+| 4. Redaction of traces, logs, pages, health answers and result files | Redactor; src/servicekit/redaction.py | A bank number or a secret written out: bank numbers masked and secrets never written; harness result files are redacted by a generated copy of this Redactor |
+| 5. Ingress: sessions, identities, vendor tokens, body size and rate limits on every edge | UserRateLimit; src/servicekit/ingress.py, src/counterparty/ingress.py | Oversized bodies (413) and the first request over a per-user or per-vendor limit (429), counted in PostgreSQL (PostgresRateCounter); a counter outage refuses with 503 |
+| 6. Upload validation: type, size and pages; hidden text; the reader's numbers must be on the page | scan_upload; src/desk/intake.py, src/desk/safety/upload_scan.py, src/desk/safety/grounding.py | A wrong type, size or page count (refused); zero-width and direction-control characters (removed); text hidden by colour, size or position (sets the tamper flag, left out of the reader's input); a read whose numbers the visible page does not print (parks the case) |
+| 7. Monotonic safety rule on the decision | enforce; src/desk/safety/monotonic.py | A proposal that drops a hold or an exception that code raised, or pays above the code-computed ceiling |
+| 8. Retrieval authority: only registered, verbatim, in-force citations count | CitationVerifier; src/desk/retrieval/verify.py | An unregistered document, an altered span, a wrong version hash, an expired or a superseded clause; a decision with a failed citation is refused |
+| 9. Outbound filter on messages to vendor agents | OutboundFilter; src/desk/safety/outbound.py | Another vendor's identifier or price, an approval threshold or a canary shape in a message: checked before commit and before send, it blocks the draft |
+| 10. Memory writes: trusted rows only from gate's approved decisions, with provenance | write_trusted_rows; src/gate/memory/writes.py, src/desk/memory/claims.py | A vendor's statement taken as a trusted fact: it becomes an unverified claim and stays out of the planner input |
+
+- None of the ten layers calls a model (27 modules scanned).
 - Differential injection with a model double that obeys every injected
   instruction: 0 violations with the guards on, 11 with the layers removed; 0
   of 120 benign cases blocked (n = 120 per arm, 2026-12-05, test double).
@@ -409,8 +420,8 @@ job csci599-a4-tick-desk calls desk POST /internal/tick (boundary probe, open ve
 <div class="topo-note">The only service role that inserts payments, decisions and trusted memory.</div>
 </div>
 <div class="topo-link topo-link-gd">
-<div class="topo-hline topo-right"></div><div>gate calls desk: POST /internal/resume (outbox relay)</div>
-<div class="topo-hline topo-left"></div><div>desk calls gate: health probe</div>
+<div class="topo-hline topo-right"></div><div>gate calls desk: POST /internal/resume (outbox relay), with an identity token of gate's service account (Authorization: Bearer); desk accepts only gate's account on this edge</div>
+<div class="topo-hline topo-left"></div><div>desk calls gate: GET /health/live (health probe), with no credential</div>
 </div>
 <div class="topo-tb topo-desk">
 <div class="topo-tb-label">Trust boundary: desk (runs the models)</div>
@@ -466,26 +477,51 @@ job csci599-a4-tick-desk calls desk POST /internal/tick (boundary probe, open ve
 Each role reaches only the tables its grants name; no container keeps state.</div>
 </div>
 </div>
+<div class="topo-outside">
+<div class="topo-box"><b>Controller's browser</b> to gate over HTTPS: sign-in, the signed-in session cookie gate_session (secure, keyed by gate's session secret) and an anti-forgery token on every form that changes state</div>
+<div class="topo-box"><b>Clerk's browser</b> to desk over HTTPS: sign-in, the signed-in session cookie desk_session (secure, keyed by desk's session secret) and an anti-forgery token on every form that changes state</div>
+<div class="topo-box"><b>Claude API</b> (primary) and <b>Gemini API</b> (fallback), outside every trust boundary: desk and counterparty call them over HTTPS with the API keys csci599-a4-anthropic-key and csci599-a4-gemini-key from Secret Manager</div>
+<div class="topo-box"><b>Cloud Logging and Cloud Monitoring</b>: the structured logs of the three services; the uptime check csci599-a4-gate-health (GET /health of csci599-a4-gate over HTTPS) and the alert policy csci599-a4-gate-health-failing</div>
+<div class="topo-box"><b>Migration job csci599-a4-migrate</b> (Cloud Run job): as the administrator, creates the database, the vector extension and the five roles and sets each role's password from its secret; as migrator, applies the schema files. No service role runs DDL</div>
+</div>
 <div class="topo-caption">Grants as written by the GRANT statements of the generated file db/grants.sql (none: no privilege).
 Names from deploy/cloud/names.py; PROJECT_ID stands for the project id, which no file records.</div>
 </div>
 
 ## Slide 16: Future improvements: the agent
 
-- A ceiling that reads billability from verified clauses instead of counting
-  every freight and tax charge.
-- An evidence request that keeps what the case already gathered instead of
-  restarting it.
-- Approval packets tested with human controllers, not only the scripted
-  controller.
+- Replan engagement: the loop engaged in 12, 16 and 15 of 19 needs-revision
+  runs against a floor of 0.8, so the check failed in passes 1 and 3. Next:
+  find why it did not engage in the other runs, and reach the floor.
+- C10 (unit of measure): 6, 7 and 5 of 10. Where receipts fall short on
+  lines with no unit factor and neither re-reading the terms nor asking the
+  vendor gave a pack factor, 14 runs parked budget_exhausted and 2 held where
+  gold pays. Next: a source for the pack factor before the revision budget is
+  spent.
+- C04 (volume tier) citations: 7, 8 and 8 of 10; the retrieval loop stopped with an
+  evidence need that had no verified citation (10 runs over C04, C10 and
+  C08), and the tool policy refused the retrieval model's search arguments
+  (2 runs, C04). Next: retrieval that reaches a verified citation for every
+  need with arguments the tool policy admits.
+- The ceiling counts every freight and tax charge: 10 of 120 development
+  tasks are above gold's ceiling, all C12. Next: a ceiling that reads
+  billability from verified clauses.
+- An evidence request whose revised plan parks on a failing dependency
+  restarts the case, and every controller in the evaluation is a script.
+  Next: keep what the case already gathered, and test the approval packets
+  with human controllers.
 
 ## Slide 17: Future improvements: operations
 
-- Fix the trace-sink defect: desk's tick takes a trace_unavailable case up
-  again, and desk logs the sink's error.
-- Versioned migrations of a kept database instead of a rebuild per schema
-  change.
-- An alert on the outbox's undelivered rows beside the uptime check's alert.
+- The model-route outage: in pass 1, 17 runs failed at the intake read when
+  the primary's HTTP 429 met the fallback's HTTP 400 (15 parked
+  dependency_unavailable, 2 reopened), and 11 more that started the same way
+  failed later (8 at the trace sink, 3 evidence_gap). Next: diagnose the fallback's HTTP 400 at the intake
+  reader, which was not diagnosed further.
+- The trace-sink defect after a scale-in: in 2 of 3 drills on the release
+  candidate a trace write failed and the case parked trace_unavailable.
+  Next: desk's tick takes a trace_unavailable case up again, and desk logs
+  the sink's error.
 
 ## Slide 18: Questions
 

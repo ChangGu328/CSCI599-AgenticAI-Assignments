@@ -98,6 +98,7 @@ SLIDE_SCRIPT = """<script>
     var title = heading ? heading.textContent : "";
     if (/Prior art$/.test(title)) { section.classList.add("prior-art"); }
     if (/Relation to Assignment 3$/.test(title)) { section.classList.add("relation"); }
+    if (/ten layers in code$/.test(title)) { section.classList.add("layers"); }
     if (section.querySelector(".topology")) { section.classList.add("topology-slide"); }
     if (section.querySelector(":scope > table")) { section.classList.add("flow"); return; }
     // A drawing has a page of its own: the slide's text is fitted to its first page without it.
