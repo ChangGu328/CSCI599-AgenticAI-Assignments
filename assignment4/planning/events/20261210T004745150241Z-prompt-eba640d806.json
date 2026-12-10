@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T004645Z-owner-approves-the-m11-merge.md",
+      "sha256": "b96d0b76386849735db67c4aa07d78e2a2ca7f289e50e6cc911803ad68a2a64f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "cd99a83f78e452b5559a7bd6624a9018f73cc9e9"
+  },
+  "id": "20261210T004745150241Z-prompt-eba640d806",
+  "kind": "prompt",
+  "previous": [
+    "20261209T225213676280Z-milestone-449e70a0be"
+  ],
+  "recorded_at_utc": "2026-12-10T00:47:45.150241Z",
+  "schema": "a4-ledger/1",
+  "seal": "5b4d882826e04038068c31845b40969f138cd3122f37e48acc532f685c73f722",
+  "summary": "The owner approves the merge of the M11 pull request (pull/90) after the exact-head Assignment 4 offline verification run passed on cd99a83f: \"CI green, merge\"."
+}
