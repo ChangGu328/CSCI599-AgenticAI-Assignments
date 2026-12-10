@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T153014Z-owner-keeps-macos-say-with-an-inventory-addendum.md",
+      "sha256": "82cf287452d3f9882701c95d6b9a1745f8deaf8d4679eaec572c260ba945dcab"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "fcea8bd95006f9687a1cca785c738bed8e6683df"
+  },
+  "id": "20261210T153014525108Z-prompt-fc219e3c52",
+  "kind": "prompt",
+  "previous": [
+    "20261210T152410351129Z-change-c6dcd63b15"
+  ],
+  "recorded_at_utc": "2026-12-10T15:30:14.525108Z",
+  "schema": "a4-ledger/1",
+  "seal": "9f138f298e29d679edbfbeadc969fe7aecf72f12f2aabc1f239c988a442c9932",
+  "summary": "The owner, in the M12 session: macOS say stays in the process log's tool list, recorded by an inventory addendum; log and archive unchanged"
+}

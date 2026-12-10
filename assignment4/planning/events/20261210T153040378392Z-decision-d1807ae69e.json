@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0219-macos-say-stays-in-the-tool-list-with-an-inventory-addendum.md",
+      "sha256": "64568748ea258a340daa541d1975c18118f11c3c8bfc6e9b9eb4ec9141c682d4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "fcea8bd95006f9687a1cca785c738bed8e6683df"
+  },
+  "id": "20261210T153040378392Z-decision-d1807ae69e",
+  "kind": "decision",
+  "previous": [
+    "20261210T153027081447Z-change-b84b61dbe7"
+  ],
+  "recorded_at_utc": "2026-12-10T15:30:40.378392Z",
+  "schema": "a4-ledger/1",
+  "seal": "a47d25b87f1bf6fb151115dac066e74ddcadaf1adcbc971a9eca5553ef403df0",
+  "summary": "ADR 0219 accepted: by the owner's decision macOS say stays in the process log's tool list, recorded by an inventory addendum; settles ADR 0216 item 5"
+}

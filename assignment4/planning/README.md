@@ -197,6 +197,7 @@ record's status cell names the later record and the part it changes.
 | [0216](decisions/0216-m12-audit-findings-left-as-literal-failures.md) | M12 audit findings left as literal failures | proposed; T-ADV-16/17 (no response id, milestone builds), T-SRC-03 (archive-only copy), Guardrail 6 key, T-SRC-07/16 owner steps, macOS say inventory |
 | [0217](decisions/0217-process-log-narrative-shorter-than-200-words-at-the-owners-request.md) | Process log narrative shorter than 200 words at the owner's request | proposed, accepted by ADR 0218; narrative about 125 words, sections 4 and 5 fuller, file within 200 to 300; T-LOG-10 narrative count fails literally |
 | [0218](decisions/0218-owner-accepts-adr-0217-with-the-process-log-approval.md) | The owner accepts ADR 0217 with the process log approval | accepted; PROCESS_LOG.md SHA-256 78611ede approved (T-LOG-06); narrative 124 words by the owner's decision |
+| [0219](decisions/0219-macos-say-stays-in-the-tool-list-with-an-inventory-addendum.md) | macOS say stays in the tool list with an inventory addendum | accepted; owner decision; pinned inventory file names macOS say (late, T-LOG-07 literal fail for it); settles ADR 0216 item 5 |
 
 ## Routine commands
 

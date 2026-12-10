@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m12-ai-tool-inventory-macos-say-20261210.json",
+      "sha256": "7f382a3397d088bc1dda536da00771acbce68a397854667a7e418880dc67e01e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "fcea8bd95006f9687a1cca785c738bed8e6683df"
+  },
+  "id": "20261210T153027081447Z-change-b84b61dbe7",
+  "kind": "change",
+  "previous": [
+    "20261210T153014525108Z-prompt-fc219e3c52"
+  ],
+  "recorded_at_utc": "2026-12-10T15:30:27.081447Z",
+  "schema": "a4-ledger/1",
+  "seal": "cef4674211ccd683972d7f9294bec2aa0b59d5bc7ffab125f2d44d63104b1855",
+  "summary": "AI-tool inventory addendum: macOS say (Samantha voice), first used 2026-12-07 for the video narration, recorded late; owner-confirmed (T-LOG-04, T-LOG-07)"
+}
