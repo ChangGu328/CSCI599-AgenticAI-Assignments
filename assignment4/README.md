@@ -24,7 +24,7 @@ section Originality states what was learned from Assignment 3 and what is new.
 | Deliverable | Where |
 | --- | --- |
 | 1. Source code with this README and the Capability-to-Code Map | this archive; `MANIFEST.json` at its root lists the SHA-256 of every file |
-| 2. Demo video | uploaded as its own MP4 file; `docs/video-timestamps.md` names the file, gives its SHA-256 and its timestamp table |
+| 2. Demo video | uploaded as its own file, `countersign-demo-rc4-m10-g82-01.mp4` (an upload, not a file of this archive); `docs/video-timestamps.md` gives its SHA-256 and its timestamp table |
 | 3. Technical presentation | `docs/slides/slides.pdf`, built from `docs/slides/outline.md` (18 slides) |
 | 4. Evaluation report | `docs/evaluation-report.md`, and `docs/evaluation-report.pdf`, built from the Markdown; the result and trace files it cites are under `docs/evidence/` |
 | 5. Process log | `PROCESS_LOG.md` |
@@ -160,8 +160,9 @@ command from the directory that holds this README.
 4. Stage the build contexts and the local secrets:
    `python3 -m deploy.compose_prepare`. It exports the image requirements from
    `uv.lock`, copies the weights into desk's build context, writes random local
-   passwords into a generated folder `deploy/compose/local-secrets/` (not in
-   the repository or the archive) and prints the build command.
+   passwords into a generated folder named local-secrets beside
+   `deploy/compose/compose.yaml` (not in the repository or the archive) and
+   prints the build command.
 
 ## Run
 
