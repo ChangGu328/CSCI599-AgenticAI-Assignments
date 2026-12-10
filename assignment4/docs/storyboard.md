@@ -62,8 +62,8 @@ what is specific here.
 - The guardrail with its enforcing function on screen is beat 7: `scan_upload`,
   the key function of the map's Guardrail 6 row. Beat 1 shows the payment
   boundary through the grants file and the live refusal and names no function:
-  the key function of the Guardrail 1 row, `enforce_daily_caps`, guards the
-  daily caps inside gate's transaction, which beat 1 does not show.
+  the key function of the Guardrail 1 row, `check_ceiling`, refuses a payment
+  above the ceiling inside gate's transaction, which beat 1 does not show.
 
 ## The approval beats
 
