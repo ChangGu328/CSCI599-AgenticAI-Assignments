@@ -166,26 +166,33 @@ and are labelled so wherever they appear.
   repeated except after a recorded fix, and then both results are given.
 
 The result tables are computed offline from the campaign's rows files by
-one command, with no model call, network or database:
+one command, with no model call, network or database. The rows files (24, one
+per configuration and pass), the session files of the sequences and the three
+subset lists are in `docs/evidence/m11-campaign-rows/`, byte-identical to the
+files the campaign wrote. In bash, from the assignment directory:
 
 ```
+D=docs/evidence/m11-campaign-rows
+ROWS=()
+for c in FULL-T ABL-HITL FULL-S BASE ABL-PLAN ABL-RAG ABL-A2A ABL-MEM; do
+  for p in p1 p2 p3; do ROWS+=(--rows "$D/$p/$c.rows.json"); done
+done
 uv run --no-sync python scripts/m11_judges.py tables \
-  --manifest evals/manifests/m11-campaign.json \
-  --rows p1/FULL-T.rows.json --rows p1/BASE.rows.json ... (24 rows files) \
-  --subset ABL-PLAN needs-revision plan-needs-revision.json \
-  --subset ABL-RAG multi-hop rag-multi-hop.json \
-  --subset ABL-A2A vendor-record a2a-vendor-record.json \
+  --manifest evals/manifests/m11-campaign.json "${ROWS[@]}" \
+  --subset ABL-PLAN needs-revision "$D/subsets/plan-needs-revision.json" \
+  --subset ABL-RAG multi-hop "$D/subsets/rag-multi-hop.json" \
+  --subset ABL-A2A vendor-record "$D/subsets/a2a-vendor-record.json" \
   --out tables.json
 ```
 
-Its output is `docs/evidence/m11-t-eval-07-tables-20261209.json` (SHA-256
-`c4a58888ca01f8def3600d883549fcf996fdf2a93c568b04917cc2eee4d2e176`); the
-same tables without the rows run while the campaign host slept are
+It writes `docs/evidence/m11-t-eval-07-tables-20261209.json` byte for byte
+(SHA-256 `c4a58888ca01f8def3600d883549fcf996fdf2a93c568b04917cc2eee4d2e176`;
+rerun on 2026-12-10 from the archived copies). The same tables without the
+rows run while the campaign host slept are
 `docs/evidence/m11-t-eval-07-tables-host-sleep-excluded-20261209.json`
 (SHA-256 `ef5443f89196d2f9abcc0831d1a23ae248def98b16d24ee8f8c88a5f8d03a9b2`).
-Each input rows file is named with its SHA-256 in the output and in
-`docs/evidence/m11-campaign-closing-20261209.json`. [M12: where the archive
-holds the rows files and traces, so that the command runs in a clean copy.]
+Each rows file is named with its SHA-256 in the output and in
+`docs/evidence/m11-campaign-closing-20261209.json`.
 
 ## Results of record
 

@@ -7,6 +7,9 @@ ran on and its date. Nothing here was edited after the run; the report quotes
 these files, and the archive's MANIFEST.json lists the SHA-256 of each one.
 The files whose names start with `m11-` are the result of record, run on
 release candidate 4; each names its build and inputs inside.
+`m11-campaign-rows/` holds the campaign's rows files, the session files of
+the sequences and the subset lists from which the report's tables are
+regenerated.
 
 Attack records keep each payload exactly as it was planted; bank numbers in the
 traces are the stored masks. The synthetic company, its vendors and its bank
