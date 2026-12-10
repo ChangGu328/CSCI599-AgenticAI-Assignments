@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T153728Z-owner-accepts-adr-0211-0212-0214-0215-0216.md",
+      "sha256": "03fd63c7aae4c8e7c4a5720a20604dd30fb6b38c0acc5cc802147852fa923d2c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "ffb502d3b4dd066847f94e1c5630872f8f36acdf"
+  },
+  "id": "20261210T153728825780Z-prompt-632da8256f",
+  "kind": "prompt",
+  "previous": [
+    "20261210T153431762212Z-prompt-fa476af7fa"
+  ],
+  "recorded_at_utc": "2026-12-10T15:37:28.825780Z",
+  "schema": "a4-ledger/1",
+  "seal": "f222822c40466839c8693d016928f0ccd5cd2a742d2f9efd1a936623b079c1bb",
+  "summary": "The owner, in the M12 session: accepted ADR 0211, 0212, 0214, 0215 and 0216 as proposed (Accept all)"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0215-adapted-from-lines-that-are-not-outside-attributions.md",
+      "sha256": "a307be8b0abe395f5e898c9bca10f26bdc6493655f1d6465865fc316b1ac334d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "97c7738ebb936d82c528a6dff79c2a8f908b9657"
+  },
+  "id": "20261210T024420672416Z-decision-c19675fff2",
+  "kind": "decision",
+  "previous": [
+    "20261210T023532443074Z-decision-d3069fabf5"
+  ],
+  "recorded_at_utc": "2026-12-10T02:44:20.672416Z",
+  "schema": "a4-ledger/1",
+  "seal": "1d46e85d8c19e992143dc5a375be42dbe065a52f31f9fb59a06d0c188a42504a",
+  "summary": "ADR 0215 proposed: deploy/cloud docstrings naming the project's own M1 spike and the attribution checker's pattern text and fixtures are not outside attributions; no release file changes"
+}

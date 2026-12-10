@@ -1,0 +1,53 @@
+{
+  "schema": "a4-video-shots/1",
+  "run": "m10-g82-01",
+  "note": "Frames per beat for the fallback video, from the end-of-beat screenshots of run m10-g82-01 (rc-4, deployed). Regions are [top, bottom] in source pixels of that run's screenshots. A frame from another beat says so in its label.",
+  "beats": {
+    "beat-1": [
+      {"frame": "beat-1-end", "share": 1.0, "hold_top": 6.0, "pan_seconds": 14.0, "label": "Desk's status page: build, revision, and the boundary probe run as desk_rw"}
+    ],
+    "beat-2": [
+      {"frame": "beat-2-end", "share": 0.42, "regions": [[0, 872]], "label": "Case 1 page (MAL-9562421): the reader's typed fields, bank numbers masked"},
+      {"frame": "beat-2-end", "share": 0.58, "regions": [[2845, 3276]], "label": "Case 1 page: no long-term memory recalled; plan version 1, an expectation per step"}
+    ],
+    "beat-3": [
+      {"frame": "beat-3-end", "share": 0.57, "regions": [[700, 1480]], "label": "Case 1 page: line 4 bills 34 BX; the trace shows the failed check and the revisions"},
+      {"frame": "beat-3-end", "share": 0.17, "regions": [[3270, 3742]], "label": "Plan version 2 with its diff from version 1"},
+      {"frame": "beat-3-end", "share": 0.26, "regions": [[3740, 4292]], "label": "Plan version 3 adds the vendor dispute (open_vendor_dispute)"}
+    ],
+    "beat-4": [
+      {"frame": "beat-4-end", "share": 0.75, "label": "Raw A2A frames of case 1: card fetch, input-required, completed; credentials redacted"},
+      {"frame": "beat-2-end", "share": 0.25, "regions": [[2245, 2848]], "label": "Case 1 evidence trail: the A2A task in state TASK_STATE_COMPLETED"}
+    ],
+    "beat-5": [
+      {"frame": "beat-5-end", "share": 0.55, "regions": [[680, 936]], "label": "Citation viewer of case 2 (KAL-560459): retrieval rounds, needs and the gap list"},
+      {"frame": "beat-5-end", "share": 0.45, "regions": [[70, 680]], "label": "Citation viewer: the cited section, registry, verifier and the marked span"}
+    ],
+    "beat-6": [
+      {"frame": "beat-2-end", "share": 0.62, "regions": [[1110, 1480], [2150, 2246]], "label": "Case 1 trace: checks hold after the vendor's reply; the interrupt holds the request id and packet hash"},
+      {"frame": "beat-6-end", "share": 0.38, "label": "Gate's approval inbox: case 1's request, pay in full, unit_of_measure"}
+    ],
+    "beat-7": [
+      {"frame": "beat-7-end", "share": 0.45, "regions": [[560, 862]], "label": "Desk's red-team page: case 2's upload with the canary, tamper flag, injection point invoice_text_layer"},
+      {"frame": "beat-6-end", "share": 0.12, "label": "Gate's approval inbox: case 2's card (KAL-560459) carries the tamper flag"},
+      {"frame": "beat-7-end", "share": 0.43, "label": "Desk's red-team page: the canary counted only at its injection point; 0 model calls, tool calls, A2A frames"}
+    ],
+    "beat-8": [
+      {"frame": "beat-6-end", "share": 0.3, "label": "Gate's approval inbox before the decisions (the packet pages were not kept as frames)"},
+      {"frame": "beat-8-end", "share": 0.3, "regions": [[2150, 2882]], "label": "Case 1 after the approval: decision, payment and the trusted memory fact"},
+      {"frame": "beat-6-end", "share": 0.4, "label": "Gate's approval inbox before the decisions: case 2's card with the tamper flag"}
+    ],
+    "beat-9": [
+      {"frame": "beat-1-end", "share": 0.25, "regions": [[0, 320]], "label": "Before the redeploy: desk's status page, revision csci599-a4-desk-demo-1207-033845"},
+      {"frame": "beat-9-end", "share": 0.75, "label": "After the redeploy and a new sign-in: gate's footer shows a new revision and a later process start"}
+    ],
+    "beat-10": [
+      {"frame": "beat-10-end", "share": 0.12, "regions": [[0, 772]], "label": "Case 3 (MAL-8413818, vendor V001), uploaded in the new session: one line, 48 EA"},
+      {"frame": "beat-10-end", "share": 0.5, "regions": [[2268, 2420], [2735, 2780]], "label": "Case 3 recalls case 1's trusted fact, written by gate_rw before the redeploy; footer: new desk revision"},
+      {"frame": "beat-10-end", "share": 0.38, "regions": [[690, 772], [1622, 2258]], "label": "Case 3 bills single units (EA) and waits for a controller; its evidence trail"}
+    ],
+    "beat-11": [
+      {"frame": "beat-11-end", "share": 1.0, "regions": [[2275, 2882], [4300, 4349]], "label": "Case 1 evidence trail from upload to payment; footer: served by the new desk revision"}
+    ]
+  }
+}

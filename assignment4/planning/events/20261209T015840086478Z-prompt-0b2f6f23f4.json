@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-09T015752Z-m12-early-start-brief-from-the-coordinating-session.md",
+      "sha256": "32ecba0b7fa8f5b3289edb91579f529bfa54db68caec918272bbe69280959fec"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "e8a8e538e8bf06f6a54f69224e7638a83d4f9ffb"
+  },
+  "id": "20261209T015840086478Z-prompt-0b2f6f23f4",
+  "kind": "prompt",
+  "previous": [
+    "20261208T001915530045Z-change-34b1f4d123"
+  ],
+  "recorded_at_utc": "2026-12-09T01:58:40.086478Z",
+  "schema": "a4-ledger/1",
+  "seal": "0fb9d47bd043dd7fbe8d01b80ffb4bf5bdb5e6a96216f76f95ea6d641b303e68",
+  "summary": "Record the M12 early-start brief from the coordinating session"
+}

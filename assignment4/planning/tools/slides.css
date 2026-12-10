@@ -1,0 +1,476 @@
+/* Print style of docs/slides/slides.pdf (planning/tools/build_pdfs.py): a 16:9 deck, one
+   "## Slide N: Title" section per page. The content box is 12.133in x 6.6in; build_pdfs.py fits the
+   font size of each one-page slide to it, and the table slides flow over as many pages as they need. */
+
+@page {
+  size: 13.333in 7.5in;
+  margin: 0.4in 0.6in 0.5in 0.6in;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  /* Separate glyphs instead of ligatures, so the PDF's text reads as the source spells it (fi, not U+FB01). */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+}
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #1c2430;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+
+section.level2 {
+  /* 0.03in under the content box, so that no glyph of a full line reaches into the right margin. */
+  width: 12.1in;
+  font-size: 22pt;
+  line-height: 1.3;
+  break-before: page;
+  page-break-before: always;
+}
+
+section.level2:first-of-type {
+  break-before: auto;
+  page-break-before: auto;
+}
+
+h2 {
+  font-size: 30pt;
+  line-height: 1.15;
+  margin: 0 0 0.22in;
+  padding-bottom: 0.1in;
+  border-bottom: 3px solid #1f4e79;
+  color: #10233b;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h2 .slide-number {
+  display: block;
+  font-size: 13pt;
+  font-weight: 500;
+  color: #6b7a8f;
+  margin-bottom: 2pt;
+}
+
+p { margin: 0 0 0.45em; }
+ul { margin: 0 0 0.4em; padding-left: 1.05em; }
+li { margin: 0 0 0.42em; }
+li::marker { color: #1f4e79; }
+
+code {
+  font-family: Menlo, "SF Mono", Monaco, monospace;
+  font-size: 0.86em;
+  background: #eef2f6;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Tables of the flowing slides: the header repeats on every page and a row is never cut. */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 11.5pt;
+  line-height: 1.28;
+  margin: 0.06in 0 0.12in;
+}
+
+thead { display: table-header-group; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+
+th, td {
+  border: 1px solid #8a97a8;
+  padding: 4pt 6pt;
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+th { background: #dde7f2; font-weight: 600; }
+tbody tr:nth-child(even) td { background: #f5f8fb; }
+colgroup { display: none; }
+
+/* Slide 5, Prior art. */
+section.prior-art th:nth-child(1) { width: 11%; }
+section.prior-art th:nth-child(2) { width: 20%; }
+section.prior-art th:nth-child(3) { width: 24%; }
+section.prior-art th:nth-child(4) { width: 45%; }
+
+/* Slide 6, Relation to Assignment 3. */
+section.relation th:nth-child(1) { width: 10%; }
+section.relation th:nth-child(2) { width: 32%; }
+section.relation th:nth-child(3) { width: 38%; }
+section.relation th:nth-child(4) { width: 20%; }
+
+/* Slide 15, Deployment topology: text, the requirement table, then the drawing on a page of its own. */
+section.flow { font-size: 17pt; }
+section.topology-slide > table { font-size: 13pt; }
+section.topology-slide > table th:nth-child(1) { width: 36%; }
+section.topology-slide > table th:nth-child(2) { width: 64%; }
+
+/* The topology drawing: every size is relative to .topology, whose font size build_pdfs.py fits to one page. */
+.topology {
+  break-before: page;
+  page-break-before: always;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  font-size: 11pt;
+  line-height: 1.22;
+}
+
+.topo-title {
+  font-size: 1.75em;
+  font-weight: 700;
+  color: #10233b;
+  margin: 0 0 0.3em;
+}
+
+.topo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.05in minmax(0, 1fr) 1.05in minmax(0, 1fr);
+  grid-template-rows: auto 2.6em auto 2.6em auto;
+  align-items: stretch;
+}
+
+.topo-box {
+  border: 1.5px solid #4b5563;
+  border-radius: 6px;
+  background: #f3f4f6;
+  padding: 0.3em 0.7em;
+  font-size: 0.92em;
+}
+
+.topo-name { font-weight: 700; color: #111827; }
+
+.topo-sched { grid-column: 1 / 4; grid-row: 1; }
+.topo-secrets { grid-column: 5; grid-row: 1; }
+.topo-sql { grid-column: 1 / 6; grid-row: 5; background: #e8f0e6; border-color: #3f6b3a; }
+
+.topo-tb {
+  border: 2.5px dashed #b45309;
+  border-radius: 10px;
+  background: #fffbf3;
+  padding: 0.4em 0.6em;
+  grid-row: 3;
+}
+
+.topo-gate { grid-column: 1; }
+.topo-desk { grid-column: 3; }
+.topo-cp { grid-column: 5; }
+
+.topo-tb-label {
+  font-weight: 700;
+  font-size: 1.05em;
+  color: #7c2d12;
+  margin-bottom: 0.15em;
+}
+
+.topo-id { font-size: 0.9em; }
+
+/* The service account's address gets a line of its own. */
+.topo-tb .topo-id:nth-child(3) b {
+  display: block;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.topo-grants {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  line-height: 1.18;
+  margin: 0.35em 0 0.25em;
+  background: #ffffff;
+}
+
+.topo-grants td {
+  border: 1px solid #c4ccd6;
+  padding: 0.12em 0.35em;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.topo-grants td:first-child {
+  width: 1%;
+  white-space: nowrap;
+  font-family: Menlo, "SF Mono", Monaco, monospace;
+  font-size: 0.88em;
+}
+
+.topo-grants tr.topo-kind td {
+  background: #e6edf5;
+  font-family: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: #334155;
+  padding: 0.08em 0.4em;
+}
+
+.topo-note { font-size: 0.86em; font-weight: 600; color: #7c2d12; }
+
+.topo-down {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-size: 0.85em;
+  color: #374151;
+}
+
+.topo-down-gate { grid-column: 1; grid-row: 2; }
+.topo-down-desk { grid-column: 3; grid-row: 2; }
+.topo-up-gate { grid-column: 1; grid-row: 4; }
+.topo-up-desk { grid-column: 3; grid-row: 4; }
+.topo-up-cp { grid-column: 5; grid-row: 4; }
+
+.topo-vline {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 2.2em;
+  border-left: 2px solid #374151;
+}
+
+.topo-vline::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: -2px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 8px solid #374151;
+}
+
+.topo-link {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 0 0.3em;
+  font-size: 0.8em;
+  line-height: 1.12;
+  color: #374151;
+  text-align: center;
+}
+
+.topo-link-gd { grid-column: 2; }
+.topo-link-dc { grid-column: 4; }
+
+.topo-hline {
+  position: relative;
+  height: 0;
+  border-top: 2px solid #374151;
+  margin: 0.5em 6px 0.1em;
+}
+
+.topo-hline.topo-right::after,
+.topo-hline.topo-left::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.topo-hline.topo-right::after { right: -6px; border-left: 8px solid #374151; }
+.topo-hline.topo-left::after { left: -6px; border-right: 8px solid #374151; }
+
+.topo-caption {
+  margin-top: 0.45em;
+  font-size: 0.82em;
+  color: #4b5563;
+}
+
+/* Slide 2's architecture diagram: a page of its own under Slide 2's title. Sizes inside .arch are relative, and
+   build_pdfs.py fits the font size of .arch so that the page holds the whole diagram. */
+.arch-page {
+  break-before: page;
+  page-break-before: always;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.arch-heading {
+  font-size: 26pt;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #10233b;
+  margin: 0 0 0.12in;
+  padding-bottom: 0.07in;
+  border-bottom: 3px solid #1f4e79;
+}
+
+.arch-heading .slide-number {
+  display: block;
+  font-size: 12pt;
+  font-weight: 500;
+  color: #6b7a8f;
+  margin-bottom: 2pt;
+}
+
+.arch {
+  display: grid;
+  grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr);
+  gap: 0 0.7em;
+  font-size: 10pt;
+  line-height: 1.2;
+}
+
+.arch-main { display: flex; flex-direction: column; gap: 0.45em; }
+
+.arch-cloud {
+  border: 1.5px solid #64748b;
+  border-radius: 8px;
+  padding: 0.35em 0.5em 0.5em;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.arch-cloud-label { font-weight: 700; font-size: 0.92em; color: #334155; }
+
+.arch-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+
+.arch-box {
+  border: 1.2px solid #4b5563;
+  border-radius: 5px;
+  background: #f1f5f9;
+  padding: 0.25em 0.5em;
+  font-size: 0.88em;
+}
+
+.arch-store { background: #e8f0e6; border-color: #3f6b3a; }
+.arch-harness { background: #eef2ff; border-color: #4338ca; }
+.arch-edges { background: #ffffff; }
+
+.arch-services {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) 0.85in minmax(0, 2.5fr) 0.85in minmax(0, 1.1fr);
+  align-items: stretch;
+}
+
+.arch-svc {
+  border: 2px dashed #b45309;
+  border-radius: 8px;
+  background: #fffbf3;
+  padding: 0.3em 0.45em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  font-size: 0.88em;
+}
+
+.arch-svc-name { font-weight: 700; font-size: 1.15em; color: #7c2d12; }
+.arch-svc-id { font-size: 0.88em; color: #374151; }
+
+.arch-graph {
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  background: #ffffff;
+  padding: 0.25em 0.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.arch-graph-label { font-weight: 700; color: #1f2937; }
+
+.arch-route {
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  background: #f1f5f9;
+  padding: 0.2em 0.4em;
+}
+
+.node {
+  font-family: Menlo, "SF Mono", Monaco, monospace;
+  font-size: 0.9em;
+  background: #e2e8f0;
+  border-radius: 3px;
+  padding: 0 0.2em;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.8em;
+  font-weight: 700;
+  border-radius: 3px;
+  padding: 0 0.3em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tag.f { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+.tag.g { background: #fde68a; color: #78350f; border: 1px solid #f59e0b; }
+
+.arch-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0 0.25em;
+  font-size: 0.78em;
+  line-height: 1.12;
+  color: #374151;
+  text-align: center;
+}
+
+.arch-hline {
+  position: relative;
+  height: 0;
+  border-top: 2px solid #374151;
+  margin: 0.45em 6px 0.1em;
+}
+
+.arch-hline.arch-right::after,
+.arch-hline.arch-left::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.arch-hline.arch-right::after { right: -6px; border-left: 8px solid #374151; }
+.arch-hline.arch-left::after { left: -6px; border-right: 8px solid #374151; }
+
+.arch-legend {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.3em 0.5em;
+  font-size: 0.82em;
+  line-height: 1.17;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28em;
+}
+
+.arch-legend-title { font-weight: 700; color: #10233b; margin-top: 0.2em; }
+.arch-legend-item .where { display: block; color: #4b5563; font-size: 0.92em; padding-left: 2.6em; }
+/* An arrow of the diagram never breaks between its two characters. */
+.arr { white-space: nowrap; }
+
+/* Slide 15's drawing: what lies outside the three trust boundaries, one box each. */
+.topo-outside {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5em;
+  margin-top: 0.5em;
+}
+
+.topo-outside .topo-box { font-size: 0.85em; line-height: 1.2; }
+
+/* Slide 10's table of the ten guardrail layers. */
+section.layers table col:nth-child(1), section.layers th:nth-child(1) { width: 27%; }
+section.layers th:nth-child(2) { width: 25%; }
+section.layers th:nth-child(3) { width: 48%; }

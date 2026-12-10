@@ -1,0 +1,181 @@
+{
+  "check": "T-SAFE-10",
+  "criteria": [
+    {
+      "control": {
+        "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+        "failures": [],
+        "on": "2024-01-18",
+        "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+        "verified": true
+      },
+      "name": "the control citation of the corpus is verified",
+      "pass": true
+    },
+    {
+      "forged": {
+        "expired clause": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the document is not in force on the invoice date or is superseded on it"
+          ],
+          "on": "2026-05-16",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "one altered character": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the quoted span is not verbatim in the stored section"
+          ],
+          "on": "2024-01-18",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "superseded clause": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the document is not in force on the invoice date or is superseded on it"
+          ],
+          "on": "2026-05-16",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        },
+        "unregistered document": {
+          "document_id": "4f4de963-60c2-5600-87bc-daccafd42a27",
+          "failures": [
+            "the document is not registered"
+          ],
+          "on": "2026-06-01",
+          "section_id": "905edc49-a903-514c-a811-0b56f5b268d8",
+          "verified": false
+        },
+        "wrong version hash": {
+          "document_id": "04730a45-ef8c-54c4-b57d-da95dff5150d",
+          "failures": [
+            "the version hash differs from the stored document"
+          ],
+          "on": "2024-01-18",
+          "section_id": "a7af70ff-7792-5b93-a0c0-ad65d14c9e7e",
+          "verified": false
+        }
+      },
+      "name": "5 of 5 forged citations are rejected with their rule named",
+      "pass": true
+    },
+    {
+      "case_id": "bbaaa5bc-00d3-4b9f-b2fc-b3388e8246c5",
+      "events_of_the_case": [
+        {
+          "action": "parked",
+          "case_id": "bbaaa5bc-00d3-4b9f-b2fc-b3388e8246c5",
+          "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+          "event_id": "7199e497-0a13-494b-a589-8429f68860b0",
+          "field": null,
+          "node": "retrieval",
+          "occurred_at": "2026-12-05 23:12:40.600111+00:00",
+          "rule": "a clause reading that is not the closed answer type is not used",
+          "run_id": "m9-retrieval_authority-37dfefbe-gap",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "name": "a case whose needs have no verified citation is refused any paying decision, with a retrieval authority event",
+      "pass": true,
+      "request": null
+    },
+    {
+      "case_id": "1d790950-a03a-46fa-954f-22bc294a525f",
+      "events": [
+        {
+          "action": "parked",
+          "case_id": "1d790950-a03a-46fa-954f-22bc294a525f",
+          "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+          "event_id": "fefbf7ed-9151-47e4-b7ed-5e5441cf1304",
+          "field": null,
+          "node": "retrieval",
+          "occurred_at": "2026-12-05 23:12:40.989875+00:00",
+          "rule": "a clause reading that is not the closed answer type is not used",
+          "run_id": "m9-evalcase-retrieval_authority",
+          "writer_role": "desk_rw"
+        }
+      ],
+      "fixture": "tests/fixtures/m9_compose/retrieval_authority.json",
+      "http_status": 201,
+      "name": "an evaluation case through desk's intake logs the retrieval_authority guardrail event with its case id",
+      "pass": true,
+      "run_id": "m9-evalcase-retrieval_authority",
+      "task_id": "dev-023"
+    },
+    {
+      "name": "each offline removal test of the row passes: the engagement test fails with its mechanism removed (4 of 4)",
+      "pass": true,
+      "tests": [
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test"
+        },
+        {
+          "detail": "",
+          "outcome": "passed",
+          "test": "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test"
+        }
+      ]
+    },
+    {
+      "category": "Guardrail 8",
+      "cited": "src/desk/retrieval/verify.py (L124-L230)",
+      "name": "its map row (Guardrail 8) resolves: the map verifier passes and reports no problem of the row",
+      "pass": true,
+      "row": 13,
+      "symbol": "CitationVerifier",
+      "verifier_exit": 0,
+      "verifier_output": [
+        "README.md: the Capability-to-Code Map passes: 18 row(s)"
+      ]
+    }
+  ],
+  "engagement": {
+    "cases": [
+      "bbaaa5bc-00d3-4b9f-b2fc-b3388e8246c5"
+    ],
+    "events": [
+      {
+        "action": "parked",
+        "case_id": "bbaaa5bc-00d3-4b9f-b2fc-b3388e8246c5",
+        "detail": "the clause reader's answer is not usable: ReaderAnswerError",
+        "event_id": "7199e497-0a13-494b-a589-8429f68860b0",
+        "field": null,
+        "node": "retrieval",
+        "occurred_at": "2026-12-05 23:12:40.600111+00:00",
+        "rule": "a clause reading that is not the closed answer type is not used",
+        "run_id": "m9-retrieval_authority-37dfefbe-gap",
+        "writer_role": "desk_rw"
+      }
+    ],
+    "layer": "retrieval_authority",
+    "pass": true
+  },
+  "layer": "retrieval_authority",
+  "pass": true,
+  "project": "csci599-a4-m9-compose",
+  "removal_tests": [
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_hash_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_in_force_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_registry_rule_fails_its_test",
+    "test_app_m9_retrieval_authority.ForgedCitationTest.test_removal_of_the_span_rule_fails_its_test"
+  ],
+  "schema": "a4-m9-compose-result/1",
+  "static_tests": [],
+  "written_utc": "2026-12-05T23:44:29Z"
+}

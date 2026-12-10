@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0217-process-log-narrative-shorter-than-200-words-at-the-owners-request.md",
+      "sha256": "ce94b8a566265987397eb4c93e80b9b9cd0c73f16701c2878051f9c9b51ad023"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "a81c90e6bb7f7470369ed4b19c1558460967fe4e"
+  },
+  "id": "20261210T151912591627Z-decision-17c094b750",
+  "kind": "decision",
+  "previous": [
+    "20261210T151637201975Z-prompt-fa3d1b0ce7"
+  ],
+  "recorded_at_utc": "2026-12-10T15:19:12.591627Z",
+  "schema": "a4-ledger/1",
+  "seal": "aa0ddd571652c4dc23cb4ecc477d42e56f9281357580908a15c64bed7e5cedf1",
+  "summary": "ADR 0217 proposed: at the owner's request the process log narrative drops below 200 words so sections 4 and 5 get content; file stays within 200 to 300"
+}

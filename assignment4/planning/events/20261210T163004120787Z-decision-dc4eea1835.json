@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0221-process-log-at-304-words-by-the-owners-decision.md",
+      "sha256": "f42ef300d9929b6c12039655243ab87ebdb4e7cfd855b6d9270eb4ae21e4264f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "7ece4932dc4b80c57d056fbcdac0a855f31a990d"
+  },
+  "id": "20261210T163004120787Z-decision-dc4eea1835",
+  "kind": "decision",
+  "previous": [
+    "20261210T162950878687Z-prompt-ecf91024fd"
+  ],
+  "recorded_at_utc": "2026-12-10T16:30:04.120787Z",
+  "schema": "a4-ledger/1",
+  "seal": "2ce87ce6223b33137ca53b18df74cec70b318c321e56e3ddd8bfeaca932aa5ca",
+  "summary": "ADR 0221 accepted: by the owner's decision the process log keeps the owner's section 5 at 304 words, over the 300 cap"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T073717Z-owner-asks-for-a-process-log-draft.md",
+      "sha256": "d5f878adfb20acb1e130f2c62e9d06dfb2e9ec2a559a33101d2021b50f71eb4e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "65a342560e7835043f3dba5dd411fe0e080bf393"
+  },
+  "id": "20261210T073729924136Z-prompt-d52446b497",
+  "kind": "prompt",
+  "previous": [
+    "20261210T032038078438Z-decision-4d34e57f34"
+  ],
+  "recorded_at_utc": "2026-12-10T07:37:29.924136Z",
+  "schema": "a4-ledger/1",
+  "seal": "57abcd5db2e48167e1bd57302efc98498fefd5bc9359722def7f2616f17f1924",
+  "summary": "The owner, in the M12 session: asked the agent to draft the PROCESS_LOG narrative from recorded facts; the owner reviews and approves it before the release build"
+}

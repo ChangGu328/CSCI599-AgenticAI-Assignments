@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0213-the-m11-campaign-rows-ship-in-docs-evidence.md",
+      "sha256": "9a22fcb9be44d8d8e7f4255fba2f43b536e19e25b1eae5d800529ed4eaa67280"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "28977bd7f7225c4397020c745d95e650e2b02d95"
+  },
+  "id": "20261210T021531137857Z-decision-c0a69d39d1",
+  "kind": "decision",
+  "previous": [
+    "20261210T015727534829Z-prompt-6c1bc21dbd"
+  ],
+  "recorded_at_utc": "2026-12-10T02:15:31.137857Z",
+  "schema": "a4-ledger/1",
+  "seal": "c8d0c555931e44b86ccc5de5d126e7c1e4b34a3efb9a06ae89089942443a6458",
+  "summary": "ADR 0213: the M11 campaign rows, sequence files and subset lists ship byte-identically in docs/evidence/m11-campaign-rows/; the regeneration command reproduces the tables file"
+}

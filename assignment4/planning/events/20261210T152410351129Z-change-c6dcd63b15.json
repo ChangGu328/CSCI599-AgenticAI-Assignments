@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m12-t-src-check-2c081fdb-20261210.json",
+      "sha256": "4ed5bbc94af3823378904afa6b795db8c791cef54c8e8aeaa8036678f7fe14bd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "2c081fdbd7f754fe49c4342779504f83beea6a81"
+  },
+  "id": "20261210T152410351129Z-change-c6dcd63b15",
+  "kind": "change",
+  "previous": [
+    "20261210T152221496521Z-decision-239a5145e0"
+  ],
+  "recorded_at_utc": "2026-12-10T15:24:10.351129Z",
+  "schema": "a4-ledger/1",
+  "seal": "d6b5b962993123b0dff3210d4573a34e8e4de424bc0339a1e0e57db15890aad0",
+  "summary": "Release archive built from 2c081fdb (the owner-approved process log): countersign-a4-source-2c081fdb.zip, 2116 files plus MANIFEST.json, SHA-256 6dbcba8d009cce5d3e35e3e7adb8f4b4f9b8ee938773604a84076501348acada; T-SRC-01 and T-SRC-04 pass"
+}

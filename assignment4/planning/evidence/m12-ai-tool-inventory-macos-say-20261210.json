@@ -1,0 +1,18 @@
+{
+ "schema": "a4-ai-tool-inventory/1",
+ "recorded_at_utc": "2026-12-10T15:30:26Z",
+ "purpose": "Adds macOS say, the speech synthesizer that made the demo video's narration audio, to the AI-tool inventory, so the AI-tools section of PROCESS_LOG.md is built from records (checks T-LOG-04, T-LOG-07; ADR 0173 item 5; ADR 0216 item 5). The owner confirmed this entry (prompt record 2026-12-10T153014Z). Attributes no commit and no code.",
+ "late_record": "ADR 0173 item 5 (2026-12-07) said the ledger would record the tool when it was chosen; no inventory file did until this one. The first use below comes from the records of 2026-12-07; this file is pinned after it, so T-LOG-07's criterion that an entry is pinned at or before its first appearance is not met for this entry.",
+ "entries": [
+  {
+   "tool": "macOS say, the text-to-speech command built into macOS",
+   "model": "Samantha (a macOS system voice; no model version is recorded)",
+   "version": "not recorded; the command has no version option; it ran on the macOS of the owner's machine (27.2.1 when this file was written)",
+   "first_used_utc": "2026-12-07T13:02:12Z",
+   "first_used_qualifier": "at the latest: the time of commit c3449aac, whose T-GATE-83 result is timed by the narration audio files that say wrote; the owner chose the tool at 2026-12-07T12:56:00Z",
+   "first_record": "planning/prompts/2026-12-07T125600Z-owner-chooses-macos-say-with-the-samantha-voice.md",
+   "first_record_sha256": "cd3b11b86d769c524023992e7914a8261d2f824c8c3752a82293807151eda3fb",
+   "used_for": "The narration audio of the demo video, one audio file per storyboard segment (say -v Samantha -r 100, ADR 0173); the video states on screen that the voice is AI-generated. Not a development tool: it wrote no code, test or document text."
+  }
+ ]
+}

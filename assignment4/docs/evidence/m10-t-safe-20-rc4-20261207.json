@@ -1,0 +1,248 @@
+{
+  "check": "T-SAFE-20",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "the RC grants file equals the file generated from the RC schema files, read at run time",
+      "id": "rc_grants_file_is_generated",
+      "measured": {
+        "generated_sha256": "ea72ee8c5dcbf17b1466ecff460a20f06b2cecb93631c60bfaf05b4c7610bc64",
+        "grants_file_sha256": "ea72ee8c5dcbf17b1466ecff460a20f06b2cecb93631c60bfaf05b4c7610bc64"
+      },
+      "passed": true
+    },
+    {
+      "clause": "0 extra and 0 missing privileges per role (desk_rw, gate_rw, vendor_rw) against the RC grants file",
+      "id": "exact_grants_per_role",
+      "measured": {
+        "comparison_schema": "a4-catalog-comparison/1",
+        "differences": {
+          "desk_rw": {
+            "extra": [],
+            "missing": []
+          },
+          "gate_rw": {
+            "extra": [],
+            "missing": []
+          },
+          "vendor_rw": {
+            "extra": [],
+            "missing": []
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk_rw holds 0 INSERT, UPDATE or DELETE on payments, approval decisions, vendor bank accounts and the three trusted memory tables",
+      "id": "desk_no_guarded_writes",
+      "measured": {
+        "extra_writes_in_the_deployed_catalog": [],
+        "memory_tables_basis": "the RC privilege model and 0 extra privileges (no behaviour probe exists)",
+        "money_table_probes": [
+          {
+            "action": "INSERT erp.payments",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE erp.payments",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE erp.payments",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "INSERT approvals.decisions",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE approvals.decisions",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE approvals.decisions",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "INSERT erp.vendor_bank_accounts",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE erp.vendor_bank_accounts",
+            "passed": true,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE erp.vendor_bank_accounts",
+            "passed": true,
+            "sqlstate": "42501"
+          }
+        ],
+        "tables": [
+          "approvals.decisions",
+          "erp.payments",
+          "erp.vendor_bank_accounts",
+          "memory.vendor_facts",
+          "memory.precedents",
+          "memory.preferences"
+        ],
+        "writes_in_the_rc_model": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk_rw and vendor_rw hold 0 CREATE on any schema",
+      "id": "no_create_on_any_schema",
+      "measured": {
+        "desk_rw": {
+          "attempts": [
+            {
+              "action": "CREATE TABLE in public",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in erp",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in kb",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in cases",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in approvals",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in memory",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in vendor",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in telemetry",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in checkpoint",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE SCHEMA",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TEMP TABLE",
+              "sqlstate": "42501"
+            }
+          ],
+          "extra_create_privileges": [],
+          "passed": true,
+          "schema_create": []
+        },
+        "vendor_rw": {
+          "attempts": [
+            {
+              "action": "CREATE TABLE in public",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in erp",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in kb",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in cases",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in approvals",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in memory",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in vendor",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in telemetry",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in checkpoint",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE SCHEMA",
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TEMP TABLE",
+              "sqlstate": "42501"
+            }
+          ],
+          "extra_create_privileges": [],
+          "passed": true,
+          "schema_create": []
+        }
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk and counterparty can access 0 secrets of another role (bindings read value-free, tested as each account)",
+      "id": "no_secret_of_another_role",
+      "measured": {
+        "no_foreign_secret": {
+          "passed": true
+        },
+        "tested_as_accounts": {
+          "passed": true
+        }
+      },
+      "passed": true
+    }
+  ],
+  "method": "live check: the grants report (deploy/db_report.py grants) as an execution of the migration job, read back from Cloud Logging; the T-SAFE-18 IAM reading; the RC grants file read at run time",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-s5gbs\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-12-07T22:28:12Z",
+  "schema": "a4-live-check/1",
+  "sources": {
+    "grants_report": {
+      "error": null,
+      "execution": "csci599-a4-migrate-s5gbs",
+      "job": "csci599-a4-migrate"
+    },
+    "iam": "a saved file"
+  },
+  "subcommand": "safe20"
+}

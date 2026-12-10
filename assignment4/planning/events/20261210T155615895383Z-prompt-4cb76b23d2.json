@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T155615Z-owner-keeps-slide-6-and-asks-what-to-submit.md",
+      "sha256": "c4ed8ffe5fc2c683e2de0a5e5916351e0dfdb82950635addfc9b569c924a4368"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "0133c7a50073dc644ed9227844d3107d7f60067e"
+  },
+  "id": "20261210T155615895383Z-prompt-4cb76b23d2",
+  "kind": "prompt",
+  "previous": [
+    "20261210T153753381085Z-decision-c006ab1909"
+  ],
+  "recorded_at_utc": "2026-12-10T15:56:15.895383Z",
+  "schema": "a4-ledger/1",
+  "seal": "936669d8e93ec63e665c305c41a83fa490f2b800304b6a90b83b3c2d21df31a6",
+  "summary": "The owner, in the M12 session: slide 6 stays unchanged (the no-code-reused line declined); asked what to submit; upload folder verified"
+}

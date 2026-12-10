@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T015700Z-owner-allows-cloud-deployment-and-automated-video-recording.md",
+      "sha256": "545578f42eb45b6c62e5aa74fc9f1c7344812caabc21afcccced7b5b1d6f456d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "9540252e8860adc6b23393aab4f9d02a91ce87be"
+  },
+  "id": "20261210T015727534829Z-prompt-6c1bc21dbd",
+  "kind": "prompt",
+  "previous": [
+    "20261210T015204522552Z-prompt-4363f68218"
+  ],
+  "recorded_at_utc": "2026-12-10T01:57:27.534829Z",
+  "schema": "a4-ledger/1",
+  "seal": "34e30a51d1010ebb2876f8bb0ac33047e97d5d47c14572a734aa261c6d68a77d",
+  "summary": "The owner, in the M12 session: allowed to deploy to the cloud and to automate the video recording directly; frozen build unchanged, merge still needs the owner's word"
+}

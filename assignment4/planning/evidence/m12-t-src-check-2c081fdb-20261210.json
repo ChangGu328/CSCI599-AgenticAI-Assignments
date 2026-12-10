@@ -1,0 +1,48 @@
+{
+  "archive": {
+    "name": "countersign-a4-source-2c081fdb.zip",
+    "sha256": "6dbcba8d009cce5d3e35e3e7adb8f4b4f9b8ee938773604a84076501348acada",
+    "size": 12547590
+  },
+  "criteria": [
+    {
+      "name": "T-SRC-01 manifest equals the release commit minus the excluded paths",
+      "observed": {
+        "extra": 0,
+        "files": 2116,
+        "mismatched": 0,
+        "missing": 0
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "T-SRC-01 outside the excluded paths only README.md, PROCESS_LOG.md and docs/ differ from the freeze",
+      "observed": {
+        "changed_deliverable_paths": 112,
+        "freeze_commit": "b55335c02cff8a74072e8b34239561ce38a1dfb1"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "ADR 0212 item 1: src/, db/, deploy/, pyproject.toml and uv.lock equal the build under test",
+      "observed": {
+        "build_under_test": "b0b9a26de17e179f138bdb1021228868fdedcca1"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "T-SRC-04 two builds are byte-identical and equal the archive",
+      "observed": {
+        "sha256": "6dbcba8d009cce5d3e35e3e7adb8f4b4f9b8ee938773604a84076501348acada"
+      },
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "passed": true,
+  "release_commit": "2c081fdbd7f754fe49c4342779504f83beea6a81",
+  "schema": "a4-t-src-check/1"
+}

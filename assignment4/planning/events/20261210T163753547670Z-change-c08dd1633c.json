@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m12-pre-upload-checks-20261210.md",
+      "sha256": "daa702a3284680d6a0a58069812be235a42fc03abe4933636b166281069cce49"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "f144562701c342c40ebc980033f21cfe1b80efb5"
+  },
+  "id": "20261210T163753547670Z-change-c08dd1633c",
+  "kind": "change",
+  "previous": [
+    "20261210T163753297879Z-change-b5dfb5a491"
+  ],
+  "recorded_at_utc": "2026-12-10T16:37:53.547670Z",
+  "schema": "a4-ledger/1",
+  "seal": "0919bc824d72ca0fb0793418adc4d4b111ca39ea557f7b7b95bf296dd823e8e6",
+  "summary": "Pre-upload checks P0-P2: original set verified (sums, ZIP copies, MP4 9:09 with audio); per-field rates recounted 297/297/292/298/298/297; no saved approval-click footage, video kept"
+}

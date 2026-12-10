@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0214-the-demo-video-is-assembled-from-frames-of-the-deployed-run.md",
+      "sha256": "5ec17dfede64614d647321e15c078b9a0ca9c2dafec86ba7c682ff3050d7c1bc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "bb880d19bf62d76f9147a1b6355e9cc72815dc53"
+  },
+  "id": "20261210T023532443074Z-decision-d3069fabf5",
+  "kind": "decision",
+  "previous": [
+    "20261210T021531137857Z-decision-c0a69d39d1"
+  ],
+  "recorded_at_utc": "2026-12-10T02:35:32.443074Z",
+  "schema": "a4-ledger/1",
+  "seal": "80f1b16d03577aa75e659b22e1f8cd525f17f5590816f3de88675e456c284f7b",
+  "summary": "ADR 0214 proposed: the demo video is assembled by planning/tools/video from frames of a deployed rc-4 run; fallback MP4 built from run m10-g82-01; the owner may run the live recorder and chooses the upload"
+}

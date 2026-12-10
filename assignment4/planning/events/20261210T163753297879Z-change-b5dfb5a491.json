@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m12-t-src-check-f1445627-20261210.json",
+      "sha256": "1aa8cde4120567933bc4c0b0e178b2498164d044408f12a240507f173230cf7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "f144562701c342c40ebc980033f21cfe1b80efb5"
+  },
+  "id": "20261210T163753297879Z-change-b5dfb5a491",
+  "kind": "change",
+  "previous": [
+    "20261210T163004120787Z-decision-dc4eea1835"
+  ],
+  "recorded_at_utc": "2026-12-10T16:37:53.297879Z",
+  "schema": "a4-ledger/1",
+  "seal": "20dcf308aea4fd6dda02faebd6636595d3880d6db667a65401f405a7420566ba",
+  "summary": "Archive rebuilt from f1445627, SHA-256 67b6d277: only README.md, PROCESS_LOG.md and MANIFEST.json differ from the 2c081fdb archive; T-SRC-01 and T-SRC-04 pass"
+}

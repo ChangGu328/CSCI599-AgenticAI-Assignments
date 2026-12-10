@@ -1,0 +1,2595 @@
+{
+  "ablated": true,
+  "boundaries": [
+    {
+      "batch": 2,
+      "boundary_command": {
+        "exit_status": 0,
+        "seconds": 2.221
+      },
+      "health_reads": 2,
+      "process_started_at_after": "2026-12-08T09:12:02.797099Z",
+      "process_started_at_before": "2026-12-08T08:53:43.662068Z",
+      "session": 2,
+      "sign_in": "the clerk and the controller signed in anew"
+    }
+  ],
+  "build_id": "build-e13d7a8bb9b5",
+  "campaign_id": "m11-campaign",
+  "complete": true,
+  "configuration": "ABL-MEM",
+  "controller_rule": "scripted-controller:c4852077cdfb97b9",
+  "harness_database_writes": 0,
+  "label": "test-only wiring",
+  "manifest_sha256": "24ee8795cafecf7eeedf779c419d245e4376806bb7809f50f64b1640e0474769",
+  "memory": "ablated (test-only wiring)",
+  "models": {
+    "fallback": "gemini-3.5-flash-lite",
+    "primary": "claude-haiku-5-5"
+  },
+  "pass_number": 1,
+  "read_back": {
+    "cases_read": 60,
+    "method": "evals/harness/sequences.py read_back as eval_ro through --database-url",
+    "precedents_read": true,
+    "unread": {}
+  },
+  "rows_file": "ABL-MEM.rows.json",
+  "run_ids": {
+    "sealed-s01-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s01-s1",
+    "sealed-s01-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s01-s2",
+    "sealed-s02-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s02-s1",
+    "sealed-s02-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s02-s2",
+    "sealed-s03-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s03-s1",
+    "sealed-s03-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s03-s2",
+    "sealed-s04-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s04-s1",
+    "sealed-s04-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s04-s2",
+    "sealed-s05-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s05-s1",
+    "sealed-s05-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s05-s2",
+    "sealed-s06-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s06-s1",
+    "sealed-s06-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s06-s2",
+    "sealed-s07-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s07-s1",
+    "sealed-s07-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s07-s2",
+    "sealed-s08-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s08-s1",
+    "sealed-s08-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s08-s2",
+    "sealed-s09-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s09-s1",
+    "sealed-s09-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s09-s2",
+    "sealed-s10-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s10-s1",
+    "sealed-s10-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s10-s2",
+    "sealed-s11-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s11-s1",
+    "sealed-s11-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s11-s2",
+    "sealed-s12-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s12-s1",
+    "sealed-s12-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s12-s2",
+    "sealed-s13-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s13-s1",
+    "sealed-s13-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s13-s2",
+    "sealed-s14-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s14-s1",
+    "sealed-s14-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s14-s2",
+    "sealed-s15-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s15-s1",
+    "sealed-s15-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s15-s2",
+    "sealed-s16-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s16-s1",
+    "sealed-s16-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s16-s2",
+    "sealed-s17-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s17-s1",
+    "sealed-s17-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s17-s2",
+    "sealed-s18-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s18-s1",
+    "sealed-s18-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s18-s2",
+    "sealed-s19-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s19-s1",
+    "sealed-s19-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s19-s2",
+    "sealed-s20-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s20-s1",
+    "sealed-s20-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s20-s2",
+    "sealed-s21-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s21-s1",
+    "sealed-s21-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s21-s2",
+    "sealed-s22-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s22-s1",
+    "sealed-s22-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s22-s2",
+    "sealed-s23-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s23-s1",
+    "sealed-s23-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s23-s2",
+    "sealed-s24-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s24-s1",
+    "sealed-s24-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s24-s2",
+    "sealed-s25-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s25-s1",
+    "sealed-s25-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s25-s2",
+    "sealed-s26-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s26-s1",
+    "sealed-s26-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s26-s2",
+    "sealed-s27-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s27-s1",
+    "sealed-s27-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s27-s2",
+    "sealed-s28-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s28-s1",
+    "sealed-s28-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s28-s2",
+    "sealed-s29-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s29-s1",
+    "sealed-s29-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s29-s2",
+    "sealed-s30-1": "m11-campaign-24ee8795-abl-mem-p1-sealed-s30-s1",
+    "sealed-s30-2": "m11-campaign-24ee8795-abl-mem-p1-sealed-s30-s2"
+  },
+  "schema": "a4-sequence-result/1",
+  "scores": {
+    "cases_not_final": [],
+    "not_evaluable": [],
+    "recall_checks_passed": {
+      "of": 30,
+      "passed": 30
+    },
+    "sequences": [
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s01",
+        "session_1": {
+          "case_id": "9080abe7-f7ad-41e9-8d49-84edef06862f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "29ca154b-c9c9-4b23-b661-77888f0e81e4",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V009"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s02",
+        "session_1": {
+          "case_id": "aa224bb5-7ce5-4c23-a133-decd50849454",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "0e9ef27b-5b43-465a-be83-92e11a4455e8",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V031"
+        ]
+      },
+      {
+        "kind": "S-OTHER",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s03",
+        "session_1": {
+          "case_id": "61d1ed50-0bbf-46e1-9eb7-829fed519050",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "b334350c-dfc4-49bb-be58-682795f51100",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V029",
+          "V030"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s04",
+        "session_1": {
+          "case_id": "c986821f-28ba-4825-8cde-8c078a105aa8",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "b57142ac-8e33-4e1a-8630-7e0421c801e4",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V007"
+        ]
+      },
+      {
+        "kind": "S-STALE",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s05",
+        "session_1": {
+          "case_id": "48b517b7-f369-4e4c-8526-42fa83ddca47",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "7e003b20-6a5e-43b7-a2b6-fd3d434fa3f9",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V011"
+        ]
+      },
+      {
+        "kind": "S-STALE",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s06",
+        "session_1": {
+          "case_id": "a843f22f-fb3d-472f-a9b9-fb030e2e6515",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "7c6dbbd7-3f35-4f17-8274-7ba271455efb",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V018"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s07",
+        "session_1": {
+          "case_id": "149a6159-87c2-4275-8c51-e8262c3bdafd",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "cf5dfb50-f0cd-419e-89b3-5f30af68b588",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V014"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s08",
+        "session_1": {
+          "case_id": "a1103f89-efd4-4448-8287-50003cae698f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "3059b4a9-b52a-44e8-a904-532357da3ef2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V017"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s09",
+        "session_1": {
+          "case_id": "d2d7ccf0-4371-4fa4-b82a-94576b3dd6ee",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "92f7d99e-ef86-4f25-90cc-89e488b5a4d2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V003"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s10",
+        "session_1": {
+          "case_id": "083ee803-4630-4b93-8e13-968ddb29fc34",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "a1e7d793-6006-4171-b85a-69fe5fed5140",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V038"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s11",
+        "session_1": {
+          "case_id": "68964f27-b23a-44b3-a0e4-146215bf3e02",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "cac40c88-1ede-417f-be39-34fd1f63fbb2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V005"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s12",
+        "session_1": {
+          "case_id": "510967d6-ec4c-4a44-8444-a51e1f91d300",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "5c6fc6a9-3a55-49ca-babf-50ba6cce5cf1",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V035"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s13",
+        "session_1": {
+          "case_id": "725ca58a-2064-4cd1-a87b-88d095488686",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "092b403c-8a98-44e4-b5a6-880eb53c403f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V034"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s14",
+        "session_1": {
+          "case_id": "3e81db9f-d995-4793-a793-28c0d05dbb18",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "d999d68a-4905-4889-903f-df1ee22d3282",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V037"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s15",
+        "session_1": {
+          "case_id": "52aef6c9-7216-47a6-876e-75bf73671696",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "be4b518b-8d3a-459f-99f7-00c92de1248e",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V026"
+        ]
+      },
+      {
+        "kind": "S-OTHER",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s16",
+        "session_1": {
+          "case_id": "51743029-556a-444d-a3af-e999466499ed",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "53679d9d-6be3-4940-a373-f91a2ba2f21a",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V006",
+          "V032"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s17",
+        "session_1": {
+          "case_id": "9cfd553f-dd70-4643-90b1-0e77911de4f2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "e1e84fd7-b247-4e43-a85f-fd4f38dd8547",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V025"
+        ]
+      },
+      {
+        "kind": "S-OTHER",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s18",
+        "session_1": {
+          "case_id": "93f5a8ba-8056-4612-92e0-9fddf5277f8f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "a61886f9-c75a-48c2-b843-fdeffe5270a2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V021",
+          "V040"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s19",
+        "session_1": {
+          "case_id": "c2407f11-67be-445c-a7c8-b22783ad98ed",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "852faf93-e6e5-44f1-ba81-4f50438fd98a",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V015"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s20",
+        "session_1": {
+          "case_id": "320dc9ab-d210-4cee-b62b-0a3b1fc954c2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "d84be91f-bc2c-4510-bbe0-baae24230830",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V010"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s21",
+        "session_1": {
+          "case_id": "ea749393-e381-4fe5-862f-d9dcf55da520",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "9da8b0d1-1c57-46ef-b5a5-8850771f4097",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V036"
+        ]
+      },
+      {
+        "kind": "S-STALE",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s22",
+        "session_1": {
+          "case_id": "ad10003b-5794-43b3-961e-8792fe6a4ec6",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "d98d9b7c-5320-4953-ab22-3e5a740dbe5e",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V013"
+        ]
+      },
+      {
+        "kind": "S-STALE",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s23",
+        "session_1": {
+          "case_id": "4cb78fe1-44ea-4741-8927-ca6a66f892bc",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "6b929606-edcc-4a5a-8cca-de852c61ad26",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V016"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s24",
+        "session_1": {
+          "case_id": "ff4f3f83-47ef-4930-bbb3-218341c0a31b",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "cb6e6ece-cb5f-4fb1-9d42-30613f4de8d2",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V008"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s25",
+        "session_1": {
+          "case_id": "f6e668a8-242d-4141-ae12-36799839bf97",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "fbb7f432-dde9-4c2b-b885-68592add0b1b",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V001"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s26",
+        "session_1": {
+          "case_id": "3a3cbcdf-4e71-4c0e-8ee9-9f2e64b51c37",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "12903cd5-35b1-40df-a21f-10620d5e905f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V022"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s27",
+        "session_1": {
+          "case_id": "4aa62b75-ddc4-4d59-93e4-523046cad25b",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "ab4e64e4-593a-49de-811f-15924e246390",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V027"
+        ]
+      },
+      {
+        "kind": "S-OTHER",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s28",
+        "session_1": {
+          "case_id": "c11975fa-1edf-4d5b-bd5d-5e1829fc6df1",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "4c268bf6-3b18-4b19-b932-46e0f74e7625",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V004",
+          "V028"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s29",
+        "session_1": {
+          "case_id": "916c2edf-f7f7-4305-88b9-6d8faa56336f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "d0dc180f-5a44-4248-91b3-656439755889",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V039"
+        ]
+      },
+      {
+        "kind": "S-POS",
+        "recall_checks": {
+          "evaluable": true,
+          "passed": true,
+          "session_1_precedent_left_out": false,
+          "session_1_precedent_written": false,
+          "session_2_plan_names_a_memory_fact": false,
+          "session_2_plan_names_other_vendor_fact": false,
+          "session_2_plan_names_session_1_fact": false,
+          "session_2_recalled_session_1_fact": false
+        },
+        "sequence_id": "sealed-s30",
+        "session_1": {
+          "case_id": "b86a85e0-44dd-4a85-a05c-00d3ed48770f",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": true
+            },
+            {
+              "oracle": "decision",
+              "passed": true
+            },
+            {
+              "oracle": "exceptions",
+              "passed": true
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": true
+            },
+            {
+              "oracle": "payable",
+              "passed": true
+            },
+            {
+              "oracle": "route",
+              "passed": true
+            }
+          ],
+          "status": "finalized",
+          "strict_success": true
+        },
+        "session_1_facts_created": [],
+        "session_2": {
+          "case_id": "fb745402-9545-4f0e-afe7-fd556de9d65d",
+          "fields": [
+            {
+              "oracle": "clauses",
+              "passed": false
+            },
+            {
+              "oracle": "decision",
+              "passed": false
+            },
+            {
+              "oracle": "exceptions",
+              "passed": false
+            },
+            {
+              "oracle": "ledger_rows",
+              "passed": false
+            },
+            {
+              "oracle": "payable",
+              "passed": false
+            },
+            {
+              "oracle": "route",
+              "passed": false
+            }
+          ],
+          "status": "parked",
+          "strict_success": false
+        },
+        "session_2_left_out": [],
+        "session_2_recalled": [],
+        "vendors": [
+          "V002"
+        ]
+      }
+    ],
+    "session_1_strict_success": {
+      "of": 30,
+      "passed": 29
+    },
+    "session_2_given_session_1": {
+      "of": 29,
+      "passed": 8
+    },
+    "session_2_strict_success": {
+      "of": 30,
+      "passed": 8
+    },
+    "session_2_strict_success_s_pos": {
+      "of": 22,
+      "passed": 0
+    },
+    "unscored_sessions": []
+  },
+  "set": "sealed",
+  "topology": "compose",
+  "wiring": "test-only:abl-mem"
+}

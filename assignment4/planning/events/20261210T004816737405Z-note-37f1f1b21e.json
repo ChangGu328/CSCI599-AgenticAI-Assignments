@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m11-sealed-evaluation",
+    "dirty": true,
+    "revision": "cd99a83f78e452b5559a7bd6624a9018f73cc9e9"
+  },
+  "id": "20261210T004816737405Z-note-37f1f1b21e",
+  "kind": "note",
+  "previous": [
+    "20261210T004745150241Z-prompt-eba640d806"
+  ],
+  "recorded_at_utc": "2026-12-10T00:48:16.737405Z",
+  "schema": "a4-ledger/1",
+  "seal": "267afe2d9a45cf707a90498b55cee87226907d11b140cac98ce62e89301c5225",
+  "summary": "Pull request 90 (M11) merged into main as 45b8708e at 2026-12-10T00:48:02Z, a merge commit with the head pinned to cd99a83f, after the exact-head Assignment 4 offline verification run passed all three jobs."
+}

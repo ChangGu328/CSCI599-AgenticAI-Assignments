@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0212-t-src-01-compares-the-release-with-the-freeze-event-revision.md",
+      "sha256": "a7514c7bfa234a166b10c69d8d9cdbd8a0ddbddeb88cf971747c41647f09eef6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "15517d68593bbc154691f11dd7e38d43c1a19683"
+  },
+  "id": "20261210T014735476323Z-decision-913c21d4ea",
+  "kind": "decision",
+  "previous": [
+    "20261210T004816737405Z-note-37f1f1b21e",
+    "20261210T013507323674Z-prompt-acf95ff398"
+  ],
+  "recorded_at_utc": "2026-12-10T01:47:35.476323Z",
+  "schema": "a4-ledger/1",
+  "seal": "03b54df8cbaf0af22dd4e2e88383fb761287a3463b3aff7597bc61518618b0e0",
+  "summary": "ADR 0212 (proposed): T-SRC-01 compares the release with b55335c0, the freeze event's revision; b0b9a26d stays the build under test; the T-SRC checker lives under planning/"
+}
