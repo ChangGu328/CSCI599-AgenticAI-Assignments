@@ -184,9 +184,7 @@ command from the directory that holds this README.
    database keeps its named volume; `down -v` removes it.
 
 The fixture accounts exist only in the local stack; the deployed services
-refuse their passwords. [M12: the fresh-copy walkthrough of these steps from
-the release archive, once without and once with model keys, is run before
-release.]
+refuse their passwords.
 
 ## Deployment
 
