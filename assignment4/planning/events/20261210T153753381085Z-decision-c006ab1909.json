@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0220-owner-accepts-adr-0211-0212-0214-0215-0216.md",
+      "sha256": "b058836820152810461b6d656120b6eb3a2e38ca7b916997b85826bba1d4cc72"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "ffb502d3b4dd066847f94e1c5630872f8f36acdf"
+  },
+  "id": "20261210T153753381085Z-decision-c006ab1909",
+  "kind": "decision",
+  "previous": [
+    "20261210T153752975456Z-prompt-87f464fb6d"
+  ],
+  "recorded_at_utc": "2026-12-10T15:37:53.381085Z",
+  "schema": "a4-ledger/1",
+  "seal": "9eba9bb1e70380679d563d43853ed49281efbba98e6e9f85828d96dca624d1d5",
+  "summary": "ADR 0220 accepted: the owner accepts ADR 0211, 0212, 0214, 0215 and 0216 as proposed"
+}

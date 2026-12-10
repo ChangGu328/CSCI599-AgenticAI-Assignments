@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-10T153752Z-owner-asks-to-finish-acceptance-and-submit-soon.md",
+      "sha256": "4a441efbb6a0aff67f15922d5badba45773fe2c17552fad14c0d0dba38d2aaeb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m12-early-start",
+    "dirty": true,
+    "revision": "ffb502d3b4dd066847f94e1c5630872f8f36acdf"
+  },
+  "id": "20261210T153752975456Z-prompt-87f464fb6d",
+  "kind": "prompt",
+  "previous": [
+    "20261210T153728825780Z-prompt-632da8256f"
+  ],
+  "recorded_at_utc": "2026-12-10T15:37:52.975456Z",
+  "schema": "a4-ledger/1",
+  "seal": "32a0d3c85ee29129851810f57383083ca63b424deeb93ef94aa0d930e82dd07e",
+  "summary": "The owner, in the M12 session: finish acceptance as fast as possible; the owner wants to submit soon"
+}
