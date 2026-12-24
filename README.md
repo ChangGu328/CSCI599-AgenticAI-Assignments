@@ -1,68 +1,40 @@
-# CSCI599 Agentic AI Assignments
+# CSCI 599 Agentic AI Assignments
 
-Private semester repository for four individual assignments.
+Private repository for the four individual assignments of CSCI 599 Agentic AI (Fall 2026).
 
-| Assignment | Directory | Current state |
+**Status: final.** All four assignments are complete and submitted, and the course has ended. The repository is kept as a read-only archive.
+
+## Assignments
+
+| Assignment | Project | Main technologies |
 | --- | --- | --- |
-| Assignment 1 | [assignment1](assignment1/README.md) | Completed and submitted |
-| Assignment 2 | [assignment2](assignment2/README.md) | Completed and submitted |
-| Assignment 3 | [assignment3](assignment3/README.md) | In progress: planning (M0); due 2026-11-17 |
-| Assignment 4 | [assignment4](assignment4/README.md) | In progress: planning (M0) |
+| [Assignment 1](assignment1/README.md) | Tool-using agent: answers questions over HTTP and chains tools from three MCP servers (files, weather, web search) | FastAPI, LangGraph, MCP, OpenAI, Cloud Run |
+| [Assignment 2](assignment2/README.md) | Multi-agent assistant about Python Enhancement Proposals: a supervisor routes to research, summary and data agents | LangGraph, RAG with Chroma, Tavily MCP, model routing across Gemini, OpenAI and Anthropic, Firestore, Cloud Run |
+| [Assignment 3](assignment3/README.md) | Personal assistant on Telegram and the web, with calendar, email, briefings and alerts | Hermes Agent, routing between a local Gemma model and a cloud model, Tailscale, Cloud Run |
+| [Assignment 4](assignment4/README.md) | Countersign, the capstone: an accounts-payable exception desk that investigates invoices and proposes decisions for a human controller | LangGraph, A2A, agentic RAG, long-term memory, PostgreSQL with pgvector, Cloud Run |
 
-All repository content and submitted deliverables must be in English. Conversation with the owner may be in Chinese.
+Each assignment README describes the design, setup, evaluation and known limitations of its project.
 
-Each assignment owns its instructions, dependencies, tooling, documentation, and evidence. Each assignment must work after copying its directory alone to a clean location. Root files and GitHub workflows are conveniences, never submission dependencies.
+## Online services
 
-## Assignment 1
+All cloud deployments were shut down in December 2026, after grading, and the API keys they used were revoked. Service URLs and "live" statements inside the assignment directories describe the state at submission; they no longer work.
 
-Start with `assignment1/AGENTS.md`, then `assignment1/planning/README.md`. Run from `assignment1`:
+To run a project again, follow the setup section of its README with your own API keys. Copy its `.env.example` to `.env`, and never commit `.env`. Deploying again also needs a new Google Cloud project.
 
-```sh
-python3 scripts/workflow.py check
-uv sync --locked --dev
-uv run --frozen pytest -q
-python3 scripts/workflow.py status
-```
+## Repository layout
 
-See the assignment-local M3 guide for native HTTP launch and integration checks,
-and the M1 guide for pinned Node setup.
+Each assignment directory is self-contained: it has its own instructions, dependencies, tests, documentation and evidence, and it works when copied alone to another location.
 
-## Assignment 2
+| Path | Content |
+| --- | --- |
+| `assignmentN/README.md` | Project description, setup and results |
+| `assignmentN/PROCESS_LOG.md` | Process log submitted with the assignment |
+| `assignmentN/planning/` | Requirements, decision records, prompts and test evidence |
+| `assignmentN/AGENTS.md` | Working rules for coding agents |
+| `.github/workflows/` | Offline checks for Assignments 1, 3 and 4; they use no credentials |
 
-Start with `assignment2/AGENTS.md`, then `assignment2/planning/IMPLEMENTATION_PLAN.md`. Run from `assignment2`:
+The status notes under `planning/` are historical records and were not updated after submission.
 
-```sh
-python3 scripts/workflow.py check
-python3 -m unittest discover -s tests -p "test_*.py" -v
-python3 scripts/workflow.py status
-```
+## Use
 
-## Assignment 3
-
-Start with `assignment3/AGENTS.md`, then `assignment3/planning/README.md`. Run from `assignment3`:
-
-```sh
-python3 scripts/workflow.py status
-python3 scripts/workflow.py check --no-record
-uv sync --locked --dev
-uv run --frozen pytest -q
-```
-
-The `Assignment 3 offline verification` workflow runs the offline checks on every
-change under `assignment3/`. It has no credentials; live checks run locally.
-
-## Assignment 4
-
-Start with `assignment4/AGENTS.md`, then `assignment4/planning/README.md`. Run from `assignment4`:
-
-```sh
-python3 scripts/workflow.py status
-python3 scripts/workflow.py check
-python3 scripts/workflow.py trace
-python3 -m unittest discover -s tests -p "test_*.py"
-```
-
-The `Assignment 4 offline verification` workflow runs the offline checks on every
-pull request that changes `assignment4/`. It has no credentials; live checks run locally.
-
-The GitHub remote is https://github.com/ChangGu328/CSCI599-AgenticAI-Assignments.
+This is individual coursework. Keep the repository private, and do not share its source with other students.
